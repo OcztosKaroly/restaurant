@@ -1,0 +1,151 @@
+<div class="dishes-container">
+  <div class="layout">
+    <aside class="sidebar filter-section">
+      <h1>Ételek Böngészése</h1>
+
+      <form [formGroup]="filterForm" class="filter-form">
+        @if (filterError) {
+          <p class="filter-error">{{ filterError }}</p>
+        }
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Étel keresése</mat-label>
+          <input matInput formControlName="search" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Összetevők</mat-label>
+          <mat-select formControlName="ingredientIds" multiple>
+            @for (ingredient of getAllIngredients(); track ingredient.id) {
+              <mat-option [value]="ingredient.id">{{ ingredient.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Étterem</mat-label>
+          <mat-select formControlName="restaurantSlug">
+            <mat-option value="">Összes étterem</mat-option>
+            @for (restaurant of getAllRestaurants(); track restaurant.slug) {
+              <mat-option [value]="restaurant.slug">{{ restaurant.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Allergiák/érzékenységek</mat-label>
+          <mat-select formControlName="excludedFlagIds" multiple>
+            @for (flag of getAllFlags(); track flag.id) {
+              <mat-option [value]="flag.id">{{ flag.label }} ({{ flag.type === 'allergy' ? 'allergia' : 'érzékenység' }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Max. elkészítési idő (perc)</mat-label>
+          <input matInput type="number" min="1" formControlName="maxPrepTime" />
+        </mat-form-field>
+      </form>
+    </aside>
+
+    <main class="results-section">
+      <header class="results-header">
+        <p class="results-count">
+          {{ filteredDishes.length }} étel elérhető
+        </p>
+        @if (isLoadingMore) {
+          <span class="loading-inline">További ételek betöltése...</span>
+        }
+      </header>
+
+      @if (loadError) {
+        <div class="load-error">{{ loadError }}</div>
+      }
+
+      @if (!isLoaded) {
+        <div class="loading">Ételek betöltése...</div>
+      } @else {
+        @if (filteredDishes.length > 0) {
+          <div class="dish-grid">
+            @for (dish of filteredDishes; track dish.id) {
+              <mat-card class="dish-card">
+                <div class="dish-image" aria-hidden="true">
+                  <mat-icon>{{ dish.image }}</mat-icon>
+                </div>
+                <mat-card-content>
+                  <div class="top-row">
+                    <h2>{{ dish.name }}</h2>
+                    <span class="price"><strong>{{ formatPrice(dish) }}</strong></span>
+                  </div>
+
+                  <p class="description">{{ dish.description }}</p>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">schedule</mat-icon>
+                    <span>{{ dish.prepTimeMinutes }} perc</span>
+                  </div>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">inventory_2</mat-icon>
+                    <span>{{ dish.ingredients.length }} összetevő</span>
+                  </div>
+
+                  <div class="chips-wrap">
+                    <h3>Összetevők</h3>
+                    <div class="ingredient-pills" role="list" aria-label="Összetevők">
+                      @for (ingredient of dish.ingredients; track ingredient.id) {
+                        <span class="ingredient-pill" role="listitem">{{ ingredient.name }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  @if (dish.dietaryFlags.length) {
+                    <div class="chips-wrap">
+                      <h3>Allergia / érzékenység jelzések</h3>
+                      <div class="flag-list">
+                        @for (flag of dish.dietaryFlags; track flag.id) {
+                          <span class="flag-badge" [ngClass]="getFlagClass(flag.type)">
+                            <mat-icon>{{ getFlagIcon(flag.type) }}</mat-icon>
+                            {{ flag.label }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <div class="chips-wrap restaurants-wrap">
+                    <h3>Hol kapható?</h3>
+                    <div class="restaurant-links">
+                      @for (restaurant of getVisibleRestaurants(dish); track restaurant.slug) {
+                        <a class="restaurant-link" [routerLink]="['/restaurants', restaurant.slug]">
+                          <mat-icon>storefront</mat-icon>
+                          <span>{{ restaurant.name }}</span>
+                        </a>
+                      }
+                    </div>
+
+                    @if (hasHiddenRestaurants(dish)) {
+                      <button mat-stroked-button color="primary" (click)="toggleRestaurants(dish.id)">
+                        {{ expandedRestaurants[dish.id] ? 'Kevesebb étterem mutatása' : 'További éttermek mutatása' }}
+                      </button>
+                    }
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        } @else {
+          <div class="no-results">
+            <mat-icon>search_off</mat-icon>
+            <h2>Nincs találat</h2>
+            <p>Próbáld módosítani a szűrőket.</p>
+            <button mat-raised-button color="primary" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantSlug: '', excludedFlagIds: [], maxPrepTime: '' })">
+              Szűrők törlése
+            </button>
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>

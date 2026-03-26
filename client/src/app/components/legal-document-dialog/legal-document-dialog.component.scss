@@ -1,0 +1,44 @@
+:host {
+    display: block;
+    position: relative;
+}
+
+h2 {
+    color: var(--text-dark) !important;
+    background-color: rgb(185, 210, 155);
+    margin-bottom: 0px;
+}
+
+.close-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: rgb(197, 225, 165);
+}
+
+.legal-dialog-content {
+    background-color: rgb(197, 225, 165);
+    max-height: 60vh;
+    overflow: auto;
+    padding-top: 4px;
+}
+
+.legal-section {
+    margin: 16px 0 16px;
+
+    h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        color: var(--text-dark) !important;
+    }
+
+    p {
+        margin: 0 0 10px;
+        line-height: 1.5;
+        color: var(--text-secondary) !important;
+    }
+}
+
+mat-dialog-actions {
+    background-color: rgb(185, 210, 155);
+}

@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+h2 {
+  margin: 0;
+  color: #4a2a2a !important;
+  background: #f6dddb;
+  padding-right: 48px;
+}
+
+.close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #f4cdca;
+}
+
+.cancel-button {
+  background: var(--color-primary) !important;
+}
+
+.warning-dialog-content {
+  background: #f8e6e4;
+  max-height: 60vh;
+  overflow: auto;
+  color: #5a3030;
+}
+
+.message {
+  margin: 4px 0 10px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.consequences {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.consequences li {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+mat-dialog-actions {
+  background: #f6dddb;
+}
+
+.danger-button {
+  background: #b71c1c !important;
+  color: #fff !important;
+}
+
+.danger-button:hover {
+  background: #8e1212 !important;
+}

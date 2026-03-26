@@ -1,0 +1,169 @@
+<div class="restaurant-detail-container">
+  @if (isRestaurantLoading()) {
+    <section class="page-loading">Étterem adatok betöltése...</section>
+  } @else if (restaurantError()) {
+    <section class="page-error">{{ restaurantError() }}</section>
+  } @else if (restaurant(); as rest) {
+    <ng-container>
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-image">
+          <mat-icon>restaurant</mat-icon>
+        </div>
+      </section>
+
+      <!-- Restaurant Header -->
+      <section class="restaurant-header">
+        <div class="header-content">
+          <h1>{{ rest.name }}</h1>
+
+          <div class="basic-info">
+            <div class="info-item">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ rest.location.address }}</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>location_city</mat-icon>
+              <span>{{ rest.location.city }}</span>
+            </div>
+          </div>
+
+          <button
+            mat-raised-button
+            color="primary"
+            class="book-button"
+            (click)="bookTable()"
+          >
+            <mat-icon>event</mat-icon>
+            Asztal Foglalása
+          </button>
+        </div>
+      </section>
+
+      <!-- Status & Services -->
+      <section class="status-services">
+        <div class="status">
+          <span class="status-badge" [class.active]="rest.isActive">
+            {{ rest.isActive ? 'Aktív' : 'Inaktív' }}
+          </span>
+          @if (rest.defaultCapacityPerSlot) {
+            <span class="capacity">
+              Alapértelmezett slot kapacitás: {{ rest.defaultCapacityPerSlot }} fő
+            </span>
+          }
+        </div>
+
+        @if (rest.services?.length) {
+          <div class="services">
+            <h3>Szolgáltatások</h3>
+            <mat-chip-set aria-label="Services">
+              @for (service of rest.services; track service) {
+                <mat-chip selected>
+                  <mat-icon matChipAvatar>check</mat-icon>
+                  {{ service }}
+                </mat-chip>
+              }
+            </mat-chip-set>
+          </div>
+        }
+      </section>
+
+      <!-- Opening Hours -->
+      <section class="opening-hours">
+        <h2>Nyitvatartás</h2>
+        <div class="hours-list">
+          @for (hour of rest.openingHoursWeekly; track hour) {
+            <div class="hour-item">
+              <span class="day">{{ dayLabels[hour.day] }}</span>
+              <span class="time">{{ hour.open }} - {{ hour.close }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Menu Tabs -->
+      <section class="menu-section">
+        <h2>Étlap</h2>
+
+        @if (menuError()) {
+          <div class="menu-error">{{ menuError() }}</div>
+        }
+
+        @if (isMenuInitialLoading() && menuItems().length === 0) {
+          <div class="menu-loading">Étlap betöltése...</div>
+        }
+
+        @if (menuItems().length > 0) {
+          <p class="menu-meta">{{ menuItems().length }} fogás látszik / {{ menuTotal() }} összesen</p>
+        }
+
+        <div class="menu-grid">
+          @for (item of menuItems(); track item._id) {
+            <mat-card class="menu-item-card">
+              <mat-card-content>
+                <div class="item-header">
+                  <h3>{{ item.name }}</h3>
+                  <span class="price">{{ item.price }} Ft</span>
+                </div>
+
+                <p class="menu-name">{{ item.menuName }}</p>
+
+                <p class="description">{{ item.description }}</p>
+
+                @if (item.isAvailable !== undefined) {
+                  <div class="availability">
+                    <mat-icon [class.available]="item.isAvailable">
+                      {{ item.isAvailable ? 'check_circle' : 'cancel' }}
+                    </mat-icon>
+                    <span>{{ item.isAvailable ? 'Elérhető' : 'Nem elérhető' }}</span>
+                  </div>
+                }
+
+                @if (item.ingredients.length) {
+                  <button mat-button class="expand-button" (click)="selectMenuItem(item)">
+                    {{ isMenuItemExpanded(item) ? 'Összetevők (Elrejtés)' : 'Összetevők Megtekintése' }}
+                    <mat-icon>
+                      {{ isMenuItemExpanded(item) ? 'expand_less' : 'expand_more' }}
+                    </mat-icon>
+                  </button>
+                }
+
+                <!-- Ingredients Details -->
+                @if (isMenuItemExpanded(item) && item.ingredients.length) {
+                  <div class="ingredients-detail">
+                    <mat-divider></mat-divider>
+                    <h4>Összetevők:</h4>
+                    <div class="ingredients-list">
+                      @for (ingredient of item.ingredients; track ingredient._id) {
+                        <div class="ingredient">
+                          <span class="ingredient-name">{{ ingredient.name }}</span>
+                          @for (flag of ingredient.flags; track flag._id) {
+                            <mat-chip
+                              [color]="getAllergenColor(flag.type)" selected class="allergen-chip">
+                              <mat-icon matChipAvatar>warning</mat-icon>
+                              {{ flag.label }} ({{ getAllergenLabel(flag.type) }})
+                            </mat-chip>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+
+        @if (isMenuLoadingMore()) {
+          <div class="menu-loading">További fogások betöltése...</div>
+        }
+
+        @if (!isMenuInitialLoading() && menuItems().length === 0 && !menuError()) {
+          <div class="menu-empty">Ehhez az étteremhez jelenleg nincs aktív étlap tétel.</div>
+        }
+      </section>
+    </ng-container>
+  }
+</div>

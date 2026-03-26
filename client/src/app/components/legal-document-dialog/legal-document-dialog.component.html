@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<button
+  type="button"
+  class="close-button"
+  mat-icon-button
+  aria-label="Bezárás"
+  (click)="close()"
+>
+  <mat-icon>close</mat-icon>
+</button>
+
+<mat-dialog-content class="legal-dialog-content">
+  @for (section of data.sections; track $index) {
+    <section class="legal-section">
+      @if (section.heading) {
+        <h3>{{ section.heading }}</h3>
+      }
+
+      @for (paragraph of section.paragraphs; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+    </section>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button color="primary" type="button" (click)="close()">Bezárás</button>
+</mat-dialog-actions>

@@ -1,0 +1,168 @@
+:root {
+  --color-primary: #558b2f;
+  --color-primary-dark: #3f6d22;
+  --color-primary-light: #86c543;
+  --color-primary-light-rgb: 124, 179, 66;
+  --color-accent-light: #c5e1a5;
+  --color-accent-lighter: #f1f8e9;
+  --color-link: #6a1b9a;
+  --surface-soft: #eef8df;
+  --surface-raised: #f7fbef;
+  --text-dark: #212121;
+  --text-secondary: #555555;
+  --background-light: #f2fcc7;
+  --border-light: #d8d8d8;
+  --error-color: #d32f2f;
+  --success-color: #4caf50;
+  --warning-color: #ff9800;
+  --navbar-height: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 6%);
+  --shadow-md: 0 6px 20px rgb(0 0 0 / 10%);
+  --shadow-lg: 0 10px 28px rgb(85 139 47 / 18%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-light) var(--background-light);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  color: var(--text-dark);
+  background: var(--background-light);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.main-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep .mat-toolbar.mat-primary {
+  background-color: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+::ng-deep .mat-mdc-card {
+  background: var(--surface-raised);
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 18%);
+  box-shadow: var(--shadow-sm);
+}
+
+::ng-deep .mat-mdc-chip {
+  background-color: var(--color-accent-lighter) !important;
+  color: var(--text-dark) !important;
+}
+
+::ng-deep .mat-mdc-chip.mat-mdc-chip-selected {
+  background-color: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+::ng-deep .mat-mdc-menu-panel,
+::ng-deep .mat-mdc-dialog-container {
+  background: linear-gradient(180deg, rgb(var(--color-primary-light-rgb) / 3%), #fff) !important;
+}
+
+/* Force visible default form-field style before focus/click. */
+::ng-deep .mat-mdc-form-field {
+  width: 100%;
+}
+
+::ng-deep .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: #fff !important;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--border-light) !important;
+}
+
+/* Prevent occasional 1px seam between outline pieces at fractional zoom levels. */
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading {
+  border-right: none !important;
+}
+
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-left: none !important;
+}
+
+::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--color-primary) !important;
+}
+
+::ng-deep .mat-mdc-form-field .mdc-floating-label,
+::ng-deep .mat-mdc-form-field .mat-mdc-input-element,
+::ng-deep .mat-mdc-form-field .mat-mdc-select-value,
+::ng-deep .mat-mdc-form-field .mat-mdc-select-arrow {
+  color: var(--text-dark) !important;
+}
+
+::ng-deep .mat-mdc-option .mdc-list-item__primary-text {
+  color: var(--text-dark) !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-light);
+}
+

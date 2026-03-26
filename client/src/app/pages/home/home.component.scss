@@ -1,0 +1,230 @@
+.home-container {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  padding: 40px 20px;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--color-accent-lighter) 0%, #fff 100%);
+  text-align: center;
+  padding: 60px 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+
+  .hero-logo {
+    width: 25%;
+    height: auto;
+    margin: 0 auto 20px;
+    display: block;
+    object-fit: contain;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin: 20px 0 10px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    button {
+      padding: 12px 28px !important;
+      font-size: 1rem !important;
+    }
+  }
+}
+
+.features {
+  h2 {
+    margin: 0 0 40px;
+    color: var(--text-dark);
+    font-size: 2rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+
+    .feature-card {
+      padding: 30px 20px;
+      text-align: center;
+      border-left: 4px solid var(--color-primary-light);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .feature-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 48px;
+        margin: 0 auto 16px;
+        color: var(--color-primary);
+      }
+
+      h3 {
+        font-size: 1.2rem;
+        margin: 12px 0;
+      }
+
+      p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+      }
+    }
+  }
+}
+
+.popular-restaurants {
+  h2 {
+    margin: 0 0 40px;
+    color: var(--text-dark);
+    font-size: 2rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .restaurant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+
+    .restaurant-card {
+      cursor: pointer;
+      padding: 16px;
+      text-align: center;
+      border-top: 4px solid var(--color-primary-light);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .restaurant-placeholder {
+        width: 100%;
+        height: 150px;
+        background: linear-gradient(
+          135deg,
+          var(--color-accent-lighter),
+          var(--color-accent-light)
+        );
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+
+        mat-icon {
+          width: 48px;
+          height: 48px;
+          font-size: 48px;
+          color: var(--color-primary);
+        }
+      }
+
+      h3 {
+        font-size: 1.1rem;
+        margin: 12px 0 8px;
+      }
+
+      p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin: 8px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+
+        .location-icon {
+          width: 18px;
+          height: 18px;
+          font-size: 18px;
+        }
+      }
+
+      .view-button {
+        margin-top: 12px;
+      }
+    }
+  }
+}
+
+.info {
+  padding: 40px;
+  padding-bottom: 20px;
+  border-radius: var(--radius-lg);
+  text-align: center;
+
+  h2 {
+    margin: 0 0 20px;
+    color: var(--text-dark);
+    font-size: 2rem;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-container {
+    gap: 40px;
+    padding: 20px 16px;
+  }
+
+  .hero {
+    padding: 40px 20px;
+
+    h1 {
+      font-size: 1.8rem;
+    }
+
+    .cta-buttons {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .hero-logo {
+      width: 50%;
+    }
+  }
+
+  .features h2,
+  .popular-restaurants h2 {
+    font-size: 1.5rem;
+  }
+}

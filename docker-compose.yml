@@ -1,0 +1,50 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:8.0.17
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-example}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-restaurant}
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://root:example@mongo:27017/restaurant?authSource=admin
+      NODE_ENV: development
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:7400}
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret}
+      REFRESH_TOKEN_PEPPER: ${REFRESH_TOKEN_PEPPER:-change-this-refresh-pepper}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+    # Use image-contained sources and dependencies (built into image)
+    # Remove the host bind-mount so container uses the image's node_modules.
+    command: sh -c "npm run dev"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+
+  frontend:
+    build: 
+      context: ./client
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    ports:
+      - "7400:7400"
+    environment:
+      - WATCHPACK_POLLING=true
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

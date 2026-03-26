@@ -1,0 +1,115 @@
+<mat-toolbar color="primary" class="navbar">
+  <button mat-icon-button routerLink="/" class="logo-button">
+    <img class="hero-logo" src="assets/restauranthub_icon.png" alt="RestaurantHub ikon" />
+    <span class="app-name">RestaurantHub</span>
+  </button>
+
+  <span class="navbar-spacer"></span>
+
+  <div class="navbar-links desktop-only">
+    <button mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Főoldal
+    </button>
+    <button mat-button routerLink="/restaurants" routerLinkActive="active">
+      Éttermek
+    </button>
+    <button mat-button routerLink="/dishes" routerLinkActive="active">
+      Ételek
+    </button>
+    <button mat-button routerLink="/booking" routerLinkActive="active">
+      Foglalás
+    </button>
+  </div>
+
+  <span class="navbar-spacer"></span>
+
+  <div class="auth-buttons desktop-only">
+    @if (!isAuthenticated()) {
+      <button mat-raised-button color="accent" routerLink="/login">
+        Bejelentkezés
+      </button>
+      <button mat-raised-button color="accent" routerLink="/register">
+        Regisztráció
+      </button>
+    }
+
+    @if (isAuthenticated()) {
+      <button mat-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+        {{ getDisplayName() }}
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item routerLink="/profile">
+          <mat-icon>person</mat-icon>
+          <span>Profil</span>
+        </button>
+        <button mat-menu-item routerLink="/my-reservations">
+          <mat-icon>event</mat-icon>
+          <span>Saját foglalások</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Kijelentkezés</span>
+        </button>
+      </mat-menu>
+    }
+  </div>
+
+  <button
+    mat-icon-button
+    class="mobile-menu-button mobile-only"
+    [matMenuTriggerFor]="mobileMenu"
+    aria-label="Navigációs menü"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <mat-menu #mobileMenu="matMenu">
+    <button mat-menu-item routerLink="/">
+      <mat-icon>home</mat-icon>
+      <span>Főoldal</span>
+    </button>
+    <button mat-menu-item routerLink="/restaurants">
+      <mat-icon>storefront</mat-icon>
+      <span>Éttermek</span>
+    </button>
+    <button mat-menu-item routerLink="/dishes">
+      <mat-icon>restaurant_menu</mat-icon>
+      <span>Ételek</span>
+    </button>
+    <button mat-menu-item routerLink="/booking">
+      <mat-icon>event</mat-icon>
+      <span>Foglalás</span>
+    </button>
+
+    <mat-divider></mat-divider>
+
+    @if (!isAuthenticated()) {
+      <button mat-menu-item routerLink="/login">
+        <mat-icon>login</mat-icon>
+        <span>Bejelentkezés</span>
+      </button>
+      <button mat-menu-item routerLink="/register">
+        <mat-icon>person_add</mat-icon>
+        <span>Regisztráció</span>
+      </button>
+    }
+
+    @if (isAuthenticated()) {
+      <button mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        <span>Profil</span>
+      </button>
+      <button mat-menu-item routerLink="/my-reservations">
+        <mat-icon>event</mat-icon>
+        <span>Saját foglalások</span>
+      </button>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Kijelentkezés</span>
+      </button>
+    }
+  </mat-menu>
+</mat-toolbar>

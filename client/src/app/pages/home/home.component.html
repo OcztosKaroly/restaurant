@@ -1,0 +1,72 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <img class="hero-logo" src="assets/restauranthub_icon.png" alt="RestaurantHub ikon" />
+      <h1>Üdvözöl a RestaurantHub!</h1>
+      <p class="hero-subtitle">
+        Éttermi foglalások gyorsan és gördülékenyen, egy helyen
+      </p>
+      <div class="cta-buttons">
+        <button mat-raised-button color="primary" routerLink="/register">
+          Regisztráció
+        </button>
+        <button mat-raised-button color="accent" routerLink="/login">
+          Bejelentkezés
+        </button>
+        <button mat-raised-button routerLink="/restaurants">
+          Éttermek Felfedezése
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <h2>Miért válassz minket?</h2>
+    <div class="features-grid">
+      @for (feature of features; track feature) {
+        <mat-card class="feature-card">
+          <mat-icon class="feature-icon">{{ feature.icon }}</mat-icon>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- Popular Restaurants Section -->
+  @if (popularRestaurants && popularRestaurants.length > 0) {
+    <section class="popular-restaurants">
+      <h2>Népszerű Éttermek</h2>
+      <div class="restaurant-grid">
+        @for (restaurant of popularRestaurants; track restaurant) {
+          <mat-card class="restaurant-card" routerLink="/restaurants">
+            <div class="restaurant-placeholder">
+              <mat-icon>restaurant</mat-icon>
+            </div>
+            <h3>{{ restaurant.name }}</h3>
+            <p>
+              <mat-icon class="location-icon">location_on</mat-icon>
+              {{ restaurant.location }}
+            </p>
+            <button mat-stroked-button color="primary" class="view-button">
+              Megtekintés
+            </button>
+          </mat-card>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Info Section -->
+  <section class="info">
+    <h2>Rólunk</h2>
+    <p>
+      A RestaurantHub egy modern platform, amely lehetővé teszi a felhasználók számára,
+      hogy könnyedén felfedezzék és helyet foglaljanak előre a legjobb éttermekben
+      a városban. Számos kiváló étteremmel dolgozunk együtt, hogy a legjobb élményt 
+      biztosítsuk.
+    </p>
+  </section>
+</div>

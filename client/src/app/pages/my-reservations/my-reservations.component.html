@@ -1,0 +1,178 @@
+<div class="my-reservations-page">
+  <div class="reservations-layout">
+    <aside class="sidebar filter-section">
+      <h1>Szűrők</h1>
+
+      <form class="filter-form">
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Keresés</mat-label>
+          <input matInput [(ngModel)]="searchTerm" name="searchTerm" placeholder="Étterem, cím vagy város" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Állapot</mat-label>
+          <mat-select [(ngModel)]="statusFilter" name="statusFilter">
+            <mat-option value="all">Mindegyik</mat-option>
+            <mat-option value="active">Folyamatban lévő</mat-option>
+            <mat-option value="closed">Lezárt</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Lezárás oka</mat-label>
+          <mat-select [(ngModel)]="closureReasonFilter" name="closureReasonFilter">
+            <mat-option value="all">Mindegyik</mat-option>
+            <mat-option value="completed">Teljesítve</mat-option>
+            <mat-option value="cancelled">Visszamondva</mat-option>
+            <mat-option value="restaurant_cancelled">Törölve az étterem által</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ettől a dátumtól</mat-label>
+          <input matInput type="date" [(ngModel)]="fromDate" name="fromDate" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Eddig a dátumig</mat-label>
+          <input matInput type="date" [(ngModel)]="toDate" name="toDate" />
+        </mat-form-field>
+
+        <button mat-stroked-button type="button" class="full-width" (click)="resetFilters()">
+          Szűrők törlése
+        </button>
+      </form>
+    </aside>
+
+    <section class="reservations-panel">
+      <div class="panel-header">
+        <h1>Saját foglalások</h1>
+        <button mat-stroked-button type="button" (click)="loadReservations()" [disabled]="isLoading">
+          Frissítés
+        </button>
+      </div>
+
+      @if (placeholderNotice) {
+        <div class="notice info">{{ placeholderNotice }}</div>
+      }
+
+      @if (errorMessage) {
+        <div class="notice error">{{ errorMessage }}</div>
+      }
+
+      @if (isLoading) {
+        <div class="loading-row">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>Foglalások betöltése...</span>
+        </div>
+      }
+
+      @if (!isLoading) {
+        <section class="reservations-block">
+          <div class="block-header">
+            <h2>Folyamatban lévő foglalások</h2>
+            <span class="count">{{ getActiveReservations().length }}</span>
+          </div>
+
+          @if (getActiveReservations().length === 0) {
+            <p class="empty-state">Nincs a szűrésnek megfelelő folyamatban lévő foglalás.</p>
+          }
+
+          @for (item of getActiveReservations(); track item.id) {
+            <article class="reservation-strip" [class.expanded]="isExpanded(item.id)">
+              <div class="strip-summary">
+                <div class="summary-main">
+                  <h3>{{ item.restaurant?.name || 'Ismeretlen étterem' }}</h3>
+                  <p>{{ formatDateTime(item.startAt) }} - {{ formatDateTime(item.endAt) }}</p>
+                </div>
+
+                <div class="summary-meta">
+                  <span class="badge">{{ getStatusLabel(item.status) }}</span>
+                  <span>{{ item.partySize }} fő</span>
+                </div>
+
+                <div class="summary-actions">
+                  <button mat-stroked-button type="button" (click)="triggerCancelPlaceholder(item)">
+                    Visszamondás (hamarosan)
+                  </button>
+                  <button mat-icon-button type="button" (click)="toggleExpanded(item.id)" aria-label="Részletek">
+                    <mat-icon>{{ isExpanded(item.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              @if (isExpanded(item.id)) {
+                <div class="strip-details">
+                  @if (item.restaurant?.slug) {
+                    <p>
+                      Étterem:
+                      <a [routerLink]="['/restaurants', item.restaurant?.slug]">{{ item.restaurant?.name }}</a>
+                    </p>
+                  }
+                  <p>
+                    Helyszín:
+                    {{ item.restaurant?.location?.address || '-' }}, {{ item.restaurant?.location?.city || '-' }}
+                  </p>
+                  <p>Asztalhely preferencia: {{ getSeatingAreaLabel(item.preferences?.seatingArea) }}</p>
+                  <p>Különleges alkalom: {{ item.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+                  <p>Megjegyzés: {{ item.preferences?.notes || 'Nincs megjegyzés' }}</p>
+                </div>
+              }
+            </article>
+          }
+        </section>
+
+        <section class="reservations-block closed">
+          <div class="block-header">
+            <h2>Lezárt foglalások</h2>
+            <span class="count">{{ getClosedReservations().length }}</span>
+          </div>
+
+          @if (getClosedReservations().length === 0) {
+            <p class="empty-state">Nincs a szűrésnek megfelelő lezárt foglalás.</p>
+          }
+
+          @for (item of getClosedReservations(); track item.id) {
+            <article class="reservation-strip" [class.expanded]="isExpanded(item.id)">
+              <div class="strip-summary">
+                <div class="summary-main">
+                  <h3>{{ item.restaurant?.name || 'Ismeretlen étterem' }}</h3>
+                  <p>{{ formatDateTime(item.startAt) }} - {{ formatDateTime(item.endAt) }}</p>
+                </div>
+
+                <div class="summary-meta">
+                  <span class="badge closed">{{ getStatusLabel(item.status) }}</span>
+                  <span>{{ getClosureReasonLabel(item) }}</span>
+                </div>
+
+                <div class="summary-actions">
+                  <button mat-icon-button type="button" (click)="toggleExpanded(item.id)" aria-label="Részletek">
+                    <mat-icon>{{ isExpanded(item.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              @if (isExpanded(item.id)) {
+                <div class="strip-details">
+                  @if (item.restaurant?.slug) {
+                    <p>
+                      Étterem:
+                      <a [routerLink]="['/restaurants', item.restaurant?.slug]">{{ item.restaurant?.name }}</a>
+                    </p>
+                  }
+                  <p>Lezárás oka: {{ getClosureReasonLabel(item) }}</p>
+                  @if (item.cancelReason) {
+                    <p>Megadott lemondási ok: {{ item.cancelReason }}</p>
+                  }
+                  <p>Foglalás létrehozva: {{ formatDateTime(item.createdAt) }}</p>
+                </div>
+              }
+            </article>
+          }
+        </section>
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,119 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  box-shadow: var(--shadow-sm);
+  background: var(--color-primary);
+  color: #fff;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: var(--navbar-height);
+  z-index: 1000;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  .active {
+    font-weight: 700;
+    border-bottom: 3px solid currentColor;
+  }
+}
+
+.logo-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+}
+
+.app-name {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.navbar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 8px;
+}
+
+.auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > button {
+    white-space: nowrap;
+  }
+
+  button[mat-button] {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 1200px) {
+    gap: 6px;
+
+    > button[mat-raised-button] {
+      padding-inline: 10px;
+    }
+  }
+
+  @media (max-width: 1050px) {
+    > button[mat-raised-button] {
+      padding-inline: 8px;
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 940px) {
+    display: none;
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+
+.mobile-menu-button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 940px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .logo-button {
+    margin-right: 0;
+  }
+}

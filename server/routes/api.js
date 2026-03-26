@@ -1,0 +1,125 @@
+﻿const express = require('express');
+const mongoose = require('mongoose');
+const Restaurant = require('../models/Restaurant');
+const CapacitySlot = require('../models/CapacitySlot');
+const Reservation = require('../models/Reservation');
+const DietaryFlag = require('../models/DietaryFlag');
+const Ingredient = require('../models/Ingredient');
+const RestaurantMenu = require('../models/RestaurantMenu');
+const User = require('../models/User');
+const { createAuthRouter } = require('./auth.routes');
+const { createCatalogRouter } = require('./catalog.routes');
+const { createBookingRouter } = require('./booking.routes');
+const {
+  DEFAULT_DISH_PAGE_SIZE,
+  DEFAULT_RESTAURANT_PAGE_SIZE,
+  DEFAULT_MENU_ITEM_PAGE_SIZE,
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PASSWORD_PATTERN,
+  ACTIVE_OR_MISSING_QUERY,
+  parsePaginationParam,
+  parseDate,
+  cleanText,
+  resolveReservationPreferences,
+  parseDateOnly,
+  parseClockToMinutes,
+  getOneMonthLimitDate,
+  isWithinBookingWindow,
+  getRestaurantOpeningRuleForDate,
+  isTimeRangeInsideOpeningWindow,
+  addMinutes,
+  formatTimeLabel,
+  isFullHour,
+  buildHourlySlots,
+  createRestaurantPublicHelpers,
+  createCapacityHelpers,
+} = require('../services/api-shared.service');
+const { createSeedService } = require('../services/seed.service');
+
+const router = express.Router();
+const {
+  seedDatabase,
+  ensureSeedDataIfCompletelyEmpty,
+} = createSeedService({
+  Restaurant,
+  DietaryFlag,
+  Ingredient,
+  RestaurantMenu,
+});
+
+const {
+  isActiveOrMissing,
+  getRestaurantPublicSlug,
+  mapRestaurantToPublicDto,
+  findRestaurantByPublicIdentifier,
+  resolveRestaurantFromParam,
+} = createRestaurantPublicHelpers({ Restaurant, mongoose });
+
+const {
+  ensureCapacitySlotExists,
+  rollbackCapacity,
+} = createCapacityHelpers({ CapacitySlot });
+
+router.get('/health', (req, res) => {
+  res.json({ status: 'ok', env: process.env.NODE_ENV || 'dev' });
+});
+
+router.use(createAuthRouter({
+  mongoose,
+  User,
+  Reservation,
+  cleanText,
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PASSWORD_PATTERN,
+}));
+
+router.use(createCatalogRouter({
+  mongoose,
+  Restaurant,
+  RestaurantMenu,
+  Ingredient,
+  DietaryFlag,
+  ensureSeedDataIfCompletelyEmpty,
+  parsePaginationParam,
+  resolveRestaurantFromParam,
+  isActiveOrMissing,
+  getRestaurantPublicSlug,
+  mapRestaurantToPublicDto,
+  findRestaurantByPublicIdentifier,
+  ACTIVE_OR_MISSING_QUERY,
+  DEFAULT_DISH_PAGE_SIZE,
+  DEFAULT_MENU_ITEM_PAGE_SIZE,
+  DEFAULT_RESTAURANT_PAGE_SIZE,
+}));
+
+router.use(createBookingRouter({
+  mongoose,
+  CapacitySlot,
+  Reservation,
+  parseDate,
+  parseDateOnly,
+  parseClockToMinutes,
+  getOneMonthLimitDate,
+  isWithinBookingWindow,
+  getRestaurantOpeningRuleForDate,
+  isTimeRangeInsideOpeningWindow,
+  addMinutes,
+  formatTimeLabel,
+  ensureCapacitySlotExists,
+  isFullHour,
+  buildHourlySlots,
+  rollbackCapacity,
+  resolveRestaurantFromParam,
+  resolveReservationPreferences,
+  isActiveOrMissing,
+  getRestaurantPublicSlug,
+  EMAIL_PATTERN,
+}));
+
+
+module.exports = { router, seedDatabase };
+
+
+

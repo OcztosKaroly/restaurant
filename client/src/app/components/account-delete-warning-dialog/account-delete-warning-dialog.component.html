@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<button
+  type="button"
+  class="close-button"
+  mat-icon-button
+  aria-label="Bezárás"
+  (click)="cancel()"
+>
+  <mat-icon>close</mat-icon>
+</button>
+
+<mat-dialog-content class="warning-dialog-content">
+  <p class="message">{{ data.message }}</p>
+
+  <ul class="consequences">
+    @for (item of data.consequences; track $index) {
+      <li>{{ item }}</li>
+    }
+  </ul>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" class="cancel-button" (click)="cancel()">Mégse</button>
+  <button mat-raised-button type="button" class="danger-button" (click)="confirmDelete()">
+    Végleges törlés
+  </button>
+</mat-dialog-actions>

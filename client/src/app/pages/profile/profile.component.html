@@ -1,0 +1,155 @@
+<div class="profile-container">
+  <mat-card class="profile-card">
+    <mat-card-header class="profile-header">
+      <h2>Profil</h2>
+      <button
+        mat-icon-button
+        type="button"
+        class="reset-button"
+        (click)="onResetForm()"
+        aria-label="Űrlap visszaállítása"
+        title="Űrlap visszaállítása"
+        [disabled]="isSubmitting"
+      >
+        <mat-icon>restore</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (submitSuccess) {
+        <p class="form-notice success">{{ submitSuccess }}</p>
+      }
+      
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" autocomplete="on">
+
+        <div class="name-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Vezetéknév</mat-label>
+            <input matInput formControlName="lastName" name="lastName" autocomplete="family-name" required />
+            <mat-icon matPrefix>person</mat-icon>
+            @if (submitted) {
+              <mat-error>{{ getLastNameErrorMessage() }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Keresztnév</mat-label>
+            <input matInput formControlName="firstName" name="firstName" autocomplete="given-name" required />
+            @if (submitted) {
+              <mat-error>{{ getFirstNameErrorMessage() }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            name="email"
+            autocomplete="email"
+            readonly
+            aria-readonly="true"
+          />
+          <mat-icon matPrefix>email</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Telefonszám</mat-label>
+          <input matInput type="tel" formControlName="phone" name="phone" autocomplete="tel" required />
+          <mat-icon matPrefix>phone</mat-icon>
+          @if (submitted) {
+            <mat-error>{{ getPhoneErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Új jelszó (opcionális)</mat-label>
+          <input
+            matInput
+            [type]="hideNewPassword ? 'password' : 'text'"
+            formControlName="newPassword"
+            name="newPassword"
+            autocomplete="new-password"
+          />
+          <mat-icon matPrefix>vpn_key</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="toggleNewPasswordVisibility()"
+            tabindex="-1"
+          >
+            <mat-icon>{{ hideNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (submitted && getNewPasswordErrorMessage()) {
+            <mat-error>{{ getNewPasswordErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Új jelszó megerősítése</mat-label>
+          <input
+            matInput
+            [type]="hideConfirmNewPassword ? 'password' : 'text'"
+            formControlName="confirmNewPassword"
+            name="confirmNewPassword"
+            autocomplete="new-password"
+          />
+          <mat-icon matPrefix>verified_user</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="toggleConfirmNewPasswordVisibility()"
+            tabindex="-1"
+          >
+            <mat-icon>{{ hideConfirmNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Jelenlegi jelszó</mat-label>
+          <input
+            matInput
+            [type]="hideCurrentPassword ? 'password' : 'text'"
+            formControlName="currentPassword"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="toggleCurrentPasswordVisibility()"
+            tabindex="-1"
+          >
+            <mat-icon>{{ hideCurrentPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (submitted) {
+            <mat-error>{{ getCurrentPasswordErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="action-row">
+          <button mat-raised-button color="primary" type="submit" class="submit-button" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Mentés folyamatban...' : 'Profil mentése' }}
+          </button>
+
+          <button
+            mat-raised-button
+            type="button"
+            class="delete-button"
+            [disabled]="isSubmitting"
+            (click)="onDeleteAccount()"
+          >
+            Fiók törlése
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
