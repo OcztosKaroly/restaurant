@@ -1,0 +1,84 @@
+<div class="lookup-page">
+  <mat-card class="lookup-card">
+    <mat-card-header>
+      <h2>Vendég foglalás keresése</h2>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p class="lead">
+        Add meg a foglaláskor használt adataidat, és megmutatjuk az aktuálisan aktív foglalásodat.
+      </p>
+
+      @if (errorMessage) {
+        <p class="form-notice error">{{ errorMessage }}</p>
+      }
+
+      @if (infoMessage) {
+        <p class="form-notice info">{{ infoMessage }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="on">
+        <div class="name-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Vezetéknév</mat-label>
+            <input matInput formControlName="lastName" name="lastName" autocomplete="family-name" required />
+            <mat-icon matPrefix>person</mat-icon>
+            @if (submitted) {
+              <mat-error>{{ getLastNameErrorMessage() }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Keresztnév</mat-label>
+            <input matInput formControlName="firstName" name="firstName" autocomplete="given-name" required />
+            @if (submitted) {
+              <mat-error>{{ getFirstNameErrorMessage() }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" name="email" autocomplete="email" required />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (submitted) {
+            <mat-error>{{ getEmailErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Telefonszám</mat-label>
+          <input matInput type="tel" formControlName="phone" name="phone" autocomplete="tel" required />
+          <mat-icon matPrefix>phone</mat-icon>
+          @if (submitted) {
+            <mat-error>{{ getPhoneErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" class="submit-button" [disabled]="isLoading">
+          @if (isLoading) {
+            <mat-spinner diameter="20"></mat-spinner>
+          }
+          <span>{{ isLoading ? 'Keresés...' : 'Aktív foglalás keresése' }}</span>
+        </button>
+      </form>
+
+      @if (reservation) {
+        <div class="reservation-result">
+          <h3>Aktív foglalás</h3>
+          <p><strong>Étterem:</strong> {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}</p>
+          @if (reservation.restaurant?.slug) {
+            <p>
+              <a [routerLink]="['/restaurants', reservation.restaurant?.slug]">Étterem oldal megnyitása</a>
+            </p>
+          }
+          <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
+          <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
+          <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
+          <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+          <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
