@@ -1,7 +1,19 @@
 <div class="restaurants-container">
   <div class="layout">
     <aside class="sidebar filter-section" color="primary">
-      <h1>Éttermek Böngészése</h1>
+      <div class="filter-header">
+        <h1>Éttermek Böngészése</h1>
+        <button
+          mat-icon-button
+          type="button"
+          class="reset-button"
+          (click)="onResetFilters()"
+          aria-label="Szűrők visszaállítása"
+          title="Szűrők visszaállítása"
+        >
+          <mat-icon>restore</mat-icon>
+        </button>
+      </div>
       <form [formGroup]="filterForm" class="filter-form">
         @if (filterError) {
           <p class="filter-error">{{ filterError }}</p>
@@ -42,7 +54,10 @@
       }
 
       @if (!isLoaded) {
-        <div class="loading">Éttermek betöltése...</div>
+        <div class="loading">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>Éttermek betöltése...</span>
+        </div>
       } @else {
         @if (filteredRestaurants.length > 0) {
           <div class="restaurant-grid">

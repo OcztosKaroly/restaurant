@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 interface DishIngredient {
   id: string;
@@ -61,6 +62,7 @@ interface DishListResponse {
     MatIconModule,
     MatCardModule,
     MatSelectModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './dishes.component.html',
   styleUrl: './dishes.component.scss',
@@ -113,7 +115,8 @@ export class DishesComponent {
 
     try {
       await this.loadNextChunk();
-
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      
       while (this.hasMore) {
         await this.loadNextChunk();
       }
@@ -223,6 +226,18 @@ export class DishesComponent {
         matchesPrepTime
       );
     });
+  }
+
+  onResetFilters() {
+    this.filterForm.reset({
+      search: '',
+      ingredientIds: [],
+      restaurantSlug: '',
+      excludedFlagIds: [],
+      maxPrepTime: '',
+    });
+    this.filterError = '';
+    this.applyFilters();
   }
 
   getSafeFilterValues() {

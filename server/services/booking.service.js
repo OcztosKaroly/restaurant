@@ -113,6 +113,21 @@ function createBookingService({ CapacitySlot, Reservation }) {
       .lean();
   }
 
+  async function findActiveGuestReservation({ lastName, firstName, email, phone, now }) {
+    return Reservation.findOne({
+      userId: null,
+      'contact.lastName': lastName,
+      'contact.firstName': firstName,
+      'contact.email': email,
+      'contact.phone': phone,
+      status: 'active',
+      endAt: { $gte: now },
+    })
+      .populate('restaurantId', 'name slug location')
+      .sort({ startAt: 1, createdAt: 1 })
+      .lean();
+  }
+
   return {
     upsertCapacitySlotsBulk,
     listCapacitySlotsInRange,
@@ -123,6 +138,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
     releaseReservationSlot,
     saveReservation,
     listReservationsForUser,
+    findActiveGuestReservation,
   };
 }
 

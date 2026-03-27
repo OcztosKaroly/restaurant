@@ -19,7 +19,63 @@ function createBookingController({
   isActiveOrMissing,
   getRestaurantPublicSlug,
   EMAIL_PATTERN,
+  PHONE_PATTERN,
 }) {
+  const RESERVATION_FEE_PER_STARTED_HOUR_HUF = 1000;
+
+  function mapReservationToPublicDto(reservation) {
+    return {
+      id: String(reservation._id),
+      restaurantId: reservation.restaurantId,
+      userId: reservation.userId || null,
+      guestContact: null,
+      contactSnapshot: reservation.contact || null,
+      partySize: reservation.partySize,
+      startAt: reservation.startAt,
+      endAt: reservation.endAt,
+      status: reservation.status,
+      paymentRequired: false,
+      paymentStatus: reservation.paymentStatus || 'pending',
+      reservationFeeAmount: Number(reservation.reservationFee || 0),
+      reservationFeeCurrency: 'HUF',
+      preferences: reservation.preferences || null,
+      cancelledAt: reservation.cancelledAt || null,
+      cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
+      createdAt: reservation.createdAt,
+      updatedAt: reservation.updatedAt,
+    };
+  }
+
+  function mapReservationToListItem(reservation) {
+    const restaurant = reservation.restaurantId && typeof reservation.restaurantId === 'object'
+      ? reservation.restaurantId
+      : null;
+
+    return {
+      id: String(reservation._id),
+      restaurant: restaurant
+        ? {
+          name: restaurant.name || 'Ismeretlen étterem',
+          slug: typeof restaurant.slug === 'string' ? restaurant.slug : '',
+          location: restaurant.location || null,
+        }
+        : null,
+      partySize: reservation.partySize,
+      startAt: reservation.startAt,
+      endAt: reservation.endAt,
+      status: reservation.status,
+      paymentRequired: false,
+      paymentStatus: reservation.paymentStatus || 'pending',
+      reservationFeeAmount: Number(reservation.reservationFee || 0),
+      reservationFeeCurrency: 'HUF',
+      contactSnapshot: reservation.contact || null,
+      preferences: reservation.preferences || null,
+      cancelledAt: reservation.cancelledAt || null,
+      cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
+      createdAt: reservation.createdAt,
+    };
+  }
+
   async function upsertCapacitySlotsBulk(req, res) {
     try {
       const { restaurantId } = req.params;
@@ -161,7 +217,7 @@ function createBookingController({
       const firstSlotStart = slots[0].slotStart;
       const lastSlotEnd = slots[slots.length - 1].slotEnd;
       const capacitySlots = await bookingService.listCapacitySlotsRaw({
-        restaurantId,
+        restaurantId: restaurant._id,
         from: firstSlotStart,
         to: lastSlotEnd,
       });
@@ -218,7 +274,10 @@ function createBookingController({
         restaurantId,
         restaurantSlug,
         userId = null,
-        guestEmail,
+        customerLastName,
+        customerFirstName,
+        customerEmail,
+        customerPhone,
         partySize,
         startAt,
         endAt,
@@ -241,18 +300,31 @@ function createBookingController({
       }
       validatedPartySize = partySize;
 
-      if (!isFullHour(start) || !isFullHour(end)) {
-        return res.status(400).json({ error: 'Reservation must start and end on full-hour boundaries.' });
+      const normalizedCustomerLastName = typeof customerLastName === 'string' ? customerLastName.trim() : '';
+      const normalizedCustomerFirstName = typeof customerFirstName === 'string' ? customerFirstName.trim() : '';
+      const normalizedCustomerEmail = typeof customerEmail === 'string'
+        ? customerEmail.trim().toLowerCase()
+        : '';
+      const normalizedCustomerPhone = typeof customerPhone === 'string' ? customerPhone.trim() : '';
+
+      if (normalizedCustomerLastName.length < 2 || normalizedCustomerLastName.length > 60) {
+        return res.status(400).json({ error: 'customerLastName must be between 2 and 60 characters.' });
       }
 
-      if (!userId) {
-        if (typeof guestEmail !== 'string' || !guestEmail.trim()) {
-          return res.status(400).json({ error: 'guestEmail is required for non-registered reservations.' });
-        }
+      if (normalizedCustomerFirstName.length < 2 || normalizedCustomerFirstName.length > 60) {
+        return res.status(400).json({ error: 'customerFirstName must be between 2 and 60 characters.' });
+      }
 
-        if (guestEmail.length > 120 || !EMAIL_PATTERN.test(guestEmail.trim().toLowerCase())) {
-          return res.status(400).json({ error: 'Invalid guestEmail format.' });
-        }
+      if (!EMAIL_PATTERN.test(normalizedCustomerEmail)) {
+        return res.status(400).json({ error: 'Invalid customerEmail format.' });
+      }
+
+      if (!PHONE_PATTERN.test(normalizedCustomerPhone)) {
+        return res.status(400).json({ error: 'Invalid customerPhone format.' });
+      }
+
+      if (!isFullHour(start) || !isFullHour(end)) {
+        return res.status(400).json({ error: 'Reservation must start and end on full-hour boundaries.' });
       }
 
       const restaurant = await resolveRestaurantFromParam(restaurantIdentifier);
@@ -334,22 +406,23 @@ function createBookingController({
         reservedSlotStarts.push(slotStart);
       }
 
-      const guestReservation = !userId;
-      const paymentRequired = guestReservation
-        ? restaurant.bookingPolicy.guestPrepaymentRequired
-        : restaurant.bookingPolicy.registeredPrepaymentRequired;
+      const reservationFeeAmount = Math.ceil(reservationDurationMinutes / 60) * RESERVATION_FEE_PER_STARTED_HOUR_HUF;
 
       const reservation = await bookingService.createReservation({
         restaurantId: restaurant._id,
         userId,
-        guestContact: guestReservation ? { email: guestEmail.trim().toLowerCase() } : null,
+        contact: {
+          lastName: normalizedCustomerLastName,
+          firstName: normalizedCustomerFirstName,
+          email: normalizedCustomerEmail,
+          phone: normalizedCustomerPhone,
+        },
         partySize,
         startAt: start,
         endAt: end,
-        slotStarts,
-        status: paymentRequired ? 'pending_payment' : 'confirmed',
-        paymentRequired,
-        paymentStatus: paymentRequired ? 'pending' : 'not_required',
+        status: 'active',
+        paymentStatus: 'pending',
+        reservationFee: reservationFeeAmount,
         preferences: {
           seatingArea: normalizedPreferences.seatingArea,
           specialOccasion: normalizedPreferences.specialOccasion,
@@ -357,7 +430,7 @@ function createBookingController({
         },
       });
 
-      return res.status(201).json(reservation);
+      return res.status(201).json(mapReservationToPublicDto(reservation));
     } catch (err) {
       // Roll back any already reserved slots when write flow fails part-way.
       if (reservedSlotStarts.length > 0 && resolvedRestaurantId && Number.isInteger(validatedPartySize)) {
@@ -381,7 +454,8 @@ function createBookingController({
         return res.status(400).json({ error: 'Reservation is already cancelled.' });
       }
 
-      for (const slotStart of reservation.slotStarts) {
+      const releaseSlotStarts = buildHourlySlots(new Date(reservation.startAt), new Date(reservation.endAt));
+      for (const slotStart of releaseSlotStarts) {
         await bookingService.releaseReservationSlot({
           restaurantId: reservation.restaurantId,
           slotStart,
@@ -394,7 +468,7 @@ function createBookingController({
       reservation.cancelReason = reason;
       await bookingService.saveReservation(reservation);
 
-      return res.json(reservation);
+      return res.json(mapReservationToPublicDto(reservation));
     } catch (err) {
       return res.status(400).json({ error: 'Failed to cancel reservation', details: err.message });
     }
@@ -408,36 +482,54 @@ function createBookingController({
       }
 
       const reservations = await bookingService.listReservationsForUser({ userId });
-      const items = reservations.map((reservation) => {
-        const restaurant = reservation.restaurantId && typeof reservation.restaurantId === 'object'
-          ? reservation.restaurantId
-          : null;
-
-        return {
-          id: String(reservation._id),
-          restaurant: restaurant
-            ? {
-              name: restaurant.name || 'Ismeretlen étterem',
-              slug: typeof restaurant.slug === 'string' ? restaurant.slug : '',
-              location: restaurant.location || null,
-            }
-            : null,
-          partySize: reservation.partySize,
-          startAt: reservation.startAt,
-          endAt: reservation.endAt,
-          status: reservation.status,
-          paymentRequired: Boolean(reservation.paymentRequired),
-          paymentStatus: reservation.paymentStatus,
-          preferences: reservation.preferences || null,
-          cancelledAt: reservation.cancelledAt || null,
-          cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
-          createdAt: reservation.createdAt,
-        };
-      });
+      const items = reservations.map(mapReservationToListItem);
 
       return res.json({ items });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült betölteni a foglalásokat.', details: err.message });
+    }
+  }
+
+  async function lookupGuestActiveReservation(req, res) {
+    try {
+      const lastName = typeof req.query.lastName === 'string' ? req.query.lastName.trim() : '';
+      const firstName = typeof req.query.firstName === 'string' ? req.query.firstName.trim() : '';
+      const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+      const phone = typeof req.query.phone === 'string' ? req.query.phone.trim() : '';
+
+      if (lastName.length < 2 || lastName.length > 60) {
+        return res.status(400).json({ error: 'customerLastName must be between 2 and 60 characters.' });
+      }
+
+      if (firstName.length < 2 || firstName.length > 60) {
+        return res.status(400).json({ error: 'customerFirstName must be between 2 and 60 characters.' });
+      }
+
+      if (!EMAIL_PATTERN.test(email)) {
+        return res.status(400).json({ error: 'Invalid customerEmail format.' });
+      }
+
+      if (!PHONE_PATTERN.test(phone)) {
+        return res.status(400).json({ error: 'Invalid customerPhone format.' });
+      }
+
+      const reservation = await bookingService.findActiveGuestReservation({
+        lastName,
+        firstName,
+        email,
+        phone,
+        now: new Date(),
+      });
+
+      if (!reservation) {
+        return res.status(404).json({
+          error: 'Nincs a megadott adatokhoz tartozó aktív foglalás, vagy a foglalás már nem aktív.',
+        });
+      }
+
+      return res.json({ item: mapReservationToListItem(reservation) });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült lekérni az aktív foglalást.', details: err.message });
     }
   }
 
@@ -448,6 +540,7 @@ function createBookingController({
     createReservation,
     cancelReservation,
     listMyReservations,
+    lookupGuestActiveReservation,
   };
 }
 

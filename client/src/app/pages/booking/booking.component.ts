@@ -11,6 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { AuthService } from '../../services/auth.service';
 import {
   LegalDocumentDialogComponent,
@@ -69,8 +71,8 @@ interface BookingAvailabilityResponse {
 }
 
 interface ReservationResponse {
-  _id: string;
-  status: 'pending_payment' | 'confirmed' | 'cancelled' | 'completed' | 'no_show';
+  id: string;
+  status: 'active' | 'cancelled' | 'completed' | 'no_show';
   paymentRequired: boolean;
 }
 
@@ -89,6 +91,8 @@ interface ReservationResponse {
     MatCheckboxModule,
     MatProgressSpinnerModule,
     MatDialogModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
   ],
   templateUrl: './booking.component.html',
   styleUrl: './booking.component.scss',
@@ -148,9 +152,11 @@ export class BookingComponent {
   ) {
     this.bookingForm = this.formBuilder.group({
       restaurantSlug: ['', [Validators.required]],
-      date: ['', [Validators.required]],
+      date: [null, [Validators.required]],
       time: ['', [Validators.required]],
       partySize: [2, [Validators.required, Validators.min(1), Validators.max(this.maxPartySize)]],
+      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
+      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern(/^[0-9\-\+\s()]{10,}$/)]],
       seatingArea: ['any', [Validators.required]],
@@ -158,6 +164,16 @@ export class BookingComponent {
       notes: [''],
       agreeTerms: [false, [Validators.requiredTrue]],
     });
+
+    const currentUser = this.authService.currentUser();
+    if (currentUser) {
+      this.bookingForm.patchValue({
+        lastName: currentUser.lastName,
+        firstName: currentUser.firstName,
+        email: currentUser.email,
+        phone: currentUser.phone,
+      });
+    }
 
     // Booking preselection comes from query params so route stays clean (/booking).
     this.route.queryParamMap.subscribe((queryParams) => {
@@ -249,13 +265,13 @@ export class BookingComponent {
 
   async loadAvailabilityIfReady() {
     const restaurantSlug = this.bookingForm.get('restaurantSlug')?.value;
-    const date = this.bookingForm.get('date')?.value;
+    const date = this.serializeDateForApi(this.bookingForm.get('date')?.value);
     const partySize = Number(this.bookingForm.get('partySize')?.value);
 
     this.submitError.set('');
     this.submitSuccess.set('');
 
-    if (typeof restaurantSlug !== 'string' || !restaurantSlug || typeof date !== 'string' || !date) {
+    if (typeof restaurantSlug !== 'string' || !restaurantSlug || !date) {
       // Availability stays empty until both restaurant and date are selected.
       this.availableSlots = [];
       this.availabilityError.set('');
@@ -341,28 +357,29 @@ export class BookingComponent {
     }
 
     const formValue = this.bookingForm.value;
-    const dateString = formValue.date as string;
-    const timeString = formValue.time as string;
-    const startAt = new Date(`${dateString}T${timeString}:00`);
-    const endAt = new Date(startAt.getTime() + this.selectedSlotMinutes * 60 * 1000);
+    const startAt = new Date(selectedSlot.slotStart);
+    const endAt = new Date(selectedSlot.slotEnd);
 
     if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
       this.submitError.set('Érvénytelen dátum vagy időpont.');
       return;
     }
 
-    const mergedNotes = [
-      typeof formValue.notes === 'string' ? formValue.notes.trim() : '',
-      typeof formValue.phone === 'string' ? `Telefon: ${formValue.phone.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const mergedNotes = typeof formValue.notes === 'string' ? formValue.notes.trim() : '';
+
+    const lastName = typeof formValue.lastName === 'string' ? formValue.lastName.trim() : '';
+    const firstName = typeof formValue.firstName === 'string' ? formValue.firstName.trim() : '';
+    const customerEmail = typeof formValue.email === 'string' ? formValue.email.trim().toLowerCase() : '';
+    const customerPhone = typeof formValue.phone === 'string' ? formValue.phone.trim() : '';
 
     const payload = {
       // Booking always submits slug-based restaurant identity for user-facing stability.
       restaurantSlug: selectedRestaurant.slug,
       userId: this.authService.currentUser()?.id || null,
-      guestEmail: typeof formValue.email === 'string' ? formValue.email.trim() : '',
+      customerLastName: lastName,
+      customerFirstName: firstName,
+      customerEmail,
+      customerPhone,
       partySize: Number(formValue.partySize),
       startAt: startAt.toISOString(),
       endAt: endAt.toISOString(),
@@ -401,18 +418,11 @@ export class BookingComponent {
         : 'Foglalás sikeresen létrehozva.';
 
       this.submitSuccess.set(postMessage);
-      this.bookingForm.patchValue({
-        time: '',
-        specialOccasion: '',
-        notes: '',
-        agreeTerms: false,
-      });
       this.submitted.set(false);
-      await this.loadAvailabilityIfReady();
 
       // Redirect shortly after success so the user can read confirmation.
       setTimeout(() => {
-        this.router.navigate(['/restaurants', selectedRestaurant.slug]);
+        this.router.navigate(['/']);
       }, 1200);
     } catch (err) {
       console.error('Booking submit failed', err);
@@ -450,20 +460,42 @@ export class BookingComponent {
     return rows.join(' | ');
   }
 
-  getMinDate(): string {
-    return this.toInputDate(new Date());
+  getMinDate(): Date {
+    const minDate = new Date();
+    minDate.setHours(0, 0, 0, 0);
+    return minDate;
   }
 
-  getMaxDate(): string {
+  getMaxDate(): Date {
     const maxDate = new Date();
     maxDate.setMonth(maxDate.getMonth() + 1);
-    return this.toInputDate(maxDate);
+    maxDate.setHours(23, 59, 59, 999);
+    return maxDate;
+  }
+
+  isRestaurantSelected(): boolean {
+    const selectedRestaurant = this.bookingForm.get('restaurantSlug')?.value;
+    return typeof selectedRestaurant === 'string' && !!selectedRestaurant;
   }
 
   getEmailErrorMessage() {
     const control = this.bookingForm.get('email');
     if (control?.hasError('required')) return 'Az email cím kötelező.';
     return control?.hasError('email') ? 'Érvénytelen email cím.' : '';
+  }
+
+  getFirstNameErrorMessage() {
+    const control = this.bookingForm.get('firstName');
+    if (control?.hasError('required')) return 'A keresztnév megadása kötelező.';
+    if (control?.hasError('minlength')) return 'A keresztnév legalább 2 karakter legyen.';
+    return control?.hasError('maxlength') ? 'A keresztnév legfeljebb 60 karakter lehet.' : '';
+  }
+
+  getLastNameErrorMessage() {
+    const control = this.bookingForm.get('lastName');
+    if (control?.hasError('required')) return 'A vezetéknév megadása kötelező.';
+    if (control?.hasError('minlength')) return 'A vezetéknév legalább 2 karakter legyen.';
+    return control?.hasError('maxlength') ? 'A vezetéknév legfeljebb 60 karakter lehet.' : '';
   }
 
   getPhoneErrorMessage() {
@@ -510,7 +542,7 @@ export class BookingComponent {
 
     const candidate = payload as Partial<ReservationResponse>;
     return (
-      typeof candidate._id === 'string' &&
+      typeof candidate.id === 'string' &&
       typeof candidate.status === 'string' &&
       typeof candidate.paymentRequired === 'boolean'
     );
@@ -646,20 +678,6 @@ export class BookingComponent {
     });
   }
 
-  openNativeDatePicker(event: Event) {
-    // Native picker fallback improves reliability on browsers that support showPicker().
-    const input = event.target as (HTMLInputElement & { showPicker?: () => void }) | null;
-    if (!input || typeof input.showPicker !== 'function') {
-      return;
-    }
-
-    try {
-      input.showPicker();
-    } catch {
-      // Some browsers restrict showPicker in certain focus/click scenarios.
-    }
-  }
-
   private localizeErrorMessage(message: string): string {
     // Backend may return English details; map common cases to user-facing Hungarian text.
     const normalized = (message || '').trim();
@@ -671,6 +689,8 @@ export class BookingComponent {
       { pattern: /restaurant not found|not found or inactive/i, hu: 'A kiválasztott étterem nem található.' },
       { pattern: /invalid date|expected yyyy-mm-dd/i, hu: 'Érvénytelen dátum formátum.' },
       { pattern: /partysize must be an integer/i, hu: 'A létszám csak pozitív egész szám lehet.' },
+      { pattern: /customerlastname must be between 2 and 60 characters/i, hu: 'A vezetéknév 2-60 karakter hosszú legyen.' },
+      { pattern: /customerfirstname must be between 2 and 60 characters/i, hu: 'A keresztnév 2-60 karakter hosszú legyen.' },
       { pattern: /bookings can only be made/i, hu: 'Foglalás csak mától számított 1 hónapon belül lehetséges.' },
       { pattern: /invalid opening hours|slot policy/i, hu: 'Az étterem nyitvatartása vagy foglalási szabálya hibás.' },
       { pattern: /missing or invalid reservation time range/i, hu: 'Hiányzó vagy érvénytelen foglalási időintervallum.' },
@@ -700,6 +720,21 @@ export class BookingComponent {
     return `${year}-${month}-${day}`;
   }
 
+  private serializeDateForApi(value: unknown): string {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return this.toInputDate(value);
+    }
+
+    if (typeof value === 'string' && value.trim()) {
+      const parsed = new Date(value);
+      if (!Number.isNaN(parsed.getTime())) {
+        return this.toInputDate(parsed);
+      }
+    }
+
+    return '';
+  }
+
   getSelectableTimeOptions(): BookingAvailabilitySlot[] {
     // Keep the time selector usable even when restaurant-specific availability is still empty/loading.
     if (this.hasRestaurantSpecificAvailability() && this.availableSlots.length > 0) {
@@ -711,11 +746,10 @@ export class BookingComponent {
 
   hasRestaurantSpecificAvailability(): boolean {
     const selectedRestaurant = this.bookingForm.get('restaurantSlug')?.value;
-    const selectedDate = this.bookingForm.get('date')?.value;
+    const selectedDate = this.serializeDateForApi(this.bookingForm.get('date')?.value);
     return (
       typeof selectedRestaurant === 'string' &&
       !!selectedRestaurant &&
-      typeof selectedDate === 'string' &&
       !!selectedDate
     );
   }

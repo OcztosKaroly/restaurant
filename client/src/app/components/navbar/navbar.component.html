@@ -19,6 +19,11 @@
     <button mat-button routerLink="/booking" routerLinkActive="active">
       Foglalás
     </button>
+    @if (!isAuthenticated()) {
+      <button mat-button routerLink="/reservation-lookup" routerLinkActive="active">
+        Vendég foglalás
+      </button>
+    }
   </div>
 
   <span class="navbar-spacer"></span>
@@ -83,6 +88,12 @@
       <mat-icon>event</mat-icon>
       <span>Foglalás</span>
     </button>
+    @if (!isAuthenticated()) {
+      <button mat-menu-item routerLink="/reservation-lookup">
+        <mat-icon>manage_search</mat-icon>
+        <span>Vendég foglalás</span>
+      </button>
+    }
 
     <mat-divider></mat-divider>
 

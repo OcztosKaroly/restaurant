@@ -122,12 +122,7 @@ function createAuthController({
         return res.status(204).end();
       }
 
-      const session = await authService.issueAuthSession({
-        req,
-        res,
-        userDoc: user,
-        isPersistent: user.refreshTokenPersistent,
-      });
+      const session = authService.issueAccessSession(user);
 
       return res.json(session);
     } catch (err) {

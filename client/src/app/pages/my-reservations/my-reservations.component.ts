@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,9 +9,23 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import { AuthService } from '../../services/auth.service';
 
-type ReservationStatus = 'pending_payment' | 'confirmed' | 'cancelled' | 'completed' | 'no_show';
+const HU_YYYY_MM_DD_DATE_FORMATS = {
+  parse: {
+    dateInput: 'YYYY.MM.DD',
+  },
+  display: {
+    dateInput: 'YYYY.MM.DD',
+    monthYearLabel: 'YYYY. MMM',
+    dateA11yLabel: 'YYYY.MM.DD',
+    monthYearA11yLabel: 'YYYY. MMMM',
+  },
+};
+
+type ReservationStatus = 'active' | 'cancelled' | 'completed' | 'no_show';
 type StatusFilter = 'all' | 'active' | 'closed';
 type ClosureReasonFilter = 'all' | 'completed' | 'cancelled' | 'restaurant_cancelled';
 
@@ -55,6 +69,12 @@ type ReservationListItem = {
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+  ],
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'hu-HU' },
+    { provide: MAT_DATE_FORMATS, useValue: HU_YYYY_MM_DD_DATE_FORMATS },
   ],
   templateUrl: './my-reservations.component.html',
   styleUrl: './my-reservations.component.scss',
@@ -68,12 +88,15 @@ export class MyReservationsComponent {
   searchTerm = '';
   statusFilter: StatusFilter = 'all';
   closureReasonFilter: ClosureReasonFilter = 'all';
-  fromDate = '';
-  toDate = '';
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
 
   private readonly expandedReservationIds = new Set<string>();
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly cdr: ChangeDetectorRef,
+  ) {}
 
   async ngOnInit() {
     await this.loadReservations();
@@ -105,6 +128,7 @@ export class MyReservationsComponent {
       this.errorMessage = 'Hálózati hiba történt, kérlek próbáld újra később.';
     } finally {
       this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -112,8 +136,8 @@ export class MyReservationsComponent {
     this.searchTerm = '';
     this.statusFilter = 'all';
     this.closureReasonFilter = 'all';
-    this.fromDate = '';
-    this.toDate = '';
+    this.fromDate = null;
+    this.toDate = null;
   }
 
   toggleExpanded(reservationId: string) {
@@ -143,10 +167,8 @@ export class MyReservationsComponent {
 
   getStatusLabel(status: ReservationStatus): string {
     switch (status) {
-      case 'pending_payment':
-        return 'Fizetésre vár';
-      case 'confirmed':
-        return 'Megerősítve';
+      case 'active':
+        return 'Aktív';
       case 'cancelled':
         return 'Visszamondva';
       case 'completed':
@@ -196,13 +218,12 @@ export class MyReservationsComponent {
       return '-';
     }
 
-    return new Intl.DateTimeFormat('hu-HU', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hour = String(date.getHours()).padStart(2, '0');
+    const minute = String(date.getMinutes()).padStart(2, '0');
+    return `${year}.${month}.${day} ${hour}:${minute}`;
   }
 
   formatDate(isoDate: string): string {
@@ -245,11 +266,13 @@ export class MyReservationsComponent {
         return false;
       }
 
-      if (this.fromDate && this.formatDate(item.startAt) < this.fromDate) {
+      const normalizedFromDate = this.dateToYmd(this.fromDate);
+      if (normalizedFromDate && this.formatDate(item.startAt) < normalizedFromDate) {
         return false;
       }
 
-      if (this.toDate && this.formatDate(item.startAt) > this.toDate) {
+      const normalizedToDate = this.dateToYmd(this.toDate);
+      if (normalizedToDate && this.formatDate(item.startAt) > normalizedToDate) {
         return false;
       }
 
@@ -295,6 +318,14 @@ export class MyReservationsComponent {
     }
 
     return false;
+  }
+
+  private dateToYmd(value: Date | null): string {
+    if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      return '';
+    }
+
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
   }
 
   private async fetchWithAuthRetry(

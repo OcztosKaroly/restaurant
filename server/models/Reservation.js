@@ -21,12 +21,28 @@ const reservationPreferenceSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const guestContactSchema = new mongoose.Schema(
+const contactSchema = new mongoose.Schema(
   {
+    lastName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    firstName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     email: {
       type: String,
+      required: true,
       trim: true,
       lowercase: true,
+    },
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
     },
   },
   { _id: false }
@@ -46,9 +62,9 @@ const reservationSchema = new mongoose.Schema(
       default: null,
       index: true,
     },
-    guestContact: {
-      type: guestContactSchema,
-      default: null,
+    contact: {
+      type: contactSchema,
+      required: true,
     },
     partySize: {
       type: Number,
@@ -63,25 +79,21 @@ const reservationSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
-    slotStarts: {
-      type: [Date],
-      required: true,
-      default: [],
-    },
     status: {
       type: String,
-      enum: ['pending_payment', 'confirmed', 'cancelled', 'completed', 'no_show'],
-      default: 'confirmed',
+      enum: ['active', 'cancelled', 'completed', 'no_show'],
+      default: 'active',
       index: true,
-    },
-    paymentRequired: {
-      type: Boolean,
-      default: false,
     },
     paymentStatus: {
       type: String,
-      enum: ['not_required', 'pending', 'paid', 'failed', 'refunded'],
-      default: 'not_required',
+      enum: ['pending', 'paid', 'refunded'],
+      default: 'pending',
+    },
+    reservationFee: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     preferences: {
       type: reservationPreferenceSchema,

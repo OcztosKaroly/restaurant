@@ -1,13 +1,25 @@
 <div class="my-reservations-page">
   <div class="reservations-layout">
     <aside class="sidebar filter-section">
-      <h1>Szűrők</h1>
+      <div class="filter-header">
+        <h1>Szűrők</h1>
+        <button
+          mat-icon-button
+          type="button"
+          class="reset-button"
+          (click)="resetFilters()"
+          aria-label="Szűrők visszaállítása"
+          title="Szűrők visszaállítása"
+        >
+          <mat-icon>restore</mat-icon>
+        </button>
+      </div>
 
       <form class="filter-form">
 
         <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Keresés</mat-label>
-          <input matInput [(ngModel)]="searchTerm" name="searchTerm" placeholder="Étterem, cím vagy város" />
+          <mat-label>Foglalás keresése</mat-label>
+          <input matInput [(ngModel)]="searchTerm" name="searchTerm" />
           <mat-icon matPrefix>search</mat-icon>
         </mat-form-field>
 
@@ -32,24 +44,25 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Ettől a dátumtól</mat-label>
-          <input matInput type="date" [(ngModel)]="fromDate" name="fromDate" />
+          <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" name="fromDate" autocomplete="off" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #fromDatePicker></mat-datepicker>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Eddig a dátumig</mat-label>
-          <input matInput type="date" [(ngModel)]="toDate" name="toDate" />
+          <input matInput [matDatepicker]="toDatePicker" [(ngModel)]="toDate" name="toDate" autocomplete="off" />
+          <mat-datepicker-toggle matIconSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #toDatePicker></mat-datepicker>
         </mat-form-field>
 
-        <button mat-stroked-button type="button" class="full-width" (click)="resetFilters()">
-          Szűrők törlése
-        </button>
       </form>
     </aside>
 
     <section class="reservations-panel">
       <div class="panel-header">
         <h1>Saját foglalások</h1>
-        <button mat-stroked-button type="button" (click)="loadReservations()" [disabled]="isLoading">
+        <button mat-raised-button type="button" class="refresh-button" (click)="loadReservations()" [disabled]="isLoading">
           Frissítés
         </button>
       </div>
@@ -63,7 +76,7 @@
       }
 
       @if (isLoading) {
-        <div class="loading-row">
+        <div class="loading">
           <mat-spinner diameter="28"></mat-spinner>
           <span>Foglalások betöltése...</span>
         </div>

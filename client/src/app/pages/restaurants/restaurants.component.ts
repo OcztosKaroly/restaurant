@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 interface Restaurant {
   slug: string;
@@ -43,6 +44,7 @@ interface RestaurantsPageResponse {
     MatCardModule,
     MatSelectModule,
     MatCheckboxModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './restaurants.component.html',
   styleUrl: './restaurants.component.scss',
@@ -84,6 +86,7 @@ export class RestaurantsComponent {
   async loadRestaurantsProgressively() {
     try {
       await this.loadNextPage();
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       while (this.hasMore) {
         await this.loadNextPage();
@@ -160,6 +163,16 @@ export class RestaurantsComponent {
 
       return matchSearch && matchCuisine && matchOpen;
     });
+  }
+
+  onResetFilters() {
+    this.filterForm.reset({
+      search: '',
+      cuisine: '',
+      openOnly: false,
+    });
+    this.filterError = '';
+    this.applyFilters();
   }
 
   getSafeFilterValues() {

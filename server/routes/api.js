@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Restaurant = require('../models/Restaurant');
 const CapacitySlot = require('../models/CapacitySlot');
 const Reservation = require('../models/Reservation');
+const Payment = require('../models/Payment');
+const Invoice = require('../models/Invoice');
 const DietaryFlag = require('../models/DietaryFlag');
 const Ingredient = require('../models/Ingredient');
 const RestaurantMenu = require('../models/RestaurantMenu');
@@ -10,6 +12,7 @@ const User = require('../models/User');
 const { createAuthRouter } = require('./auth.routes');
 const { createCatalogRouter } = require('./catalog.routes');
 const { createBookingRouter } = require('./booking.routes');
+const { createBillingRouter } = require('./billing.routes');
 const {
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_RESTAURANT_PAGE_SIZE,
@@ -116,6 +119,14 @@ router.use(createBookingRouter({
   isActiveOrMissing,
   getRestaurantPublicSlug,
   EMAIL_PATTERN,
+  PHONE_PATTERN,
+}));
+
+router.use(createBillingRouter({
+  mongoose,
+  Reservation,
+  Payment,
+  Invoice,
 }));
 
 

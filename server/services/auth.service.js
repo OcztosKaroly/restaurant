@@ -161,10 +161,18 @@ function createAuthService({ User }) {
     };
   }
 
+  function issueAccessSession(userDoc) {
+    return {
+      token: createAccessToken(userDoc),
+      user: mapUserToAuthDto(userDoc),
+    };
+  }
+
   return {
     hashPassword,
     verifyPassword,
     issueAuthSession,
+    issueAccessSession,
     findUserByRefreshToken,
     clearRefreshCookie,
     mapUserToAuthDto,
