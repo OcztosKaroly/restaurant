@@ -56,27 +56,37 @@
         </mat-form-field>
 
         <button mat-raised-button color="primary" type="submit" class="submit-button" [disabled]="isLoading">
-          @if (isLoading) {
-            <mat-spinner diameter="20"></mat-spinner>
-          }
-          <span>{{ isLoading ? 'Keresés...' : 'Aktív foglalás keresése' }}</span>
+          <span class="submit-content">
+            @if (isLoading) {
+              <mat-spinner diameter="18" class="submit-spinner"></mat-spinner>
+            }
+            <span>{{ isLoading ? 'Keresés...' : 'Aktív foglalás keresése' }}</span>
+          </span>
         </button>
       </form>
 
-      @if (reservation) {
-        <div class="reservation-result">
-          <h3>Aktív foglalás</h3>
-          <p><strong>Étterem:</strong> {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}</p>
-          @if (reservation.restaurant?.slug) {
-            <p>
-              <a [routerLink]="['/restaurants', reservation.restaurant?.slug]">Étterem oldal megnyitása</a>
-            </p>
+      @if (reservations.length > 0) {
+        <div class="reservation-results">
+          <h3>{{ reservations.length === 1 ? 'Aktív foglalás' : 'Aktív foglalások' }}</h3>
+
+          @for (reservation of reservations; track reservation.id) {
+            <div class="reservation-result">
+              <p><strong>Étterem:</strong>
+                @if (reservation.restaurant?.slug) {
+                  <a [routerLink]="['/restaurants', reservation.restaurant?.slug]">
+                    {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                  </a>
+                } @else {
+                  {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                }
+              </p>
+              <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
+              <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
+              <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
+              <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+              <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
+            </div>
           }
-          <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
-          <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
-          <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
-          <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
-          <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
         </div>
       }
     </mat-card-content>

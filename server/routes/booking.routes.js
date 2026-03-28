@@ -57,8 +57,7 @@ function createBookingRouter({
   router.get('/restaurants/:restaurantId/capacity-slots', bookingController.listCapacitySlots);
   router.get('/restaurants/:restaurantId/booking-availability', bookingController.getBookingAvailability);
   router.post('/reservations', bookingController.createReservation);
-  router.get('/guest-reservations/active-lookup', bookingController.lookupGuestActiveReservation);
-  router.get('/reservations/guest-active-lookup', bookingController.lookupGuestActiveReservation);
+  router.get('/reservations/active-lookup', bookingController.lookupGuestActiveReservation);
   router.post('/reservations/:reservationId/cancel', bookingController.cancelReservation);
   router.get('/my-reservations', requireAuth, bookingController.listMyReservations);
 

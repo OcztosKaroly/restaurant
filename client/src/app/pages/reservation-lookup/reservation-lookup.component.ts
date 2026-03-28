@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -54,14 +54,25 @@ export class ReservationLookupComponent {
   isLoading = false;
   errorMessage = '';
   infoMessage = '';
-  reservation: ReservationLookupItem | null = null;
+  reservations: ReservationLookupItem[] = [];
 
-  constructor(private readonly formBuilder: FormBuilder) {
+  constructor(
+    private readonly formBuilder: FormBuilder,
+    private readonly cdr: ChangeDetectorRef,
+  ) {
     this.form = this.formBuilder.group({
       lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
       firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^[0-9\-\+\s()]{10,}$/)]],
+      phone: ['', [Validators.required, Validators.pattern(/^\+?[\d\s\-()]{7,25}$/)]],
+    });
+
+    this.form.valueChanges.subscribe(() => {
+      if (!this.isLoading) {
+        this.reservations = [];
+      }
+      this.errorMessage = '';
+      this.infoMessage = '';
     });
   }
 
@@ -75,7 +86,7 @@ export class ReservationLookupComponent {
     }
 
     this.isLoading = true;
-    this.reservation = null;
+    this.reservations = [];
 
     try {
       const formValue = this.form.value;
@@ -86,12 +97,19 @@ export class ReservationLookupComponent {
         phone: String(formValue.phone || '').trim(),
       });
 
-      let response = await fetch(`http://localhost:3000/api/reservations/active-lookup?${query.toString()}`);
-      let payload: unknown = await response.json().catch(() => null);
+      const response = await fetch(`http://localhost:3000/api/reservations/active-lookup?${query.toString()}`);
+      const payload: unknown = await response.json().catch(() => null);
+
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       if (response.status === 404) {
-        this.infoMessage = 'Nincs a megadott adatokkal elmentett foglalás, vagy a foglalás már nem aktív.';
-        return;
+        const apiError = this.extractApiError(payload);
+        if (this.isReservationNotFoundError(apiError)) {
+          this.infoMessage = 'Nincs a megadott adatokkal elmentett foglalás, vagy a foglalás már nem aktív.';
+          return;
+        }
+
+        throw new Error(apiError || 'A foglalás keresése jelenleg nem elérhető. Próbáld újra később.');
       }
 
       if (!response.ok) {
@@ -102,11 +120,13 @@ export class ReservationLookupComponent {
         throw new Error('A szerver válasza hibás formátumú.');
       }
 
-      this.reservation = (payload as { item: ReservationLookupItem }).item;
+      this.reservations = (payload as { items: ReservationLookupItem[] }).items;
     } catch (err) {
       this.errorMessage = err instanceof Error ? err.message : 'Nem sikerült lekérni az aktív foglalást.';
     } finally {
       this.isLoading = false;
+      // Native fetch completion can happen outside Angular zone in some runtimes.
+      this.cdr.detectChanges();
     }
   }
 
@@ -142,13 +162,12 @@ export class ReservationLookupComponent {
       return '-';
     }
 
-    return new Intl.DateTimeFormat('hu-HU', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const hour = String(date.getUTCHours()).padStart(2, '0');
+    const minute = String(date.getUTCMinutes()).padStart(2, '0');
+    return `${year}. ${month}. ${day}. ${hour}:${minute}`;
   }
 
   getSeatingAreaLabel(value: string | undefined): string {
@@ -168,13 +187,19 @@ export class ReservationLookupComponent {
     }
   }
 
-  private isLookupResponse(payload: unknown): payload is { item: ReservationLookupItem } {
+  private isLookupResponse(payload: unknown): payload is { items: ReservationLookupItem[] } {
     if (!payload || typeof payload !== 'object') {
       return false;
     }
 
-    const candidate = payload as { item?: ReservationLookupItem };
-    return !!candidate.item && typeof candidate.item.id === 'string' && typeof candidate.item.status === 'string';
+    const candidate = payload as { items?: ReservationLookupItem[] };
+    if (!Array.isArray(candidate.items)) {
+      return false;
+    }
+
+    return candidate.items.every(
+      (item) => item && typeof item.id === 'string' && typeof item.status === 'string'
+    );
   }
 
   private extractApiError(payload: unknown): string {
@@ -184,5 +209,10 @@ export class ReservationLookupComponent {
 
     const message = (payload as Record<string, unknown>)['error'];
     return typeof message === 'string' ? message : '';
+  }
+
+  private isReservationNotFoundError(message: string): boolean {
+    const normalized = message.trim().toLowerCase();
+    return normalized.includes('nincs a megadott adatokhoz tartozó aktív foglalás');
   }
 }

@@ -113,8 +113,8 @@ function createBookingService({ CapacitySlot, Reservation }) {
       .lean();
   }
 
-  async function findActiveGuestReservation({ lastName, firstName, email, phone, now }) {
-    return Reservation.findOne({
+  async function findActiveGuestReservations({ lastName, firstName, email, phone, now }) {
+    return Reservation.find({
       userId: null,
       'contact.lastName': lastName,
       'contact.firstName': firstName,
@@ -138,7 +138,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
     releaseReservationSlot,
     saveReservation,
     listReservationsForUser,
-    findActiveGuestReservation,
+    findActiveGuestReservations,
   };
 }
 

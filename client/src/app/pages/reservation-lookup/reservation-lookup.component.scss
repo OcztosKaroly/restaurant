@@ -77,16 +77,40 @@ form {
 .submit-button {
   height: 44px !important;
   margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &:disabled,
+  &.mat-mdc-button-disabled {
+    background-color: #9b9b9b !important;
+    border-color: #6c6d6c !important;
+    color: #2e2e2e !important;
+    cursor: not-allowed !important;
+  }
+}
+
+.submit-content {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+}
+
+.submit-spinner {
+  flex: 0 0 auto;
+}
+
+.reservation-results {
+  margin-top: 16px;
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--text-dark);
+  }
 }
 
 .reservation-result {
-  margin-top: 16px;
+  margin-top: 12px;
   border: 1px solid rgb(var(--color-primary-light-rgb) / 35%);
   border-radius: var(--radius-sm);
   background: #fff;

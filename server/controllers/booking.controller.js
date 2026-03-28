@@ -513,7 +513,7 @@ function createBookingController({
         return res.status(400).json({ error: 'Invalid customerPhone format.' });
       }
 
-      const reservation = await bookingService.findActiveGuestReservation({
+      const reservations = await bookingService.findActiveGuestReservations({
         lastName,
         firstName,
         email,
@@ -521,13 +521,13 @@ function createBookingController({
         now: new Date(),
       });
 
-      if (!reservation) {
+      if (!Array.isArray(reservations) || reservations.length === 0) {
         return res.status(404).json({
           error: 'Nincs a megadott adatokhoz tartozó aktív foglalás, vagy a foglalás már nem aktív.',
         });
       }
 
-      return res.json({ item: mapReservationToListItem(reservation) });
+      return res.json({ items: reservations.map(mapReservationToListItem) });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült lekérni az aktív foglalást.', details: err.message });
     }
