@@ -119,10 +119,17 @@ form {
   border-radius: var(--radius-sm);
 }
 
+
 :host ::ng-deep .lookup-card .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
 :host ::ng-deep .lookup-card .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
 :host ::ng-deep .lookup-card .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
   border-color: #5d7f3f !important;
+}
+
+:host ::ng-deep .lookup-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+:host ::ng-deep .lookup-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+:host ::ng-deep .lookup-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: #4f6d36 !important;
 }
 
 :host ::ng-deep .lookup-card .mat-mdc-form-field .mdc-floating-label,

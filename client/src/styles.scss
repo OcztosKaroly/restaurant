@@ -44,6 +44,23 @@ body {
   background: var(--background-light);
 }
 
+/*
+  Global Angular Material outline seam fix.
+  Prevents subpixel hairlines where notched outline segments meet.
+*/
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading {
+  border-right: none !important;
+}
+
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-left: none !important;
+}
+
 h1,
 h2,
 h3,

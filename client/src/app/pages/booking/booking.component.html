@@ -51,62 +51,44 @@
                 }
               </mat-form-field>
 
-              <div class="datetime-row">
-                @if (isRestaurantSelected()) {
-                  <mat-form-field appearance="outline">
-                    <mat-label>Dátum</mat-label>
-                    <input
-                      matInput
-                      [matDatepicker]="bookingDatePicker"
-                      formControlName="date"
-                      [min]="getMinDate()"
-                      [max]="getMaxDate()"
-                      (click)="bookingDatePicker.open()"
-                      (focus)="bookingDatePicker.open()"
-                      autocomplete="off"
-                      required
-                    />
-                    <mat-datepicker-toggle matIconSuffix [for]="bookingDatePicker"></mat-datepicker-toggle>
-                    <mat-datepicker #bookingDatePicker></mat-datepicker>
-                    <mat-icon matPrefix>calendar_today</mat-icon>
-                    @if (submitted() && bookingForm.get('date')?.hasError('required')) {
-                      <mat-error>A dátum megadása kötelező.</mat-error>
-                    }
-                  </mat-form-field>
-                } @else {
-                  <div class="selection-hint">Először válassz éttermet, utána jelenik meg a dátumválasztó.</div>
-                }
+              <div>
+                <div class="booking-row">
+                  <div class="btn-time-dialog-picker-wrap" [class.disabled]="!canOpenTimePickerDialog()">
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="btn-time-dialog-picker"
+                      (click)="openTimePickerDialog()"
+                      [disabled]="!canOpenTimePickerDialog()"
+                    >
+                      <mat-icon>schedule</mat-icon>
+                      Időpont kiválasztása
+                    </button>
+                  </div>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Létszám</mat-label>
-                  <mat-select formControlName="partySize" required>
-                    @for (count of guestCounts; track count) {
-                      <mat-option [value]="count">{{ count }} fő</mat-option>
-                    }
-                  </mat-select>
-                  <mat-icon matPrefix>groups</mat-icon>
-                </mat-form-field>
+                  <!--
+                  <mat-form-field appearance="outline">
+                    <mat-label>Létszám</mat-label>
+                    <mat-select formControlName="partySize" required>
+                      @for (count of guestCounts; track count) {
+                        <mat-option [value]="count">{{ count }} fő</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>groups</mat-icon>
+                  </mat-form-field>
+                  -->
+                </div>
+
+                <div>
+                  <p class="selected-time-summary">
+                    {{ selectedIntervalSummaryText() ? 'Kiválasztott intervallum: ' + selectedIntervalSummaryText() : 'Válassz éttermet, utána nyisd meg az időpont választót.' }}
+                  </p>
+                </div>
               </div>
 
-              <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Időpont</mat-label>
-                <mat-select formControlName="time" required>
-                  @for (slot of getSelectableTimeOptions(); track slot.slotStart) {
-                    <mat-option [value]="slot.timeLabel" [disabled]="hasRestaurantSpecificAvailability() && !slot.isAvailable">
-                      {{ slot.timeLabel }}
-                      @if (hasRestaurantSpecificAvailability() && slot.isAvailable) {
-                        (szabad: {{ slot.availableGuests }} fő)
-                      } @else if (hasRestaurantSpecificAvailability()) {
-                        (nem elérhető)
-                      }
-                    </mat-option>
-                  }
-                </mat-select>
-                <mat-icon matPrefix>schedule</mat-icon>
-                @if (submitted() && bookingForm.get('time')?.hasError('required')) {
-                  <mat-error>Válassz időpontot.</mat-error>
-                }
-              </mat-form-field>
+              @if (submitted() && bookingForm.get('startAt')?.hasError('required')) {
+                <p class="inline-error">Először válassz éttermet, utána nyisd meg az időpont választót.</p>
+              }
 
               @if (isAvailabilityLoading()) {
                 <div class="inline-loading">

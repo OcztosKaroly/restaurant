@@ -1,0 +1,199 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+h2 {
+  margin: 0;
+  padding-right: 40px;
+  color: var(--text-dark) !important;
+  background-color: rgb(185, 210, 155);
+}
+
+.close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: rgb(197, 225, 165);
+}
+
+.time-picker-content {
+  max-height: 70vh;
+  overflow: auto;
+  background-color: rgb(197, 225, 165);
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.inline-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.inline-error {
+  margin: 0;
+  color: var(--error-color);
+  font-weight: 600;
+}
+
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: #fff !important;
+}
+
+.mat-datepicker-toggle {
+  color: var(--color-link) !important;
+}
+
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-floating-label,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-input-element,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-select-value,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-select-arrow,
+:host ::ng-deep .time-picker-content .mat-mdc-select-min-line,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field-icon-prefix,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field-icon-suffix {
+  color: #111 !important;
+}
+
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: #5d7f3f !important;
+}
+
+:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: #4f6d36 !important;
+}
+
+.hour-strip-wrapper {
+  background: rgb(255 255 255 / 62%);
+  border: 1px solid rgb(93 127 63 / 22%);
+  border-radius: 10px;
+  padding: 12px;
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--text-dark);
+    font-size: 0.96rem;
+  }
+}
+
+.hour-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hour-item {
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid transparent;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .hour-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1f3a12;
+  }
+
+  .hour-guests {
+    font-size: 0.8rem;
+    color: #244217;
+  }
+
+  &.free {
+    background: rgb(107 175 85 / 28%);
+    border-color: rgb(41 104 24 / 40%);
+  }
+
+  &.limited {
+    background: rgb(244 194 95 / 34%);
+    border-color: rgb(166 116 15 / 44%);
+  }
+
+  &.full {
+    background: rgb(215 94 94 / 33%);
+    border-color: rgb(138 31 31 / 45%);
+  }
+
+  &.closed {
+    background: rgb(148 151 144 / 27%);
+    border-color: rgb(90 94 88 / 35%);
+
+    .hour-label,
+    .hour-guests {
+      color: #525a4f;
+    }
+  }
+}
+
+.legend {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #2c3f24;
+  font-size: 0.82rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+
+    &.free {
+      background: rgb(68 150 53);
+    }
+
+    &.limited {
+      background: rgb(214 153 32);
+    }
+
+    &.full {
+      background: rgb(194 70 70);
+    }
+
+    &.closed {
+      background: rgb(121 125 118);
+    }
+  }
+}
+
+mat-dialog-actions {
+  background-color: rgb(185, 210, 155);
+}
+
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .hour-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

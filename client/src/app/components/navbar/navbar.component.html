@@ -21,7 +21,7 @@
     </button>
     @if (!isAuthenticated()) {
       <button mat-button routerLink="/reservation-lookup" routerLinkActive="active">
-        Vendég foglalás
+        Foglaláskereső
       </button>
     }
   </div>
@@ -91,7 +91,7 @@
     @if (!isAuthenticated()) {
       <button mat-menu-item routerLink="/reservation-lookup">
         <mat-icon>manage_search</mat-icon>
-        <span>Vendég foglalás</span>
+        <span>Foglaláskereső</span>
       </button>
     }
 

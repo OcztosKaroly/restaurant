@@ -117,15 +117,6 @@
   border-color: transparent !important;
 }
 
-/* Avoid occasional subpixel seam between outline pieces at certain zoom factors. */
-:host ::ng-deep .login-card .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading {
-  border-right: none !important;
-}
-
-:host ::ng-deep .login-card .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-left: none !important;
-}
-
 :host ::ng-deep .login-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
 :host ::ng-deep .login-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
 :host ::ng-deep .login-card .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {

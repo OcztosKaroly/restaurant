@@ -14,6 +14,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { AuthService } from '../../services/auth.service';
+import { BookingTimePickerDialogComponent } from '../../components/booking-time-picker-dialog/booking-time-picker-dialog.component';
+import { BookingTimePickerDialogResult } from '../../components/booking-time-picker-dialog/booking-time-picker-dialog.types';
 import {
   LegalDocumentDialogComponent,
   LegalDocumentDialogData,
@@ -115,9 +117,10 @@ export class BookingComponent {
   isAvailabilityLoading = signal(false);
   availabilityError = signal('');
   timeCompatibilityWarning = signal('');
+  selectedIntervalSummaryText = signal('');
 
   dayLabels = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'];
-  maxPartySize = 12;
+  maxPartySize = 24;
 
   guestCounts = Array.from({ length: this.maxPartySize }, (_, index) => index + 1);
 
@@ -153,7 +156,8 @@ export class BookingComponent {
     this.bookingForm = this.formBuilder.group({
       restaurantSlug: ['', [Validators.required]],
       date: [null, [Validators.required]],
-      time: ['', [Validators.required]],
+      startAt: ['', [Validators.required]],
+      endAt: ['', [Validators.required]],
       partySize: [2, [Validators.required, Validators.min(1), Validators.max(this.maxPartySize)]],
       lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
       firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
@@ -185,26 +189,22 @@ export class BookingComponent {
     });
 
     this.bookingForm.get('restaurantSlug')?.valueChanges.subscribe(() => {
-      this.loadAvailabilityIfReady();
+      this.bookingForm.patchValue({ startAt: '', endAt: '' }, { emitEvent: false });
+      this.selectedIntervalSummaryText.set('');
     });
 
     this.bookingForm.get('date')?.valueChanges.subscribe(() => {
-      this.bookingForm.patchValue({ time: '' }, { emitEvent: false });
-      this.loadAvailabilityIfReady();
+      this.bookingForm.patchValue({ startAt: '', endAt: '' }, { emitEvent: false });
+      this.selectedIntervalSummaryText.set('');
     });
 
     this.bookingForm.get('partySize')?.valueChanges.subscribe(() => {
-      this.loadAvailabilityIfReady();
-    });
-
-    this.bookingForm.get('time')?.valueChanges.subscribe(() => {
-      this.validateSelectedTimeCompatibility();
+      this.bookingForm.patchValue({ startAt: '', endAt: '' }, { emitEvent: false });
+      this.selectedIntervalSummaryText.set('');
     });
   }
 
   ngOnInit() {
-    // Time can be selected before restaurant/date; concrete availability is validated later.
-    this.genericTimeSlots = this.buildGenericTimeSlots();
     this.loadRestaurantsProgressively();
   }
 
@@ -253,7 +253,6 @@ export class BookingComponent {
         }
       }
 
-      this.loadAvailabilityIfReady();
     } catch (err) {
       console.error('Failed to load restaurants for booking', err);
       this.restaurantsError.set('Nem sikerült betölteni az éttermeket. Kérlek próbáld meg később.');
@@ -343,25 +342,21 @@ export class BookingComponent {
       return;
     }
 
-    const selectedTime = this.bookingForm.get('time')?.value;
-    const selectedSlot = this.getSelectableTimeOptions().find(
-      slot => slot.timeLabel === selectedTime && slot.isAvailable
-    );
-    if (!selectedSlot) {
-      this.submitError.set('Válassz elérhető időpontot.');
-      return;
-    }
-
     if (this.bookingForm.invalid) {
       return;
     }
 
     const formValue = this.bookingForm.value;
-    const startAt = new Date(selectedSlot.slotStart);
-    const endAt = new Date(selectedSlot.slotEnd);
+    const startAt = new Date(String(formValue.startAt || ''));
+    const endAt = new Date(String(formValue.endAt || ''));
 
     if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
       this.submitError.set('Érvénytelen dátum vagy időpont.');
+      return;
+    }
+
+    if (endAt <= startAt) {
+      this.submitError.set('A befejezés időpontja legyen később a kezdésnél.');
       return;
     }
 
@@ -463,6 +458,7 @@ export class BookingComponent {
   getMinDate(): Date {
     const minDate = new Date();
     minDate.setHours(0, 0, 0, 0);
+    minDate.setDate(minDate.getDate() + 1);
     return minDate;
   }
 
@@ -476,6 +472,80 @@ export class BookingComponent {
   isRestaurantSelected(): boolean {
     const selectedRestaurant = this.bookingForm.get('restaurantSlug')?.value;
     return typeof selectedRestaurant === 'string' && !!selectedRestaurant;
+  }
+
+  canOpenTimePickerDialog(): boolean {
+    return this.isRestaurantSelected();
+  }
+
+  openTimePickerDialog() {
+    this.submitError.set('');
+
+    const selectedRestaurant = this.getSelectedRestaurant();
+    if (!selectedRestaurant) {
+      this.submitError.set('Először válassz éttermet.');
+      return;
+    }
+
+    const dateValue = this.bookingForm.get('date')?.value;
+    const parsedDate = dateValue instanceof Date ? dateValue : (dateValue ? new Date(dateValue) : null);
+
+    const partySize = Number(this.bookingForm.get('partySize')?.value || 2);
+
+    const dialogRef = this.dialog.open(BookingTimePickerDialogComponent, {
+      width: 'min(94vw, 980px)',
+      maxWidth: '94vw',
+      data: {
+        restaurantSlug: selectedRestaurant.slug,
+        restaurantName: selectedRestaurant.name,
+        initialDate: parsedDate,
+        initialPartySize: Number.isInteger(partySize) ? partySize : 2,
+        maxPartySize: this.maxPartySize,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: BookingTimePickerDialogResult | undefined) => {
+      if (!result) {
+        return;
+      }
+
+      setTimeout(() => {
+        this.bookingForm.patchValue({
+          date: result.date,
+          partySize: result.partySize,
+          startAt: result.startAt,
+          endAt: result.endAt,
+        }, { emitEvent: false });
+
+        this.refreshSelectedIntervalSummary();
+      }, 0);
+    });
+  }
+
+  private refreshSelectedIntervalSummary() {
+    this.selectedIntervalSummaryText.set(this.buildSelectedIntervalSummary());
+  }
+
+  private buildSelectedIntervalSummary(): string {
+    const startRaw = this.bookingForm.get('startAt')?.value;
+    const endRaw = this.bookingForm.get('endAt')?.value;
+    const dateRaw = this.bookingForm.get('date')?.value;
+
+    const startIso = String(startRaw || '');
+    const endIso = String(endRaw || '');
+    const startDate = new Date(startIso);
+    const endDate = new Date(endIso);
+
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return '';
+    }
+
+    const date = dateRaw instanceof Date ? dateRaw : new Date(String(dateRaw || ''));
+    if (Number.isNaN(date.getTime())) {
+      return `${this.extractIsoClock(startIso)}-${this.extractIsoClock(endIso)}`;
+    }
+
+    return `${this.toInputDate(date)} | ${this.extractIsoClock(startIso)}-${this.extractIsoClock(endIso)}`;
   }
 
   getEmailErrorMessage() {
@@ -718,6 +788,22 @@ export class BookingComponent {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  private extractIsoClock(isoLike: string): string {
+    const match = isoLike.match(/T(\d{2}:\d{2})/);
+    if (match?.[1]) {
+      return match[1];
+    }
+
+    const parsed = new Date(isoLike);
+    if (Number.isNaN(parsed.getTime())) {
+      return '';
+    }
+
+    const hours = String(parsed.getUTCHours()).padStart(2, '0');
+    const minutes = String(parsed.getUTCMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
   }
 
   private serializeDateForApi(value: unknown): string {
