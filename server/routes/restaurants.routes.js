@@ -1,6 +1,7 @@
 const express = require('express');
 const { createRestaurantsService } = require('../services/restaurants.service');
 const { createRestaurantsController } = require('../controllers/restaurants.controller');
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
 function createRestaurantsRouter({
   Restaurant,
@@ -26,7 +27,7 @@ function createRestaurantsRouter({
     DEFAULT_RESTAURANT_PAGE_SIZE,
   });
 
-  router.post('/restaurants', restaurantsController.createRestaurant);
+  router.post('/restaurants', requireAuth, requireRole('superadmin'), restaurantsController.createRestaurant);
 
   router.get('/restaurants', restaurantsController.listRestaurants);
 

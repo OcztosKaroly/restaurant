@@ -1,0 +1,47 @@
+<section class="dashboard-shell">
+  <header class="dashboard-header">
+    <h1>Szuperadmin irányítópult</h1>
+    <p>Rendszerszintű adminisztráció, étterem- és adminkezelés.</p>
+  </header>
+
+  <div class="dashboard-grid">
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-icon>admin_panel_settings</mat-icon>
+        <mat-card-title>Adminok kezelése</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        Új admin létrehozása ideiglenes jelszóval, valamint étteremhez rendelés.
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button color="primary">Admin lista</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-icon>store</mat-icon>
+        <mat-card-title>Étteremhálózat</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        Éttermek létrehozása, módosítása, és a szervezeti hozzárendelések felügyelete.
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button color="primary" routerLink="/restaurants">Étterem lista</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-icon>fact_check</mat-icon>
+        <mat-card-title>Felügyeleti műveletek</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        Kritikus foglalási és jogosultsági műveletek felülvizsgálata.
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button color="primary">Felügyelet</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</section>

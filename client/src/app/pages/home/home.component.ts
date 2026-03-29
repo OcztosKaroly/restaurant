@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
+import { AuthRole, AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -19,6 +20,30 @@ import { MatCardModule } from '@angular/material/card';
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {
+  readonly isAuthenticated;
+  readonly currentUser;
+
+  constructor(private readonly authService: AuthService) {
+    this.isAuthenticated = this.authService.isAuthenticated;
+    this.currentUser = this.authService.currentUser;
+  }
+
+  getCurrentRole(): AuthRole | null {
+    return this.currentUser()?.role || null;
+  }
+
+  isUserRole(): boolean {
+    return this.getCurrentRole() === 'user';
+  }
+
+  isAdminRole(): boolean {
+    return this.getCurrentRole() === 'admin';
+  }
+
+  isSuperadminRole(): boolean {
+    return this.getCurrentRole() === 'superadmin';
+  }
+
   features = [
     {
       icon: 'restaurant',

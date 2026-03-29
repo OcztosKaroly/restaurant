@@ -268,7 +268,6 @@ function createBookingController({
       // Reservation write path is intentionally strict: validate first, then atomically reserve each slot.
       const {
         restaurantId,
-        userId = null,
         customerLastName,
         customerFirstName,
         customerEmail,
@@ -286,6 +285,11 @@ function createBookingController({
       if (!restaurantIdentifier || !start || !end || end <= start) {
         return res.status(400).json({ error: 'Missing or invalid reservation time range.' });
       }
+
+      const authenticatedUserId =
+        req.auth?.role === 'user' && mongoose.Types.ObjectId.isValid(req.auth?.userId)
+          ? req.auth.userId
+          : null;
 
       if (!Number.isInteger(partySize) || partySize < 1) {
         return res.status(400).json({ error: 'partySize must be an integer >= 1.' });
@@ -402,7 +406,7 @@ function createBookingController({
 
       const reservation = await bookingService.createReservation({
         restaurantId: restaurant._id,
-        userId,
+        userId: authenticatedUserId,
         contact: {
           lastName: normalizedCustomerLastName,
           firstName: normalizedCustomerFirstName,
@@ -436,14 +440,19 @@ function createBookingController({
     try {
       const { reservationId } = req.params;
       const { reason = '' } = req.body;
+      const currentUserId = req.auth?.userId;
       const reservation = await bookingService.findReservationById(reservationId);
 
       if (!reservation) {
         return res.status(404).json({ error: 'Reservation not found.' });
       }
 
-      if (reservation.status === 'cancelled') {
-        return res.status(400).json({ error: 'Reservation is already cancelled.' });
+      if (!currentUserId || !reservation.userId || String(reservation.userId) !== String(currentUserId)) {
+        return res.status(403).json({ error: 'Nincs jogosultság ehhez a foglaláshoz.' });
+      }
+
+      if (reservation.status !== 'active') {
+        return res.status(400).json({ error: 'Csak aktív foglalás mondható le.' });
       }
 
       const releaseSlotStarts = buildHourlySlots(new Date(reservation.startAt), new Date(reservation.endAt));
@@ -457,7 +466,7 @@ function createBookingController({
 
       reservation.status = 'cancelled';
       reservation.cancelledAt = new Date();
-      reservation.cancelReason = reason;
+      reservation.cancelReason = typeof reason === 'string' ? reason.trim().slice(0, 400) : '';
       await bookingService.saveReservation(reservation);
 
       return res.json(mapReservationToPublicDto(reservation));

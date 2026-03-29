@@ -13,6 +13,7 @@ const { createAuthRouter } = require('./auth.routes');
 const { createCatalogRouter } = require('./catalog.routes');
 const { createBookingRouter } = require('./booking.routes');
 const { createBillingRouter } = require('./billing.routes');
+const { createAdminRouter } = require('./admin.routes');
 const {
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_RESTAURANT_PAGE_SIZE,
@@ -122,6 +123,19 @@ router.use(createBillingRouter({
   Reservation,
   Payment,
   Invoice,
+}));
+
+router.use(createAdminRouter({
+  mongoose,
+  User,
+  Restaurant,
+  Reservation,
+  CapacitySlot,
+  buildHourlySlots,
+  cleanText,
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PASSWORD_PATTERN,
 }));
 
 

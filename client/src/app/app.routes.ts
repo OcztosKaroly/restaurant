@@ -10,8 +10,20 @@ import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { MyReservationsComponent } from './pages/my-reservations/my-reservations.component';
 import { ReservationLookupComponent } from './pages/reservation-lookup/reservation-lookup.component';
+import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
+import { SuperadminDashboardComponent } from './pages/superadmin-dashboard/superadmin-dashboard.component';
 import { guestOnlyCanActivate, guestOnlyCanMatch } from './guards/guest-only.guard';
 import { authRequiredCanActivate, authRequiredCanMatch } from './guards/auth-required.guard';
+import {
+  userOnlyCanActivate,
+  userOnlyCanMatch,
+  staffOnlyCanActivate,
+  staffOnlyCanMatch,
+  superadminOnlyCanActivate,
+  superadminOnlyCanMatch,
+  nonStaffCanActivate,
+  nonStaffCanMatch,
+} from './guards/role.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -31,7 +43,12 @@ export const routes: Routes = [
   { path: 'dishes', component: DishesComponent },
   { path: 'foods', redirectTo: 'dishes' },
   { path: 'restaurants/:id', component: RestaurantDetailComponent },
-  { path: 'booking', component: BookingComponent },
+  {
+    path: 'booking',
+    component: BookingComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  },
   {
     path: 'reservation-lookup',
     component: ReservationLookupComponent,
@@ -47,8 +64,26 @@ export const routes: Routes = [
   {
     path: 'my-reservations',
     component: MyReservationsComponent,
-    canMatch: [authRequiredCanMatch],
-    canActivate: [authRequiredCanActivate],
+    canMatch: [userOnlyCanMatch],
+    canActivate: [userOnlyCanActivate],
+  },
+  {
+    path: 'admin',
+    canMatch: [staffOnlyCanMatch],
+    canActivate: [staffOnlyCanActivate],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: AdminDashboardComponent },
+    ],
+  },
+  {
+    path: 'superadmin',
+    canMatch: [superadminOnlyCanMatch],
+    canActivate: [superadminOnlyCanActivate],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: SuperadminDashboardComponent },
+    ],
   },
   { path: 'browse', component: RestaurantsComponent }, // Alias to restaurants
   { path: 'error', component: NotFoundComponent },

@@ -16,12 +16,24 @@
     <button mat-button routerLink="/dishes" routerLinkActive="active">
       Ételek
     </button>
-    <button mat-button routerLink="/booking" routerLinkActive="active">
-      Foglalás
-    </button>
+    @if (showBookingEntry()) {
+      <button mat-button routerLink="/booking" routerLinkActive="active">
+        Foglalás
+      </button>
+    }
     @if (!isAuthenticated()) {
       <button mat-button routerLink="/reservation-lookup" routerLinkActive="active">
         Foglaláskereső
+      </button>
+    }
+    @if (isAdminRole()) {
+      <button mat-button routerLink="/admin/dashboard" routerLinkActive="active">
+        Admin
+      </button>
+    }
+    @if (isSuperadminRole()) {
+      <button mat-button routerLink="/superadmin/dashboard" routerLinkActive="active">
+        Szuperadmin
       </button>
     }
   </div>
@@ -49,10 +61,24 @@
           <mat-icon>person</mat-icon>
           <span>Profil</span>
         </button>
-        <button mat-menu-item routerLink="/my-reservations">
-          <mat-icon>event</mat-icon>
-          <span>Saját foglalások</span>
-        </button>
+        @if (isUserRole()) {
+          <button mat-menu-item routerLink="/my-reservations">
+            <mat-icon>event</mat-icon>
+            <span>Saját foglalások</span>
+          </button>
+        }
+        @if (isAdminRole()) {
+          <button mat-menu-item routerLink="/admin/dashboard">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin irányítópult</span>
+          </button>
+        }
+        @if (isSuperadminRole()) {
+          <button mat-menu-item routerLink="/superadmin/dashboard">
+            <mat-icon>shield</mat-icon>
+            <span>Szuperadmin irányítópult</span>
+          </button>
+        }
         <mat-divider></mat-divider>
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
@@ -84,14 +110,28 @@
       <mat-icon>restaurant_menu</mat-icon>
       <span>Ételek</span>
     </button>
-    <button mat-menu-item routerLink="/booking">
-      <mat-icon>event</mat-icon>
-      <span>Foglalás</span>
-    </button>
+    @if (showBookingEntry()) {
+      <button mat-menu-item routerLink="/booking">
+        <mat-icon>event</mat-icon>
+        <span>Foglalás</span>
+      </button>
+    }
     @if (!isAuthenticated()) {
       <button mat-menu-item routerLink="/reservation-lookup">
         <mat-icon>manage_search</mat-icon>
         <span>Foglaláskereső</span>
+      </button>
+    }
+    @if (isAdminRole()) {
+      <button mat-menu-item routerLink="/admin/dashboard">
+        <mat-icon>admin_panel_settings</mat-icon>
+        <span>Admin</span>
+      </button>
+    }
+    @if (isSuperadminRole()) {
+      <button mat-menu-item routerLink="/superadmin/dashboard">
+        <mat-icon>shield</mat-icon>
+        <span>Szuperadmin</span>
       </button>
     }
 
@@ -113,10 +153,24 @@
         <mat-icon>person</mat-icon>
         <span>Profil</span>
       </button>
-      <button mat-menu-item routerLink="/my-reservations">
-        <mat-icon>event</mat-icon>
-        <span>Saját foglalások</span>
-      </button>
+      @if (isUserRole()) {
+        <button mat-menu-item routerLink="/my-reservations">
+          <mat-icon>event</mat-icon>
+          <span>Saját foglalások</span>
+        </button>
+      }
+      @if (isAdminRole()) {
+        <button mat-menu-item routerLink="/admin/dashboard">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>Admin irányítópult</span>
+        </button>
+      }
+      @if (isSuperadminRole()) {
+        <button mat-menu-item routerLink="/superadmin/dashboard">
+          <mat-icon>shield</mat-icon>
+          <span>Szuperadmin irányítópult</span>
+        </button>
+      }
       <button mat-menu-item (click)="logout()">
         <mat-icon>logout</mat-icon>
         <span>Kijelentkezés</span>

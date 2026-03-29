@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
-import { AuthService } from '../../services/auth.service';
+import { AuthRole, AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -34,6 +34,26 @@ export class NavbarComponent {
   ) {
     this.isAuthenticated = this.authService.isAuthenticated;
     this.currentUser = this.authService.currentUser;
+  }
+
+  getCurrentRole(): AuthRole | null {
+    return this.currentUser()?.role || null;
+  }
+
+  isUserRole(): boolean {
+    return this.getCurrentRole() === 'user';
+  }
+
+  isAdminRole(): boolean {
+    return this.getCurrentRole() === 'admin';
+  }
+
+  isSuperadminRole(): boolean {
+    return this.getCurrentRole() === 'superadmin';
+  }
+
+  showBookingEntry(): boolean {
+    return !this.isAuthenticated() || this.isUserRole();
   }
 
   getDisplayName() {

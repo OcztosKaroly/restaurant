@@ -117,6 +117,17 @@ export class LoginComponent {
       }
 
       this.authService.setSession(user, token, rememberMe);
+
+      if (user.role === 'superadmin') {
+        await this.router.navigate(['/superadmin/dashboard']);
+        return;
+      }
+
+      if (user.role === 'admin') {
+        await this.router.navigate(['/admin/dashboard']);
+        return;
+      }
+
       await this.router.navigate(['/']);
     } catch {
       this.submitError = 'Hálózati hiba történt, kérlek próbáld újra később.';

@@ -1,5 +1,5 @@
 const express = require('express');
-const { requireAuth } = require('../middlewares/auth.middleware');
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
 function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
   const router = express.Router();
@@ -21,7 +21,7 @@ function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
     return { reservation };
   }
 
-  router.get('/reservations/:reservationId/payments', requireAuth, async (req, res) => {
+  router.get('/reservations/:reservationId/payments', requireAuth, requireRole('user'), async (req, res) => {
     try {
       const { reservationId } = req.params;
       const ownership = await getOwnedReservation(req.auth.userId, reservationId);
@@ -36,7 +36,7 @@ function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
     }
   });
 
-  router.post('/reservations/:reservationId/payments', requireAuth, async (req, res) => {
+  router.post('/reservations/:reservationId/payments', requireAuth, requireRole('user'), async (req, res) => {
     try {
       const { reservationId } = req.params;
       const ownership = await getOwnedReservation(req.auth.userId, reservationId);
@@ -89,7 +89,7 @@ function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
     }
   });
 
-  router.post('/payments/:paymentId/mark-paid', requireAuth, async (req, res) => {
+  router.post('/payments/:paymentId/mark-paid', requireAuth, requireRole('user'), async (req, res) => {
     try {
       const { paymentId } = req.params;
       if (!mongoose.Types.ObjectId.isValid(paymentId)) {
@@ -120,7 +120,7 @@ function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
     }
   });
 
-  router.get('/reservations/:reservationId/invoice', requireAuth, async (req, res) => {
+  router.get('/reservations/:reservationId/invoice', requireAuth, requireRole('user'), async (req, res) => {
     try {
       const { reservationId } = req.params;
       const ownership = await getOwnedReservation(req.auth.userId, reservationId);
@@ -135,7 +135,7 @@ function createBillingRouter({ mongoose, Reservation, Payment, Invoice }) {
     }
   });
 
-  router.post('/reservations/:reservationId/invoice', requireAuth, async (req, res) => {
+  router.post('/reservations/:reservationId/invoice', requireAuth, requireRole('user'), async (req, res) => {
     try {
       const { reservationId } = req.params;
       const ownership = await getOwnedReservation(req.auth.userId, reservationId);
