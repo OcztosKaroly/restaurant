@@ -17,7 +17,6 @@ function createBookingController({
   resolveRestaurantFromParam,
   resolveReservationPreferences,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   EMAIL_PATTERN,
   PHONE_PATTERN,
 }) {
@@ -26,7 +25,7 @@ function createBookingController({
   function mapReservationToPublicDto(reservation) {
     return {
       id: String(reservation._id),
-      restaurantId: reservation.restaurantId,
+      restaurantId: String(reservation.restaurantId),
       userId: reservation.userId || null,
       guestContact: null,
       contactSnapshot: reservation.contact || null,
@@ -55,8 +54,8 @@ function createBookingController({
       id: String(reservation._id),
       restaurant: restaurant
         ? {
+          id: String(restaurant._id),
           name: restaurant.name || 'Ismeretlen étterem',
-          slug: typeof restaurant.slug === 'string' ? restaurant.slug : '',
           location: restaurant.location || null,
         }
         : null,
@@ -165,8 +164,7 @@ function createBookingController({
       const openingRule = getRestaurantOpeningRuleForDate(restaurant, date);
       if (!openingRule) {
         return res.json({
-          restaurantId,
-          restaurantSlug: getRestaurantPublicSlug(restaurant),
+          restaurantId: String(restaurant._id),
           date: req.query.date,
           partySize,
           slotMinutes: restaurant.bookingPolicy?.slotMinutes || 60,
@@ -205,8 +203,7 @@ function createBookingController({
 
       if (slots.length === 0) {
         return res.json({
-          restaurantId,
-          restaurantSlug: getRestaurantPublicSlug(restaurant),
+          restaurantId: String(restaurant._id),
           date: req.query.date,
           partySize,
           slotMinutes,
@@ -249,8 +246,7 @@ function createBookingController({
       });
 
       return res.json({
-        restaurantId,
-        restaurantSlug: getRestaurantPublicSlug(restaurant),
+        restaurantId: String(restaurant._id),
         date: req.query.date,
         partySize,
         slotMinutes,
@@ -272,7 +268,6 @@ function createBookingController({
       // Reservation write path is intentionally strict: validate first, then atomically reserve each slot.
       const {
         restaurantId,
-        restaurantSlug,
         userId = null,
         customerLastName,
         customerFirstName,
@@ -286,10 +281,7 @@ function createBookingController({
 
       const start = parseDate(startAt);
       const end = parseDate(endAt);
-      const restaurantIdentifier =
-        typeof restaurantSlug === 'string' && restaurantSlug.trim()
-          ? restaurantSlug.trim()
-          : restaurantId;
+      const restaurantIdentifier = typeof restaurantId === 'string' ? restaurantId.trim() : '';
 
       if (!restaurantIdentifier || !start || !end || end <= start) {
         return res.status(400).json({ error: 'Missing or invalid reservation time range.' });

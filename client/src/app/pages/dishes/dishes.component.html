@@ -37,10 +37,10 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Étterem</mat-label>
-          <mat-select formControlName="restaurantSlug">
+          <mat-select formControlName="restaurantId">
             <mat-option value="">Összes étterem</mat-option>
-            @for (restaurant of getAllRestaurants(); track restaurant.slug) {
-              <mat-option [value]="restaurant.slug">{{ restaurant.name }}</mat-option>
+            @for (restaurant of getAllRestaurants(); track restaurant.id) {
+              <mat-option [value]="restaurant.id">{{ restaurant.name }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -132,8 +132,8 @@
                   <div class="chips-wrap restaurants-wrap">
                     <h3>Hol kapható?</h3>
                     <div class="restaurant-links">
-                      @for (restaurant of getVisibleRestaurants(dish); track restaurant.slug) {
-                        <a class="restaurant-link" [routerLink]="['/restaurants', restaurant.slug]">
+                      @for (restaurant of getVisibleRestaurants(dish); track restaurant.id) {
+                        <a class="restaurant-link" [routerLink]="['/restaurants', restaurant.id]">
                           <mat-icon>storefront</mat-icon>
                           <span>{{ restaurant.name }}</span>
                         </a>
@@ -155,7 +155,7 @@
             <mat-icon>search_off</mat-icon>
             <h2>Nincs találat</h2>
             <p>Próbáld módosítani a szűrőket.</p>
-            <button mat-raised-button color="primary" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantSlug: '', excludedFlagIds: [], maxPrepTime: '' })">
+            <button mat-raised-button color="primary" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantId: '', excludedFlagIds: [], maxPrepTime: '' })">
               Szűrők törlése
             </button>
           </div>

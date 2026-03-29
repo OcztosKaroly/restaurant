@@ -48,7 +48,7 @@ interface BookingPolicy {
 }
 
 interface Restaurant {
-  slug: string;
+  id: string;
   name: string;
   location: {
     city: string;
@@ -88,7 +88,7 @@ interface MenuItemsResponse {
   styleUrl: './restaurant-detail.component.scss',
 })
 export class RestaurantDetailComponent {
-  restaurantSlug = signal<string | null>(null);
+  restaurantId = signal<string | null>(null);
 
   dayLabels = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
 
@@ -111,29 +111,29 @@ export class RestaurantDetailComponent {
 
   async ngOnInit() {
     this.route.params.subscribe(async (params) => {
-      const routeSlug = typeof params['slug'] === 'string' ? params['slug'] : null;
-      this.restaurantSlug.set(routeSlug);
-      if (!routeSlug) {
+      const routeId = typeof params['id'] === 'string' ? params['id'] : null;
+      this.restaurantId.set(routeId);
+      if (!routeId) {
         this.restaurantError.set('Érvénytelen étterem azonosító.');
         this.isRestaurantLoading.set(false);
         return;
       }
 
       this.resetMenuState();
-      await this.loadRestaurant(routeSlug);
+      await this.loadRestaurant(routeId);
 
       if (!this.restaurantError()) {
-        await this.loadMenuProgressively(routeSlug);
+        await this.loadMenuProgressively(routeId);
       }
     });
   }
 
-  async loadRestaurant(slug: string) {
+  async loadRestaurant(id: string) {
     this.isRestaurantLoading.set(true);
     this.restaurantError.set('');
 
     try {
-      const res = await fetch(`http://localhost:3000/api/restaurants/by-slug/${encodeURIComponent(slug)}`);
+      const res = await fetch(`http://localhost:3000/api/restaurants/${encodeURIComponent(id)}`);
       if (!res.ok) {
         this.restaurantError.set('Az étterem nem található vagy nem elérhető.');
         this.restaurant.set(null);
@@ -155,14 +155,14 @@ export class RestaurantDetailComponent {
     }
   }
 
-  async loadMenuProgressively(restaurantSlug: string) {
+  async loadMenuProgressively(restaurantId: string) {
     this.isMenuInitialLoading.set(true);
     this.menuError.set('');
 
     try {
-      await this.loadNextMenuChunk(restaurantSlug);
+      await this.loadNextMenuChunk(restaurantId);
       while (this.menuHasMore()) {
-        await this.loadNextMenuChunk(restaurantSlug);
+        await this.loadNextMenuChunk(restaurantId);
       }
     } catch (err) {
       console.error('Failed to load menu', err);
@@ -172,7 +172,7 @@ export class RestaurantDetailComponent {
     }
   }
 
-  async loadNextMenuChunk(restaurantSlug: string) {
+  async loadNextMenuChunk(restaurantId: string) {
     if (!this.menuHasMore() || this.isMenuLoadingMore()) {
       return;
     }
@@ -181,7 +181,7 @@ export class RestaurantDetailComponent {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantSlug)}/menu-items?offset=${this.menuNextOffset}&limit=${this.menuPageSize}`
+        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantId)}/menu-items?offset=${this.menuNextOffset}&limit=${this.menuPageSize}`
       );
 
       if (!response.ok) {
@@ -284,7 +284,7 @@ export class RestaurantDetailComponent {
 
     const candidate = payload as Partial<Restaurant>;
     return (
-      typeof candidate.slug === 'string' &&
+      typeof candidate.id === 'string' &&
       typeof candidate.name === 'string' &&
       typeof candidate.location === 'object' &&
       candidate.location !== null
@@ -324,9 +324,9 @@ export class RestaurantDetailComponent {
   }
 
   bookTable() {
-    if (this.restaurantSlug()) {
+    if (this.restaurantId()) {
       this.router.navigate(['/booking'], {
-        queryParams: { restaurant: this.restaurantSlug() },
+        queryParams: { restaurant: this.restaurantId() },
       });
     }
   }

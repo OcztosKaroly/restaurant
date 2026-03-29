@@ -23,7 +23,6 @@ function createBookingRouter({
   resolveRestaurantFromParam,
   resolveReservationPreferences,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   EMAIL_PATTERN,
   PHONE_PATTERN,
 }) {
@@ -48,7 +47,6 @@ function createBookingRouter({
     resolveRestaurantFromParam,
     resolveReservationPreferences,
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     EMAIL_PATTERN,
     PHONE_PATTERN,
   });

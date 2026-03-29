@@ -72,8 +72,8 @@
           @for (reservation of reservations; track reservation.id) {
             <div class="reservation-result">
               <p><strong>Étterem:</strong>
-                @if (reservation.restaurant?.slug) {
-                  <a [routerLink]="['/restaurants', reservation.restaurant?.slug]">
+                @if (reservation.restaurant?.id) {
+                  <a [routerLink]="['/restaurants', reservation.restaurant?.id]">
                     {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
                   </a>
                 } @else {

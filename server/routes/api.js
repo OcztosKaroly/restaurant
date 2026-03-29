@@ -53,9 +53,7 @@ const {
 
 const {
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
   resolveRestaurantFromParam,
 } = createRestaurantPublicHelpers({ Restaurant, mongoose });
 
@@ -88,9 +86,7 @@ router.use(createCatalogRouter({
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
@@ -117,7 +113,6 @@ router.use(createBookingRouter({
   resolveRestaurantFromParam,
   resolveReservationPreferences,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   EMAIL_PATTERN,
   PHONE_PATTERN,
 }));

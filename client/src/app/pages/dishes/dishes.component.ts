@@ -23,7 +23,7 @@ interface DishFlag {
 }
 
 interface DishRestaurant {
-  slug: string;
+  id: string;
   name: string;
 }
 
@@ -93,7 +93,7 @@ export class DishesComponent {
     this.filterForm = this.formBuilder.group({
       search: ['', [Validators.maxLength(100), Validators.pattern(this.searchPattern)]],
       ingredientIds: [[]],
-      restaurantSlug: [''],
+      restaurantId: [''],
       excludedFlagIds: [[]],
       maxPrepTime: ['', [Validators.min(1), Validators.max(600)]],
     });
@@ -185,7 +185,7 @@ export class DishesComponent {
     const {
       search,
       ingredientIds,
-      restaurantSlug,
+      restaurantId,
       excludedFlagIds,
       maxPrepTime,
     } = this.getSafeFilterValues();
@@ -207,8 +207,8 @@ export class DishesComponent {
         selectedIngredientIds.every((id: string) => ingredientSet.has(id));
 
       const matchesRestaurant =
-        !restaurantSlug ||
-        dish.restaurants.some((restaurant) => restaurant.slug === restaurantSlug);
+        !restaurantId ||
+        dish.restaurants.some((restaurant) => restaurant.id === restaurantId);
 
       const flagSet = new Set(dish.dietaryFlags.map((flag) => flag.id));
       const hasExcludedFlag = selectedExcludedFlagIds.some((id: string) => flagSet.has(id));
@@ -232,7 +232,7 @@ export class DishesComponent {
     this.filterForm.reset({
       search: '',
       ingredientIds: [],
-      restaurantSlug: '',
+      restaurantId: '',
       excludedFlagIds: [],
       maxPrepTime: '',
     });
@@ -246,7 +246,7 @@ export class DishesComponent {
     const cleanIngredientIds = Array.isArray(raw.ingredientIds)
       ? raw.ingredientIds.filter((id: unknown) => typeof id === 'string')
       : [];
-    const cleanRestaurantSlug = typeof raw.restaurantSlug === 'string' ? raw.restaurantSlug : '';
+    const cleanRestaurantId = typeof raw.restaurantId === 'string' ? raw.restaurantId : '';
     const cleanExcludedFlagIds = Array.isArray(raw.excludedFlagIds)
       ? raw.excludedFlagIds.filter((id: unknown) => typeof id === 'string')
       : [];
@@ -258,7 +258,7 @@ export class DishesComponent {
     return {
       search: cleanSearch,
       ingredientIds: cleanIngredientIds,
-      restaurantSlug: cleanRestaurantSlug,
+      restaurantId: cleanRestaurantId,
       excludedFlagIds: cleanExcludedFlagIds,
       maxPrepTime: cleanMaxPrepTime,
     };
@@ -306,7 +306,7 @@ export class DishesComponent {
       restaurants: Array.isArray(candidate.restaurants)
         ? candidate.restaurants.filter(
             (restaurant): restaurant is DishRestaurant =>
-              !!restaurant && typeof restaurant.slug === 'string' && typeof restaurant.name === 'string'
+              !!restaurant && typeof restaurant.id === 'string' && typeof restaurant.name === 'string'
           )
         : [],
     };
@@ -342,7 +342,7 @@ export class DishesComponent {
     const map = new Map<string, DishRestaurant>();
     for (const dish of this.dishes) {
       for (const restaurant of dish.restaurants) {
-        map.set(restaurant.slug, restaurant);
+        map.set(restaurant.id, restaurant);
       }
     }
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'hu'));

@@ -1,7 +1,7 @@
 function createRestaurantsService({
   Restaurant,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
+  resolveRestaurantFromParam,
   ACTIVE_OR_MISSING_QUERY,
 }) {
   async function createRestaurant(payload) {
@@ -24,8 +24,8 @@ function createRestaurantsService({
     };
   }
 
-  async function getRestaurantBySlug(slug) {
-    const restaurant = await findRestaurantByPublicIdentifier(slug);
+  async function getRestaurantById(id) {
+    const restaurant = await resolveRestaurantFromParam(id);
     if (!restaurant) {
       return null;
     }
@@ -36,7 +36,7 @@ function createRestaurantsService({
   return {
     createRestaurant,
     listRestaurants,
-    getRestaurantBySlug,
+    getRestaurantById,
   };
 }
 

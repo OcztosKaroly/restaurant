@@ -12,7 +12,6 @@ function createMenusRouter({
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
 }) {
@@ -24,7 +23,6 @@ function createMenusRouter({
     DietaryFlag,
     resolveRestaurantFromParam,
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
   });
 

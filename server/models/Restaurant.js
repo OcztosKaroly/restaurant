@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const { toPublicSlug } = require('../utils/slug.util');
 
 const openingHoursSchema = new mongoose.Schema(
   {
@@ -27,14 +26,6 @@ const restaurantSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-    },
-    slug: {
-      type: String,
-      required: true,
-      trim: true,
-      lowercase: true,
-      unique: true,
-      index: true,
     },
     location: {
       city: { type: String, required: true, trim: true },
@@ -76,11 +67,5 @@ const restaurantSchema = new mongoose.Schema(
 );
 
 restaurantSchema.index({ name: 1, 'location.city': 1 });
-
-restaurantSchema.pre('validate', function preValidate() {
-  if ((!this.slug || !this.slug.trim()) && this.name) {
-    this.slug = toPublicSlug(this.name);
-  }
-});
 
 module.exports = mongoose.model('Restaurant', restaurantSchema);

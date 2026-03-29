@@ -12,7 +12,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 interface Restaurant {
-  slug: string;
+  id: string;
   name: string;
   location: string;
   rating: number;
@@ -189,9 +189,9 @@ export class RestaurantsComponent {
   }
 
   normalizeRestaurant(input: Record<string, unknown>): Restaurant | null {
-    const slug = input['slug'];
+    const id = input['id'];
     const name = input['name'];
-    if (typeof slug !== 'string' || typeof name !== 'string') {
+    if (typeof id !== 'string' || typeof name !== 'string') {
       return null;
     }
 
@@ -202,7 +202,7 @@ export class RestaurantsComponent {
       : [];
 
     return {
-      slug,
+      id,
       name,
       location: `${location?.address || ''}, ${location?.city || ''}`.replace(/^,\s*|,\s*$/g, ''),
       rating,
@@ -228,7 +228,7 @@ export class RestaurantsComponent {
     );
   }
 
-  viewRestaurant(slug: string) {
-    this.router.navigate(['/restaurants', slug]);
+  viewRestaurant(id: string) {
+    this.router.navigate(['/restaurants', id]);
   }
 }

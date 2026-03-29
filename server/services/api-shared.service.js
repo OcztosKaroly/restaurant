@@ -1,7 +1,6 @@
 const DEFAULT_DISH_PAGE_SIZE = 8;
 const DEFAULT_RESTAURANT_PAGE_SIZE = 9;
 const DEFAULT_MENU_ITEM_PAGE_SIZE = 6;
-const { toPublicSlug } = require('../utils/slug.util');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[\d\s\-()]{7,25}$/;
@@ -168,23 +167,10 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
     return Boolean(record) && record.isActive !== false;
   }
 
-  function getRestaurantPublicSlug(restaurant) {
-    if (restaurant && typeof restaurant.slug === 'string' && restaurant.slug.trim()) {
-      return restaurant.slug.trim().toLowerCase();
-    }
-
-    const fromName = toPublicSlug(restaurant?.name);
-    if (fromName) {
-      return fromName;
-    }
-
-    return restaurant && restaurant._id ? String(restaurant._id) : '';
-  }
-
   function mapRestaurantToPublicDto(restaurant) {
     return {
+      id: String(restaurant._id),
       name: restaurant.name,
-      slug: getRestaurantPublicSlug(restaurant),
       location: restaurant.location,
       timezone: restaurant.timezone,
       services: Array.isArray(restaurant.services) ? restaurant.services : [],
@@ -195,49 +181,23 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
     };
   }
 
-  async function findRestaurantByPublicIdentifier(identifier) {
-    if (typeof identifier !== 'string' || !identifier.trim()) {
-      return null;
-    }
-
-    const normalized = identifier.trim().toLowerCase();
-
-    const bySlug = await Restaurant.findOne({
-      ...ACTIVE_OR_MISSING_QUERY,
-      slug: normalized,
-    });
-    if (bySlug) {
-      return bySlug;
-    }
-
-    const candidates = await Restaurant.find(ACTIVE_OR_MISSING_QUERY);
-    return candidates.find(candidate => {
-      const asObject = typeof candidate.toObject === 'function' ? candidate.toObject() : candidate;
-      return getRestaurantPublicSlug(asObject) === normalized;
-    }) || null;
-  }
-
   async function resolveRestaurantFromParam(paramValue) {
     if (typeof paramValue !== 'string' || !paramValue.trim()) {
       return null;
     }
 
     const raw = paramValue.trim();
-    if (mongoose.Types.ObjectId.isValid(raw)) {
-      const byId = await Restaurant.findById(raw);
-      if (isActiveOrMissing(byId)) {
-        return byId;
-      }
+    if (!mongoose.Types.ObjectId.isValid(raw)) {
+      return null;
     }
 
-    return findRestaurantByPublicIdentifier(raw);
+    const byId = await Restaurant.findById(raw);
+    return isActiveOrMissing(byId) ? byId : null;
   }
 
   return {
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     mapRestaurantToPublicDto,
-    findRestaurantByPublicIdentifier,
     resolveRestaurantFromParam,
   };
 }

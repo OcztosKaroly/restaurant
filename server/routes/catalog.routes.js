@@ -13,9 +13,7 @@ function createCatalogRouter({
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
@@ -28,7 +26,7 @@ function createCatalogRouter({
     ensureSeedDataIfCompletelyEmpty,
     parsePaginationParam,
     mapRestaurantToPublicDto,
-    findRestaurantByPublicIdentifier,
+    resolveRestaurantFromParam,
     ACTIVE_OR_MISSING_QUERY,
     DEFAULT_RESTAURANT_PAGE_SIZE,
   }));
@@ -43,7 +41,6 @@ function createCatalogRouter({
     parsePaginationParam,
     resolveRestaurantFromParam,
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
     DEFAULT_MENU_ITEM_PAGE_SIZE,
   }));
@@ -55,7 +52,6 @@ function createCatalogRouter({
     DietaryFlag,
     ensureSeedDataIfCompletelyEmpty,
     parsePaginationParam,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
     DEFAULT_DISH_PAGE_SIZE,
   }));

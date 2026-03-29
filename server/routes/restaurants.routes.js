@@ -7,7 +7,7 @@ function createRestaurantsRouter({
   ensureSeedDataIfCompletelyEmpty,
   parsePaginationParam,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
+  resolveRestaurantFromParam,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_RESTAURANT_PAGE_SIZE,
 }) {
@@ -15,7 +15,7 @@ function createRestaurantsRouter({
   const restaurantsService = createRestaurantsService({
     Restaurant,
     mapRestaurantToPublicDto,
-    findRestaurantByPublicIdentifier,
+    resolveRestaurantFromParam,
     ACTIVE_OR_MISSING_QUERY,
   });
 
@@ -30,7 +30,7 @@ function createRestaurantsRouter({
 
   router.get('/restaurants', restaurantsController.listRestaurants);
 
-  router.get('/restaurants/by-slug/:slug', restaurantsController.getRestaurantBySlug);
+  router.get('/restaurants/:id', restaurantsController.getRestaurantById);
 
   return router;
 }

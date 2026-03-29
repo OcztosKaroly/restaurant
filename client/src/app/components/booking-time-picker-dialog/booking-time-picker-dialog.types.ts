@@ -10,7 +10,7 @@ export interface BookingAvailabilitySlot {
 }
 
 export interface BookingAvailabilityResponse {
-  restaurantSlug: string;
+  restaurantId: string;
   date: string;
   partySize: number;
   slotMinutes: number;
@@ -31,7 +31,7 @@ export interface ToOption {
 }
 
 export interface BookingTimePickerDialogData {
-  restaurantSlug: string;
+  restaurantId: string;
   restaurantName: string;
   initialDate: Date | null;
   initialPartySize: number;

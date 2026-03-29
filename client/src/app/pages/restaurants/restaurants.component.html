@@ -61,8 +61,8 @@
       } @else {
         @if (filteredRestaurants.length > 0) {
           <div class="restaurant-grid">
-            @for (restaurant of filteredRestaurants; track restaurant.slug) {
-              <mat-card class="restaurant-card" [routerLink]="['/restaurants', restaurant.slug]">
+            @for (restaurant of filteredRestaurants; track restaurant.id) {
+              <mat-card class="restaurant-card" [routerLink]="['/restaurants', restaurant.id]">
                 <div class="restaurant-image">
                   <mat-icon>{{ restaurant.image }}</mat-icon>
                   <span class="status-badge" [class.open]="restaurant.isOpen">{{ restaurant.isOpen ? 'Nyitva' : 'Zárva' }}</span>
@@ -84,7 +84,7 @@
                   </div>
 
                   <div class="actions">
-                    <button mat-raised-button color="primary" class="view-button" (click)="$event.stopPropagation(); viewRestaurant(restaurant.slug)">Megtekintés & Foglalás</button>
+                    <button mat-raised-button color="primary" class="view-button" (click)="$event.stopPropagation(); viewRestaurant(restaurant.id)">Megtekintés & Foglalás</button>
                   </div>
                 </mat-card-content>
               </mat-card>

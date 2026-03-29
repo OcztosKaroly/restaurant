@@ -99,6 +99,13 @@
   }
 }
 
+.cancel-button {
+  background: rgb(188 38 0 / 12%);
+  color: #7a2300;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
 :host ::ng-deep .filter-section .mat-mdc-form-field .mdc-floating-label,
 :host ::ng-deep .filter-section .mat-mdc-form-field .mat-mdc-input-element,
 :host ::ng-deep .filter-section .mat-mdc-form-field .mat-mdc-select-value,

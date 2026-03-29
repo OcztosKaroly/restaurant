@@ -13,7 +13,7 @@ interface ReservationLookupItem {
   id: string;
   restaurant: {
     name: string;
-    slug: string;
+    id: string;
     location: {
       city?: string;
       address?: string;

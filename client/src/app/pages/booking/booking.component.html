@@ -40,13 +40,13 @@
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Étterem</mat-label>
-                <mat-select formControlName="restaurantSlug" required>
-                  @for (rest of restaurants; track rest.slug) {
-                    <mat-option [value]="rest.slug">{{ rest.name }} - {{ rest.location.city }}</mat-option>
+                <mat-select formControlName="restaurantId" required>
+                  @for (rest of restaurants; track rest.id) {
+                    <mat-option [value]="rest.id">{{ rest.name }} - {{ rest.location.city }}</mat-option>
                   }
                 </mat-select>
                 <mat-icon matPrefix>storefront</mat-icon>
-                @if (submitted() && bookingForm.get('restaurantSlug')?.hasError('required')) {
+                @if (submitted() && bookingForm.get('restaurantId')?.hasError('required')) {
                   <mat-error>Az étterem kiválasztása kötelező.</mat-error>
                 }
               </mat-form-field>

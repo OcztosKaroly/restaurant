@@ -5,12 +5,11 @@ function createDishesService({
   RestaurantMenu,
   Ingredient,
   DietaryFlag,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
 }) {
   async function listDishes({ offset, limit }) {
     const menus = await RestaurantMenu.find(ACTIVE_OR_MISSING_QUERY).lean();
-    const restaurants = await Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name slug').lean();
+    const restaurants = await Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name').lean();
     const ingredients = await Ingredient.find({}).lean();
     const flags = await DietaryFlag.find({}).lean();
 
@@ -51,8 +50,7 @@ function createDishesService({
         dish.prepTimeMinutes = Math.min(dish.prepTimeMinutes, item.prepTimeMinutes || 15);
 
         dish.restaurantsById.set(String(restaurant._id), {
-          id: getRestaurantPublicSlug(restaurant),
-          slug: getRestaurantPublicSlug(restaurant),
+          id: String(restaurant._id),
           name: restaurant.name,
         });
 

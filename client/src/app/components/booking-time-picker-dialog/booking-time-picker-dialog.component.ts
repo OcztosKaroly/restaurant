@@ -219,7 +219,7 @@ export class BookingTimePickerDialogComponent implements OnInit {
 
   private async fetchAvailability(date: string, partySize: number): Promise<BookingAvailabilityResponse> {
     const response = await fetch(
-      `http://localhost:3000/api/restaurants/${encodeURIComponent(this.data.restaurantSlug)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
+      `http://localhost:3000/api/restaurants/${encodeURIComponent(this.data.restaurantId)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
     );
 
     if (!response.ok) {
@@ -330,7 +330,7 @@ export class BookingTimePickerDialogComponent implements OnInit {
 
     const candidate = payload as Partial<BookingAvailabilityResponse>;
     return (
-      typeof candidate.restaurantSlug === 'string' &&
+      typeof candidate.restaurantId === 'string' &&
       typeof candidate.date === 'string' &&
       typeof candidate.partySize === 'number' &&
       typeof candidate.slotMinutes === 'number' &&

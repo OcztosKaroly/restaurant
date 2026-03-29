@@ -7,12 +7,11 @@ function createMenusService({
   DietaryFlag,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
 }) {
   async function listMenus() {
     const menus = await RestaurantMenu.find(ACTIVE_OR_MISSING_QUERY).lean();
-    const restaurants = await Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name slug').lean();
+    const restaurants = await Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name').lean();
     const ingredients = await Ingredient.find({}).lean();
     const flags = await DietaryFlag.find({}).lean();
 
@@ -29,8 +28,7 @@ function createMenusService({
       .map(menu => ({
         _id: menu._id,
         restaurant: {
-          id: getRestaurantPublicSlug(restaurantById[String(menu.restaurantId)]),
-          slug: getRestaurantPublicSlug(restaurantById[String(menu.restaurantId)]),
+          id: String(restaurantById[String(menu.restaurantId)]._id),
           name: restaurantById[String(menu.restaurantId)].name,
         },
         name: menu.name,

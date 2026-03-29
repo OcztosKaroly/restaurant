@@ -30,7 +30,7 @@ export const routes: Routes = [
   { path: 'restaurants', component: RestaurantsComponent },
   { path: 'dishes', component: DishesComponent },
   { path: 'foods', redirectTo: 'dishes' },
-  { path: 'restaurants/:slug', component: RestaurantDetailComponent },
+  { path: 'restaurants/:id', component: RestaurantDetailComponent },
   { path: 'booking', component: BookingComponent },
   {
     path: 'reservation-lookup',

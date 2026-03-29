@@ -107,8 +107,8 @@
                 </div>
 
                 <div class="summary-actions">
-                  <button mat-stroked-button type="button" (click)="triggerCancelPlaceholder(item)">
-                    Visszamondás (hamarosan)
+                  <button mat-stroked-button type="button" class="cancel-button" (click)="triggerCancelPlaceholder(item)">
+                    Visszamondás
                   </button>
                   <button mat-icon-button type="button" (click)="toggleExpanded(item.id)" aria-label="Részletek">
                     <mat-icon>{{ isExpanded(item.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -118,10 +118,10 @@
 
               @if (isExpanded(item.id)) {
                 <div class="strip-details">
-                  @if (item.restaurant?.slug) {
+                  @if (item.restaurant?.id) {
                     <p>
                       Étterem:
-                      <a [routerLink]="['/restaurants', item.restaurant?.slug]">{{ item.restaurant?.name }}</a>
+                      <a [routerLink]="['/restaurants', item.restaurant?.id]">{{ item.restaurant?.name }}</a>
                     </p>
                   }
                   <p>
@@ -169,10 +169,10 @@
 
               @if (isExpanded(item.id)) {
                 <div class="strip-details">
-                  @if (item.restaurant?.slug) {
+                  @if (item.restaurant?.id) {
                     <p>
                       Étterem:
-                      <a [routerLink]="['/restaurants', item.restaurant?.slug]">{{ item.restaurant?.name }}</a>
+                      <a [routerLink]="['/restaurants', item.restaurant?.id]">{{ item.restaurant?.name }}</a>
                     </p>
                   }
                   <p>Lezárás oka: {{ getClosureReasonLabel(item) }}</p>

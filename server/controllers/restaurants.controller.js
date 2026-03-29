@@ -47,11 +47,11 @@ function createRestaurantsController({
     }
   }
 
-  async function getRestaurantBySlug(req, res) {
+  async function getRestaurantById(req, res) {
     try {
       await ensureSeedDataIfCompletelyEmpty();
 
-      const restaurant = await restaurantsService.getRestaurantBySlug(req.params.slug);
+      const restaurant = await restaurantsService.getRestaurantById(req.params.id);
       if (!restaurant) {
         return res.status(404).json({ error: 'Restaurant not found.' });
       }
@@ -65,7 +65,7 @@ function createRestaurantsController({
   return {
     createRestaurant,
     listRestaurants,
-    getRestaurantBySlug,
+    getRestaurantById,
   };
 }
 

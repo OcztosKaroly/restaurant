@@ -34,7 +34,7 @@ interface BookingPolicy {
 }
 
 interface RestaurantOption {
-  slug: string;
+  id: string;
   name: string;
   location: {
     city: string;
@@ -65,7 +65,7 @@ interface BookingAvailabilitySlot {
 }
 
 interface BookingAvailabilityResponse {
-  restaurantSlug: string;
+  restaurantId: string;
   date: string;
   partySize: number;
   slotMinutes: number;
@@ -141,7 +141,7 @@ export class BookingComponent {
     { value: 'családi esemény', label: 'Családi esemény' },
   ];
 
-  private preselectedRestaurantSlug: string | null = null;
+  private preselectedRestaurantId: string | null = null;
   private availabilityRequestToken = 0;
 
   constructor(
@@ -154,7 +154,7 @@ export class BookingComponent {
     private readonly authService: AuthService
   ) {
     this.bookingForm = this.formBuilder.group({
-      restaurantSlug: ['', [Validators.required]],
+      restaurantId: ['', [Validators.required]],
       date: [null, [Validators.required]],
       startAt: ['', [Validators.required]],
       endAt: ['', [Validators.required]],
@@ -181,14 +181,14 @@ export class BookingComponent {
 
     // Booking preselection comes from query params so route stays clean (/booking).
     this.route.queryParamMap.subscribe((queryParams) => {
-      const routeRestaurantSlug = queryParams.get('restaurant');
-      this.preselectedRestaurantSlug = typeof routeRestaurantSlug === 'string' ? routeRestaurantSlug : null;
-      if (this.preselectedRestaurantSlug) {
-        this.bookingForm.patchValue({ restaurantSlug: this.preselectedRestaurantSlug });
+      const routeRestaurantId = queryParams.get('restaurant');
+      this.preselectedRestaurantId = typeof routeRestaurantId === 'string' ? routeRestaurantId : null;
+      if (this.preselectedRestaurantId) {
+        this.bookingForm.patchValue({ restaurantId: this.preselectedRestaurantId });
       }
     });
 
-    this.bookingForm.get('restaurantSlug')?.valueChanges.subscribe(() => {
+    this.bookingForm.get('restaurantId')?.valueChanges.subscribe(() => {
       this.bookingForm.patchValue({ startAt: '', endAt: '' }, { emitEvent: false });
       this.selectedIntervalSummaryText.set('');
     });
@@ -245,11 +245,11 @@ export class BookingComponent {
         this.cd.detectChanges();
       }
 
-      if (this.preselectedRestaurantSlug) {
-        const hasPreselected = this.restaurants.some(rest => rest.slug === this.preselectedRestaurantSlug);
+      if (this.preselectedRestaurantId) {
+        const hasPreselected = this.restaurants.some(rest => rest.id === this.preselectedRestaurantId);
         if (!hasPreselected) {
           this.restaurantsError.set('A megadott étterem nem található, kérlek válassz a listából.');
-          this.bookingForm.patchValue({ restaurantSlug: '' }, { emitEvent: false });
+          this.bookingForm.patchValue({ restaurantId: '' }, { emitEvent: false });
         }
       }
 
@@ -263,14 +263,14 @@ export class BookingComponent {
   }
 
   async loadAvailabilityIfReady() {
-    const restaurantSlug = this.bookingForm.get('restaurantSlug')?.value;
+    const restaurantId = this.bookingForm.get('restaurantId')?.value;
     const date = this.serializeDateForApi(this.bookingForm.get('date')?.value);
     const partySize = Number(this.bookingForm.get('partySize')?.value);
 
     this.submitError.set('');
     this.submitSuccess.set('');
 
-    if (typeof restaurantSlug !== 'string' || !restaurantSlug || !date) {
+    if (typeof restaurantId !== 'string' || !restaurantId || !date) {
       // Availability stays empty until both restaurant and date are selected.
       this.availableSlots = [];
       this.availabilityError.set('');
@@ -292,7 +292,7 @@ export class BookingComponent {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantSlug)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
+        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantId)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
       );
 
       if (!response.ok) {
@@ -368,8 +368,7 @@ export class BookingComponent {
     const customerPhone = typeof formValue.phone === 'string' ? formValue.phone.trim() : '';
 
     const payload = {
-      // Booking always submits slug-based restaurant identity for user-facing stability.
-      restaurantSlug: selectedRestaurant.slug,
+      restaurantId: selectedRestaurant.id,
       userId: this.authService.currentUser()?.id || null,
       customerLastName: lastName,
       customerFirstName: firstName,
@@ -430,12 +429,12 @@ export class BookingComponent {
   }
 
   getSelectedRestaurant(): RestaurantOption | null {
-    const selectedSlug = this.bookingForm.get('restaurantSlug')?.value;
-    if (typeof selectedSlug !== 'string' || !selectedSlug) {
+    const selectedId = this.bookingForm.get('restaurantId')?.value;
+    if (typeof selectedId !== 'string' || !selectedId) {
       return null;
     }
 
-    return this.restaurants.find(rest => rest.slug === selectedSlug) || null;
+    return this.restaurants.find(rest => rest.id === selectedId) || null;
   }
 
   getSelectedRestaurantName(): string {
@@ -470,7 +469,7 @@ export class BookingComponent {
   }
 
   isRestaurantSelected(): boolean {
-    const selectedRestaurant = this.bookingForm.get('restaurantSlug')?.value;
+    const selectedRestaurant = this.bookingForm.get('restaurantId')?.value;
     return typeof selectedRestaurant === 'string' && !!selectedRestaurant;
   }
 
@@ -496,7 +495,7 @@ export class BookingComponent {
       width: 'min(94vw, 980px)',
       maxWidth: '94vw',
       data: {
-        restaurantSlug: selectedRestaurant.slug,
+        restaurantId: selectedRestaurant.id,
         restaurantName: selectedRestaurant.name,
         initialDate: parsedDate,
         initialPartySize: Number.isInteger(partySize) ? partySize : 2,
@@ -597,7 +596,7 @@ export class BookingComponent {
 
     const candidate = payload as Partial<BookingAvailabilityResponse>;
     return (
-      typeof candidate.restaurantSlug === 'string' &&
+      typeof candidate.restaurantId === 'string' &&
       typeof candidate.date === 'string' &&
       typeof candidate.partySize === 'number' &&
       typeof candidate.slotMinutes === 'number' &&
@@ -619,9 +618,9 @@ export class BookingComponent {
   }
 
   normalizeRestaurant(input: Record<string, unknown>): RestaurantOption | null {
-    const slug = input['slug'];
+    const id = input['id'];
     const name = input['name'];
-    if (typeof slug !== 'string' || typeof name !== 'string') {
+    if (typeof id !== 'string' || typeof name !== 'string') {
       return null;
     }
 
@@ -647,7 +646,7 @@ export class BookingComponent {
         : undefined;
 
     return {
-      slug,
+      id,
       name,
       location: {
         city: typeof locationCandidate.city === 'string' ? locationCandidate.city : '',
@@ -831,7 +830,7 @@ export class BookingComponent {
   }
 
   hasRestaurantSpecificAvailability(): boolean {
-    const selectedRestaurant = this.bookingForm.get('restaurantSlug')?.value;
+    const selectedRestaurant = this.bookingForm.get('restaurantId')?.value;
     const selectedDate = this.serializeDateForApi(this.bookingForm.get('date')?.value);
     return (
       typeof selectedRestaurant === 'string' &&

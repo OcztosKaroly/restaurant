@@ -5,7 +5,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
     const restaurantSeed = [
       {
         name: 'Kiskosár Bistro',
-        slug: 'kiskosar-bistro',
         location: { city: 'Budapest', address: 'Fő utca 1.' },
         services: ['dine-in', 'takeaway'],
         openingHoursWeekly: [
@@ -21,7 +20,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       },
       {
         name: 'Nagykert Étterem',
-        slug: 'nagykert-etterem',
         location: { city: 'Debrecen', address: 'Kossuth tér 3.' },
         services: ['dine-in'],
         openingHoursWeekly: [
@@ -34,7 +32,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       },
       {
         name: 'Halászbástya Kávézó',
-        slug: 'halaszbastya-kavezo',
         location: { city: 'Sopron', address: 'Vár utca 7.' },
         services: ['dine-in', 'delivery'],
         openingHoursWeekly: [
@@ -47,7 +44,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       },
       {
         name: 'Piac Street Food',
-        slug: 'piac-street-food',
         location: { city: 'Pécs', address: 'Piac tér 5.' },
         services: ['takeaway', 'delivery'],
         openingHoursWeekly: [
@@ -60,7 +56,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       },
       {
         name: 'Városi Ízek',
-        slug: 'varosi-izek',
         location: { city: 'Szeged', address: 'Dózsa Gy. út 12.' },
         services: ['dine-in'],
         openingHoursWeekly: [

@@ -9,7 +9,6 @@ function createDishesRouter({
   DietaryFlag,
   ensureSeedDataIfCompletelyEmpty,
   parsePaginationParam,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
 }) {
@@ -19,7 +18,6 @@ function createDishesRouter({
     RestaurantMenu,
     Ingredient,
     DietaryFlag,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
   });
 

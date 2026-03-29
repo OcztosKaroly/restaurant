@@ -108,7 +108,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
 
   async function listReservationsForUser({ userId }) {
     return Reservation.find({ userId })
-      .populate('restaurantId', 'name slug location')
+      .populate('restaurantId', 'name location')
       .sort({ startAt: 1, createdAt: 1 })
       .lean();
   }
@@ -123,7 +123,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
       status: 'active',
       endAt: { $gte: now },
     })
-      .populate('restaurantId', 'name slug location')
+      .populate('restaurantId', 'name location')
       .sort({ startAt: 1, createdAt: 1 })
       .lean();
   }

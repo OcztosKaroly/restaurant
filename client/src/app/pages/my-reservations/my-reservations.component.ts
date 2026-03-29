@@ -33,7 +33,7 @@ type ReservationListItem = {
   id: string;
   restaurant: {
     name: string;
-    slug: string;
+    id: string;
     location: {
       city?: string;
       address?: string;
@@ -115,6 +115,8 @@ export class MyReservationsComponent {
         items?: ReservationListItem[];
         error?: string;
       } | null;
+
+      await new Promise((resolve) => setTimeout(resolve, 500)); 
 
       if (!response.ok) {
         this.errorMessage =
