@@ -1,6 +1,7 @@
 function createBookingController({
   mongoose,
   bookingService,
+  RestaurantClosure,
   parseDate,
   parseDateOnly,
   parseClockToMinutes,
@@ -78,7 +79,7 @@ function createBookingController({
   async function upsertCapacitySlotsBulk(req, res) {
     try {
       const { restaurantId } = req.params;
-      const { startAt, endAt, maxGuests, isOpen = true } = req.body;
+      const { startAt, endAt, isOpen = true } = req.body;
       const start = parseDate(startAt);
       const end = parseDate(endAt);
 
@@ -90,9 +91,12 @@ function createBookingController({
         return res.status(400).json({ error: 'Slots must use full-hour boundaries.' });
       }
 
-      if (!Number.isInteger(maxGuests) || maxGuests < 0) {
-        return res.status(400).json({ error: 'maxGuests must be a non-negative integer.' });
+      const restaurant = await resolveRestaurantFromParam(restaurantId);
+      if (!isActiveOrMissing(restaurant)) {
+        return res.status(404).json({ error: 'Restaurant not found or inactive.' });
       }
+
+      const maxGuests = Number(restaurant.defaultCapacityPerSlot || 0);
 
       const upsertResult = await bookingService.upsertCapacitySlotsBulk({
         restaurantId,
@@ -213,11 +217,19 @@ function createBookingController({
 
       const firstSlotStart = slots[0].slotStart;
       const lastSlotEnd = slots[slots.length - 1].slotEnd;
-      const capacitySlots = await bookingService.listCapacitySlotsRaw({
-        restaurantId: restaurant._id,
-        from: firstSlotStart,
-        to: lastSlotEnd,
-      });
+      const [capacitySlots, closureWindows] = await Promise.all([
+        bookingService.listCapacitySlotsRaw({
+          restaurantId: restaurant._id,
+          from: firstSlotStart,
+          to: lastSlotEnd,
+        }),
+        RestaurantClosure.find({
+          restaurantId: restaurant._id,
+          reopenedAt: null,
+          startAt: { $lt: lastSlotEnd },
+          endAt: { $gt: firstSlotStart },
+        }).lean(),
+      ]);
 
       const bySlotStart = capacitySlots.reduce((acc, slot) => {
         acc[String(slot.slotStart.getTime())] = slot;
@@ -227,10 +239,13 @@ function createBookingController({
       const mapped = slots.map(slot => {
         const key = String(slot.slotStart.getTime());
         const existing = bySlotStart[key];
+        const closedByWindow = closureWindows.some(window => (
+          window.startAt < slot.slotEnd && window.endAt > slot.slotStart
+        ));
 
-        const maxGuests = existing ? existing.maxGuests : (restaurant.defaultCapacityPerSlot || 0);
+        const maxGuests = Number(restaurant.defaultCapacityPerSlot || 0);
         const reservedGuests = existing ? existing.reservedGuests : 0;
-        const isOpen = existing ? existing.isOpen : true;
+        const isOpen = closedByWindow ? false : (existing ? existing.isOpen : true);
         const availableGuests = Math.max(maxGuests - reservedGuests, 0);
 
         return {
@@ -363,6 +378,19 @@ function createBookingController({
         return res.status(400).json({ error: 'Reservation must include at least one slot.' });
       }
 
+      const overlappingClosure = await RestaurantClosure.findOne({
+        restaurantId: restaurant._id,
+        reopenedAt: null,
+        startAt: { $lt: end },
+        endAt: { $gt: start },
+      }).lean();
+
+      if (overlappingClosure) {
+        return res.status(409).json({
+          error: 'A választott időszakban az étterem zárva tart.',
+        });
+      }
+
       const defaultCapacityPerSlot = Number(restaurant.defaultCapacityPerSlot || 0);
 
       for (const slotStart of slotStarts) {
@@ -373,6 +401,7 @@ function createBookingController({
           restaurantId: restaurant._id,
           slotStart,
           partySize,
+          maxGuests: defaultCapacityPerSlot,
         });
 
         if (!updated) {
@@ -388,6 +417,7 @@ function createBookingController({
             restaurantId: restaurant._id,
             slotStart,
             partySize,
+            maxGuests: defaultCapacityPerSlot,
           });
         }
 

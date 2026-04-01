@@ -1,0 +1,134 @@
+<section class="dishes-shell">
+  <header class="page-header">
+    <h1>Ételek kezelése</h1>
+    <p>Válassz menüt, majd azon belül kezeld az étel tételeket.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="notice success">{{ successMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Ételadatok betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <div class="layout-grid">
+      <mat-card class="list-card">
+        <mat-card-header>
+          <mat-card-title>Menü kiválasztása</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Aktív menü</mat-label>
+            <mat-select [value]="selectedMenuId" (valueChange)="onMenuChange($event)">
+              @for (menu of menus; track menu.id) {
+                <mat-option [value]="menu.id">
+                  {{ menu.name }} {{ menu.isActive ? '' : '(inaktív)' }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="header-actions">
+            <button mat-stroked-button type="button" (click)="startCreateMode()">Új étel mód</button>
+            <button mat-stroked-button type="button" (click)="loadData()">Frissítés</button>
+          </div>
+
+          @if (!getSelectedMenu()) {
+            <p class="empty-state">Nincs menü kiválasztva. Előbb hozz létre menüt.</p>
+          }
+
+          @for (item of getSelectedMenuItems(); track item.id) {
+            <article class="item-row">
+              <div>
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.price }} Ft • {{ item.prepTimeMinutes }} perc • {{ item.category }}</p>
+                <p>Állapot: {{ item.isAvailable ? 'Elérhető' : 'Nem elérhető' }}</p>
+                <p>Alapanyagok: {{ item.ingredients.length }}</p>
+              </div>
+              <div class="row-actions">
+                <button mat-stroked-button type="button" (click)="startEditItem(item)">Szerkesztés</button>
+                <button mat-raised-button color="warn" type="button" (click)="deleteItem(item)" [disabled]="isDeleting">
+                  Törlés
+                </button>
+              </div>
+            </article>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="form-card">
+        <mat-card-header>
+          <mat-card-title>
+            {{ editingItemId ? 'Étel szerkesztése' : 'Új étel létrehozása' }}
+          </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="itemForm" (ngSubmit)="submitItem()" autocomplete="off">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Név</mat-label>
+              <input matInput formControlName="name" />
+              @if (itemForm.controls.name.touched && itemForm.controls.name.invalid) {
+                <mat-error>Legalább 2 karakter szükséges.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Leírás</mat-label>
+              <textarea matInput rows="3" formControlName="description"></textarea>
+            </mat-form-field>
+
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Ár (Ft)</mat-label>
+                <input matInput type="number" formControlName="price" min="0" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Elkészítés (perc)</mat-label>
+                <input matInput type="number" formControlName="prepTimeMinutes" min="1" max="720" />
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kategória</mat-label>
+              <input matInput formControlName="category" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Alapanyagok</mat-label>
+              <mat-select formControlName="ingredientIds" multiple>
+                @for (ingredient of ingredientOptions; track ingredient.id) {
+                  <mat-option [value]="ingredient.id">{{ getIngredientLabel(ingredient) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <div class="checkbox-row">
+              <mat-checkbox formControlName="isAvailable">Elérhető</mat-checkbox>
+            </div>
+
+            <div class="form-actions">
+              @if (editingItemId) {
+                <button mat-stroked-button type="button" (click)="startCreateMode()">Mégse</button>
+              }
+              <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting || !getSelectedMenu()">
+                {{ isSubmitting ? 'Mentés...' : (editingItemId ? 'Módosítás mentése' : 'Étel létrehozása') }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

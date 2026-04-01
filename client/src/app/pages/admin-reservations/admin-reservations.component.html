@@ -1,0 +1,123 @@
+<section class="reservations-shell">
+  <header class="page-header">
+    <h1>Foglalások kezelése</h1>
+    <p>A saját étterem foglalásai, anonimizált listanézettel.</p>
+  </header>
+
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Státusz</mat-label>
+          <mat-select [(ngModel)]="statusFilter" name="statusFilter">
+            <mat-option value="all">Mindegyik</mat-option>
+            <mat-option value="active">Aktív</mat-option>
+            <mat-option value="cancelled">Visszamondva</mat-option>
+            <mat-option value="completed">Teljesítve</mat-option>
+            <mat-option value="no_show">Törölve étterem által</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ettől a dátumtól</mat-label>
+          <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" name="fromDate" autocomplete="off" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #fromDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Eddig a dátumig</mat-label>
+          <input matInput [matDatepicker]="toDatePicker" [(ngModel)]="toDate" name="toDate" autocomplete="off" />
+          <mat-datepicker-toggle matIconSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #toDatePicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="actions-row">
+        <button mat-stroked-button type="button" (click)="resetFilters()" [disabled]="isLoading">
+          Szűrők törlése
+        </button>
+        <button mat-raised-button color="primary" type="button" (click)="loadReservations()" [disabled]="isLoading">
+          Frissítés
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Foglalások betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <div class="sections-grid">
+      <mat-card class="list-section">
+        <mat-card-header>
+          <mat-card-title>Aktív foglalások ({{ getActiveReservations().length }})</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (getActiveReservations().length === 0) {
+            <p class="empty-state">Nincs aktív foglalás a szűrés szerint.</p>
+          }
+
+          @for (item of getActiveReservations(); track item.id) {
+            <article class="reservation-row">
+              <div>
+                <h3>{{ formatDateTime(item.startAt) }} - {{ formatDateTime(item.endAt) }}</h3>
+                <p>{{ item.partySize }} fő • {{ item.contactPreview.displayName || 'Névtelen' }}</p>
+                <p>
+                  {{ item.contactPreview.emailMasked || '-' }}
+                  •
+                  {{ item.contactPreview.phoneMasked || '-' }}
+                </p>
+              </div>
+              <div class="row-actions">
+                <span class="status-chip">{{ getStatusLabel(item.status) }}</span>
+                <button mat-stroked-button [routerLink]="['/admin/reservations', item.id]">
+                  Részletek
+                </button>
+              </div>
+            </article>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="list-section">
+        <mat-card-header>
+          <mat-card-title>Lezárt foglalások ({{ getClosedReservations().length }})</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (getClosedReservations().length === 0) {
+            <p class="empty-state">Nincs lezárt foglalás a szűrés szerint.</p>
+          }
+
+          @for (item of getClosedReservations(); track item.id) {
+            <article class="reservation-row closed">
+              <div>
+                <h3>{{ formatDateTime(item.startAt) }} - {{ formatDateTime(item.endAt) }}</h3>
+                <p>{{ item.partySize }} fő • {{ item.contactPreview.displayName || 'Névtelen' }}</p>
+                @if (item.cancelReason) {
+                  <p>Indok: {{ item.cancelReason }}</p>
+                }
+              </div>
+              <div class="row-actions">
+                <span class="status-chip closed">{{ getStatusLabel(item.status) }}</span>
+                <button mat-stroked-button [routerLink]="['/admin/reservations', item.id]">
+                  Részletek
+                </button>
+              </div>
+            </article>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

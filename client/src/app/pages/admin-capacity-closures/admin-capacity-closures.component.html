@@ -1,0 +1,182 @@
+<section class="capacity-shell">
+  <header class="page-header">
+    <h1>Kapacitás és zárási időszakok</h1>
+    <p>Globális éttermi kapacitás és tömeges zárás egy felületen.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="notice success">{{ successMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Adatok betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <div class="layout-grid">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Étterem kapacitás + idősáv állapot</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p class="hint-text">Jelenlegi globális kapacitás: {{ currentDefaultCapacityPerSlot }} fő / óra</p>
+
+          <form [formGroup]="capacityForm" (ngSubmit)="applyCapacityBulk()" autocomplete="off">
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Kezdet</mat-label>
+                <input matInput type="datetime-local" formControlName="startAt" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Vége</mat-label>
+                <input matInput type="datetime-local" formControlName="endAt" />
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Étterem globális kapacitás (fő / óra)</mat-label>
+              <input matInput type="number" formControlName="defaultCapacityPerSlot" min="0" max="1000" />
+            </mat-form-field>
+
+            <div class="checkbox-row">
+              <mat-checkbox formControlName="isOpen">Idősávok nyitottak legyenek</mat-checkbox>
+            </div>
+
+            <button mat-raised-button color="primary" type="submit" [disabled]="isSubmittingCapacity">
+              {{ isSubmittingCapacity ? 'Mentés...' : 'Kapacitás alkalmazása' }}
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Zárási időszak létrehozása</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="closureForm" (ngSubmit)="createClosure()" autocomplete="off">
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Kezdet</mat-label>
+                <input matInput type="datetime-local" formControlName="startAt" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Vége</mat-label>
+                <input matInput type="datetime-local" formControlName="endAt" />
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Indoklás</mat-label>
+              <textarea matInput rows="3" formControlName="reason"></textarea>
+            </mat-form-field>
+
+            <div class="checkbox-row">
+              <mat-checkbox formControlName="cancelExistingReservations">
+                Az átfedő aktív foglalások automatikus lemondása
+              </mat-checkbox>
+            </div>
+
+            <button mat-raised-button color="warn" type="submit" [disabled]="isSubmittingClosure">
+              {{ isSubmittingClosure ? 'Létrehozás...' : 'Zárás létrehozása' }}
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="wide-card">
+        <mat-card-header>
+          <mat-card-title>Kapacitás idősávok előnézet</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form class="range-form" [formGroup]="rangeForm" (ngSubmit)="loadCapacitySlots()">
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Intervallum kezdete</mat-label>
+                <input matInput type="datetime-local" formControlName="from" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Intervallum vége</mat-label>
+                <input matInput type="datetime-local" formControlName="to" />
+              </mat-form-field>
+            </div>
+
+            <button mat-stroked-button type="submit">Idősávok frissítése</button>
+          </form>
+
+          @if (capacitySlots.length === 0) {
+            <p class="empty-state">Nincs idősáv a megadott tartományban.</p>
+          }
+
+          @for (slot of capacitySlots; track slot.id) {
+            <article class="slot-row" [class.closed]="!slot.isOpen">
+              <div>
+                <h3>{{ formatDateTime(slot.slotStart) }} - {{ formatDateTime(slot.slotEnd) }}</h3>
+                <p>Max: {{ slot.maxGuests }} • Foglalt: {{ slot.reservedGuests }} • Szabad: {{ slot.availableGuests }}</p>
+              </div>
+              <span class="slot-status">{{ slot.isOpen ? 'Nyitott' : 'Zárt' }}</span>
+            </article>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="wide-card">
+        <mat-card-header>
+          <mat-card-title>Zárási időszakok</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (closures.length === 0) {
+            <p class="empty-state">Nincs még zárási időszak rögzítve.</p>
+          }
+
+          @for (closure of closures; track closure.id) {
+            <article class="closure-row" [class.reopened]="!!closure.reopenedAt">
+              <div>
+                <h3>{{ formatDateTime(closure.startAt) }} - {{ formatDateTime(closure.endAt) }}</h3>
+                <p>Indok: {{ closure.reason || '-' }}</p>
+                <p>
+                  Foglalás lemondás: {{ closure.cancelExistingReservations ? 'igen' : 'nem' }}
+                  •
+                  Lemondott foglalások: {{ closure.cancelledReservationCount }}
+                </p>
+                <p>Létrehozva: {{ formatDateTime(closure.createdAt) }}</p>
+                @if (closure.reopenedAt) {
+                  <p>Visszanyitva: {{ formatDateTime(closure.reopenedAt) }}</p>
+                }
+              </div>
+
+              <div class="row-actions">
+                @if (!closure.reopenedAt) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="reopenClosure(closure)"
+                    [disabled]="actionInProgressByClosureId[closure.id]"
+                  >
+                    {{ actionInProgressByClosureId[closure.id] ? 'Nyitás...' : 'Visszanyitás' }}
+                  </button>
+                } @else {
+                  <span class="status-chip">Lezárva és visszanyitva</span>
+                }
+              </div>
+            </article>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

@@ -53,7 +53,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
     }).lean();
   }
 
-  async function reserveCapacitySlot({ restaurantId, slotStart, partySize }) {
+  async function reserveCapacitySlot({ restaurantId, slotStart, partySize, maxGuests }) {
     return CapacitySlot.findOneAndUpdate(
       {
         restaurantId,
@@ -64,7 +64,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
             {
               $add: ['$reservedGuests', partySize],
             },
-            '$maxGuests',
+            maxGuests,
           ],
         },
       },

@@ -14,7 +14,7 @@
         Új admin létrehozása ideiglenes jelszóval, valamint étteremhez rendelés.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary">Admin lista</button>
+        <button mat-flat-button color="primary" routerLink="/superadmin/admins">Admin lista</button>
       </mat-card-actions>
     </mat-card>
 
@@ -27,7 +27,7 @@
         Éttermek létrehozása, módosítása, és a szervezeti hozzárendelések felügyelete.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary" routerLink="/restaurants">Étterem lista</button>
+        <button mat-flat-button color="primary" routerLink="/superadmin/admins">Étterem hozzárendelések</button>
       </mat-card-actions>
     </mat-card>
 
@@ -40,7 +40,7 @@
         Kritikus foglalási és jogosultsági műveletek felülvizsgálata.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary">Felügyelet</button>
+        <button mat-flat-button color="primary" routerLink="/superadmin/admins">Felügyelet</button>
       </mat-card-actions>
     </mat-card>
   </div>

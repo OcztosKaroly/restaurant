@@ -36,6 +36,9 @@
           <button mat-raised-button color="primary" routerLink="/admin/dashboard">
             Admin irányítópult
           </button>
+          <button mat-raised-button color="accent" routerLink="/admin/reservations">
+            Foglalások kezelése
+          </button>
           <button mat-raised-button routerLink="/restaurants">
             Nyilvános étteremnézet
           </button>
@@ -44,6 +47,9 @@
         @if (isSuperadminRole()) {
           <button mat-raised-button color="primary" routerLink="/superadmin/dashboard">
             Szuperadmin irányítópult
+          </button>
+          <button mat-raised-button color="accent" routerLink="/superadmin/admins">
+            Admin felhasználók
           </button>
           <button mat-raised-button routerLink="/restaurants">
             Étteremhálózat nézet

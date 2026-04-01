@@ -14,7 +14,7 @@
         Név, cím, nyitvatartás, foglalási szabályok és szolgáltatások szerkesztése.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary">Saját étterem megnyitása</button>
+        <button mat-flat-button color="primary" routerLink="/admin/restaurant/settings">Saját étterem megnyitása</button>
       </mat-card-actions>
     </mat-card>
 
@@ -27,7 +27,33 @@
         A saját étterembe érkező foglalások áttekintése, részletek megnyitása és lemondás kezelése.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary">Foglalások megnyitása</button>
+        <button mat-flat-button color="primary" routerLink="/admin/reservations">Foglalások megnyitása</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-icon>menu_book</mat-icon>
+        <mat-card-title>Menük kezelése</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        A menüstruktúra létrehozása, átnevezése, aktiválása vagy törlése.
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button color="primary" routerLink="/admin/restaurant/menus">Menük megnyitása</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <mat-card-header>
+        <mat-icon>restaurant_menu</mat-icon>
+        <mat-card-title>Ételek kezelése</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        Ételek felvitele, módosítása és törlése menün belül.
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-flat-button color="primary" routerLink="/admin/restaurant/dishes">Ételek megnyitása</button>
       </mat-card-actions>
     </mat-card>
 
@@ -40,7 +66,7 @@
         Óránkénti vendégkapacitás beállítása és frissítése.
       </mat-card-content>
       <mat-card-actions>
-        <button mat-flat-button color="primary">Kapacitás kezelés</button>
+        <button mat-flat-button color="primary" routerLink="/admin/restaurant/capacity">Kapacitás kezelés</button>
       </mat-card-actions>
     </mat-card>
   </div>

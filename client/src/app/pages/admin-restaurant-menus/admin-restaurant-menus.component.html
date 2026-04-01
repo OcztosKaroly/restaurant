@@ -1,0 +1,101 @@
+<section class="menus-shell">
+  <header class="page-header">
+    <h1>Menük kezelése</h1>
+    <p>A saját étterem menüi külön kezelhetők, az ételek pedig külön oldalon szerkeszthetők.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="notice success">{{ successMessage }}</div>
+  }
+
+  <div class="layout-grid">
+    <mat-card class="create-card">
+      <mat-card-header>
+        <mat-card-title>Új menü</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="createForm" (ngSubmit)="createMenu()" autocomplete="off">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Menü neve</mat-label>
+            <input matInput formControlName="name" />
+            @if (createForm.controls.name.touched && createForm.controls.name.invalid) {
+              <mat-error>Legalább 2 karakter szükséges.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="checkbox-row">
+            <mat-checkbox formControlName="isActive">Aktív menü</mat-checkbox>
+          </div>
+
+          <button mat-raised-button color="primary" type="submit" [disabled]="isCreating">
+            {{ isCreating ? 'Létrehozás...' : 'Menü létrehozása' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="list-card">
+      <mat-card-header>
+        <mat-card-title>Meglévő menük</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        @if (isLoading) {
+          <div class="loading-state">
+            <mat-spinner diameter="28"></mat-spinner>
+            <span>Menük betöltése...</span>
+          </div>
+        }
+
+        @if (!isLoading && menus.length === 0) {
+          <p class="empty-state">Még nincs menü létrehozva.</p>
+        }
+
+        @for (menu of menus; track menu.id) {
+          <article class="menu-row">
+            @if (editingMenuId === menu.id) {
+              <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveMenu(menu.id)">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Menü neve</mat-label>
+                  <input matInput formControlName="name" />
+                </mat-form-field>
+
+                <div class="checkbox-row">
+                  <mat-checkbox formControlName="isActive">Aktív menü</mat-checkbox>
+                </div>
+
+                <div class="row-actions">
+                  <button mat-stroked-button type="button" (click)="cancelEdit()">Mégse</button>
+                  <button mat-raised-button color="primary" type="submit" [disabled]="isSaving">
+                    {{ isSaving ? 'Mentés...' : 'Mentés' }}
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <div class="menu-summary">
+                <h3>{{ menu.name }}</h3>
+                <p>Ételek száma: {{ menu.items.length }}</p>
+                <p>Állapot: {{ menu.isActive ? 'Aktív' : 'Inaktív' }}</p>
+              </div>
+
+              <div class="row-actions">
+                <button mat-stroked-button type="button" (click)="startEdit(menu)">Szerkesztés</button>
+                <button mat-stroked-button type="button" (click)="toggleMenuActive(menu)">
+                  {{ menu.isActive ? 'Inaktiválás' : 'Aktiválás' }}
+                </button>
+                <button mat-raised-button color="warn" type="button" (click)="deleteMenu(menu)" [disabled]="isDeleting">
+                  Törlés
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</section>

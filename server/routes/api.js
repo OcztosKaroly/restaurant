@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Restaurant = require('../models/Restaurant');
 const CapacitySlot = require('../models/CapacitySlot');
 const Reservation = require('../models/Reservation');
+const RestaurantClosure = require('../models/RestaurantClosure');
 const Payment = require('../models/Payment');
 const Invoice = require('../models/Invoice');
 const DietaryFlag = require('../models/DietaryFlag');
@@ -98,6 +99,7 @@ router.use(createBookingRouter({
   mongoose,
   CapacitySlot,
   Reservation,
+  RestaurantClosure,
   parseDate,
   parseDateOnly,
   parseClockToMinutes,
@@ -129,7 +131,11 @@ router.use(createAdminRouter({
   mongoose,
   User,
   Restaurant,
+  RestaurantMenu,
+  Ingredient,
+  DietaryFlag,
   Reservation,
+  RestaurantClosure,
   CapacitySlot,
   buildHourlySlots,
   cleanText,

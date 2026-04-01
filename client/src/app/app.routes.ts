@@ -12,6 +12,13 @@ import { MyReservationsComponent } from './pages/my-reservations/my-reservations
 import { ReservationLookupComponent } from './pages/reservation-lookup/reservation-lookup.component';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 import { SuperadminDashboardComponent } from './pages/superadmin-dashboard/superadmin-dashboard.component';
+import { AdminRestaurantSettingsComponent } from './pages/admin-restaurant-settings/admin-restaurant-settings.component';
+import { AdminReservationsComponent } from './pages/admin-reservations/admin-reservations.component';
+import { AdminReservationDetailComponent } from './pages/admin-reservation-detail/admin-reservation-detail.component';
+import { AdminRestaurantMenusComponent } from './pages/admin-restaurant-menus/admin-restaurant-menus.component';
+import { AdminRestaurantDishesComponent } from './pages/admin-restaurant-dishes/admin-restaurant-dishes.component';
+import { AdminCapacityClosuresComponent } from './pages/admin-capacity-closures/admin-capacity-closures.component';
+import { SuperadminAdminsComponent } from './pages/superadmin-admins/superadmin-admins.component';
 import { guestOnlyCanActivate, guestOnlyCanMatch } from './guards/guest-only.guard';
 import { authRequiredCanActivate, authRequiredCanMatch } from './guards/auth-required.guard';
 import {
@@ -74,6 +81,12 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: AdminDashboardComponent },
+      { path: 'restaurant/settings', component: AdminRestaurantSettingsComponent },
+      { path: 'restaurant/menus', component: AdminRestaurantMenusComponent },
+      { path: 'restaurant/dishes', component: AdminRestaurantDishesComponent },
+      { path: 'restaurant/capacity', component: AdminCapacityClosuresComponent },
+      { path: 'reservations', component: AdminReservationsComponent },
+      { path: 'reservations/:id', component: AdminReservationDetailComponent },
     ],
   },
   {
@@ -83,6 +96,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: SuperadminDashboardComponent },
+      { path: 'admins', component: SuperadminAdminsComponent },
     ],
   },
   { path: 'browse', component: RestaurantsComponent }, // Alias to restaurants
