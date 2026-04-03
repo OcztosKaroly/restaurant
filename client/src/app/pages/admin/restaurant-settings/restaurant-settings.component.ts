@@ -24,7 +24,7 @@ const DAY_LABELS = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'P
 const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 @Component({
-  selector: 'app-admin-restaurant-settings',
+  selector: 'app-restaurant-settings',
   standalone: true,
   imports: [
     CommonModule,
@@ -38,10 +38,10 @@ const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
     MatInputModule,
     MatProgressSpinnerModule,
   ],
-  templateUrl: './admin-restaurant-settings.component.html',
-  styleUrl: './admin-restaurant-settings.component.scss',
+  templateUrl: './restaurant-settings.component.html',
+  styleUrl: './restaurant-settings.component.scss',
 })
-export class AdminRestaurantSettingsComponent {
+export class RestaurantSettingsComponent {
   private readonly formBuilder = inject(FormBuilder);
 
   readonly settingsForm = this.formBuilder.nonNullable.group({

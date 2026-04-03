@@ -150,10 +150,10 @@
       </mat-card>
 
       <div class="action-row">
-        <button mat-stroked-button type="button" (click)="resetToLoaded()" [disabled]="isSaving">
+        <button mat-stroked-button type="button" class="btn-cancel" (click)="resetToLoaded()" [disabled]="isSaving">
           Visszaállítás
         </button>
-        <button mat-raised-button color="primary" type="submit" [disabled]="isSaving">
+        <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
           {{ isSaving ? 'Mentés...' : 'Mentés' }}
         </button>
       </div>

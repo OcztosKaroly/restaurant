@@ -135,14 +135,14 @@
         </mat-form-field>
 
         <div class="action-row">
-          <button mat-raised-button color="primary" type="submit" class="submit-button" [disabled]="isSubmitting">
+          <button mat-raised-button type="submit" class="btn-save" [disabled]="isSubmitting">
             {{ isSubmitting ? 'Mentés folyamatban...' : 'Profil mentése' }}
           </button>
 
           <button
             mat-raised-button
             type="button"
-            class="delete-button"
+            class="btn-delete"
             [disabled]="isSubmitting"
             (click)="onDeleteAccount()"
           >

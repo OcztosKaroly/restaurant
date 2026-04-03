@@ -6,6 +6,7 @@ function createMenusRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
   ensureSeedDataIfCompletelyEmpty,
@@ -19,6 +20,7 @@ function createMenusRouter({
   const menusService = createMenusService({
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
     resolveRestaurantFromParam,

@@ -5,6 +5,7 @@ const { createDishesController } = require('../controllers/dishes.controller');
 function createDishesRouter({
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
   ensureSeedDataIfCompletelyEmpty,
@@ -16,6 +17,7 @@ function createDishesRouter({
   const dishesService = createDishesService({
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
     ACTIVE_OR_MISSING_QUERY,

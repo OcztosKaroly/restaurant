@@ -15,6 +15,15 @@
   --error-color: #d32f2f;
   --success-color: #4caf50;
   --warning-color: #ff9800;
+  --btn-danger-bg: #c62828;
+  --btn-danger-hover: #ad1f1f;
+  --btn-cancel-bg: #8a8f98;
+  --btn-cancel-hover: #787d86;
+  --btn-action-bg: #7e57c2;
+  --btn-action-hover: #6b46b0;
+  --btn-nav-bg: #4fc3f7;
+  --btn-nav-hover: #39b7ee;
+  --btn-nav-text: #08354b;
   --navbar-height: 64px;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -332,6 +341,15 @@ a:focus-visible {
   border-color: var(--color-primary-dark) !important;
 }
 
+.mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined .mdc-notched-outline__trailing,
+.mat-mdc-form-field.mat-form-field-invalid.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-form-field-invalid.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-form-field-invalid.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--error-color) !important;
+}
+
 .mat-mdc-form-field .mdc-floating-label,
 .mat-mdc-form-field .mat-mdc-input-element,
 .mat-mdc-form-field .mat-mdc-select-value,
@@ -350,6 +368,93 @@ a:focus-visible {
 .mat-mdc-form-field .mat-mdc-form-field-error {
   color: var(--error-color) !important;
   font-size: 0.78rem !important;
+}
+
+button.mat-mdc-button-base {
+  &.btn-danger,
+  &.btn-delete,
+  &.btn-cancel,
+  &.btn-action,
+  &.btn-create,
+  &.btn-edit,
+  &.btn-save,
+  &.btn-nav,
+  &.btn-refresh,
+  &.btn-open,
+  &.btn-route {
+    min-height: 42px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-family: inherit;
+  }
+
+  &.btn-danger,
+  &.btn-delete {
+    background-color: var(--btn-danger-bg) !important;
+    border-color: var(--btn-danger-bg) !important;
+    color: #fff !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--btn-danger-hover) !important;
+      border-color: var(--btn-danger-hover) !important;
+    }
+  }
+
+  &.btn-cancel {
+    background-color: var(--btn-cancel-bg) !important;
+    border-color: var(--btn-cancel-bg) !important;
+    color: #fff !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--btn-cancel-hover) !important;
+      border-color: var(--btn-cancel-hover) !important;
+    }
+  }
+
+  &.btn-action,
+  &.btn-create,
+  &.btn-edit,
+  &.btn-save {
+    background-color: var(--btn-action-bg) !important;
+    border-color: var(--btn-action-bg) !important;
+    color: #fff !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--btn-action-hover) !important;
+      border-color: var(--btn-action-hover) !important;
+    }
+  }
+
+  &.btn-nav,
+  &.btn-refresh,
+  &.btn-open,
+  &.btn-route {
+    background-color: var(--btn-nav-bg) !important;
+    border-color: var(--btn-nav-bg) !important;
+    color: var(--btn-nav-text) !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--btn-nav-hover) !important;
+      border-color: var(--btn-nav-hover) !important;
+    }
+  }
+
+  &.btn-danger:disabled,
+  &.btn-delete:disabled,
+  &.btn-cancel:disabled,
+  &.btn-action:disabled,
+  &.btn-create:disabled,
+  &.btn-edit:disabled,
+  &.btn-save:disabled,
+  &.btn-nav:disabled,
+  &.btn-refresh:disabled,
+  &.btn-open:disabled,
+  &.btn-route:disabled {
+    opacity: 0.7 !important;
+    box-shadow: none !important;
+  }
 }
 
 .mat-mdc-checkbox .mdc-label {

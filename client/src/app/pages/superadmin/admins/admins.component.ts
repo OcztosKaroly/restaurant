@@ -18,7 +18,7 @@ import {
 import { ApiRequestError } from '../../../services/api-auth.service';
 
 @Component({
-  selector: 'app-superadmin-admins',
+  selector: 'app-admins',
   standalone: true,
   imports: [
     CommonModule,
@@ -32,10 +32,10 @@ import { ApiRequestError } from '../../../services/api-auth.service';
     MatProgressSpinnerModule,
     MatSelectModule,
   ],
-  templateUrl: './superadmin-admins.component.html',
-  styleUrl: './superadmin-admins.component.scss',
+  templateUrl: './admins.component.html',
+  styleUrl: './admins.component.scss',
 })
-export class SuperadminAdminsComponent {
+export class AdminsComponent {
   private readonly formBuilder = inject(FormBuilder);
 
   readonly createForm = this.formBuilder.nonNullable.group({

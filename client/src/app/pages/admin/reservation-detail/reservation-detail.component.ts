@@ -16,7 +16,7 @@ import {
 import { ApiRequestError } from '../../../services/api-auth.service';
 
 @Component({
-  selector: 'app-admin-reservation-detail',
+  selector: 'app-reservation-detail',
   standalone: true,
   imports: [
     CommonModule,
@@ -29,10 +29,10 @@ import { ApiRequestError } from '../../../services/api-auth.service';
     MatInputModule,
     MatProgressSpinnerModule,
   ],
-  templateUrl: './admin-reservation-detail.component.html',
-  styleUrl: './admin-reservation-detail.component.scss',
+  templateUrl: './reservation-detail.component.html',
+  styleUrl: './reservation-detail.component.scss',
 })
-export class AdminReservationDetailComponent {
+export class ReservationDetailComponent {
   private readonly formBuilder = inject(FormBuilder);
 
   reservation: AdminReservationDetails | null = null;

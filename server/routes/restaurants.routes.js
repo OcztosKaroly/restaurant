@@ -5,6 +5,7 @@ const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
 function createRestaurantsRouter({
   Restaurant,
+  RestaurantMenu,
   ensureSeedDataIfCompletelyEmpty,
   parsePaginationParam,
   mapRestaurantToPublicDto,
@@ -15,6 +16,7 @@ function createRestaurantsRouter({
   const router = express.Router();
   const restaurantsService = createRestaurantsService({
     Restaurant,
+    RestaurantMenu,
     mapRestaurantToPublicDto,
     resolveRestaurantFromParam,
     ACTIVE_OR_MISSING_QUERY,

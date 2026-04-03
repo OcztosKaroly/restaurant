@@ -11,7 +11,7 @@ import { AdminApiService, AdminCapacitySlot, AdminClosure } from '../../../servi
 import { ApiRequestError } from '../../../services/api-auth.service';
 
 @Component({
-  selector: 'app-admin-capacity-closures',
+  selector: 'app-capacity-closures',
   standalone: true,
   imports: [
     CommonModule,
@@ -23,10 +23,10 @@ import { ApiRequestError } from '../../../services/api-auth.service';
     MatInputModule,
     MatProgressSpinnerModule,
   ],
-  templateUrl: './admin-capacity-closures.component.html',
-  styleUrl: './admin-capacity-closures.component.scss',
+  templateUrl: './capacity-closures.component.html',
+  styleUrl: './capacity-closures.component.scss',
 })
-export class AdminCapacityClosuresComponent {
+export class CapacityClosuresComponent {
   private readonly formBuilder = inject(FormBuilder);
 
   readonly capacityForm = this.formBuilder.nonNullable.group({

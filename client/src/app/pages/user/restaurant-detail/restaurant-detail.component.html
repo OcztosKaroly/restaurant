@@ -30,8 +30,7 @@
 
           <button
             mat-raised-button
-            color="primary"
-            class="book-button"
+            class="book-button btn-open"
             (click)="bookTable()"
           >
             <mat-icon>event</mat-icon>
@@ -111,15 +110,6 @@
                 <p class="menu-name">{{ item.menuName }}</p>
 
                 <p class="description">{{ item.description }}</p>
-
-                @if (item.isAvailable !== undefined) {
-                  <div class="availability">
-                    <mat-icon [class.available]="item.isAvailable">
-                      {{ item.isAvailable ? 'check_circle' : 'cancel' }}
-                    </mat-icon>
-                    <span>{{ item.isAvailable ? 'Elérhető' : 'Nem elérhető' }}</span>
-                  </div>
-                }
 
                 @if (item.ingredients.length) {
                   <button mat-button class="expand-button" (click)="selectMenuItem(item)">

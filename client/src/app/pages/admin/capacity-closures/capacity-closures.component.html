@@ -51,7 +51,7 @@
               <mat-checkbox formControlName="isOpen">Idősávok nyitottak legyenek</mat-checkbox>
             </div>
 
-            <button mat-raised-button color="primary" type="submit" [disabled]="isSubmittingCapacity">
+            <button mat-raised-button type="submit" class="btn-save" [disabled]="isSubmittingCapacity">
               {{ isSubmittingCapacity ? 'Mentés...' : 'Kapacitás alkalmazása' }}
             </button>
           </form>
@@ -88,7 +88,7 @@
               </mat-checkbox>
             </div>
 
-            <button mat-raised-button color="warn" type="submit" [disabled]="isSubmittingClosure">
+            <button mat-raised-button type="submit" class="btn-create" [disabled]="isSubmittingClosure">
               {{ isSubmittingClosure ? 'Létrehozás...' : 'Zárás létrehozása' }}
             </button>
           </form>
@@ -114,7 +114,7 @@
               </mat-form-field>
             </div>
 
-            <button mat-stroked-button type="submit">Idősávok frissítése</button>
+            <button mat-stroked-button type="submit" class="btn-refresh">Idősávok frissítése</button>
           </form>
 
           @if (capacitySlots.length === 0) {
@@ -164,6 +164,7 @@
                   <button
                     mat-stroked-button
                     type="button"
+                    class="btn-open"
                     (click)="reopenClosure(closure)"
                     [disabled]="actionInProgressByClosureId[closure.id]"
                   >

@@ -32,7 +32,6 @@ interface MenuItem {
   prepTimeMinutes: number;
   category: string;
   ingredients: Ingredient[];
-  isAvailable: boolean;
 }
 
 interface OpeningHours {
@@ -240,7 +239,6 @@ export class RestaurantDetailComponent {
       price: candidate.price,
       prepTimeMinutes: typeof candidate.prepTimeMinutes === 'number' ? candidate.prepTimeMinutes : 15,
       category: typeof candidate.category === 'string' ? candidate.category : 'foetel',
-      isAvailable: candidate.isAvailable !== false,
       ingredients: Array.isArray(candidate.ingredients)
         ? candidate.ingredients
             .map(ingredient => this.normalizeIngredient(ingredient))

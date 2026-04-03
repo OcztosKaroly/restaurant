@@ -297,25 +297,6 @@
           margin: 0;
         }
 
-        .availability {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: var(--text-secondary);
-          font-size: 0.9rem;
-          margin: 12px 0;
-
-          mat-icon {
-            width: 18px;
-            height: 18px;
-            font-size: 18px;
-
-            &.available {
-              color: var(--success-color);
-            }
-          }
-        }
-
         .expand-button {
           margin-top: auto;
           justify-self: end;

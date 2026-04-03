@@ -7,6 +7,7 @@ function createCatalogRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
   ensureSeedDataIfCompletelyEmpty,
@@ -23,6 +24,7 @@ function createCatalogRouter({
 
   router.use(createRestaurantsRouter({
     Restaurant,
+    RestaurantMenu,
     ensureSeedDataIfCompletelyEmpty,
     parsePaginationParam,
     mapRestaurantToPublicDto,
@@ -35,6 +37,7 @@ function createCatalogRouter({
     mongoose,
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
     ensureSeedDataIfCompletelyEmpty,
@@ -48,6 +51,7 @@ function createCatalogRouter({
   router.use(createDishesRouter({
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
     ensureSeedDataIfCompletelyEmpty,

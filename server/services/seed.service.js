@@ -6,7 +6,7 @@ const TEST_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'Admin123';
 const TEST_SUPERADMIN_EMAIL = process.env.SEED_SUPERADMIN_EMAIL || 'superadmin@restauranthub.com';
 const TEST_SUPERADMIN_PASSWORD = process.env.SEED_SUPERADMIN_PASSWORD || 'Super123';
 
-function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu, User }) {
+function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, RestaurantMenu, User }) {
   let onDemandSeedPromise = null;
 
   async function seedDatabase() {
@@ -90,6 +90,7 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
     await Restaurant.deleteMany({});
     await DietaryFlag.deleteMany({});
     await Ingredient.deleteMany({});
+    await Dish.deleteMany({});
     await RestaurantMenu.deleteMany({});
 
     const restaurants = await Restaurant.insertMany(restaurantSeed);
@@ -130,220 +131,95 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       return acc;
     }, {});
 
-    const menusByRestaurant = {
-      'Kiskosár Bistro': [
-        {
-          name: 'Napi Klasszikusok',
-          items: [
-            {
-              name: 'Csirkés Caesar saláta',
-              description: 'Ropogós salátamix grillezett csirkével, parmezánnal és házi öntettel.',
-              price: 3690,
-              prepTimeMinutes: 20,
-              category: 'salata',
-              ingredientIds: [
-                ingredientByName['Csirkemell']._id,
-                ingredientByName['Parmezán sajt']._id,
-                ingredientByName['Tojás']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Margherita pizza',
-              description: 'Paradicsomos alap, mozzarella, bazsalikom.',
-              price: 3290,
-              prepTimeMinutes: 18,
-              category: 'pizza',
-              ingredientIds: [
-                ingredientByName['Pizza tészta']._id,
-                ingredientByName['Paradicsom']._id,
-                ingredientByName['Mozzarella']._id,
-                ingredientByName['Bazsalikom']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Gombás rizottó',
-              description: 'Krémes rizottó friss gombával és spenóttal.',
-              price: 3890,
-              prepTimeMinutes: 25,
-              category: 'foetel',
-              ingredientIds: [
-                ingredientByName['Rizs']._id,
-                ingredientByName['Gomba']._id,
-                ingredientByName['Spenót']._id,
-                ingredientByName['Tejszín']._id,
-              ],
-              isAvailable: true,
-            },
-          ],
-        },
-      ],
-      'Nagykert Étterem': [
-        {
-          name: 'Chef Selection',
-          items: [
-            {
-              name: 'Lazac bulgurral',
-              description: 'Serpenyős lazac citrommal, zöldfűszeres bulgurral.',
-              price: 5290,
-              prepTimeMinutes: 28,
-              category: 'foetel',
-              ingredientIds: [
-                ingredientByName['Lazac']._id,
-                ingredientByName['Bulgur']._id,
-                ingredientByName['Szezámolaj']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Csirkés wrap',
-              description: 'Grillezett csirke, friss zöldségek, könnyű joghurtos szósz.',
-              price: 3190,
-              prepTimeMinutes: 16,
-              category: 'street_food',
-              ingredientIds: [
-                ingredientByName['Csirkemell']._id,
-                ingredientByName['Kukorica tortilla']._id,
-                ingredientByName['Paradicsom']._id,
-                ingredientByName['Uborka']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Margherita pizza',
-              description: 'Klasszikus nápolyi ihletésű pizza.',
-              price: 3490,
-              prepTimeMinutes: 20,
-              category: 'pizza',
-              ingredientIds: [
-                ingredientByName['Pizza tészta']._id,
-                ingredientByName['Paradicsom']._id,
-                ingredientByName['Mozzarella']._id,
-                ingredientByName['Bazsalikom']._id,
-              ],
-              isAvailable: true,
-            },
-          ],
-        },
-      ],
-      'Halászbástya Kávézó': [
-        {
-          name: 'Könnyű Ételek',
-          items: [
-            {
-              name: 'Lazac bulgurral',
-              description: 'Könnyű ebéd opció szezonális salátával.',
-              price: 5090,
-              prepTimeMinutes: 25,
-              category: 'foetel',
-              ingredientIds: [
-                ingredientByName['Lazac']._id,
-                ingredientByName['Bulgur']._id,
-                ingredientByName['Szezámolaj']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Vegán Buddha Bowl',
-              description: 'Rizs, zöldségek, dió és szója-alapú öntet.',
-              price: 3590,
-              prepTimeMinutes: 17,
-              category: 'vegan',
-              ingredientIds: [
-                ingredientByName['Rizs']._id,
-                ingredientByName['Spenót']._id,
-                ingredientByName['Dió']._id,
-                ingredientByName['Szójaszósz']._id,
-                ingredientByName['Uborka']._id,
-              ],
-              isAvailable: true,
-            },
-          ],
-        },
-      ],
-      'Piac Street Food': [
-        {
-          name: 'Street Classics',
-          items: [
-            {
-              name: 'Csirkés wrap',
-              description: 'Laktató wrap extra zöldségekkel.',
-              price: 2990,
-              prepTimeMinutes: 12,
-              category: 'street_food',
-              ingredientIds: [
-                ingredientByName['Csirkemell']._id,
-                ingredientByName['Kukorica tortilla']._id,
-                ingredientByName['Paradicsom']._id,
-                ingredientByName['Kukorica']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Sajtos-gombás burger',
-              description: 'Marhahús pogácsa gombával és sajttal.',
-              price: 3890,
-              prepTimeMinutes: 19,
-              category: 'burger',
-              ingredientIds: [
-                ingredientByName['Marhahús']._id,
-                ingredientByName['Gomba']._id,
-                ingredientByName['Mozzarella']._id,
-              ],
-              isAvailable: false,
-            },
-          ],
-        },
-      ],
-      'Városi Ízek': [
-        {
-          name: 'Városi Kedvencek',
-          items: [
-            {
-              name: 'Gombás rizottó',
-              description: 'Selymes textúrájú rizottó pirított gombával.',
-              price: 3990,
-              prepTimeMinutes: 26,
-              category: 'foetel',
-              ingredientIds: [
-                ingredientByName['Rizs']._id,
-                ingredientByName['Gomba']._id,
-                ingredientByName['Spenót']._id,
-                ingredientByName['Tejszín']._id,
-              ],
-              isAvailable: true,
-            },
-            {
-              name: 'Csirkés Caesar saláta',
-              description: 'Klasszikus Caesar saláta grillezett csirkével.',
-              price: 3490,
-              prepTimeMinutes: 18,
-              category: 'salata',
-              ingredientIds: [
-                ingredientByName['Csirkemell']._id,
-                ingredientByName['Parmezán sajt']._id,
-                ingredientByName['Tojás']._id,
-              ],
-              isAvailable: true,
-            },
-          ],
-        },
-      ],
+    const dishDefinitions = {
+      'Csirkés Caesar saláta': {
+        name: 'Csirkés Caesar saláta',
+        description: 'Ropogós salátamix grillezett csirkével, parmezánnal és házi öntettel.',
+        price: 3690,
+        prepTimeMinutes: 20,
+        category: 'Saláta',
+        ingredientNames: ['Csirkemell', 'Parmezán sajt', 'Tojás'],
+      },
+      'Margherita pizza': {
+        name: 'Margherita pizza',
+        description: 'Paradicsomos alap, mozzarella, bazsalikom.',
+        price: 3290,
+        prepTimeMinutes: 18,
+        category: 'Pizza',
+        ingredientNames: ['Pizza tészta', 'Paradicsom', 'Mozzarella', 'Bazsalikom'],
+      },
+      'Gombás rizottó': {
+        name: 'Gombás rizottó',
+        description: 'Krémes rizottó friss gombával és spenóttal.',
+        price: 3890,
+        prepTimeMinutes: 25,
+        category: 'Főétel',
+        ingredientNames: ['Rizs', 'Gomba', 'Spenót', 'Tejszín'],
+      },
+      'Lazac bulgurral': {
+        name: 'Lazac bulgurral',
+        description: 'Serpenyős lazac citrommal, zöldfűszeres bulgurral.',
+        price: 5290,
+        prepTimeMinutes: 28,
+        category: 'Főétel',
+        ingredientNames: ['Lazac', 'Bulgur', 'Szezámolaj'],
+      },
+      'Csirkés wrap': {
+        name: 'Csirkés wrap',
+        description: 'Grillezett csirke, friss zöldségek, könnyű joghurtos szósz.',
+        price: 3190,
+        prepTimeMinutes: 16,
+        category: 'Street Food',
+        ingredientNames: ['Csirkemell', 'Kukorica tortilla', 'Paradicsom', 'Uborka'],
+      },
+      'Vegán Buddha Bowl': {
+        name: 'Vegán Buddha Bowl',
+        description: 'Rizs, zöldségek, dió és szója-alapú öntet.',
+        price: 3590,
+        prepTimeMinutes: 17,
+        category: 'Vegán',
+        ingredientNames: ['Rizs', 'Spenót', 'Dió', 'Szójaszósz', 'Uborka'],
+      },
+      'Sajtos-gombás burger': {
+        name: 'Sajtos-gombás burger',
+        description: 'Marhahús pogácsa gombával és sajttal.',
+        price: 3890,
+        prepTimeMinutes: 19,
+        category: 'Burger',
+        ingredientNames: ['Marhahús', 'Gomba', 'Mozzarella'],
+      },
     };
 
-    const menuDocuments = [];
-    for (const restaurant of restaurants) {
-      const menus = menusByRestaurant[restaurant.name] || [];
-      for (const menu of menus) {
-        menuDocuments.push({
-          restaurantId: restaurant._id,
-          name: menu.name,
-          isActive: true,
-          items: menu.items,
-        });
-      }
-    }
+    const dishDocuments = Object.values(dishDefinitions).map(dish => ({
+      name: dish.name,
+      nameKey: dish.name.trim().toLowerCase(),
+      description: dish.description,
+      price: dish.price,
+      prepTimeMinutes: dish.prepTimeMinutes,
+      category: dish.category,
+      ingredientIds: dish.ingredientNames.map(ingredientName => ingredientByName[ingredientName]._id),
+    }));
+
+    const dishes = await Dish.insertMany(dishDocuments);
+    const dishByName = dishes.reduce((acc, dish) => {
+      acc[dish.name] = dish;
+      return acc;
+    }, {});
+
+    const dishNamesByRestaurant = {
+      'Kiskosár Bistro': ['Csirkés Caesar saláta', 'Margherita pizza', 'Gombás rizottó'],
+      'Nagykert Étterem': ['Lazac bulgurral', 'Csirkés wrap', 'Margherita pizza'],
+      'Halászbástya Kávézó': ['Lazac bulgurral', 'Vegán Buddha Bowl'],
+      'Piac Street Food': ['Csirkés wrap', 'Sajtos-gombás burger'],
+      'Városi Ízek': ['Gombás rizottó', 'Csirkés Caesar saláta'],
+    };
+
+    const menuDocuments = restaurants.map(restaurant => ({
+      restaurantId: restaurant._id,
+      items: (dishNamesByRestaurant[restaurant.name] || [])
+        .map(dishName => dishByName[dishName]?._id)
+        .filter(Boolean),
+    }));
 
     await RestaurantMenu.insertMany(menuDocuments);
 
@@ -395,6 +271,7 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
     console.log(`Seeded restaurants (${restaurants.length} entries).`);
     console.log(`Seeded dietary flags (${dietaryFlags.length} entries).`);
     console.log(`Seeded ingredients (${ingredients.length} entries).`);
+    console.log(`Seeded dishes (${dishes.length} entries).`);
     console.log(`Seeded menus (${menuDocuments.length} entries).`);
     console.log('Seeded test users (admin, superadmin).');
   }
@@ -405,14 +282,15 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
       return;
     }
 
-    const [restaurantCount, menuCount, ingredientCount, flagCount] = await Promise.all([
+    const [restaurantCount, menuCount, ingredientCount, flagCount, dishCount] = await Promise.all([
       Restaurant.countDocuments({}),
       RestaurantMenu.countDocuments({}),
       Ingredient.countDocuments({}),
       DietaryFlag.countDocuments({}),
+      Dish.countDocuments({}),
     ]);
 
-    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0) {
+    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0) {
       return;
     }
 

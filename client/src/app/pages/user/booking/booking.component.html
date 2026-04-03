@@ -57,7 +57,7 @@
                     <button
                       mat-stroked-button
                       type="button"
-                      class="btn-time-dialog-picker"
+                      class="btn-time-dialog-picker btn-open"
                       (click)="openTimePickerDialog()"
                       [disabled]="!canOpenTimePickerDialog()"
                     >
@@ -203,12 +203,11 @@
             </section>
 
             <div class="actions">
-              <button mat-button type="button" class="cancel-button" (click)="cancelBooking()">Mégsem</button>
+              <button mat-button type="button" class="btn-cancel" (click)="cancelBooking()">Mégsem</button>
               <button
                 mat-raised-button
-                color="primary"
                 type="submit"
-                class="submit-button"
+                class="btn-create"
                 [disabled]="isSubmitting() || isRestaurantsLoading()"
               >
                 <mat-icon>event_available</mat-icon>

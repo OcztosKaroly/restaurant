@@ -1,6 +1,6 @@
 <section class="detail-shell">
   <div class="top-row">
-    <button mat-stroked-button routerLink="/admin/reservations">
+    <button mat-stroked-button class="btn-open" routerLink="/admin/reservations">
       <mat-icon>arrow_back</mat-icon>
       Vissza a listához
     </button>
@@ -53,7 +53,7 @@
 
         <mat-card-content>
           <p class="hint">A kapcsolati adatok csak célzott megnyitás után jelennek meg.</p>
-          <button mat-raised-button color="primary" type="button" (click)="toggleContact()">
+          <button mat-raised-button type="button" class="btn-open" (click)="toggleContact()">
             {{ revealContact ? 'Kapcsolati adatok elrejtése' : 'Kapcsolati adatok megjelenítése' }}
           </button>
 
@@ -95,7 +95,7 @@
                 }
               </mat-form-field>
 
-              <button mat-raised-button color="warn" type="submit" [disabled]="isCancelling">
+              <button mat-raised-button type="submit" class="btn-delete" [disabled]="isCancelling">
                 {{ isCancelling ? 'Törlés...' : 'Foglalás törlése' }}
               </button>
             </form>

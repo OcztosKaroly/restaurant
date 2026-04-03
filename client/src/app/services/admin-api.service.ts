@@ -89,25 +89,22 @@ export interface AdminIngredientOption {
   flags: AdminDietaryFlagOption[];
 }
 
-export interface AdminMenuItem {
+export interface AdminDish {
   id: string;
   name: string;
   description: string;
   price: number;
   prepTimeMinutes: number;
   category: string;
-  isAvailable: boolean;
   ingredientIds: string[];
   ingredients: AdminIngredientOption[];
+  usageCount: number;
+  usedByManagedRestaurant: boolean;
 }
 
-export interface AdminMenu {
-  id: string;
-  restaurantId: string;
-  name: string;
-  isActive: boolean;
-  items: AdminMenuItem[];
-  updatedAt?: string;
+export interface AdminDishListResult {
+  items: AdminDish[];
+  hasManagedRestaurant: boolean;
 }
 
 export interface AdminCapacitySlot {
@@ -203,47 +200,17 @@ export class AdminApiService {
     );
   }
 
-  async listMyMenus(): Promise<AdminMenu[]> {
-    const response = await this.apiAuthService.requestJson<{ items?: AdminMenu[] }>('/admin/my-menus', {
+  async listMyDishes(): Promise<AdminDishListResult> {
+    const response = await this.apiAuthService.requestJson<{ items?: AdminDish[]; hasManagedRestaurant?: boolean }>('/admin/my-dishes', {
       method: 'GET',
     });
 
-    return Array.isArray(response.items) ? response.items : [];
+    return {
+      items: Array.isArray(response.items) ? response.items : [],
+      hasManagedRestaurant: response.hasManagedRestaurant !== false,
+    };
   }
-
-  async createMenu(payload: { name: string; isActive: boolean }): Promise<AdminMenu> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminMenu }>('/admin/my-menus', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    return response.item;
-  }
-
-  async updateMenu(menuId: string, payload: { name?: string; isActive?: boolean }): Promise<AdminMenu> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminMenu }>(
-      `/admin/my-menus/${encodeURIComponent(menuId)}`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-
-    return response.item;
-  }
-
-  async deleteMenu(menuId: string): Promise<void> {
-    await this.apiAuthService.requestJson<unknown>(`/admin/my-menus/${encodeURIComponent(menuId)}`, {
-      method: 'DELETE',
-    });
-  }
-
+  
   async listIngredientOptions(): Promise<AdminIngredientOption[]> {
     const response = await this.apiAuthService.requestJson<{ items?: AdminIngredientOption[] }>('/admin/ingredient-options', {
       method: 'GET',
@@ -252,20 +219,18 @@ export class AdminApiService {
     return Array.isArray(response.items) ? response.items : [];
   }
 
-  async createMenuItem(
-    menuId: string,
+  async createDish(
     payload: {
       name: string;
       description: string;
       price: number;
       prepTimeMinutes: number;
       category: string;
-      isAvailable: boolean;
       ingredientIds: string[];
     }
-  ): Promise<AdminMenuItem> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminMenuItem }>(
-      `/admin/my-menus/${encodeURIComponent(menuId)}/items`,
+  ): Promise<AdminDish> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminDish }>(
+      '/admin/my-dishes',
       {
         method: 'POST',
         headers: {
@@ -278,21 +243,31 @@ export class AdminApiService {
     return response.item;
   }
 
-  async updateMenuItem(
-    menuId: string,
-    itemId: string,
+  async attachDishToMyRestaurant(dishId: string): Promise<AdminDish> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminDish }>(
+      `/admin/my-dishes/${encodeURIComponent(dishId)}/attach`,
+      {
+        method: 'POST',
+      }
+    );
+
+    return response.item;
+  }
+
+  async updateDish(
+    dishId: string,
     payload: {
       name?: string;
       description?: string;
       price?: number;
       prepTimeMinutes?: number;
       category?: string;
-      isAvailable?: boolean;
       ingredientIds?: string[];
+      adminPassword: string;
     }
-  ): Promise<AdminMenuItem> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminMenuItem }>(
-      `/admin/my-menus/${encodeURIComponent(menuId)}/items/${encodeURIComponent(itemId)}`,
+  ): Promise<AdminDish> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminDish }>(
+      `/admin/my-dishes/${encodeURIComponent(dishId)}`,
       {
         method: 'PUT',
         headers: {
@@ -305,11 +280,15 @@ export class AdminApiService {
     return response.item;
   }
 
-  async deleteMenuItem(menuId: string, itemId: string): Promise<void> {
+  async removeDishFromMyRestaurant(dishId: string, adminPassword: string): Promise<void> {
     await this.apiAuthService.requestJson<unknown>(
-      `/admin/my-menus/${encodeURIComponent(menuId)}/items/${encodeURIComponent(itemId)}`,
+      `/admin/my-dishes/${encodeURIComponent(dishId)}`,
       {
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminPassword }),
       }
     );
   }

@@ -10,15 +10,14 @@ import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { ProfileComponent } from './pages/user/profile/profile.component';
 import { MyReservationsComponent } from './pages/user/my-reservations/my-reservations.component';
 import { ReservationLookupComponent } from './pages/user/reservation-lookup/reservation-lookup.component';
-import { AdminDashboardComponent } from './pages/admin/admin-dashboard/admin-dashboard.component';
-import { SuperadminDashboardComponent } from './pages/superadmin/superadmin-dashboard/superadmin-dashboard.component';
-import { AdminRestaurantSettingsComponent } from './pages/admin/admin-restaurant-settings/admin-restaurant-settings.component';
-import { AdminReservationsComponent } from './pages/admin/admin-reservations/admin-reservations.component';
-import { AdminReservationDetailComponent } from './pages/admin/admin-reservation-detail/admin-reservation-detail.component';
-import { AdminRestaurantMenusComponent } from './pages/admin/admin-restaurant-menus/admin-restaurant-menus.component';
-import { AdminRestaurantDishesComponent } from './pages/admin/admin-restaurant-dishes/admin-restaurant-dishes.component';
-import { AdminCapacityClosuresComponent } from './pages/admin/admin-capacity-closures/admin-capacity-closures.component';
-import { SuperadminAdminsComponent } from './pages/superadmin/superadmin-admins/superadmin-admins.component';
+import { DashboardComponent } from './pages/admin/dashboard/dashboard.component';
+import { CapacityClosuresComponent } from './pages/admin/capacity-closures/capacity-closures.component';
+import { ReservationDetailComponent } from './pages/admin/reservation-detail/reservation-detail.component';
+import { ReservationsComponent } from './pages/admin/reservations/reservations.component';
+import { RestaurantDishesComponent } from './pages/admin/restaurant-dishes/restaurant-dishes.component';
+import { RestaurantSettingsComponent } from './pages/admin/restaurant-settings/restaurant-settings.component';
+import { AdminsComponent } from './pages/superadmin/admins/admins.component';
+import { SuperDashboardComponent } from './pages/superadmin/dashboard/dashboard.component';
 import { guestOnlyCanActivate, guestOnlyCanMatch } from './guards/guest-only.guard';
 import { authRequiredCanActivate, authRequiredCanMatch } from './guards/auth-required.guard';
 import {
@@ -99,13 +98,12 @@ export const routes: Routes = [
     canActivate: [staffOnlyCanActivate],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: AdminDashboardComponent },
-      { path: 'restaurant/settings', component: AdminRestaurantSettingsComponent },
-      { path: 'restaurant/menus', component: AdminRestaurantMenusComponent },
-      { path: 'restaurant/dishes', component: AdminRestaurantDishesComponent },
-      { path: 'restaurant/capacity', component: AdminCapacityClosuresComponent },
-      { path: 'reservations', component: AdminReservationsComponent },
-      { path: 'reservations/:id', component: AdminReservationDetailComponent },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'restaurant/settings', component: RestaurantSettingsComponent },
+      { path: 'restaurant/dishes', component: RestaurantDishesComponent },
+      { path: 'restaurant/capacity', component: CapacityClosuresComponent },
+      { path: 'reservations', component: ReservationsComponent },
+      { path: 'reservations/:id', component: ReservationDetailComponent },
     ],
   },
   {
@@ -114,8 +112,8 @@ export const routes: Routes = [
     canActivate: [superadminOnlyCanActivate],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: SuperadminDashboardComponent },
-      { path: 'admins', component: SuperadminAdminsComponent },
+      { path: 'dashboard', component: SuperDashboardComponent },
+      { path: 'admins', component: AdminsComponent },
     ],
   },
   {

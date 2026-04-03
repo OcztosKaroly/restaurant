@@ -3,25 +3,57 @@ const { buildFlagById, buildIngredientById } = require('./catalog-mapping.servic
 function createMenusService({
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
   resolveRestaurantFromParam,
   isActiveOrMissing,
   ACTIVE_OR_MISSING_QUERY,
 }) {
+  async function buildDishLookup(dishIds) {
+    const normalizedDishIds = Array.from(new Set((dishIds || []).map(id => String(id)).filter(Boolean)));
+    if (normalizedDishIds.length === 0) {
+      return {};
+    }
+
+    const [dishes, ingredients, flags] = await Promise.all([
+      Dish.find({ _id: { $in: normalizedDishIds } }).lean(),
+      Ingredient.find({}).lean(),
+      DietaryFlag.find({}).lean(),
+    ]);
+
+    const flagById = buildFlagById(flags);
+    const ingredientById = buildIngredientById(ingredients, flagById);
+
+    return dishes.reduce((acc, dish) => {
+      acc[String(dish._id)] = {
+        _id: dish._id,
+        name: dish.name,
+        description: dish.description || '',
+        price: Number(dish.price || 0),
+        prepTimeMinutes: Number(dish.prepTimeMinutes || 15),
+        category: dish.category || 'foetel',
+        ingredients: (dish.ingredientIds || [])
+          .map(ingredientId => ingredientById[String(ingredientId)])
+          .filter(Boolean),
+      };
+      return acc;
+    }, {});
+  }
+
   async function listMenus() {
-    const menus = await RestaurantMenu.find(ACTIVE_OR_MISSING_QUERY).lean();
-    const restaurants = await Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name').lean();
-    const ingredients = await Ingredient.find({}).lean();
-    const flags = await DietaryFlag.find({}).lean();
+    const [menus, restaurants] = await Promise.all([
+      RestaurantMenu.find(ACTIVE_OR_MISSING_QUERY).lean(),
+      Restaurant.find(ACTIVE_OR_MISSING_QUERY).select('_id name').lean(),
+    ]);
 
     const restaurantById = restaurants.reduce((acc, restaurant) => {
       acc[String(restaurant._id)] = restaurant;
       return acc;
     }, {});
 
-    const flagById = buildFlagById(flags);
-    const ingredientById = buildIngredientById(ingredients, flagById);
+    const allDishIds = menus.flatMap(menu => (menu.items || []).map(item => String(item)));
+    const dishById = await buildDishLookup(allDishIds);
 
     return menus
       .filter(menu => restaurantById[String(menu.restaurantId)])
@@ -31,20 +63,9 @@ function createMenusService({
           id: String(restaurantById[String(menu.restaurantId)]._id),
           name: restaurantById[String(menu.restaurantId)].name,
         },
-        name: menu.name,
-        isActive: menu.isActive,
-        items: (menu.items || []).map(item => ({
-          _id: item._id,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          prepTimeMinutes: item.prepTimeMinutes,
-          category: item.category,
-          isAvailable: item.isAvailable,
-          ingredients: (item.ingredientIds || [])
-            .map(ingredientId => ingredientById[String(ingredientId)])
-            .filter(Boolean),
-        })),
+        items: (menu.items || [])
+          .map(dishId => dishById[String(dishId)])
+          .filter(Boolean),
       }));
   }
 
@@ -61,32 +82,32 @@ function createMenusService({
       return null;
     }
 
-    const [menus, ingredients, flags] = await Promise.all([
-      RestaurantMenu.find({ restaurantId: restaurant._id, ...ACTIVE_OR_MISSING_QUERY }).lean(),
-      Ingredient.find({}).lean(),
-      DietaryFlag.find({}).lean(),
-    ]);
-
-    const flagById = buildFlagById(flags);
-    const ingredientById = buildIngredientById(ingredients, flagById);
+    const menus = await RestaurantMenu.find({ restaurantId: restaurant._id, ...ACTIVE_OR_MISSING_QUERY }).lean();
+    const allDishIds = menus.flatMap(menu => (menu.items || []).map(item => String(item)));
+    const dishById = await buildDishLookup(allDishIds);
 
     const allItems = menus
       .flatMap(menu =>
-        (menu.items || []).map(item => ({
-          _id: item._id,
-          menuId: menu._id,
-          menuName: menu.name,
-          name: item.name,
-          description: item.description || '',
-          price: item.price,
-          prepTimeMinutes: item.prepTimeMinutes || 15,
-          category: item.category || 'foetel',
-          isAvailable: item.isAvailable !== false,
-          ingredients: (item.ingredientIds || [])
-            .map(ingredientId => ingredientById[String(ingredientId)])
-            .filter(Boolean),
-        }))
+        (menu.items || []).map(dishId => {
+          const dish = dishById[String(dishId)];
+          if (!dish) {
+            return null;
+          }
+
+          return {
+            _id: dish._id,
+            menuId: menu._id,
+            menuName: 'Étlap',
+            name: dish.name,
+            description: dish.description,
+            price: dish.price,
+            prepTimeMinutes: dish.prepTimeMinutes,
+            category: dish.category,
+            ingredients: dish.ingredients,
+          };
+        })
       )
+      .filter(Boolean)
       .sort((a, b) => a.name.localeCompare(b.name, 'hu'));
 
     const total = allItems.length;

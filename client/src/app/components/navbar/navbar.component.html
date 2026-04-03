@@ -32,9 +32,6 @@
       <button mat-button routerLink="/admin/dashboard" routerLinkActive="active">
         Admin
       </button>
-      <button mat-button routerLink="/admin/restaurant/menus" routerLinkActive="active">
-        Menük
-      </button>
       <button mat-button routerLink="/admin/restaurant/dishes" routerLinkActive="active">
         Ételek
       </button>
@@ -59,10 +56,10 @@
 
   <div class="auth-buttons desktop-only">
     @if (!isAuthenticated()) {
-      <button mat-raised-button color="accent" routerLink="/login">
+      <button mat-raised-button type="button" class="btn-route" routerLink="/login">
         Bejelentkezés
       </button>
-      <button mat-raised-button color="accent" routerLink="/register">
+      <button mat-raised-button type="button" class="btn-route" routerLink="/register">
         Regisztráció
       </button>
     }
@@ -92,10 +89,6 @@
           <button mat-menu-item routerLink="/admin/restaurant/settings">
             <mat-icon>storefront</mat-icon>
             <span>Étterem beállítások</span>
-          </button>
-          <button mat-menu-item routerLink="/admin/restaurant/menus">
-            <mat-icon>menu_book</mat-icon>
-            <span>Menük kezelése</span>
           </button>
           <button mat-menu-item routerLink="/admin/restaurant/dishes">
             <mat-icon>restaurant_menu</mat-icon>
@@ -174,10 +167,6 @@
         <mat-icon>event_note</mat-icon>
         <span>Admin foglalások</span>
       </button>
-      <button mat-menu-item routerLink="/admin/restaurant/menus">
-        <mat-icon>menu_book</mat-icon>
-        <span>Menük</span>
-      </button>
       <button mat-menu-item routerLink="/admin/restaurant/dishes">
         <mat-icon>restaurant_menu</mat-icon>
         <span>Ételek</span>
@@ -230,10 +219,6 @@
         <button mat-menu-item routerLink="/admin/restaurant/settings">
           <mat-icon>storefront</mat-icon>
           <span>Étterem beállítások</span>
-        </button>
-        <button mat-menu-item routerLink="/admin/restaurant/menus">
-          <mat-icon>menu_book</mat-icon>
-          <span>Menük kezelése</span>
         </button>
         <button mat-menu-item routerLink="/admin/restaurant/dishes">
           <mat-icon>restaurant_menu</mat-icon>

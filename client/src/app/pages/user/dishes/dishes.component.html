@@ -141,7 +141,7 @@
                     </div>
 
                     @if (hasHiddenRestaurants(dish)) {
-                      <button mat-stroked-button color="primary" (click)="toggleRestaurants(dish.id)">
+                      <button mat-stroked-button class="btn-open" (click)="toggleRestaurants(dish.id)">
                         {{ expandedRestaurants[dish.id] ? 'Kevesebb étterem mutatása' : 'További éttermek mutatása' }}
                       </button>
                     }
@@ -155,7 +155,7 @@
             <mat-icon>search_off</mat-icon>
             <h2>Nincs találat</h2>
             <p>Próbáld módosítani a szűrőket.</p>
-            <button mat-raised-button color="primary" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantId: '', excludedFlagIds: [], maxPrepTime: '' })">
+            <button mat-raised-button class="btn-cancel" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantId: '', excludedFlagIds: [], maxPrepTime: '' })">
               Szűrők törlése
             </button>
           </div>

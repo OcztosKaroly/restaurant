@@ -1,0 +1,288 @@
+<section class="dishes-shell">
+  <header class="page-header">
+    <h1>Ételek kezelése</h1>
+    <p>Közös ételkatalógus böngészése, saját étteremhez adás és jelszavas módosítás egy felületen.</p>
+  </header>
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Ételadatok betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <div class="layout-grid">
+      <mat-card class="form-card top-card">
+        <mat-card-header class="form-card-header">
+          <div class="header-copy">
+            <mat-card-title>
+              {{ getSelectedDish() ? 'Étel szerkesztő panel' : 'Új étel létrehozása' }}
+            </mat-card-title>
+            @if (getSelectedDish()) {
+              <p class="selected-hint">Betöltött étel: <strong>{{ getSelectedDishName() }}</strong></p>
+            }
+          </div>
+          <button mat-stroked-button type="button" class="btn-open create-mode-btn" (click)="startCreateMode()">Új étel létrehozása</button>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="editorForm" #editorFormDirective="ngForm" (ngSubmit)="submitEditor()" autocomplete="off" class="editor-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Név</mat-label>
+              <input matInput formControlName="name" autocomplete="off" />
+              @if (editorForm.controls.name.touched && editorForm.controls.name.hasError('required')) {
+                <mat-error>A név megadása kötelező.</mat-error>
+              }
+              @if (editorForm.controls.name.touched && editorForm.controls.name.hasError('minlength')) {
+                <mat-error>Legalább 2 karakter szükséges.</mat-error>
+              }
+              @if (editorForm.controls.name.hasError('server')) {
+                <mat-error>{{ editorForm.controls.name.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="upload-placeholder" title="Hamarosan elérhető funkció">
+              <div class="upload-copy">
+                <mat-icon>image</mat-icon>
+                <div>
+                  <p class="upload-title">Képfeltöltés (hamarosan)</p>
+                  <p class="upload-subtitle">A funkció jelenleg zárolt, későbbi verzióban lesz aktív.</p>
+                </div>
+              </div>
+              <span class="upload-blocked">Jelenleg nem használható</span>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Leírás</mat-label>
+              <textarea matInput rows="3" formControlName="description" autocomplete="off"></textarea>
+            </mat-form-field>
+
+            <div class="two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Ár (Ft)</mat-label>
+                <input matInput type="number" formControlName="price" min="0" autocomplete="off" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Elkészítés (perc)</mat-label>
+                <input matInput type="number" formControlName="prepTimeMinutes" min="1" max="720" autocomplete="off" />
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kategória</mat-label>
+              <input matInput formControlName="category" autocomplete="off" />
+              @if (editorForm.controls.category.touched && editorForm.controls.category.hasError('required')) {
+                <mat-error>A kategória megadása kötelező.</mat-error>
+              }
+              @if (editorForm.controls.category.hasError('server')) {
+                <mat-error>{{ editorForm.controls.category.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Alapanyagok</mat-label>
+              <mat-select formControlName="ingredientIds" multiple required>
+                @for (ingredient of ingredientOptions; track ingredient.id) {
+                  <mat-option [value]="ingredient.id">{{ getIngredientLabel(ingredient) }}</mat-option>
+                }
+              </mat-select>
+              @if (editorForm.controls.ingredientIds.touched && editorForm.controls.ingredientIds.hasError('required')) {
+                <mat-error>Legalább egy alapanyagot ki kell választani.</mat-error>
+              }
+              @if (editorForm.controls.ingredientIds.hasError('server')) {
+                <mat-error>{{ editorForm.controls.ingredientIds.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+
+            @if (getSelectedDish()) {
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Megerősítő jelszó</mat-label>
+                <input matInput [type]="showAdminPassword ? 'text' : 'password'" formControlName="adminPassword" autocomplete="current-password" />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleAdminPasswordVisibility()"
+                  [attr.aria-label]="showAdminPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                  [attr.title]="showAdminPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                >
+                  <mat-icon>{{ showAdminPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                @if (editorForm.controls.adminPassword.touched && editorForm.controls.adminPassword.hasError('required')) {
+                  <mat-error>Az admin jelszó megadása kötelező.</mat-error>
+                }
+                @if (editorForm.controls.adminPassword.hasError('server')) {
+                  <mat-error>{{ editorForm.controls.adminPassword.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+            }
+
+            <div class="form-actions">
+              @if (getSelectedDish()) {
+                <button mat-raised-button type="submit" class="btn-save" [disabled]="isSubmitting">
+                  {{ isSubmitting ? 'Mentés...' : 'Módosítás mentése' }}
+                </button>
+
+                @if (getSelectedDish()?.usedByManagedRestaurant) {
+                  <button mat-raised-button type="button" class="btn-delete" (click)="removeDishFromMyRestaurant()" [disabled]="isDeleting">
+                    {{ isDeleting ? 'Eltávolítás...' : 'Eltávolítás saját étteremből' }}
+                  </button>
+                } @else {
+                  <button mat-raised-button type="button" class="btn-create" (click)="attachSelectedDishToMyRestaurant()" [disabled]="isAttaching || !hasManagedRestaurant">
+                    {{ isAttaching ? 'Hozzáadás...' : 'Saját étteremhez adás' }}
+                  </button>
+                }
+              } @else {
+                <button mat-raised-button type="submit" class="btn-create" [disabled]="isSubmitting || !hasManagedRestaurant">
+                  {{ isSubmitting ? 'Létrehozás...' : 'Étel létrehozása' }}
+                </button>
+              }
+            </div>
+
+            @if (!hasManagedRestaurant) {
+              <p class="editor-feedback error">Nincs hozzárendelt étterem a fiókhoz, ezért étteremhez adás nem érhető el.</p>
+            }
+
+            @if (editorStatusMessage) {
+              <p class="editor-feedback" [class.error]="editorStatusType === 'error'" [class.success]="editorStatusType === 'success'">
+                {{ editorStatusMessage }}
+              </p>
+            }
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="filter-card top-card">
+        <mat-card-header>
+          <mat-card-title>Szűrők</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="filterForm" class="filter-form" autocomplete="off">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Étel keresése</mat-label>
+              <input matInput formControlName="search" />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Összetevők</mat-label>
+              <mat-select formControlName="ingredientIds" multiple>
+                @for (ingredient of ingredientOptions; track ingredient.id) {
+                  <mat-option [value]="ingredient.id">{{ getIngredientLabel(ingredient) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kizárt allergia / érzékenység</mat-label>
+              <mat-select formControlName="excludedFlagIds" multiple>
+                @for (flag of getAllFlagOptions(); track flag.id) {
+                  <mat-option [value]="flag.id">{{ flag.label }} ({{ flag.type === 'allergy' ? 'allergia' : 'érzékenység' }})</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Max. elkészítési idő (perc)</mat-label>
+              <input matInput type="number" min="1" formControlName="maxPrepTime" />
+            </mat-form-field>
+
+            <div class="checkbox-row">
+              <mat-checkbox formControlName="onlyManaged">Csak a saját étteremben használt ételek</mat-checkbox>
+            </div>
+
+            <div class="filter-actions">
+              <button mat-stroked-button type="button" class="btn-cancel" (click)="resetFilters()">Szűrők törlése</button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <section class="results-section wide-card">
+        <header class="results-header">
+          <p class="results-count">Ételkatalógus ({{ filteredDishes.length }} / {{ dishes.length }})</p>
+          <button mat-stroked-button type="button" class="btn-refresh" (click)="refreshDishesOnly()" [disabled]="isRefreshing">
+            Frissítés
+          </button>
+        </header>
+
+        @if (catalogErrorMessage) {
+          <div class="load-error">{{ catalogErrorMessage }}</div>
+        }
+
+        @if (isRefreshing) {
+          <div class="loading">
+            <mat-spinner diameter="28"></mat-spinner>
+            <span>Ételek betöltése...</span>
+          </div>
+        } @else if (filteredDishes.length === 0) {
+          <div class="no-results">
+            <mat-icon>search_off</mat-icon>
+            <h2>Nincs találat</h2>
+            <p>Próbáld módosítani a szűrőket.</p>
+          </div>
+        } @else {
+          <div class="dish-grid">
+            @for (dish of filteredDishes; track dish.id) {
+              <mat-card class="dish-card" [class.in-managed]="dish.usedByManagedRestaurant">
+                <div class="dish-image" aria-hidden="true">
+                  <mat-icon>restaurant_menu</mat-icon>
+                </div>
+                <mat-card-content>
+                  @if (dish.usedByManagedRestaurant) {
+                    <p class="managed-note">Az étterem menüje tartalmazza az ételt</p>
+                  }
+
+                  <div class="top-row">
+                    <h2>{{ dish.name }}</h2>
+                    <span class="price"><strong>{{ dish.price }} Ft</strong></span>
+                  </div>
+
+                  <p class="description">{{ dish.description || 'Ehhez az ételhez még nincs leírás megadva.' }}</p>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">schedule</mat-icon>
+                    <span>{{ dish.prepTimeMinutes }} perc</span>
+                  </div>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">storefront</mat-icon>
+                    <span>{{ dish.usageCount }} étterem használja</span>
+                  </div>
+
+                  <div class="chips-wrap">
+                    <h3>Összetevők</h3>
+                    <div class="ingredient-pills" role="list" aria-label="Összetevők">
+                      @for (ingredient of dish.ingredients; track ingredient.id) {
+                        <span class="ingredient-pill" role="listitem">{{ ingredient.name }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  @if (getDishDietaryFlags(dish).length) {
+                    <div class="chips-wrap">
+                      <h3>Allergia / érzékenység jelzések</h3>
+                      <div class="flag-list">
+                        @for (flag of getDishDietaryFlags(dish); track flag.id) {
+                          <span class="flag-badge" [ngClass]="getFlagClass(flag.type)">
+                            <mat-icon>{{ getFlagIcon(flag.type) }}</mat-icon>
+                            {{ flag.label }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <button mat-stroked-button type="button" class="btn-open card-edit-btn" (click)="loadDishToEditor(dish)">Szerkesztés</button>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

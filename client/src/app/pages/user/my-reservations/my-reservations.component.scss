@@ -99,13 +99,6 @@
   }
 }
 
-.cancel-button {
-  background: rgb(188 38 0 / 12%);
-  color: #7a2300;
-  border: 1px solid transparent;
-  font-weight: 600;
-}
-
 .full-width {
   width: 100%;
 }
@@ -128,22 +121,6 @@
     font-size: 2rem;
   }
 
-  .refresh-button {
-    background: var(--color-link);
-    color: #fff;
-    border: 1px solid transparent;
-    box-shadow: 0 4px 12px rgb(106 27 154 / 24%);
-    font-weight: 600;
-  }
-
-  .refresh-button:hover:not(:disabled) {
-    background: #5a1687;
-  }
-
-  .refresh-button:disabled {
-    opacity: 0.68;
-    box-shadow: none;
-  }
 }
 
 .notice {

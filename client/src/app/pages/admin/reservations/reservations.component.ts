@@ -33,7 +33,7 @@ const HU_YYYY_MM_DD_DATE_FORMATS = {
 type StatusFilter = 'all' | AdminReservationStatus;
 
 @Component({
-  selector: 'app-admin-reservations',
+  selector: 'app-reservations',
   standalone: true,
   imports: [
     CommonModule,
@@ -53,10 +53,10 @@ type StatusFilter = 'all' | AdminReservationStatus;
     { provide: MAT_DATE_LOCALE, useValue: 'hu-HU' },
     { provide: MAT_DATE_FORMATS, useValue: HU_YYYY_MM_DD_DATE_FORMATS },
   ],
-  templateUrl: './admin-reservations.component.html',
-  styleUrl: './admin-reservations.component.scss',
+  templateUrl: './reservations.component.html',
+  styleUrl: './reservations.component.scss',
 })
-export class AdminReservationsComponent {
+export class ReservationsComponent {
   reservations: AdminReservationListItem[] = [];
   isLoading = false;
   errorMessage = '';

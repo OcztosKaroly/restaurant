@@ -8,6 +8,7 @@ const Payment = require('../models/Payment');
 const Invoice = require('../models/Invoice');
 const DietaryFlag = require('../models/DietaryFlag');
 const Ingredient = require('../models/Ingredient');
+const Dish = require('../models/Dish');
 const RestaurantMenu = require('../models/RestaurantMenu');
 const User = require('../models/User');
 const { createAuthRouter } = require('./auth.routes');
@@ -50,6 +51,7 @@ const {
   Restaurant,
   DietaryFlag,
   Ingredient,
+  Dish,
   RestaurantMenu,
   User,
 });
@@ -83,6 +85,7 @@ router.use(createCatalogRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
+    Dish,
   Ingredient,
   DietaryFlag,
   ensureSeedDataIfCompletelyEmpty,
@@ -133,6 +136,7 @@ router.use(createAdminRouter({
   User,
   Restaurant,
   RestaurantMenu,
+    Dish,
   Ingredient,
   DietaryFlag,
   Reservation,

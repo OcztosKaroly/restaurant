@@ -84,7 +84,7 @@
                   </div>
 
                   <div class="actions">
-                    <button mat-raised-button color="primary" class="view-button" (click)="$event.stopPropagation(); viewRestaurant(restaurant.id)">Megtekintés & Foglalás</button>
+                    <button mat-raised-button class="btn-open" (click)="$event.stopPropagation(); viewRestaurant(restaurant.id)">Megtekintés & Foglalás</button>
                   </div>
                 </mat-card-content>
               </mat-card>
@@ -100,7 +100,7 @@
           <mat-icon>search_off</mat-icon>
           <h2>Nincs találat</h2>
           <p>Sajnáljuk, a keresési kritériumodnak nem felel meg étterem.</p>
-          <button mat-raised-button color="primary" (click)="filterForm.reset({ search: '', cuisine: '', openOnly: false })">Szűrés törlése</button>
+          <button mat-raised-button class="btn-cancel" (click)="filterForm.reset({ search: '', cuisine: '', openOnly: false })">Szűrés törlése</button>
         </div>
       </ng-template>
     </main>

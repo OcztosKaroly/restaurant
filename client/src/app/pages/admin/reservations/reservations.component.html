@@ -34,10 +34,10 @@
       </div>
 
       <div class="actions-row">
-        <button mat-stroked-button type="button" (click)="resetFilters()" [disabled]="isLoading">
+        <button mat-stroked-button type="button" class="btn-cancel" (click)="resetFilters()" [disabled]="isLoading">
           Szűrők törlése
         </button>
-        <button mat-raised-button color="primary" type="button" (click)="loadReservations()" [disabled]="isLoading">
+        <button mat-raised-button type="button" class="btn-refresh" (click)="loadReservations()" [disabled]="isLoading">
           Frissítés
         </button>
       </div>
@@ -80,7 +80,7 @@
               </div>
               <div class="row-actions">
                 <span class="status-chip">{{ getStatusLabel(item.status) }}</span>
-                <button mat-stroked-button [routerLink]="['/admin/reservations', item.id]">
+                <button mat-stroked-button class="btn-open" [routerLink]="['/admin/reservations', item.id]">
                   Részletek
                 </button>
               </div>
@@ -110,7 +110,7 @@
               </div>
               <div class="row-actions">
                 <span class="status-chip closed">{{ getStatusLabel(item.status) }}</span>
-                <button mat-stroked-button [routerLink]="['/admin/reservations', item.id]">
+                <button mat-stroked-button class="btn-open" [routerLink]="['/admin/reservations', item.id]">
                   Részletek
                 </button>
               </div>

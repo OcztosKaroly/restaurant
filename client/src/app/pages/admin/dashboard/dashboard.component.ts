@@ -6,7 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
-  selector: 'app-superadmin-dashboard',
+  selector: 'app-dashboard',
   standalone: true,
   imports: [
     CommonModule,
@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatCardModule,
     MatIconModule,
   ],
-  templateUrl: './superadmin-dashboard.component.html',
-  styleUrl: './superadmin-dashboard.component.scss',
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss',
 })
-export class SuperadminDashboardComponent {}
+export class DashboardComponent {}
