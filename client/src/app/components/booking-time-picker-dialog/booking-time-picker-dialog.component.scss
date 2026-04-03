@@ -50,36 +50,6 @@ h2 {
   font-weight: 600;
 }
 
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-text-field-wrapper {
-  background: #fff !important;
-}
-
-.mat-datepicker-toggle {
-  color: var(--color-link) !important;
-}
-
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-floating-label,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-input-element,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-select-value,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mat-mdc-select-arrow,
-:host ::ng-deep .time-picker-content .mat-mdc-select-min-line,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field-icon-prefix,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field-icon-suffix {
-  color: #111 !important;
-}
-
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: #5d7f3f !important;
-}
-
-:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
-:host ::ng-deep .time-picker-content .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: #4f6d36 !important;
-}
-
 .hour-strip-wrapper {
   background: rgb(255 255 255 / 62%);
   border: 1px solid rgb(93 127 63 / 22%);

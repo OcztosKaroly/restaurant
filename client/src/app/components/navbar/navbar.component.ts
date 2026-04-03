@@ -52,6 +52,14 @@ export class NavbarComponent {
     return this.getCurrentRole() === 'superadmin';
   }
 
+  isStaffRole(): boolean {
+    return this.isAdminRole() || this.isSuperadminRole();
+  }
+
+  showPublicCatalogEntry(): boolean {
+    return !this.isStaffRole();
+  }
+
   showBookingEntry(): boolean {
     return !this.isAuthenticated() || this.isUserRole();
   }

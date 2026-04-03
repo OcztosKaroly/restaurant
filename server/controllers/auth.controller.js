@@ -99,6 +99,10 @@ function createAuthController({
         isPersistent: rememberMe,
       });
 
+      if (typeof req.clearLoginRateLimitAttempts === 'function') {
+        req.clearLoginRateLimitAttempts();
+      }
+
       return res.json(session);
     } catch (err) {
       return res.status(500).json({ error: 'A bejelentkezés nem sikerült.', details: err.message });

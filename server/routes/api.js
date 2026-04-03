@@ -51,6 +51,7 @@ const {
   DietaryFlag,
   Ingredient,
   RestaurantMenu,
+  User,
 });
 
 const {

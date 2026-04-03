@@ -40,6 +40,10 @@ function createLoginRateLimitMiddleware() {
     const ip = resolveClientIp(req);
     const now = Date.now();
 
+    req.clearLoginRateLimitAttempts = () => {
+      attemptsByIp.delete(ip);
+    };
+
     requestCounter += 1;
     if (requestCounter >= cleanupEveryRequests) {
       cleanupStaleEntries(now);

@@ -76,13 +76,19 @@ p {
   line-height: 1.6;
 }
 
-a {
+a,
+a:visited {
   color: var(--color-link);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  font-weight: 600;
 }
 
-a:hover {
-  text-decoration: underline;
+a:hover,
+a:focus-visible {
+  color: var(--color-link);
+  text-decoration-color: currentcolor;
 }
 
 .main-content {
@@ -91,77 +97,266 @@ a:hover {
   flex-direction: column;
 }
 
-::ng-deep .mat-toolbar.mat-primary {
+.mat-toolbar.mat-primary {
   background-color: var(--color-primary) !important;
   color: #fff !important;
 }
 
-::ng-deep .mat-mdc-card {
-  background: var(--surface-raised);
-  border: 1px solid rgb(var(--color-primary-light-rgb) / 18%);
-  box-shadow: var(--shadow-sm);
+.mat-mdc-card {
+  --mat-card-elevated-container-color: var(--color-primary-light) !important;
+  --mat-card-filled-container-color: var(--color-primary-light) !important;
+  --mat-card-outlined-container-color: var(--color-primary-light) !important;
+  --mat-card-outlined-outline-color: rgb(var(--color-primary-light-rgb) / 24%) !important;
+  --mat-card-title-text-color: var(--text-dark) !important;
+  --mat-card-subtitle-text-color: var(--text-secondary) !important;
+  --mat-sys-surface-container-low: var(--color-primary-light) !important;
+  --mat-sys-surface-container-highest: var(--color-primary-light) !important;
+  --mat-sys-surface: var(--color-primary-light) !important;
+  background-color: var(--color-primary-light) !important;
+  color: var(--text-dark) !important;
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 18%) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
-::ng-deep .mat-mdc-chip {
+.mat-mdc-card-filled,
+.mat-mdc-card-outlined {
+  background-color: var(--color-primary-light) !important;
+}
+
+.mat-mdc-card .mat-mdc-card-title,
+.mat-mdc-card .mat-mdc-card-header,
+.mat-mdc-card .mat-mdc-card-content,
+.mat-mdc-card .mat-mdc-card-actions {
+  color: var(--text-dark) !important;
+}
+
+.mat-mdc-card .mat-mdc-card-subtitle,
+.mat-mdc-card .mat-mdc-card-content p {
+  color: var(--text-secondary);
+}
+
+/* Unified form surfaces based on booking page visual language. */
+.themed-form-card {
+  background: var(--color-primary-light) !important;
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 30%);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  color: var(--text-dark);
+}
+
+.themed-form-card .mat-mdc-form-field .mat-mdc-input-element[readonly] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.themed-form-card input::placeholder,
+.themed-form-card textarea::placeholder {
+  color: var(--text-secondary) !important;
+}
+
+.themed-form-card textarea {
+  resize: vertical;
+}
+
+.stacked-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.name-row mat-form-field {
+  width: 100%;
+}
+
+.form-notice {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.form-notice.success {
+  background: rgb(76 175 80 / 12%);
+  color: #1b5e20;
+  border: 1px solid rgb(76 175 80 / 26%);
+}
+
+.form-notice.error {
+  background: rgb(211 47 47 / 10%);
+  color: #7f1d1d;
+  border: 1px solid rgb(211 47 47 / 22%);
+}
+
+.form-notice.info {
+  border: 1px solid rgb(21 101 192 / 28%);
+  background: rgb(21 101 192 / 10%);
+  color: #184f94;
+}
+
+.submit-button {
+  height: 44px !important;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background-color: var(--color-link) !important;
+  color: #fff !important;
+}
+
+.submit-button:disabled,
+.submit-button[disabled],
+.submit-button.mat-mdc-button-disabled {
+  background-color: var(--color-link) !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+
+.inline-error {
+  color: var(--error-color) !important;
+  font-size: 0.78rem !important;
+  margin-top: 4px !important;
+}
+
+.inline-link-button {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.inline-link-button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .login-container,
+  .register-container,
+  .profile-container,
+  .lookup-page {
+    padding: 16px;
+    min-height: auto;
+  }
+
+  .login-card,
+  .register-card,
+  .profile-card {
+    max-width: 100%;
+  }
+
+  .name-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mat-mdc-chip {
   background-color: var(--color-accent-lighter) !important;
   color: var(--text-dark) !important;
 }
 
-::ng-deep .mat-mdc-chip.mat-mdc-chip-selected {
+.mat-mdc-chip.mat-mdc-chip-selected {
   background-color: var(--color-primary) !important;
   color: #fff !important;
 }
 
-::ng-deep .mat-mdc-menu-panel,
-::ng-deep .mat-mdc-dialog-container {
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: var(--color-accent-light) !important;
+  background-color: var(--color-accent-light) !important;
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 32%);
+}
+
+.mat-mdc-menu-content {
+  background-color: transparent !important;
+}
+
+.mat-mdc-menu-item,
+.mat-mdc-menu-item .mdc-list-item__primary-text,
+.mat-mdc-menu-item .mat-icon {
+  color: var(--text-dark) !important;
+}
+
+.mat-mdc-dialog-container {
   background: linear-gradient(180deg, rgb(var(--color-primary-light-rgb) / 3%), #fff) !important;
 }
 
+.mat-mdc-select-panel {
+  --mat-select-panel-background-color: var(--color-accent-light) !important;
+  background-color: var(--color-accent-light) !important;
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 32%);
+}
+
+.mat-mdc-option {
+  background-color: transparent !important;
+}
+
+.mat-mdc-option:hover,
+.mat-mdc-option.mdc-list-item--selected,
+.mat-mdc-option.mdc-list-item--activated {
+  background-color: rgb(var(--color-primary-light-rgb) / 26%) !important;
+}
+
 /* Force visible default form-field style before focus/click. */
-::ng-deep .mat-mdc-form-field {
+.mat-mdc-form-field {
   width: 100%;
 }
 
-::ng-deep .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
   background: #fff !important;
   border: none;
   border-radius: var(--radius-sm);
 }
 
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: var(--border-light) !important;
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: #5d7f3f !important;
 }
 
-/* Prevent occasional 1px seam between outline pieces at fractional zoom levels. */
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading {
-  border-right: none !important;
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--color-primary-dark) !important;
 }
 
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch {
-  border-left: none !important;
-  border-right: none !important;
-}
-
-::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-left: none !important;
-}
-
-::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
-::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
-::ng-deep .mat-mdc-form-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: var(--color-primary) !important;
-}
-
-::ng-deep .mat-mdc-form-field .mdc-floating-label,
-::ng-deep .mat-mdc-form-field .mat-mdc-input-element,
-::ng-deep .mat-mdc-form-field .mat-mdc-select-value,
-::ng-deep .mat-mdc-form-field .mat-mdc-select-arrow {
+.mat-mdc-form-field .mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-input-element,
+.mat-mdc-form-field .mat-mdc-select-value,
+.mat-mdc-form-field .mat-mdc-select-arrow,
+.mat-mdc-form-field .mat-mdc-select-min-line,
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.mat-datepicker-toggle,
+.mat-datepicker-toggle button,
+.mat-datepicker-toggle .mat-icon,
+.mat-datepicker-toggle .mat-mdc-icon-button,
+.mat-datepicker-toggle-default-icon {
   color: var(--text-dark) !important;
 }
 
-::ng-deep .mat-mdc-option .mdc-list-item__primary-text {
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  color: var(--error-color) !important;
+  font-size: 0.78rem !important;
+}
+
+.mat-mdc-checkbox .mdc-label {
+  color: var(--text-dark) !important;
+}
+
+.mat-mdc-option .mdc-list-item__primary-text {
   color: var(--text-dark) !important;
 }
 

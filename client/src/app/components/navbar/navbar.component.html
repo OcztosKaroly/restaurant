@@ -10,12 +10,14 @@
     <button mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Főoldal
     </button>
-    <button mat-button routerLink="/restaurants" routerLinkActive="active">
-      Éttermek
-    </button>
-    <button mat-button routerLink="/dishes" routerLinkActive="active">
-      Ételek
-    </button>
+    @if (showPublicCatalogEntry()) {
+      <button mat-button routerLink="/restaurants" routerLinkActive="active">
+        Éttermek
+      </button>
+      <button mat-button routerLink="/dishes" routerLinkActive="active">
+        Ételek
+      </button>
+    }
     @if (showBookingEntry()) {
       <button mat-button routerLink="/booking" routerLinkActive="active">
         Foglalás
@@ -141,14 +143,16 @@
       <mat-icon>home</mat-icon>
       <span>Főoldal</span>
     </button>
-    <button mat-menu-item routerLink="/restaurants">
-      <mat-icon>storefront</mat-icon>
-      <span>Éttermek</span>
-    </button>
-    <button mat-menu-item routerLink="/dishes">
-      <mat-icon>restaurant_menu</mat-icon>
-      <span>Ételek</span>
-    </button>
+    @if (showPublicCatalogEntry()) {
+      <button mat-menu-item routerLink="/restaurants">
+        <mat-icon>storefront</mat-icon>
+        <span>Éttermek</span>
+      </button>
+      <button mat-menu-item routerLink="/dishes">
+        <mat-icon>restaurant_menu</mat-icon>
+        <span>Ételek</span>
+      </button>
+    }
     @if (showBookingEntry()) {
       <button mat-menu-item routerLink="/booking">
         <mat-icon>event</mat-icon>

@@ -1,4 +1,12 @@
-function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu }) {
+const bcrypt = require('bcryptjs');
+
+const BCRYPT_SALT_ROUNDS = 12;
+const TEST_ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@restauranthub.com';
+const TEST_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'Admin123';
+const TEST_SUPERADMIN_EMAIL = process.env.SEED_SUPERADMIN_EMAIL || 'superadmin@restauranthub.com';
+const TEST_SUPERADMIN_PASSWORD = process.env.SEED_SUPERADMIN_PASSWORD || 'Super123';
+
+function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu, User }) {
   let onDemandSeedPromise = null;
 
   async function seedDatabase() {
@@ -339,10 +347,56 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, RestaurantMenu
 
     await RestaurantMenu.insertMany(menuDocuments);
 
+    const testUsersSeed = [
+      {
+        email: TEST_ADMIN_EMAIL,
+        password: TEST_ADMIN_PASSWORD,
+        role: 'admin',
+        firstName: 'Admin',
+        lastName: 'Test',
+        phone: '+3611111111',
+      },
+      {
+        email: TEST_SUPERADMIN_EMAIL,
+        password: TEST_SUPERADMIN_PASSWORD,
+        role: 'superadmin',
+        firstName: 'Super',
+        lastName: 'Admin',
+        phone: '+3622222222',
+      },
+    ];
+
+    for (const testUser of testUsersSeed) {
+      const email = String(testUser.email || '').trim().toLowerCase();
+      if (!email) {
+        continue;
+      }
+
+      const passwordHash = await bcrypt.hash(testUser.password, BCRYPT_SALT_ROUNDS);
+
+      await User.updateOne(
+        { email },
+        {
+          $set: {
+            firstName: testUser.firstName,
+            lastName: testUser.lastName,
+            phone: testUser.phone,
+            role: testUser.role,
+            passwordHash,
+            refreshTokenHash: null,
+            refreshTokenExpiresAt: null,
+            refreshTokenPersistent: false,
+          },
+        },
+        { upsert: true }
+      );
+    }
+
     console.log(`Seeded restaurants (${restaurants.length} entries).`);
     console.log(`Seeded dietary flags (${dietaryFlags.length} entries).`);
     console.log(`Seeded ingredients (${ingredients.length} entries).`);
     console.log(`Seeded menus (${menuDocuments.length} entries).`);
+    console.log('Seeded test users (admin, superadmin).');
   }
 
   async function ensureSeedDataIfCompletelyEmpty() {
