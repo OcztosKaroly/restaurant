@@ -32,6 +32,9 @@
       <button mat-button routerLink="/admin/dashboard" routerLinkActive="active">
         Admin
       </button>
+      <button mat-button routerLink="/admin/restaurant/settings" routerLinkActive="active">
+        Étterem beállítások
+      </button>
       <button mat-button routerLink="/admin/restaurant/dishes" routerLinkActive="active">
         Ételek
       </button>
@@ -125,6 +128,7 @@
   <button
     mat-icon-button
     class="mobile-menu-button mobile-only"
+    #mobileMenuTrigger="matMenuTrigger"
     [matMenuTriggerFor]="mobileMenu"
     aria-label="Navigációs menü"
   >
@@ -162,6 +166,10 @@
       <button mat-menu-item routerLink="/admin/dashboard">
         <mat-icon>admin_panel_settings</mat-icon>
         <span>Admin</span>
+      </button>
+      <button mat-menu-item routerLink="/admin/restaurant/settings">
+        <mat-icon>storefront</mat-icon>
+        <span>Étterem beállítások</span>
       </button>
       <button mat-menu-item routerLink="/admin/reservations">
         <mat-icon>event_note</mat-icon>
@@ -209,38 +217,6 @@
         <button mat-menu-item routerLink="/my-reservations">
           <mat-icon>event</mat-icon>
           <span>Saját foglalások</span>
-        </button>
-      }
-      @if (isAdminRole()) {
-        <button mat-menu-item routerLink="/admin/dashboard">
-          <mat-icon>admin_panel_settings</mat-icon>
-          <span>Admin irányítópult</span>
-        </button>
-        <button mat-menu-item routerLink="/admin/restaurant/settings">
-          <mat-icon>storefront</mat-icon>
-          <span>Étterem beállítások</span>
-        </button>
-        <button mat-menu-item routerLink="/admin/restaurant/dishes">
-          <mat-icon>restaurant_menu</mat-icon>
-          <span>Ételek kezelése</span>
-        </button>
-        <button mat-menu-item routerLink="/admin/restaurant/capacity">
-          <mat-icon>schedule</mat-icon>
-          <span>Kapacitás és zárás</span>
-        </button>
-        <button mat-menu-item routerLink="/admin/reservations">
-          <mat-icon>event_note</mat-icon>
-          <span>Foglalások kezelése</span>
-        </button>
-      }
-      @if (isSuperadminRole()) {
-        <button mat-menu-item routerLink="/superadmin/dashboard">
-          <mat-icon>shield</mat-icon>
-          <span>Szuperadmin irányítópult</span>
-        </button>
-        <button mat-menu-item routerLink="/superadmin/admins">
-          <mat-icon>supervisor_account</mat-icon>
-          <span>Admin felhasználók</span>
         </button>
       }
       <button mat-menu-item (click)="logout()">

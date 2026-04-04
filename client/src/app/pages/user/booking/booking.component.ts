@@ -27,12 +27,6 @@ interface OpeningHours {
   close: string;
 }
 
-interface BookingPolicy {
-  slotMinutes?: number;
-  guestPrepaymentRequired?: boolean;
-  registeredPrepaymentRequired?: boolean;
-}
-
 interface RestaurantOption {
   id: string;
   name: string;
@@ -41,7 +35,6 @@ interface RestaurantOption {
     address: string;
   };
   openingHoursWeekly?: OpeningHours[];
-  bookingPolicy?: BookingPolicy;
 }
 
 interface RestaurantsPageResponse {
@@ -311,7 +304,7 @@ export class BookingComponent {
       }
 
       const availability = payload as BookingAvailabilityResponse;
-      // slotMinutes comes from backend policy, so frontend always aligns with server slot rules.
+      // slotMinutes is backend-authoritative and currently fixed to hourly slots.
       this.selectedSlotMinutes = availability.slotMinutes;
       this.availableSlots = availability.slots;
       this.validateSelectedTimeCompatibility();
@@ -640,11 +633,6 @@ export class BookingComponent {
         )
       : [];
 
-    const bookingPolicy =
-      input['bookingPolicy'] && typeof input['bookingPolicy'] === 'object'
-        ? (input['bookingPolicy'] as BookingPolicy)
-        : undefined;
-
     return {
       id,
       name,
@@ -653,7 +641,6 @@ export class BookingComponent {
         address: typeof locationCandidate.address === 'string' ? locationCandidate.address : '',
       },
       openingHoursWeekly,
-      bookingPolicy,
     };
   }
 

@@ -120,22 +120,28 @@ function isTimeRangeInsideOpeningWindow(restaurant, startAt, endAt) {
     return false;
   }
 
-  if (startAt.getFullYear() !== endAt.getFullYear() ||
-      startAt.getMonth() !== endAt.getMonth() ||
-      startAt.getDate() !== endAt.getDate()) {
+  const openMinutes = parseClockToMinutes(openingRule.open);
+  const closeMinutes = parseClockToMinutes(openingRule.close);
+  const effectiveCloseMinutes = openingRule.close === '00:00' ? 24 * 60 : closeMinutes;
+  if (openMinutes === null || closeMinutes === null || effectiveCloseMinutes <= openMinutes) {
     return false;
   }
 
-  const openMinutes = parseClockToMinutes(openingRule.open);
-  const closeMinutes = parseClockToMinutes(openingRule.close);
-  if (openMinutes === null || closeMinutes === null || closeMinutes <= openMinutes) {
+  const startDayStart = new Date(startAt.getFullYear(), startAt.getMonth(), startAt.getDate());
+  const endDayStart = new Date(endAt.getFullYear(), endAt.getMonth(), endAt.getDate());
+  const dayDiff = Math.round((endDayStart.getTime() - startDayStart.getTime()) / (24 * 60 * 60 * 1000));
+  if (dayDiff < 0 || dayDiff > 1) {
+    return false;
+  }
+
+  if (dayDiff === 1 && effectiveCloseMinutes < 24 * 60) {
     return false;
   }
 
   const startMinutes = (startAt.getHours() * 60) + startAt.getMinutes();
-  const endMinutes = (endAt.getHours() * 60) + endAt.getMinutes();
+  const endMinutes = (dayDiff * 24 * 60) + (endAt.getHours() * 60) + endAt.getMinutes();
 
-  return startMinutes >= openMinutes && endMinutes <= closeMinutes;
+  return startMinutes >= openMinutes && endMinutes <= effectiveCloseMinutes;
 }
 
 function addMinutes(date, minutes) {
@@ -172,11 +178,9 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
       id: String(restaurant._id),
       name: restaurant.name,
       location: restaurant.location,
-      timezone: restaurant.timezone,
       services: Array.isArray(restaurant.services) ? restaurant.services : [],
       openingHoursWeekly: Array.isArray(restaurant.openingHoursWeekly) ? restaurant.openingHoursWeekly : [],
       defaultCapacityPerSlot: restaurant.defaultCapacityPerSlot,
-      bookingPolicy: restaurant.bookingPolicy,
       isActive: restaurant.isActive,
     };
   }

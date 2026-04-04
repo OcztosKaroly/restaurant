@@ -11,7 +11,6 @@ export interface AdminRestaurant {
     city: string;
     address: string;
   };
-  timezone: string;
   services: string[];
   openingHoursWeekly: Array<{
     day: number;
@@ -19,13 +18,25 @@ export interface AdminRestaurant {
     close: string;
   }>;
   defaultCapacityPerSlot: number;
-  bookingPolicy: {
-    slotMinutes: number;
-    guestPrepaymentRequired: boolean;
-    registeredPrepaymentRequired: boolean;
-  };
   isActive: boolean;
   updatedAt?: string;
+}
+
+export interface UpdateMyRestaurantPayload {
+  adminPassword: string;
+  name?: string;
+  location?: {
+    city: string;
+    address: string;
+  };
+  services?: string[];
+  openingHoursWeekly?: Array<{
+    day: number;
+    open: string;
+    close: string;
+  }>;
+  defaultCapacityPerSlot?: number;
+  isActive?: boolean;
 }
 
 export interface AdminReservationListItem {
@@ -142,7 +153,7 @@ export class AdminApiService {
     return response.item;
   }
 
-  async updateMyRestaurant(payload: Partial<AdminRestaurant>): Promise<AdminRestaurant> {
+  async updateMyRestaurant(payload: UpdateMyRestaurantPayload): Promise<AdminRestaurant> {
     const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>('/admin/my-restaurant', {
       method: 'PUT',
       headers: {

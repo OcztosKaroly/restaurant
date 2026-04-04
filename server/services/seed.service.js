@@ -23,7 +23,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
           { day: 5, open: '10:00', close: '22:00' },
         ],
         defaultCapacityPerSlot: 20,
-        bookingPolicy: { slotMinutes: 60, guestPrepaymentRequired: false, registeredPrepaymentRequired: false },
         isActive: true,
       },
       {
@@ -35,7 +34,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
           { day: 2, open: '11:00', close: '23:00' },
         ],
         defaultCapacityPerSlot: 40,
-        bookingPolicy: { slotMinutes: 60, guestPrepaymentRequired: true, registeredPrepaymentRequired: false },
         isActive: true,
       },
       {
@@ -47,7 +45,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
           { day: 6, open: '08:00', close: '18:00' },
         ],
         defaultCapacityPerSlot: 15,
-        bookingPolicy: { slotMinutes: 60, guestPrepaymentRequired: false, registeredPrepaymentRequired: false },
         isActive: true,
       },
       {
@@ -59,7 +56,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
           { day: 5, open: '09:00', close: '22:00' },
         ],
         defaultCapacityPerSlot: 10,
-        bookingPolicy: { slotMinutes: 60, guestPrepaymentRequired: false, registeredPrepaymentRequired: false },
         isActive: true,
       },
       {
@@ -72,7 +68,6 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
           { day: 3, open: '12:00', close: '22:00' },
         ],
         defaultCapacityPerSlot: 30,
-        bookingPolicy: { slotMinutes: 60, guestPrepaymentRequired: true, registeredPrepaymentRequired: true },
         isActive: true,
       },
     ];

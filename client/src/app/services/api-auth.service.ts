@@ -17,6 +17,28 @@ export class ApiRequestError extends Error {
 export class ApiAuthService {
   constructor(private readonly authService: AuthService) {}
 
+  private async shouldRetryAfterUnauthorized(response: Response): Promise<boolean> {
+    if (!this.authService.authToken()) {
+      return false;
+    }
+
+    const payload = await response.clone().json().catch(() => null) as { error?: string } | null;
+    const errorMessage = typeof payload?.error === 'string' ? payload.error.toLowerCase() : '';
+    if (!errorMessage) {
+      return true;
+    }
+
+    return [
+      'hitelesites',
+      'hitelesítés',
+      'munkamenet',
+      'session',
+      'token',
+      'lejar',
+      'lejár',
+    ].some(token => errorMessage.includes(token));
+  }
+
   async requestJson<TResponse>(
     path: string,
     init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> } = {}
@@ -42,6 +64,10 @@ export class ApiAuthService {
     path: string,
     init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> }
   ): Promise<Response> {
+    if (!this.authService.authToken() && this.authService.currentUser()) {
+      await this.authService.refreshSession();
+    }
+
     const createRequest = () => fetch(`${API_BASE_URL}${path}`, {
       ...init,
       credentials: 'include',
@@ -53,6 +79,11 @@ export class ApiAuthService {
 
     const firstResponse = await createRequest();
     if (firstResponse.status !== 401) {
+      return firstResponse;
+    }
+
+    const shouldRetry = await this.shouldRetryAfterUnauthorized(firstResponse);
+    if (!shouldRetry) {
       return firstResponse;
     }
 

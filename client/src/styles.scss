@@ -91,7 +91,7 @@ a:visited {
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-thickness: 1.5px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 a:hover,
@@ -171,6 +171,14 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.card-with-spaced-header .mat-mdc-card-header {
+  padding: 20px 20px 12px !important;
+}
+
+.card-with-spaced-header .mat-mdc-card-content {
+  padding-top: 12px !important;
 }
 
 .full-width {

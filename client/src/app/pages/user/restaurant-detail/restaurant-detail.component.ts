@@ -40,12 +40,6 @@ interface OpeningHours {
   close: string; // "23:00"
 }
 
-interface BookingPolicy {
-  slotMinutes?: number;
-  guestPrepaymentRequired?: boolean;
-  registeredPrepaymentRequired?: boolean;
-}
-
 interface Restaurant {
   id: string;
   name: string;
@@ -53,11 +47,9 @@ interface Restaurant {
     city: string;
     address: string;
   };
-  timezone?: string;
   services?: string[];
   openingHoursWeekly?: OpeningHours[];
   defaultCapacityPerSlot?: number;
-  bookingPolicy?: BookingPolicy;
   isActive?: boolean;
 }
 

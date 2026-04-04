@@ -17,27 +17,21 @@
   color: rgb(16 24 40 / 82%);
 }
 
-.notice {
-  margin-top: 0.95rem;
-  border-radius: 10px;
-  padding: 0.75rem 0.9rem;
-}
-
-.notice.error {
-  border: 1px solid rgb(239 68 68 / 40%);
-  background: rgb(239 68 68 / 12%);
-}
-
-.notice.success {
-  border: 1px solid rgb(34 197 94 / 35%);
-  background: rgb(34 197 94 / 12%);
-}
-
 .loading-state {
   margin-top: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.load-error {
+  margin-top: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgb(188 38 0 / 35%);
+  background: rgb(188 38 0 / 10%);
+  color: #7a2300;
+  padding: 10px 12px;
+  font-weight: 600;
 }
 
 .settings-grid {
@@ -50,8 +44,10 @@
   border-radius: 14px;
 }
 
-.panel.wide {
-  overflow: hidden;
+.block-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
 }
 
 .form-grid {
@@ -60,64 +56,175 @@
 }
 
 .form-grid.two-col {
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.two-col-span {
+  grid-column: span 2;
 }
 
 .full-width {
   width: 100%;
 }
 
-.checkbox-row {
-  margin-top: 0.35rem;
-}
-
-.opening-table {
-  display: grid;
-  grid-template-columns: minmax(120px, 1.6fr) 0.8fr 1fr 1fr;
-  gap: 0.55rem;
-  align-items: center;
-}
-
-.opening-header {
-  font-weight: 600;
-  color: rgb(15 23 42 / 88%);
-  margin-bottom: 0.35rem;
-}
-
-.opening-day {
-  font-size: 0.95rem;
-}
-
-.opening-cell {
+.checkbox-wrap {
+  height: 75% !important;
   display: flex;
   align-items: center;
 }
 
-.clock-input {
-  width: 100%;
-  border: 1px solid rgb(15 23 42 / 20%);
-  border-radius: 8px;
-  padding: 0.5rem 0.65rem;
-  font: inherit;
+.upload-placeholder {
+  position: relative;
+  border: 1px dashed rgb(71 85 105 / 45%);
+  border-radius: 12px;
+  background: rgb(248 250 252);
+  padding: 0.8rem;
+  cursor: not-allowed;
+  user-select: none;
+  overflow: hidden;
 }
 
-.clock-input:disabled {
-  background: rgb(148 163 184 / 12%);
+.upload-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.upload-copy mat-icon {
+  color: rgb(71 85 105);
+}
+
+.upload-title {
+  margin: 0;
+  color: rgb(15 23 42);
+  font-weight: 600;
+}
+
+.upload-subtitle {
+  margin: 0.15rem 0 0;
+  color: rgb(71 85 105);
+  font-size: 0.84rem;
+}
+
+.upload-blocked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(15 23 42 / 42%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.upload-placeholder:hover .upload-blocked {
+  opacity: 1;
+}
+
+.opening-rows {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.opening-columns {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 90px minmax(140px, 1fr) minmax(140px, 1fr);
+  gap: 0.65rem;
+  padding: 0 0.45rem;
+  align-items: center;
+  color: rgb(15 23 42 / 84%);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.opening-row {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: minmax(120px, 1fr) 90px minmax(140px, 1fr) minmax(140px, 1fr);
+  align-items: center;
+  border-radius: 10px;
+  padding: 0.4rem 0.45rem;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.opening-row:hover {
+  pointer-events: auto;
+  background: rgb(var(--color-primary-light-rgb));
+}
+
+.open-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.day-label {
+  font-weight: 600;
+  color: rgb(15 23 42 / 92%);
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+
+.time-field {
+  margin-bottom: -1.25em;
+}
+
+.row-disabled .time-field {
+  opacity: 0.62;
+}
+
+.panel-feedback {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.panel-feedback.error {
+  color: var(--error-color);
+}
+
+.panel-feedback.success {
+  color: #1e7a31;
 }
 
 .action-row {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 820px) {
-  .opening-table {
-    grid-template-columns: 1fr 0.8fr 1fr;
+@media (max-width: 920px) {
+  .form-grid.two-col {
+    grid-template-columns: 1fr;
   }
 
-  .opening-header:nth-child(4),
-  .opening-cell:nth-child(4n) {
-    grid-column: span 3;
+  .two-col-span {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .opening-columns {
+    display: none;
+  }
+
+  .opening-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .day-label,
+  .open-toggle {
+    min-height: 0;
+  }
+
+  .action-row button {
+    width: 100%;
   }
 }

@@ -31,10 +31,6 @@ const restaurantSchema = new mongoose.Schema(
       city: { type: String, required: true, trim: true },
       address: { type: String, required: true, trim: true },
     },
-    timezone: {
-      type: String,
-      default: 'Europe/Budapest',
-    },
     services: {
       type: [String],
       default: [],
@@ -47,11 +43,6 @@ const restaurantSchema = new mongoose.Schema(
       type: Number,
       min: 0,
       default: 0,
-    },
-    bookingPolicy: {
-      slotMinutes: { type: Number, default: 60 },
-      guestPrepaymentRequired: { type: Boolean, default: true },
-      registeredPrepaymentRequired: { type: Boolean, default: false },
     },
     adminUserIds: {
       type: [mongoose.Schema.Types.ObjectId],

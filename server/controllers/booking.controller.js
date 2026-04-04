@@ -22,6 +22,7 @@ function createBookingController({
   PHONE_PATTERN,
 }) {
   const RESERVATION_FEE_PER_STARTED_HOUR_HUF = 1000;
+  const BOOKING_SLOT_MINUTES = 60;
 
   function mapReservationToPublicDto(reservation) {
     return {
@@ -171,27 +172,26 @@ function createBookingController({
           restaurantId: String(restaurant._id),
           date: req.query.date,
           partySize,
-          slotMinutes: restaurant.bookingPolicy?.slotMinutes || 60,
+          slotMinutes: BOOKING_SLOT_MINUTES,
           slots: [],
         });
       }
 
       const openMinutes = parseClockToMinutes(openingRule.open);
       const closeMinutes = parseClockToMinutes(openingRule.close);
-      const slotMinutes = restaurant.bookingPolicy?.slotMinutes || 60;
+      const effectiveCloseMinutes = openingRule.close === '00:00' ? 24 * 60 : closeMinutes;
+      const slotMinutes = BOOKING_SLOT_MINUTES;
 
       if (
         openMinutes === null ||
         closeMinutes === null ||
-        closeMinutes <= openMinutes ||
-        !Number.isInteger(slotMinutes) ||
-        slotMinutes <= 0
+        effectiveCloseMinutes <= openMinutes
       ) {
         return res.status(400).json({ error: 'Invalid opening hours or slot policy.' });
       }
 
       const slots = [];
-      for (let minute = openMinutes; minute + slotMinutes <= closeMinutes; minute += slotMinutes) {
+      for (let minute = openMinutes; minute + slotMinutes <= effectiveCloseMinutes; minute += slotMinutes) {
         const slotStart = new Date(
           date.getFullYear(),
           date.getMonth(),
@@ -361,11 +361,8 @@ function createBookingController({
         });
       }
 
-      const slotMinutes = restaurant.bookingPolicy?.slotMinutes || 60;
+      const slotMinutes = BOOKING_SLOT_MINUTES;
       const reservationDurationMinutes = (end.getTime() - start.getTime()) / (60 * 1000);
-      if (!Number.isInteger(slotMinutes) || slotMinutes <= 0) {
-        return res.status(400).json({ error: 'Restaurant booking slot policy is invalid.' });
-      }
 
       if (reservationDurationMinutes % slotMinutes !== 0) {
         return res.status(400).json({

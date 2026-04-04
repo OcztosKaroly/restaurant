@@ -3,6 +3,7 @@ const { createAuthService } = require('../services/auth.service');
 const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
 const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const ALLOWED_RESTAURANT_SERVICES = new Set(['dine-in', 'takeaway', 'delivery', 'drive-thru', 'catering']);
 
 function createAdminRouter({
   mongoose,
@@ -38,15 +39,9 @@ function createAdminRouter({
       name: restaurant.name,
       slug: restaurant.slug,
       location: restaurant.location,
-      timezone: restaurant.timezone,
       services: Array.isArray(restaurant.services) ? restaurant.services : [],
       openingHoursWeekly: Array.isArray(restaurant.openingHoursWeekly) ? restaurant.openingHoursWeekly : [],
       defaultCapacityPerSlot: Number(restaurant.defaultCapacityPerSlot || 0),
-      bookingPolicy: restaurant.bookingPolicy || {
-        slotMinutes: 60,
-        guestPrepaymentRequired: false,
-        registeredPrepaymentRequired: false,
-      },
       isActive: restaurant.isActive !== false,
       updatedAt: restaurant.updatedAt,
     };
@@ -322,6 +317,10 @@ function createAdminRouter({
       .map(item => cleanText(item, 40).toLowerCase())
       .filter(Boolean);
 
+    if (cleaned.some(service => !ALLOWED_RESTAURANT_SERVICES.has(service))) {
+      return null;
+    }
+
     return Array.from(new Set(cleaned));
   }
 
@@ -348,27 +347,21 @@ function createAdminRouter({
         return null;
       }
 
+      if (!open.endsWith(':00') || !close.endsWith(':00')) {
+        return null;
+      }
+
+      const openMinutes = Number(open.slice(0, 2)) * 60;
+      const closeMinutes = Number(close.slice(0, 2)) * 60;
+      const effectiveCloseMinutes = close === '00:00' ? 24 * 60 : closeMinutes;
+      if (effectiveCloseMinutes <= openMinutes) {
+        return null;
+      }
+
       normalized.push({ day, open, close });
     }
 
     return normalized;
-  }
-
-  function normalizeBookingPolicy(rawPolicy) {
-    if (!rawPolicy || typeof rawPolicy !== 'object') {
-      return null;
-    }
-
-    const slotMinutes = Number(rawPolicy.slotMinutes);
-    if (!Number.isInteger(slotMinutes) || slotMinutes < 15 || slotMinutes > 240) {
-      return null;
-    }
-
-    return {
-      slotMinutes,
-      guestPrepaymentRequired: Boolean(rawPolicy.guestPrepaymentRequired),
-      registeredPrepaymentRequired: Boolean(rawPolicy.registeredPrepaymentRequired),
-    };
   }
 
   async function requireManagedRestaurant(req, res, next) {
@@ -393,6 +386,23 @@ function createAdminRouter({
     try {
       const restaurant = req.managedRestaurant;
       const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const hasEditableField = [
+        'name',
+        'location',
+        'services',
+        'openingHoursWeekly',
+        'defaultCapacityPerSlot',
+        'isActive',
+      ].some(fieldName => body[fieldName] !== undefined);
+
+      if (!hasEditableField) {
+        return res.status(400).json({ error: 'Nincs menthető adat a kérésben.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, body.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
 
       if (body.name !== undefined) {
         const nextName = cleanText(body.name, 120);
@@ -426,14 +436,6 @@ function createAdminRouter({
         restaurant.location = { city, address };
       }
 
-      if (body.timezone !== undefined) {
-        const timezone = cleanText(body.timezone, 60);
-        if (!timezone) {
-          return res.status(400).json({ error: 'A timezone mező nem lehet üres.' });
-        }
-        restaurant.timezone = timezone;
-      }
-
       if (body.services !== undefined) {
         const normalizedServices = normalizeServices(body.services);
         if (!normalizedServices) {
@@ -456,14 +458,6 @@ function createAdminRouter({
           return res.status(400).json({ error: 'A defaultCapacityPerSlot mező 0 és 1000 közötti egész szám legyen.' });
         }
         restaurant.defaultCapacityPerSlot = nextCapacity;
-      }
-
-      if (body.bookingPolicy !== undefined) {
-        const normalizedPolicy = normalizeBookingPolicy(body.bookingPolicy);
-        if (!normalizedPolicy) {
-          return res.status(400).json({ error: 'A bookingPolicy mező formátuma hibás.' });
-        }
-        restaurant.bookingPolicy = normalizedPolicy;
       }
 
       if (body.isActive !== undefined) {

@@ -1,20 +1,8 @@
 <section class="settings-shell">
   <header class="settings-header">
-    <h1>Saját étterem beállításai</h1>
-    <p>Éttermed alapadatai, nyitvatartása és foglalási szabályai itt szerkeszthetők.</p>
+    <h1>{{ getPageTitle() }}</h1>
+    <p>Alapadatok és nyitvatartás szerkesztése.</p>
   </header>
-
-  @if (loadError) {
-    <div class="notice error">{{ loadError }}</div>
-  }
-
-  @if (submitSuccess) {
-    <div class="notice success">{{ submitSuccess }}</div>
-  }
-
-  @if (submitError) {
-    <div class="notice error">{{ submitError }}</div>
-  }
 
   @if (isLoading) {
     <div class="loading-state">
@@ -23,140 +11,233 @@
     </div>
   }
 
-  @if (!isLoading) {
-    <form class="settings-grid" [formGroup]="settingsForm" (ngSubmit)="onSave()" autocomplete="off">
-      <mat-card class="panel">
+  @if (!isLoading && loadError) {
+    <div class="load-error">{{ loadError }}</div>
+  }
+
+  @if (!isLoading && !loadError) {
+    <div class="settings-grid">
+      <mat-card class="panel card-with-spaced-header">
         <mat-card-header>
           <mat-card-title>Alapadatok</mat-card-title>
+          <mat-card-subtitle>Étterem alapadatok beállítása.</mat-card-subtitle>
         </mat-card-header>
 
         <mat-card-content>
-          <div class="form-grid two-col">
-            <mat-form-field appearance="outline">
-              <mat-label>Étterem neve</mat-label>
-              <input matInput formControlName="name" required />
-              @if (settingsForm.controls.name.touched && settingsForm.controls.name.invalid) {
-                <mat-error>Legalább 2 karakter szükséges.</mat-error>
+          <form
+            #basicFormDirective="ngForm"
+            class="block-form"
+            [formGroup]="basicForm"
+            (ngSubmit)="saveBasicSection()"
+            autocomplete="off"
+          >
+            <div class="form-grid two-col">
+              <mat-form-field appearance="outline">
+                <mat-label>Étterem neve</mat-label>
+                <input matInput formControlName="name" required />
+                @if (basicForm.controls.name.touched && basicForm.controls.name.invalid) {
+                  <mat-error>Legalább 2 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Város</mat-label>
+                <input matInput formControlName="city" required />
+                @if (basicForm.controls.city.touched && basicForm.controls.city.invalid) {
+                  <mat-error>Legalább 2 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width two-col-span">
+                <mat-label>Cím</mat-label>
+                <input matInput formControlName="address" required />
+                @if (basicForm.controls.address.touched && basicForm.controls.address.invalid) {
+                  <mat-error>Legalább 5 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width two-col-span">
+                <mat-label>Szolgáltatások</mat-label>
+                <mat-select formControlName="services" multiple>
+                  @for (option of serviceOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Étteremkapacitás (fő / óra)</mat-label>
+                <input matInput type="number" formControlName="defaultCapacityPerSlot" min="0" max="1000" />
+                @if (
+                  basicForm.controls.defaultCapacityPerSlot.touched
+                  && basicForm.controls.defaultCapacityPerSlot.invalid
+                ) {
+                  <mat-error>0 és 1000 közötti egész szám adható meg.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="checkbox-wrap">
+                <mat-checkbox formControlName="isActive">
+                    Étterem üzemel
+                </mat-checkbox>
+              </div>
+            </div>
+
+            <div class="upload-placeholder" aria-label="Étterem kép feltöltés helye">
+              <div class="upload-copy">
+                <mat-icon>image</mat-icon>
+                <div>
+                  <p class="upload-title">Borítókép feltöltése</p>
+                  <p class="upload-subtitle">Hamarosan elérhető funkció.</p>
+                </div>
+              </div>
+              <div class="upload-blocked">Placeholder</div>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Admin jelszó megerősítés</mat-label>
+              <input
+                matInput
+                [type]="showBasicPassword ? 'text' : 'password'"
+                formControlName="adminPassword"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="toggleBasicPasswordVisibility()"
+                [attr.aria-label]="showBasicPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+              >
+                <mat-icon>{{ showBasicPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (basicForm.controls.adminPassword.touched && basicForm.controls.adminPassword.invalid) {
+                <mat-error>A mentéshez admin jelszó szükséges.</mat-error>
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Időzóna</mat-label>
-              <input matInput formControlName="timezone" required />
-            </mat-form-field>
+            @if (basicStatusMessage) {
+              <p class="panel-feedback" [class.error]="basicStatusType === 'error'" [class.success]="basicStatusType === 'success'">
+                {{ basicStatusMessage }}
+              </p>
+            }
 
-            <mat-form-field appearance="outline">
-              <mat-label>Város</mat-label>
-              <input matInput formControlName="city" required />
-              @if (settingsForm.controls.city.touched && settingsForm.controls.city.invalid) {
-                <mat-error>Kötelező mező.</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Cím</mat-label>
-              <input matInput formControlName="address" required />
-              @if (settingsForm.controls.address.touched && settingsForm.controls.address.invalid) {
-                <mat-error>Legalább 5 karakter szükséges.</mat-error>
-              }
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Szolgáltatások (vesszővel elválasztva)</mat-label>
-            <input matInput formControlName="servicesText" />
-          </mat-form-field>
-
-          <div class="checkbox-row">
-            <mat-checkbox formControlName="isActive">Étterem aktív</mat-checkbox>
-          </div>
+            <div class="action-row">
+              <button mat-stroked-button type="button" class="btn-cancel" (click)="resetBasicSection()" [disabled]="isSavingBasic">
+                Visszaállítás
+              </button>
+              <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingBasic">
+                Mentés
+              </button>
+            </div>
+          </form>
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="panel">
-        <mat-card-header>
-          <mat-card-title>Foglalási szabályok</mat-card-title>
-        </mat-card-header>
-
-        <mat-card-content>
-          <div class="form-grid two-col">
-            <mat-form-field appearance="outline">
-              <mat-label>Alap kapacitás / idősáv</mat-label>
-              <input matInput type="number" formControlName="defaultCapacityPerSlot" min="0" max="1000" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Slot hossza (perc)</mat-label>
-              <input matInput type="number" formControlName="slotMinutes" min="15" max="240" />
-            </mat-form-field>
-          </div>
-
-          <div class="checkbox-row">
-            <mat-checkbox formControlName="guestPrepaymentRequired">
-              Vendég foglaláshoz előleg szükséges
-            </mat-checkbox>
-          </div>
-
-          <div class="checkbox-row">
-            <mat-checkbox formControlName="registeredPrepaymentRequired">
-              Regisztrált felhasználó foglaláshoz előleg szükséges
-            </mat-checkbox>
-          </div>
-        </mat-card-content>
-      </mat-card>
-
-      <mat-card class="panel wide">
+      <mat-card class="panel card-with-spaced-header">
         <mat-card-header>
           <mat-card-title>Nyitvatartás</mat-card-title>
+          <mat-card-subtitle>Az egész órás idősávok külön, soronként szerkeszthetők.</mat-card-subtitle>
         </mat-card-header>
 
         <mat-card-content>
-          <div class="opening-table">
-            <div class="opening-header">Nap</div>
-            <div class="opening-header">Nyitva</div>
-            <div class="opening-header">Nyitás</div>
-            <div class="opening-header">Zárás</div>
+          <form
+            #openingHoursFormDirective="ngForm"
+            class="block-form"
+            [formGroup]="openingHoursForm"
+            (ngSubmit)="saveOpeningHoursSection()"
+            autocomplete="off"
+          >
+            <div class="opening-columns" aria-hidden="true">
+              <span>Nap</span>
+              <span>Nyitva</span>
+              <span>Nyitás</span>
+              <span>Zárás</span>
+            </div>
 
-            @for (row of openingHoursRows; track row.day) {
-              <div class="opening-day">{{ row.label }}</div>
-              <div class="opening-cell">
-                <mat-checkbox
-                  [(ngModel)]="row.enabled"
-                  [ngModelOptions]="{ standalone: true }"
-                  aria-label="Nyitva"
-                ></mat-checkbox>
-              </div>
-              <div class="opening-cell">
-                <input
-                  class="clock-input"
-                  [(ngModel)]="row.open"
-                  [ngModelOptions]="{ standalone: true }"
-                  [disabled]="!row.enabled"
-                  placeholder="09:00"
-                />
-              </div>
-              <div class="opening-cell">
-                <input
-                  class="clock-input"
-                  [(ngModel)]="row.close"
-                  [ngModelOptions]="{ standalone: true }"
-                  [disabled]="!row.enabled"
-                  placeholder="22:00"
-                />
-              </div>
+            <div formArrayName="days" class="opening-rows">
+              @for (dayGroup of openingDayGroups; track $index) {
+                <div class="opening-row" [formGroupName]="$index" [class.row-disabled]="!dayGroup.controls.enabled.value">
+                  <div class="day-label">{{ dayLabels[$index] }}</div>
+
+                  <div class="open-toggle">
+                    <mat-checkbox formControlName="enabled" aria-label="{{ dayLabels[$index] }} nyitva"></mat-checkbox>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Nyitás</mat-label>
+                    <mat-select formControlName="open">
+                      @for (timeOption of openingTimeOptions; track timeOption) {
+                        <mat-option [value]="timeOption">{{ timeOption }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (hasOpenError($index)) {
+                      <mat-error>{{ getOpenErrorMessage($index) }}</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Zárás</mat-label>
+                    <mat-select formControlName="close">
+                      @for (timeOption of closingTimeOptions; track timeOption) {
+                        <mat-option [value]="timeOption">{{ timeOption }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (hasCloseError($index)) {
+                      <mat-error>{{ getCloseErrorMessage($index) }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              }
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Admin jelszó megerősítés</mat-label>
+              <input
+                matInput
+                [type]="showOpeningPassword ? 'text' : 'password'"
+                formControlName="adminPassword"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="toggleOpeningPasswordVisibility()"
+                [attr.aria-label]="showOpeningPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+              >
+                <mat-icon>{{ showOpeningPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (openingHoursForm.controls.adminPassword.touched && openingHoursForm.controls.adminPassword.invalid) {
+                <mat-error>A mentéshez admin jelszó szükséges.</mat-error>
+              }
+            </mat-form-field>
+
+            @if (openingStatusMessage) {
+              <p class="panel-feedback" [class.error]="openingStatusType === 'error'" [class.success]="openingStatusType === 'success'">
+                {{ openingStatusMessage }}
+              </p>
             }
-          </div>
+
+            <div class="action-row">
+              <button
+                mat-stroked-button
+                type="button"
+                class="btn-cancel"
+                (click)="resetOpeningHoursSection()"
+                [disabled]="isSavingOpeningHours"
+              >
+                Visszaállítás
+              </button>
+              <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingOpeningHours">
+                Mentés
+              </button>
+            </div>
+          </form>
         </mat-card-content>
       </mat-card>
-
-      <div class="action-row">
-        <button mat-stroked-button type="button" class="btn-cancel" (click)="resetToLoaded()" [disabled]="isSaving">
-          Visszaállítás
-        </button>
-        <button mat-raised-button type="submit" class="btn-save" [disabled]="isSaving">
-          {{ isSaving ? 'Mentés...' : 'Mentés' }}
-        </button>
-      </div>
-    </form>
+    </div>
   }
 </section>
