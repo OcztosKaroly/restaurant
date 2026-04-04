@@ -1,3 +1,6 @@
+# Amin funkciókhoz
+Helló! Az alábbiakat kérlek jegyezd meg! Ez egy egyszemélyes fejlesztésű, kis egyetemi projekt. MEAN stackben foyik, SCSS-sel. Konténerizált környezetre van felosztva a rendzser. Nem működnek az rg kereső parancsok. Fontos a jó szervezettség. Verziókövetéssel fejlesztek és minden szerveroldali változásnál hard resetet végzek az adatbázison és újraseedelem. Tehát nem kell foglalkozni a korábbi verziókkal való kompatibilitással, és ideiglenes dolgokat sem kell belerakni emiatt. Minden változtatás legyen konkrét és végleges. Jelenleg az admin-roadmap.md alapján haladunk, és rendbeszedjük a félkész elemeket.
+
 # Alap feladatkiírás
 A gyakorlat teljesítéséhez szükséges egy projektmunka megvalósítása, amely egy
 teljes web-rendszert mutat be. A rendszer technológiától függetlenül megvalósulhat
