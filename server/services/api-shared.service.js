@@ -109,7 +109,7 @@ function isWithinBookingWindow(startAt) {
 
 function getRestaurantOpeningRuleForDate(restaurant, date) {
   const weekly = Array.isArray(restaurant.openingHoursWeekly) ? restaurant.openingHoursWeekly : [];
-  const targetDay = date.getDay();
+  const targetDay = (date.getDay() + 6) % 7;
   return weekly.find(rule => rule.day === targetDay) || null;
 }
 

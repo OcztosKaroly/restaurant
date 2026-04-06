@@ -29,17 +29,11 @@
       </button>
     }
     @if (isAdminRole()) {
-      <button mat-button routerLink="/admin/dashboard" routerLinkActive="active">
-        Admin
-      </button>
       <button mat-button routerLink="/admin/restaurant/settings" routerLinkActive="active">
         Étterem beállítások
       </button>
       <button mat-button routerLink="/admin/restaurant/dishes" routerLinkActive="active">
         Ételek
-      </button>
-      <button mat-button routerLink="/admin/restaurant/capacity" routerLinkActive="active">
-        Kapacitás
       </button>
       <button mat-button routerLink="/admin/reservations" routerLinkActive="active">
         Admin foglalások
@@ -82,28 +76,6 @@
           <button mat-menu-item routerLink="/my-reservations">
             <mat-icon>event</mat-icon>
             <span>Saját foglalások</span>
-          </button>
-        }
-        @if (isAdminRole()) {
-          <button mat-menu-item routerLink="/admin/dashboard">
-            <mat-icon>admin_panel_settings</mat-icon>
-            <span>Admin irányítópult</span>
-          </button>
-          <button mat-menu-item routerLink="/admin/restaurant/settings">
-            <mat-icon>storefront</mat-icon>
-            <span>Étterem beállítások</span>
-          </button>
-          <button mat-menu-item routerLink="/admin/restaurant/dishes">
-            <mat-icon>restaurant_menu</mat-icon>
-            <span>Ételek kezelése</span>
-          </button>
-          <button mat-menu-item routerLink="/admin/restaurant/capacity">
-            <mat-icon>schedule</mat-icon>
-            <span>Kapacitás és zárás</span>
-          </button>
-          <button mat-menu-item routerLink="/admin/reservations">
-            <mat-icon>event_note</mat-icon>
-            <span>Foglalások kezelése</span>
           </button>
         }
         @if (isSuperadminRole()) {
@@ -163,10 +135,6 @@
       </button>
     }
     @if (isAdminRole()) {
-      <button mat-menu-item routerLink="/admin/dashboard">
-        <mat-icon>admin_panel_settings</mat-icon>
-        <span>Admin</span>
-      </button>
       <button mat-menu-item routerLink="/admin/restaurant/settings">
         <mat-icon>storefront</mat-icon>
         <span>Étterem beállítások</span>
@@ -178,10 +146,6 @@
       <button mat-menu-item routerLink="/admin/restaurant/dishes">
         <mat-icon>restaurant_menu</mat-icon>
         <span>Ételek</span>
-      </button>
-      <button mat-menu-item routerLink="/admin/restaurant/capacity">
-        <mat-icon>schedule</mat-icon>
-        <span>Kapacitás</span>
       </button>
     }
     @if (isSuperadminRole()) {

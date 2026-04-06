@@ -4,7 +4,7 @@ import { AuthRole, AuthService } from '../services/auth.service';
 
 function redirectByRole(role: AuthRole | null, router: Router) {
   if (role === 'admin') {
-    return router.createUrlTree(['/admin/dashboard']);
+    return router.createUrlTree(['/']);
   }
 
   if (role === 'superadmin') {
@@ -60,7 +60,7 @@ function resolveSuperadminOnlyAccess() {
   }
 
   if (role === 'admin') {
-    return router.createUrlTree(['/admin/dashboard']);
+    return router.createUrlTree(['/admin/reservations']);
   }
 
   return router.createUrlTree(['/']);

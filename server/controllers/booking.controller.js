@@ -1,7 +1,6 @@
 function createBookingController({
   mongoose,
   bookingService,
-  RestaurantClosure,
   parseDate,
   parseDateOnly,
   parseClockToMinutes,
@@ -217,19 +216,11 @@ function createBookingController({
 
       const firstSlotStart = slots[0].slotStart;
       const lastSlotEnd = slots[slots.length - 1].slotEnd;
-      const [capacitySlots, closureWindows] = await Promise.all([
-        bookingService.listCapacitySlotsRaw({
-          restaurantId: restaurant._id,
-          from: firstSlotStart,
-          to: lastSlotEnd,
-        }),
-        RestaurantClosure.find({
-          restaurantId: restaurant._id,
-          reopenedAt: null,
-          startAt: { $lt: lastSlotEnd },
-          endAt: { $gt: firstSlotStart },
-        }).lean(),
-      ]);
+      const capacitySlots = await bookingService.listCapacitySlotsRaw({
+        restaurantId: restaurant._id,
+        from: firstSlotStart,
+        to: lastSlotEnd,
+      });
 
       const bySlotStart = capacitySlots.reduce((acc, slot) => {
         acc[String(slot.slotStart.getTime())] = slot;
@@ -239,13 +230,12 @@ function createBookingController({
       const mapped = slots.map(slot => {
         const key = String(slot.slotStart.getTime());
         const existing = bySlotStart[key];
-        const closedByWindow = closureWindows.some(window => (
-          window.startAt < slot.slotEnd && window.endAt > slot.slotStart
-        ));
 
-        const maxGuests = Number(restaurant.defaultCapacityPerSlot || 0);
-        const reservedGuests = existing ? existing.reservedGuests : 0;
-        const isOpen = closedByWindow ? false : (existing ? existing.isOpen : true);
+        const maxGuests = existing
+          ? Number(existing.maxGuests || 0)
+          : Number(restaurant.defaultCapacityPerSlot || 0);
+        const reservedGuests = existing ? Number(existing.reservedGuests || 0) : 0;
+        const isOpen = existing ? existing.isOpen !== false : true;
         const availableGuests = Math.max(maxGuests - reservedGuests, 0);
 
         return {
@@ -375,19 +365,6 @@ function createBookingController({
         return res.status(400).json({ error: 'Reservation must include at least one slot.' });
       }
 
-      const overlappingClosure = await RestaurantClosure.findOne({
-        restaurantId: restaurant._id,
-        reopenedAt: null,
-        startAt: { $lt: end },
-        endAt: { $gt: start },
-      }).lean();
-
-      if (overlappingClosure) {
-        return res.status(409).json({
-          error: 'A választott időszakban az étterem zárva tart.',
-        });
-      }
-
       const defaultCapacityPerSlot = Number(restaurant.defaultCapacityPerSlot || 0);
 
       for (const slotStart of slotStarts) {
@@ -398,7 +375,6 @@ function createBookingController({
           restaurantId: restaurant._id,
           slotStart,
           partySize,
-          maxGuests: defaultCapacityPerSlot,
         });
 
         if (!updated) {
@@ -414,7 +390,6 @@ function createBookingController({
             restaurantId: restaurant._id,
             slotStart,
             partySize,
-            maxGuests: defaultCapacityPerSlot,
           });
         }
 

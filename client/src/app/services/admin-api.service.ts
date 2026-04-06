@@ -45,13 +45,10 @@ export interface AdminReservationListItem {
   startAt: string;
   endAt: string;
   status: AdminReservationStatus;
+  paymentStatus: 'pending' | 'paid' | 'refunded';
+  reservationFee: number;
   cancelReason: string;
   createdAt: string;
-  contactPreview: {
-    displayName: string;
-    emailMasked: string;
-    phoneMasked: string;
-  };
 }
 
 export interface AdminReservationDetails {
@@ -83,6 +80,7 @@ export interface AdminReservationDetails {
 
 export interface AdminReservationFilter {
   status?: 'all' | AdminReservationStatus;
+  paymentStatus?: 'pending' | 'paid' | 'refunded';
   from?: string;
   to?: string;
 }
@@ -128,19 +126,6 @@ export interface AdminCapacitySlot {
   isOpen: boolean;
 }
 
-export interface AdminClosure {
-  id: string;
-  restaurantId: string;
-  startAt: string;
-  endAt: string;
-  reason: string;
-  cancelExistingReservations: boolean;
-  cancelledReservationCount: number;
-  createdAt: string;
-  updatedAt: string;
-  reopenedAt: string | null;
-}
-
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   constructor(private readonly apiAuthService: ApiAuthService) {}
@@ -180,6 +165,10 @@ export class AdminApiService {
       params.set('to', filters.to);
     }
 
+    if (filters.paymentStatus) {
+      params.set('paymentStatus', filters.paymentStatus);
+    }
+
     const query = params.toString();
     const response = await this.apiAuthService.requestJson<{ items?: AdminReservationListItem[] }>(
       `/admin/my-reservations${query ? `?${query}` : ''}`,
@@ -198,7 +187,20 @@ export class AdminApiService {
     return response.item;
   }
 
-  async cancelReservation(reservationId: string, reason: string): Promise<void> {
+  async confirmReservationViewAccess(reservationId: string, adminPassword: string): Promise<void> {
+    await this.apiAuthService.requestJson<{ ok: boolean }>(
+      `/admin/my-reservations/${encodeURIComponent(reservationId)}/confirm-view`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminPassword }),
+      }
+    );
+  }
+
+  async cancelReservation(reservationId: string, reason: string, adminPassword = ''): Promise<void> {
     await this.apiAuthService.requestJson<{ id: string }>(
       `/admin/my-reservations/${encodeURIComponent(reservationId)}/cancel`,
       {
@@ -206,9 +208,28 @@ export class AdminApiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason }),
+        body: JSON.stringify({ reason, adminPassword }),
       }
     );
+  }
+
+  async revealReservationContactField(
+    reservationId: string,
+    adminPassword: string,
+    field: 'name' | 'email' | 'phone'
+  ): Promise<string> {
+    const response = await this.apiAuthService.requestJson<{ field: 'name' | 'email' | 'phone'; value: string }>(
+      `/admin/my-reservations/${encodeURIComponent(reservationId)}/reveal-contact`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminPassword, field }),
+      }
+    );
+
+    return typeof response.value === 'string' ? response.value : '';
   }
 
   async listMyDishes(): Promise<AdminDishListResult> {
@@ -327,41 +348,5 @@ export class AdminApiService {
       },
       body: JSON.stringify(payload),
     });
-  }
-
-  async listMyClosures(): Promise<AdminClosure[]> {
-    const response = await this.apiAuthService.requestJson<{ items?: AdminClosure[] }>('/admin/my-closures', {
-      method: 'GET',
-    });
-
-    return Array.isArray(response.items) ? response.items : [];
-  }
-
-  async createMyClosure(payload: {
-    startAt: string;
-    endAt: string;
-    reason: string;
-    cancelExistingReservations: boolean;
-  }): Promise<AdminClosure> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminClosure }>('/admin/my-closures', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    return response.item;
-  }
-
-  async reopenMyClosure(closureId: string): Promise<AdminClosure> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminClosure }>(
-      `/admin/my-closures/${encodeURIComponent(closureId)}/reopen`,
-      {
-        method: 'POST',
-      }
-    );
-
-    return response.item;
   }
 }

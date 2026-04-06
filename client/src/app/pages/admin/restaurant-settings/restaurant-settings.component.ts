@@ -39,7 +39,7 @@ interface ServiceOption {
 }
 
 const DAY_LABELS = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
-const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const WEEKDAY_ORDER = [0, 1, 2, 3, 4, 5, 6];
 const HOUR_ONLY_PATTERN = /^([01]\d|2[0-3]):00$/;
 
 const SERVICE_OPTIONS: ServiceOption[] = [

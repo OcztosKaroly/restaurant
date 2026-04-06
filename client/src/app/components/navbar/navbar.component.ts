@@ -1,4 +1,4 @@
-import { Component, HostListener, ViewChild } from '@angular/core';
+import { Component, HostListener, QueryList, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -25,8 +25,8 @@ import { AuthRole, AuthService } from '../../services/auth.service';
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {
-  @ViewChild('mobileMenuTrigger')
-  private mobileMenuTrigger?: MatMenuTrigger;
+  @ViewChildren(MatMenuTrigger)
+  private menuTriggers?: QueryList<MatMenuTrigger>;
 
   readonly isAuthenticated;
   readonly currentUser;
@@ -83,6 +83,10 @@ export class NavbarComponent {
 
   @HostListener('window:resize')
   onWindowResize() {
-    this.mobileMenuTrigger?.closeMenu();
+    this.menuTriggers?.forEach(trigger => {
+      if (trigger.menuOpen) {
+        trigger.closeMenu();
+      }
+    });
   }
 }

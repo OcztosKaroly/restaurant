@@ -14,7 +14,6 @@ function createAdminRouter({
   Ingredient,
   DietaryFlag,
   Reservation,
-  RestaurantClosure,
   CapacitySlot,
   buildHourlySlots,
   cleanText,
@@ -51,59 +50,26 @@ function createAdminRouter({
     return Restaurant.findOne({ adminUserIds: userId });
   }
 
-  function maskEmail(value) {
-    if (typeof value !== 'string' || !value.includes('@')) {
-      return '';
-    }
-
-    const [name, domain] = value.split('@');
-    if (!name || !domain) {
-      return '';
-    }
-
-    if (name.length < 3) {
-      return `${name[0] || '*'}***@${domain}`;
-    }
-
-    return `${name.slice(0, 2)}***@${domain}`;
-  }
-
-  function maskPhone(value) {
-    if (typeof value !== 'string') {
-      return '';
-    }
-
-    const digits = value.replace(/\D/g, '');
-    if (digits.length < 4) {
-      return '***';
-    }
-
-    return `***${digits.slice(-3)}`;
-  }
-
   function mapReservationForAdminList(reservation) {
-    const contact = reservation.contact || {};
-    const firstName = typeof contact.firstName === 'string' ? contact.firstName : '';
-    const lastName = typeof contact.lastName === 'string' ? contact.lastName : '';
-
     return {
       id: String(reservation._id),
       partySize: reservation.partySize,
       startAt: reservation.startAt,
       endAt: reservation.endAt,
       status: reservation.status,
+      paymentStatus: reservation.paymentStatus || 'pending',
+      reservationFee: Number(reservation.reservationFee || 0),
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
       createdAt: reservation.createdAt,
-      contactPreview: {
-        displayName: `${lastName} ${firstName ? `${firstName.charAt(0)}.` : ''}`.trim(),
-        emailMasked: maskEmail(contact.email),
-        phoneMasked: maskPhone(contact.phone),
-      },
     };
   }
 
   function mapCapacitySlotForAdmin(slot, defaultCapacityPerSlot) {
-    const maxGuests = Number(defaultCapacityPerSlot || 0);
+    const maxGuests = Number(
+      slot && typeof slot.maxGuests === 'number'
+        ? slot.maxGuests
+        : defaultCapacityPerSlot || 0
+    );
     const reservedGuests = Number(slot.reservedGuests || 0);
 
     return {
@@ -114,21 +80,6 @@ function createAdminRouter({
       reservedGuests,
       availableGuests: Math.max(maxGuests - reservedGuests, 0),
       isOpen: slot.isOpen !== false,
-    };
-  }
-
-  function mapClosureForAdmin(closure) {
-    return {
-      id: String(closure._id),
-      restaurantId: String(closure.restaurantId),
-      startAt: closure.startAt,
-      endAt: closure.endAt,
-      reason: closure.reason || '',
-      cancelExistingReservations: Boolean(closure.cancelExistingReservations),
-      cancelledReservationCount: Number(closure.cancelledReservationCount || 0),
-      createdAt: closure.createdAt,
-      updatedAt: closure.updatedAt,
-      reopenedAt: closure.reopenedAt || null,
     };
   }
 
@@ -145,8 +96,6 @@ function createAdminRouter({
   }
 
   function mapReservationAdminDetails(reservation) {
-    const contact = reservation.contact || null;
-
     return {
       id: String(reservation._id),
       restaurantId: String(reservation.restaurantId),
@@ -158,7 +107,7 @@ function createAdminRouter({
       paymentStatus: reservation.paymentStatus,
       reservationFee: Number(reservation.reservationFee || 0),
       preferences: reservation.preferences || null,
-      contact,
+      contact: null,
       cancelledAt: reservation.cancelledAt || null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
       createdAt: reservation.createdAt,
@@ -474,8 +423,19 @@ function createAdminRouter({
   router.get('/admin/my-reservations', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
     try {
       const status = cleanText(req.query.status, 40).toLowerCase();
-      const fromDate = req.query.from ? new Date(req.query.from) : null;
-      const toDate = req.query.to ? new Date(req.query.to) : null;
+      const paymentStatus = cleanText(req.query.paymentStatus, 40).toLowerCase();
+      const fromRaw = cleanText(req.query.from, 32);
+      const toRaw = cleanText(req.query.to, 32);
+      const fromDate = fromRaw ? new Date(fromRaw) : null;
+      const toDate = toRaw ? new Date(toRaw) : null;
+
+      if (status && !['active', 'cancelled', 'completed', 'no_show'].includes(status)) {
+        return res.status(400).json({ error: 'Érvénytelen státusz szűrő.' });
+      }
+
+      if (paymentStatus && !['pending', 'paid', 'refunded'].includes(paymentStatus)) {
+        return res.status(400).json({ error: 'Érvénytelen fizetési státusz szűrő.' });
+      }
 
       const query = {
         restaurantId: req.managedRestaurant._id,
@@ -485,11 +445,18 @@ function createAdminRouter({
         query.status = status;
       }
 
+      if (paymentStatus) {
+        query.paymentStatus = paymentStatus;
+      }
+
       if (fromDate instanceof Date && !Number.isNaN(fromDate.getTime())) {
         query.startAt = { ...(query.startAt || {}), $gte: fromDate };
       }
 
       if (toDate instanceof Date && !Number.isNaN(toDate.getTime())) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(toRaw)) {
+          toDate.setHours(23, 59, 59, 999);
+        }
         query.startAt = { ...(query.startAt || {}), $lte: toDate };
       }
 
@@ -500,6 +467,84 @@ function createAdminRouter({
       return res.json({ items: items.map(mapReservationForAdminList) });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült betölteni a foglalásokat.', details: err.message });
+    }
+  });
+
+  router.post('/admin/my-reservations/:reservationId/confirm-view', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+    try {
+      const { reservationId } = req.params;
+
+      if (!isObjectId(reservationId)) {
+        return res.status(400).json({ error: 'Érvénytelen foglalás azonosító.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, req.body?.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const reservation = await Reservation.findOne({
+        _id: reservationId,
+        restaurantId: req.managedRestaurant._id,
+      }).select('_id').lean();
+
+      if (!reservation) {
+        return res.status(404).json({ error: 'A foglalás nem található.' });
+      }
+
+      return res.json({ ok: true });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült hitelesíteni a megtekintést.', details: err.message });
+    }
+  });
+
+  router.post('/admin/my-reservations/:reservationId/reveal-contact', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+    try {
+      const { reservationId } = req.params;
+      const field = cleanText(req.body?.field, 16).toLowerCase();
+
+      if (!isObjectId(reservationId)) {
+        return res.status(400).json({ error: 'Érvénytelen foglalás azonosító.' });
+      }
+
+      if (!['name', 'email', 'phone'].includes(field)) {
+        return res.status(400).json({ error: 'Érvénytelen kapcsolati mező.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, req.body?.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const reservation = await Reservation.findOne({
+        _id: reservationId,
+        restaurantId: req.managedRestaurant._id,
+      }).lean();
+
+      if (!reservation) {
+        return res.status(404).json({ error: 'A foglalás nem található.' });
+      }
+
+      const contact = reservation.contact || {};
+      let value = '';
+
+      if (field === 'name') {
+        const lastName = typeof contact.lastName === 'string' ? contact.lastName : '';
+        const firstName = typeof contact.firstName === 'string' ? contact.firstName : '';
+        value = `${lastName} ${firstName}`.trim();
+      }
+
+      if (field === 'email') {
+        value = typeof contact.email === 'string' ? contact.email : '';
+      }
+
+      if (field === 'phone') {
+        value = typeof contact.phone === 'string' ? contact.phone : '';
+      }
+
+      return res.json({ field, value });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült betölteni a kapcsolati mezőt.', details: err.message });
     }
   });
 
@@ -538,6 +583,11 @@ function createAdminRouter({
         return res.status(400).json({ error: 'A lemondás indoklása kötelező (legalább 5 karakter).' });
       }
 
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, req.body?.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
       const reservation = await Reservation.findOne({
         _id: reservationId,
         restaurantId: req.managedRestaurant._id,
@@ -549,6 +599,10 @@ function createAdminRouter({
 
       if (reservation.status !== 'active') {
         return res.status(400).json({ error: 'Csak aktív foglalás törölhető.' });
+      }
+
+      if (new Date(reservation.startAt).getTime() <= Date.now()) {
+        return res.status(400).json({ error: 'A foglalás kezdete után ezen a felületen már nem mondható vissza.' });
       }
 
       const slotStarts = buildHourlySlots(new Date(reservation.startAt), new Date(reservation.endAt));
@@ -672,180 +726,6 @@ function createAdminRouter({
       });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült frissíteni a kapacitás idősávokat.', details: err.message });
-    }
-  });
-
-  router.get('/admin/my-closures', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
-    try {
-      const closures = await RestaurantClosure.find({
-        restaurantId: req.managedRestaurant._id,
-      })
-        .sort({ createdAt: -1 })
-        .limit(200)
-        .lean();
-
-      return res.json({ items: closures.map(mapClosureForAdmin) });
-    } catch (err) {
-      return res.status(500).json({ error: 'Nem sikerült betölteni a zárási időszakokat.', details: err.message });
-    }
-  });
-
-  router.post('/admin/my-closures', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
-    try {
-      const start = parseDate(req.body?.startAt);
-      const end = parseDate(req.body?.endAt);
-      const reason = cleanText(req.body?.reason, 400);
-      const cancelExistingReservations = Boolean(req.body?.cancelExistingReservations);
-
-      if (!start || !end || end <= start) {
-        return res.status(400).json({ error: 'Érvénytelen startAt/endAt időtartomány.' });
-      }
-
-      if (!isFullHour(start) || !isFullHour(end)) {
-        return res.status(400).json({ error: 'Csak egész órás határok adhatók meg.' });
-      }
-
-      if (reason.length < 5) {
-        return res.status(400).json({ error: 'A zárási indoklás kötelező (legalább 5 karakter).' });
-      }
-
-      const slotStarts = buildHourlySlots(start, end);
-      if (slotStarts.length === 0) {
-        return res.status(400).json({ error: 'A megadott intervallumban nincs kezelhető idősáv.' });
-      }
-
-      const operations = slotStarts.map(slotStart => {
-        const slotEnd = new Date(slotStart.getTime());
-        slotEnd.setUTCHours(slotEnd.getUTCHours() + 1);
-
-        return {
-          updateOne: {
-            filter: {
-              restaurantId: req.managedRestaurant._id,
-              slotStart,
-            },
-            update: {
-              $set: {
-                slotEnd,
-                isOpen: false,
-              },
-              $setOnInsert: {
-                maxGuests: Number(req.managedRestaurant.defaultCapacityPerSlot || 0),
-                reservedGuests: 0,
-              },
-            },
-            upsert: true,
-          },
-        };
-      });
-
-      await CapacitySlot.bulkWrite(operations, { ordered: true });
-
-      let cancelledReservationCount = 0;
-      if (cancelExistingReservations) {
-        const overlappingReservations = await Reservation.find({
-          restaurantId: req.managedRestaurant._id,
-          status: 'active',
-          startAt: { $lt: end },
-          endAt: { $gt: start },
-        });
-
-        for (const reservation of overlappingReservations) {
-          const reservationSlotStarts = buildHourlySlots(new Date(reservation.startAt), new Date(reservation.endAt));
-          for (const slotStart of reservationSlotStarts) {
-            await CapacitySlot.updateOne(
-              {
-                restaurantId: reservation.restaurantId,
-                slotStart,
-                reservedGuests: { $gte: reservation.partySize },
-              },
-              {
-                $inc: { reservedGuests: -reservation.partySize },
-              }
-            );
-          }
-
-          reservation.status = 'cancelled';
-          reservation.cancelledAt = new Date();
-          reservation.cancelReason = `Étterem zárás: ${reason}`.slice(0, 400);
-          await reservation.save();
-          cancelledReservationCount += 1;
-        }
-      }
-
-      const createdClosure = await RestaurantClosure.create({
-        restaurantId: req.managedRestaurant._id,
-        startAt: start,
-        endAt: end,
-        reason,
-        cancelExistingReservations,
-        cancelledReservationCount,
-        createdByUserId: req.auth.userId,
-        createdByRole: 'admin',
-      });
-
-      return res.status(201).json({
-        item: mapClosureForAdmin(createdClosure.toObject()),
-      });
-    } catch (err) {
-      return res.status(500).json({ error: 'Nem sikerült létrehozni a zárási időszakot.', details: err.message });
-    }
-  });
-
-  router.post('/admin/my-closures/:closureId/reopen', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
-    try {
-      const closureId = cleanText(req.params.closureId, 64);
-      if (!isObjectId(closureId)) {
-        return res.status(400).json({ error: 'Érvénytelen zárás azonosító.' });
-      }
-
-      const closure = await RestaurantClosure.findOne({
-        _id: closureId,
-        restaurantId: req.managedRestaurant._id,
-      });
-
-      if (!closure) {
-        return res.status(404).json({ error: 'A zárási időszak nem található.' });
-      }
-
-      if (closure.reopenedAt) {
-        return res.status(400).json({ error: 'A zárási időszak már visszanyitásra került.' });
-      }
-
-      const slotStarts = buildHourlySlots(new Date(closure.startAt), new Date(closure.endAt));
-      const operations = slotStarts.map(slotStart => {
-        const slotEnd = new Date(slotStart.getTime());
-        slotEnd.setUTCHours(slotEnd.getUTCHours() + 1);
-
-        return {
-          updateOne: {
-            filter: {
-              restaurantId: req.managedRestaurant._id,
-              slotStart,
-            },
-            update: {
-              $set: {
-                slotEnd,
-                isOpen: true,
-              },
-              $setOnInsert: {
-                maxGuests: Number(req.managedRestaurant.defaultCapacityPerSlot || 0),
-                reservedGuests: 0,
-              },
-            },
-            upsert: true,
-          },
-        };
-      });
-
-      await CapacitySlot.bulkWrite(operations, { ordered: true });
-      closure.reopenedAt = new Date();
-      closure.reopenedByUserId = req.auth.userId;
-      await closure.save();
-
-      return res.json({ item: mapClosureForAdmin(closure.toObject()) });
-    } catch (err) {
-      return res.status(500).json({ error: 'Nem sikerült visszanyitni a zárási időszakot.', details: err.message });
     }
   });
 

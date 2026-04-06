@@ -10,8 +10,6 @@ import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { ProfileComponent } from './pages/user/profile/profile.component';
 import { MyReservationsComponent } from './pages/user/my-reservations/my-reservations.component';
 import { ReservationLookupComponent } from './pages/user/reservation-lookup/reservation-lookup.component';
-import { DashboardComponent } from './pages/admin/dashboard/dashboard.component';
-import { CapacityClosuresComponent } from './pages/admin/capacity-closures/capacity-closures.component';
 import { ReservationDetailComponent } from './pages/admin/reservation-detail/reservation-detail.component';
 import { ReservationsComponent } from './pages/admin/reservations/reservations.component';
 import { RestaurantDishesComponent } from './pages/admin/restaurant-dishes/restaurant-dishes.component';
@@ -97,11 +95,10 @@ export const routes: Routes = [
     canMatch: [staffOnlyCanMatch],
     canActivate: [staffOnlyCanActivate],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: DashboardComponent },
+      { path: '', pathMatch: 'full', redirectTo: 'reservations' },
+      { path: 'dashboard', pathMatch: 'full', redirectTo: 'reservations' },
       { path: 'restaurant/settings', component: RestaurantSettingsComponent },
       { path: 'restaurant/dishes', component: RestaurantDishesComponent },
-      { path: 'restaurant/capacity', component: CapacityClosuresComponent },
       { path: 'reservations', component: ReservationsComponent },
       { path: 'reservations/:id', component: ReservationDetailComponent },
     ],

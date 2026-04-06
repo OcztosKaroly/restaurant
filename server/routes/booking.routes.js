@@ -13,7 +13,6 @@ function createBookingRouter({
   mongoose,
   CapacitySlot,
   Reservation,
-  RestaurantClosure,
   parseDate,
   parseDateOnly,
   parseClockToMinutes,
@@ -65,7 +64,6 @@ function createBookingRouter({
   const bookingController = createBookingController({
     mongoose,
     bookingService,
-    RestaurantClosure,
     parseDate,
     parseDateOnly,
     parseClockToMinutes,
