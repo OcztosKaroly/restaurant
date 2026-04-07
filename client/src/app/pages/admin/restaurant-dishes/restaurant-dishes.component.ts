@@ -14,8 +14,10 @@ import {
   AdminDish,
   AdminDietaryFlagOption,
   AdminIngredientOption,
+  StaffRestaurantOption,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
 
 type EditorStatusType = '' | 'error' | 'success';
 
@@ -33,6 +35,7 @@ type EditorStatusType = '' | 'error' | 'success';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
+    SuperadminRestaurantSelectorComponent,
   ],
   templateUrl: './restaurant-dishes.component.html',
   styleUrl: './restaurant-dishes.component.scss',
@@ -61,15 +64,20 @@ export class RestaurantDishesComponent {
   dishes: AdminDish[] = [];
   filteredDishes: AdminDish[] = [];
   ingredientOptions: AdminIngredientOption[] = [];
+  restaurantOptions: StaffRestaurantOption[] = [];
+  selectedRestaurantId = '';
+  loadedRestaurantId = '';
   selectedDishId = '';
   hasManagedRestaurant = true;
   showAdminPassword = false;
 
-  isLoading = false;
+  isLoading = true;
+  isSelectorLoading = true;
   isRefreshing = false;
   isSubmitting = false;
   isAttaching = false;
   isDeleting = false;
+  isDeletingPermanent = false;
   catalogErrorMessage = '';
   editorStatusType: EditorStatusType = '';
   editorStatusMessage = '';
@@ -84,7 +92,38 @@ export class RestaurantDishesComponent {
 
   async ngOnInit() {
     this.filterForm.valueChanges.subscribe(() => this.applyFilters());
+    await this.loadRestaurantOptions();
+  }
+
+  async loadRestaurantOptions() {
+    this.isSelectorLoading = true;
+    this.catalogErrorMessage = '';
+
+    try {
+      this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
+      this.selectedRestaurantId = '';
+      this.loadedRestaurantId = '';
+      await this.loadData();
+    } catch (err) {
+      this.catalogErrorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni az étterem listát.');
+    } finally {
+      this.isSelectorLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async onRestaurantLoadRequested(restaurantId: string | null) {
+    this.selectedRestaurantId = restaurantId || '';
     await this.loadData();
+  }
+
+  getPageTitle(): string {
+    const selectedName = this.getLoadedRestaurantName();
+    if (!selectedName) {
+      return 'Ételek kezelése';
+    }
+
+    return `${selectedName} étlapjának kezelése`;
   }
 
   async loadData() {
@@ -93,12 +132,13 @@ export class RestaurantDishesComponent {
 
     try {
       const [dishList, ingredientOptions] = await Promise.all([
-        this.adminApiService.listMyDishes(),
+        this.adminApiService.listMyDishes(this.selectedRestaurantId || undefined),
         this.adminApiService.listIngredientOptions(),
       ]);
 
       this.dishes = dishList.items;
       this.hasManagedRestaurant = dishList.hasManagedRestaurant;
+      this.loadedRestaurantId = this.selectedRestaurantId;
       this.ingredientOptions = ingredientOptions;
 
       this.restoreSelectionIfNeeded();
@@ -256,11 +296,6 @@ export class RestaurantDishesComponent {
       return;
     }
 
-    if (!selectedDish && !this.hasManagedRestaurant) {
-      this.setEditorStatus('error', 'Nincs hozzárendelt étterem a fiókhoz, ezért új étel nem hozható létre.');
-      return;
-    }
-
     this.isSubmitting = true;
     this.cdr.markForCheck();
 
@@ -278,7 +313,7 @@ export class RestaurantDishesComponent {
         }
         this.setEditorStatus('success', 'Az étel adatai mentve.');
       } else {
-        const createdDish = await this.adminApiService.createDish(payload);
+        const createdDish = await this.adminApiService.createDish(payload, this.getLoadedRestaurantId());
         await this.refreshDishesSnapshot();
 
         const refreshedDish = this.dishes.find(item => item.id === createdDish.id);
@@ -317,7 +352,7 @@ export class RestaurantDishesComponent {
     this.cdr.markForCheck();
 
     try {
-      await this.adminApiService.attachDishToMyRestaurant(selectedDish.id);
+      await this.adminApiService.attachDishToMyRestaurant(selectedDish.id, this.getLoadedRestaurantId());
       await this.refreshDishesSnapshot();
 
       const refreshedDish = this.dishes.find(item => item.id === selectedDish.id);
@@ -361,7 +396,7 @@ export class RestaurantDishesComponent {
     this.cdr.markForCheck();
 
     try {
-      await this.adminApiService.removeDishFromMyRestaurant(selectedDish.id, adminPassword);
+      await this.adminApiService.removeDishFromMyRestaurant(selectedDish.id, adminPassword, this.getLoadedRestaurantId());
       await this.refreshDishesSnapshot();
 
       const refreshedDish = this.dishes.find(item => item.id === selectedDish.id);
@@ -374,6 +409,45 @@ export class RestaurantDishesComponent {
       this.applyEditorServerError(message);
     } finally {
       this.isDeleting = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async removeSelectedDishPermanently() {
+    if (this.isDeletingPermanent) {
+      return;
+    }
+
+    const selectedDish = this.getSelectedDish();
+    if (!selectedDish) {
+      return;
+    }
+
+    const adminPassword = this.editorForm.controls.adminPassword.value.trim();
+    if (!adminPassword) {
+      this.editorForm.controls.adminPassword.setErrors({
+        ...(this.editorForm.controls.adminPassword.errors || {}),
+        required: true,
+      });
+      this.editorForm.controls.adminPassword.markAsTouched();
+      return;
+    }
+
+    this.clearEditorServerErrors();
+    this.setEditorStatus('', '');
+    this.isDeletingPermanent = true;
+    this.cdr.markForCheck();
+
+    try {
+      await this.adminApiService.removeDishPermanently(selectedDish.id, adminPassword);
+      await this.refreshDishesSnapshot();
+      this.startCreateMode();
+      this.setEditorStatus('success', 'Az étel véglegesen törölve lett a rendszerből.');
+    } catch (err) {
+      const message = this.resolveErrorMessage(err, 'Nem sikerült véglegesen törölni az ételt.');
+      this.applyEditorServerError(message);
+    } finally {
+      this.isDeletingPermanent = false;
       this.cdr.markForCheck();
     }
   }
@@ -500,11 +574,25 @@ export class RestaurantDishesComponent {
   }
 
   private async refreshDishesSnapshot() {
-    const dishList = await this.adminApiService.listMyDishes();
+    const dishList = await this.adminApiService.listMyDishes(this.getLoadedRestaurantId());
     this.dishes = dishList.items;
     this.hasManagedRestaurant = dishList.hasManagedRestaurant;
 
     this.applyFilters();
+  }
+
+  private getLoadedRestaurantId(): string | undefined {
+    const cleaned = this.loadedRestaurantId.trim();
+    return cleaned || undefined;
+  }
+
+  private getLoadedRestaurantName(): string {
+    if (!this.loadedRestaurantId) {
+      return '';
+    }
+
+    const option = this.restaurantOptions.find(item => item.id === this.loadedRestaurantId);
+    return option?.name?.trim() || '';
   }
 
   private resetEditorForm(value: {
@@ -563,7 +651,7 @@ export class RestaurantDishesComponent {
 
     if (normalized.includes('jelszó')) {
       this.setControlServerError('adminPassword', message);
-      this.setEditorStatus('error', 'A művelethez jelszó-megerősítés szükséges.');
+      this.setEditorStatus('', '');
       return;
     }
 

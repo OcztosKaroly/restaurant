@@ -100,6 +100,7 @@ router.use(createCatalogRouter({
 
 router.use(createBookingRouter({
   mongoose,
+  User,
   CapacitySlot,
   Reservation,
   parseDate,

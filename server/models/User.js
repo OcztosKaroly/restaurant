@@ -62,19 +62,21 @@ const userSchema = new mongoose.Schema(
       default: 'user',
       index: true,
     },
+    managedRestaurantIds: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: 'Restaurant',
+      index: true,
+    },
     allergyFlagIds: {
       type: [mongoose.Schema.Types.ObjectId],
-      default: [],
       ref: 'DietaryFlag',
     },
     sensitivityFlagIds: {
       type: [mongoose.Schema.Types.ObjectId],
-      default: [],
       ref: 'DietaryFlag',
     },
     preferences: {
       type: userPreferenceSchema,
-      default: () => ({}),
     },
   },
   { timestamps: true }

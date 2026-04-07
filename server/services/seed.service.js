@@ -226,6 +226,7 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
         firstName: 'Admin',
         lastName: 'Test',
         phone: '+3611111111',
+        managedRestaurantIds: restaurants[0]?._id ? [restaurants[0]._id] : [],
       },
       {
         email: TEST_SUPERADMIN_EMAIL,
@@ -245,20 +246,36 @@ function createSeedService({ Restaurant, DietaryFlag, Ingredient, Dish, Restaura
 
       const passwordHash = await bcrypt.hash(testUser.password, BCRYPT_SALT_ROUNDS);
 
+      const updateDoc = {
+        $set: {
+          firstName: testUser.firstName,
+          lastName: testUser.lastName,
+          phone: testUser.phone,
+          role: testUser.role,
+          passwordHash,
+          refreshTokenHash: null,
+          refreshTokenExpiresAt: null,
+          refreshTokenPersistent: false,
+        },
+        $unset: {
+          allergyFlagIds: 1,
+          sensitivityFlagIds: 1,
+          preferences: 1,
+          managedRestaurantId: 1,
+        },
+      };
+
+      if (testUser.role === 'admin') {
+        updateDoc.$set.managedRestaurantIds = Array.isArray(testUser.managedRestaurantIds)
+          ? testUser.managedRestaurantIds
+          : [];
+      } else {
+        updateDoc.$unset.managedRestaurantIds = 1;
+      }
+
       await User.updateOne(
         { email },
-        {
-          $set: {
-            firstName: testUser.firstName,
-            lastName: testUser.lastName,
-            phone: testUser.phone,
-            role: testUser.role,
-            passwordHash,
-            refreshTokenHash: null,
-            refreshTokenExpiresAt: null,
-            refreshTokenPersistent: false,
-          },
-        },
+        updateDoc,
         { upsert: true }
       );
     }

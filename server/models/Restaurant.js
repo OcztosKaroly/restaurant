@@ -44,11 +44,6 @@ const restaurantSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
-    adminUserIds: {
-      type: [mongoose.Schema.Types.ObjectId],
-      default: [],
-      ref: 'User',
-    },
     isActive: {
       type: Boolean,
       default: true,

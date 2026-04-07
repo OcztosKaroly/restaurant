@@ -46,8 +46,115 @@ function createAdminRouter({
     };
   }
 
-  async function findManagedRestaurantByAdminUserId(userId) {
-    return Restaurant.findOne({ adminUserIds: userId });
+  function mapRestaurantOption(restaurant) {
+    return {
+      id: String(restaurant._id),
+      name: restaurant.name,
+      isActive: restaurant.isActive !== false,
+      location: restaurant.location || null,
+    };
+  }
+
+  async function findManagedRestaurantIdsByAdminUserId(userId) {
+    const adminUser = await User.findById(userId).select('managedRestaurantIds').lean();
+    return Array.isArray(adminUser?.managedRestaurantIds)
+      ? adminUser.managedRestaurantIds
+      : [];
+  }
+
+  function readRequestedRestaurantId(req) {
+    const queryRestaurantId = cleanText(req.query?.restaurantId, 64);
+    if (queryRestaurantId) {
+      return queryRestaurantId;
+    }
+
+    return cleanText(req.body?.restaurantId, 64);
+  }
+
+  async function resolveManagedRestaurantForStaff(auth, requestedRestaurantId = '', options = {}) {
+    const {
+      allowAdminWithoutRestaurant = false,
+    } = options || {};
+    const role = auth?.role;
+
+    if (role === 'superadmin') {
+      if (!requestedRestaurantId) {
+        return { restaurant: null, managedRestaurantIds: [] };
+      }
+
+      if (!isObjectId(requestedRestaurantId)) {
+        return { errorStatus: 400, errorMessage: 'Érvénytelen étterem azonosító.' };
+      }
+
+      const restaurant = await Restaurant.findById(requestedRestaurantId);
+      if (!restaurant) {
+        return { errorStatus: 404, errorMessage: 'Étterem nem található.' };
+      }
+
+      return { restaurant, managedRestaurantIds: [] };
+    }
+
+    const managedRestaurantIds = await findManagedRestaurantIdsByAdminUserId(auth?.userId);
+    if (managedRestaurantIds.length === 0) {
+      if (allowAdminWithoutRestaurant) {
+        if (requestedRestaurantId) {
+          return { errorStatus: 403, errorMessage: 'Nincs jogosultság a kiválasztott étteremhez.' };
+        }
+
+        return { restaurant: null, managedRestaurantIds: [] };
+      }
+
+      return { errorStatus: 403, errorMessage: 'Nincs hozzárendelt étterem a fiókhoz.' };
+    }
+
+    const resolvedRestaurantId = requestedRestaurantId || String(managedRestaurantIds[0]);
+
+    if (!isObjectId(resolvedRestaurantId)) {
+      return { errorStatus: 400, errorMessage: 'Érvénytelen étterem azonosító.' };
+    }
+
+    const hasAccess = managedRestaurantIds.some(id => String(id) === String(resolvedRestaurantId));
+    if (!hasAccess) {
+      return { errorStatus: 403, errorMessage: 'Nincs jogosultság a kiválasztott étteremhez.' };
+    }
+
+    const restaurant = await Restaurant.findById(resolvedRestaurantId);
+    if (!restaurant) {
+      return { errorStatus: 404, errorMessage: 'Étterem nem található.' };
+    }
+
+    return {
+      restaurant,
+      managedRestaurantIds,
+    };
+  }
+
+  function sendResolvedRestaurantError(res, resolution) {
+    return res.status(resolution.errorStatus || 500).json({
+      error: resolution.errorMessage || 'Nem sikerült meghatározni a kezelt éttermet.',
+    });
+  }
+
+  function requireManagedRestaurant({ requireSelectionForSuperadmin = true } = {}) {
+    return async function requireManagedRestaurantMiddleware(req, res, next) {
+      try {
+        const requestedRestaurantId = readRequestedRestaurantId(req);
+        const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+        if (resolution.errorMessage) {
+          return sendResolvedRestaurantError(res, resolution);
+        }
+
+        if (!resolution.restaurant && req.auth?.role === 'superadmin' && requireSelectionForSuperadmin) {
+          return res.status(400).json({ error: 'Válassz éttermet a művelethez.' });
+        }
+
+        req.managedRestaurant = resolution.restaurant;
+        return next();
+      } catch (err) {
+        return res.status(500).json({ error: 'Nem sikerült azonosítani a kezelt éttermet.', details: err.message });
+      }
+    };
   }
 
   function mapReservationForAdminList(reservation) {
@@ -313,25 +420,33 @@ function createAdminRouter({
     return normalized;
   }
 
-  async function requireManagedRestaurant(req, res, next) {
+  router.get('/admin/restaurant-options', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
-      const managedRestaurant = await findManagedRestaurantByAdminUserId(req.auth.userId);
-      if (!managedRestaurant) {
-        return res.status(403).json({ error: 'Nincs hozzárendelt étterem a fiókhoz.' });
+      if (req.auth?.role === 'superadmin') {
+        const restaurants = await Restaurant.find({}).sort({ name: 1 }).lean();
+        return res.json({ items: restaurants.map(mapRestaurantOption) });
       }
 
-      req.managedRestaurant = managedRestaurant;
-      return next();
-    } catch (err) {
-      return res.status(500).json({ error: 'Nem sikerült azonosítani a kezelt éttermet.', details: err.message });
-    }
-  }
+      const managedRestaurantIds = await findManagedRestaurantIdsByAdminUserId(req.auth.userId);
+      if (managedRestaurantIds.length === 0) {
+        return res.json({ items: [] });
+      }
 
-  router.get('/admin/my-restaurant', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+      const restaurants = await Restaurant.find({ _id: { $in: managedRestaurantIds } })
+        .sort({ name: 1 })
+        .lean();
+
+      return res.json({ items: restaurants.map(mapRestaurantOption) });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült betölteni az étterem opciókat.', details: err.message });
+    }
+  });
+
+  router.get('/admin/my-restaurant', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     return res.json({ item: mapRestaurantForAdmin(req.managedRestaurant) });
   });
 
-  router.put('/admin/my-restaurant', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.put('/admin/my-restaurant', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     try {
       const restaurant = req.managedRestaurant;
       const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -420,8 +535,16 @@ function createAdminRouter({
     }
   });
 
-  router.get('/admin/my-reservations', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.get('/admin/my-reservations', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
+
+      const managedRestaurant = resolution.restaurant;
       const status = cleanText(req.query.status, 40).toLowerCase();
       const paymentStatus = cleanText(req.query.paymentStatus, 40).toLowerCase();
       const fromRaw = cleanText(req.query.from, 32);
@@ -437,9 +560,19 @@ function createAdminRouter({
         return res.status(400).json({ error: 'Érvénytelen fizetési státusz szűrő.' });
       }
 
-      const query = {
-        restaurantId: req.managedRestaurant._id,
-      };
+      const query = {};
+
+      if (managedRestaurant) {
+        query.restaurantId = managedRestaurant._id;
+      }
+
+      if (!managedRestaurant && req.auth?.role === 'superadmin') {
+        query.status = 'active';
+        query.$or = [
+          { endAt: { $gt: new Date() } },
+          { paymentStatus: { $ne: 'paid' } },
+        ];
+      }
 
       if (status) {
         query.status = status;
@@ -470,9 +603,15 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-reservations/:reservationId/confirm-view', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.post('/admin/my-reservations/:reservationId/confirm-view', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const { reservationId } = req.params;
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
 
       if (!isObjectId(reservationId)) {
         return res.status(400).json({ error: 'Érvénytelen foglalás azonosító.' });
@@ -483,10 +622,12 @@ function createAdminRouter({
         return res.status(401).json({ error: 'Hibás admin jelszó.' });
       }
 
-      const reservation = await Reservation.findOne({
-        _id: reservationId,
-        restaurantId: req.managedRestaurant._id,
-      }).select('_id').lean();
+      const query = { _id: reservationId };
+      if (resolution.restaurant) {
+        query.restaurantId = resolution.restaurant._id;
+      }
+
+      const reservation = await Reservation.findOne(query).select('_id').lean();
 
       if (!reservation) {
         return res.status(404).json({ error: 'A foglalás nem található.' });
@@ -498,9 +639,15 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-reservations/:reservationId/reveal-contact', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.post('/admin/my-reservations/:reservationId/reveal-contact', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const { reservationId } = req.params;
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
       const field = cleanText(req.body?.field, 16).toLowerCase();
 
       if (!isObjectId(reservationId)) {
@@ -516,10 +663,12 @@ function createAdminRouter({
         return res.status(401).json({ error: 'Hibás admin jelszó.' });
       }
 
-      const reservation = await Reservation.findOne({
-        _id: reservationId,
-        restaurantId: req.managedRestaurant._id,
-      }).lean();
+      const query = { _id: reservationId };
+      if (resolution.restaurant) {
+        query.restaurantId = resolution.restaurant._id;
+      }
+
+      const reservation = await Reservation.findOne(query).lean();
 
       if (!reservation) {
         return res.status(404).json({ error: 'A foglalás nem található.' });
@@ -548,17 +697,25 @@ function createAdminRouter({
     }
   });
 
-  router.get('/admin/my-reservations/:reservationId', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.get('/admin/my-reservations/:reservationId', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const { reservationId } = req.params;
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
       if (!isObjectId(reservationId)) {
         return res.status(400).json({ error: 'Érvénytelen foglalás azonosító.' });
       }
 
-      const reservation = await Reservation.findOne({
-        _id: reservationId,
-        restaurantId: req.managedRestaurant._id,
-      }).lean();
+      const query = { _id: reservationId };
+      if (resolution.restaurant) {
+        query.restaurantId = resolution.restaurant._id;
+      }
+
+      const reservation = await Reservation.findOne(query).lean();
 
       if (!reservation) {
         return res.status(404).json({ error: 'A foglalás nem található.' });
@@ -570,9 +727,15 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-reservations/:reservationId/cancel', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.post('/admin/my-reservations/:reservationId/cancel', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const { reservationId } = req.params;
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId);
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
       const reason = cleanText(req.body?.reason, 400);
 
       if (!isObjectId(reservationId)) {
@@ -588,10 +751,12 @@ function createAdminRouter({
         return res.status(401).json({ error: 'Hibás admin jelszó.' });
       }
 
-      const reservation = await Reservation.findOne({
-        _id: reservationId,
-        restaurantId: req.managedRestaurant._id,
-      });
+      const query = { _id: reservationId };
+      if (resolution.restaurant) {
+        query.restaurantId = resolution.restaurant._id;
+      }
+
+      const reservation = await Reservation.findOne(query);
 
       if (!reservation) {
         return res.status(404).json({ error: 'A foglalás nem található.' });
@@ -635,7 +800,7 @@ function createAdminRouter({
     }
   });
 
-  router.get('/admin/my-capacity-slots', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.get('/admin/my-capacity-slots', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     try {
       const from = parseDate(req.query.from);
       const to = parseDate(req.query.to);
@@ -661,7 +826,7 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-capacity-slots/bulk', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.post('/admin/my-capacity-slots/bulk', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     try {
       const start = parseDate(req.body?.startAt);
       const end = parseDate(req.body?.endAt);
@@ -729,7 +894,7 @@ function createAdminRouter({
     }
   });
 
-  router.get('/admin/ingredient-options', requireAuth, requireRole('admin'), async (req, res) => {
+  router.get('/admin/ingredient-options', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const { ingredientOptions } = await buildIngredientMetadata();
       return res.json({ items: ingredientOptions });
@@ -738,9 +903,18 @@ function createAdminRouter({
     }
   });
 
-  router.get('/admin/my-dishes', requireAuth, requireRole('admin'), async (req, res) => {
+  router.get('/admin/my-dishes', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
-      const managedRestaurant = await findManagedRestaurantByAdminUserId(req.auth.userId);
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId, {
+        allowAdminWithoutRestaurant: true,
+      });
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
+
+      const managedRestaurant = resolution.restaurant;
       const [managedMenu, ingredientMetadata, dishes, usageByDishId] = await Promise.all([
         managedRestaurant ? ensureSingleManagedMenu(managedRestaurant) : Promise.resolve(null),
         buildIngredientMetadata(),
@@ -775,9 +949,18 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-dishes', requireAuth, requireRole('admin'), async (req, res) => {
+  router.post('/admin/my-dishes', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
-      const managedRestaurant = await findManagedRestaurantByAdminUserId(req.auth.userId);
+      const requestedRestaurantId = readRequestedRestaurantId(req);
+      const resolution = await resolveManagedRestaurantForStaff(req.auth, requestedRestaurantId, {
+        allowAdminWithoutRestaurant: true,
+      });
+
+      if (resolution.errorMessage) {
+        return sendResolvedRestaurantError(res, resolution);
+      }
+
+      const managedRestaurant = resolution.restaurant;
       const managedMenu = managedRestaurant
         ? await ensureSingleManagedMenu(managedRestaurant)
         : null;
@@ -857,7 +1040,7 @@ function createAdminRouter({
     }
   });
 
-  router.post('/admin/my-dishes/:dishId/attach', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.post('/admin/my-dishes/:dishId/attach', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     try {
       const dishId = cleanText(req.params.dishId, 64);
       if (!isObjectId(dishId)) {
@@ -899,7 +1082,7 @@ function createAdminRouter({
     }
   });
 
-  router.put('/admin/my-dishes/:dishId', requireAuth, requireRole('admin'), async (req, res) => {
+  router.put('/admin/my-dishes/:dishId', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const dishId = cleanText(req.params.dishId, 64);
       if (!isObjectId(dishId)) {
@@ -907,7 +1090,16 @@ function createAdminRouter({
       }
 
       const [managedRestaurant, dish, isPasswordValid] = await Promise.all([
-        findManagedRestaurantByAdminUserId(req.auth.userId),
+        resolveManagedRestaurantForStaff(req.auth, readRequestedRestaurantId(req), {
+          allowAdminWithoutRestaurant: true,
+        }).then(resolution => {
+          if (resolution.errorMessage) {
+            const error = new Error(resolution.errorMessage);
+            error.statusCode = resolution.errorStatus || 500;
+            throw error;
+          }
+          return resolution.restaurant;
+        }),
         Dish.findById(dishId),
         verifyAdminPassword(req.auth.userId, req.body?.adminPassword),
       ]);
@@ -994,11 +1186,49 @@ function createAdminRouter({
         }),
       });
     } catch (err) {
+      if (err && Number.isInteger(err.statusCode)) {
+        return res.status(err.statusCode).json({ error: err.message || 'Nem sikerült frissíteni az ételt.' });
+      }
+
       return res.status(500).json({ error: 'Nem sikerült frissíteni az ételt.', details: err.message });
     }
   });
 
-  router.delete('/admin/my-dishes/:dishId', requireAuth, requireRole('admin'), requireManagedRestaurant, async (req, res) => {
+  router.delete('/admin/my-dishes/:dishId/permanent', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
+    try {
+      const dishId = cleanText(req.params.dishId, 64);
+      if (!isObjectId(dishId)) {
+        return res.status(400).json({ error: 'Érvénytelen étel azonosító.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, req.body?.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const existingDish = await Dish.findById(dishId).select('_id').lean();
+      if (!existingDish) {
+        return res.status(404).json({ error: 'Az étel nem található.' });
+      }
+
+      const dishObjectId = new mongoose.Types.ObjectId(dishId);
+      const [menuUpdateResult] = await Promise.all([
+        RestaurantMenu.updateMany(
+          { items: dishObjectId },
+          { $pull: { items: dishObjectId } }
+        ),
+        Dish.deleteOne({ _id: dishObjectId }),
+      ]);
+
+      return res.json({
+        removedFromRestaurantCount: Number(menuUpdateResult.modifiedCount || 0),
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült véglegesen törölni az ételt.', details: err.message });
+    }
+  });
+
+  router.delete('/admin/my-dishes/:dishId', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     try {
       const dishId = cleanText(req.params.dishId, 64);
       if (!isObjectId(dishId)) {
@@ -1030,22 +1260,27 @@ function createAdminRouter({
   router.get('/superadmin/admins', requireAuth, requireRole('superadmin'), async (req, res) => {
     try {
       const admins = await User.find({ role: 'admin' })
-        .select('_id firstName lastName email phone role createdAt')
+        .select('_id firstName lastName email phone role createdAt managedRestaurantIds')
         .lean();
 
-      const adminIds = admins.map(admin => admin._id);
-      const restaurants = await Restaurant.find({ adminUserIds: { $in: adminIds } })
-        .select('_id name adminUserIds')
+      const managedRestaurantIds = Array.from(
+        new Set(
+          admins
+            .flatMap(admin => Array.isArray(admin.managedRestaurantIds) ? admin.managedRestaurantIds : [])
+            .map(value => String(value))
+        )
+      ).map(id => new mongoose.Types.ObjectId(id));
+
+      const restaurants = await Restaurant.find({ _id: { $in: managedRestaurantIds } })
+        .select('_id name')
         .lean();
 
-      const restaurantByAdminId = {};
+      const restaurantById = {};
       for (const restaurant of restaurants) {
-        for (const adminId of restaurant.adminUserIds || []) {
-          restaurantByAdminId[String(adminId)] = {
-            id: String(restaurant._id),
-            name: restaurant.name,
-          };
-        }
+        restaurantById[String(restaurant._id)] = {
+          id: String(restaurant._id),
+          name: restaurant.name,
+        };
       }
 
       const items = admins.map(admin => ({
@@ -1055,7 +1290,9 @@ function createAdminRouter({
         email: admin.email,
         phone: admin.phone,
         role: admin.role,
-        managedRestaurant: restaurantByAdminId[String(admin._id)] || null,
+        managedRestaurant: Array.isArray(admin.managedRestaurantIds) && admin.managedRestaurantIds.length > 0
+          ? restaurantById[String(admin.managedRestaurantIds[0])] || null
+          : null,
         createdAt: admin.createdAt,
       }));
 
@@ -1121,25 +1358,18 @@ function createAdminRouter({
         phone,
         passwordHash,
         role: 'admin',
+        managedRestaurantIds: selectedRestaurant ? [selectedRestaurant._id] : [],
+        allergyFlagIds: undefined,
+        sensitivityFlagIds: undefined,
+        preferences: undefined,
       });
 
-      let assignedRestaurant = null;
-      if (selectedRestaurant) {
-
-        await Restaurant.updateMany(
-          { adminUserIds: createdAdmin._id },
-          { $pull: { adminUserIds: createdAdmin._id } }
-        );
-        await Restaurant.updateOne(
-          { _id: selectedRestaurant._id },
-          { $addToSet: { adminUserIds: createdAdmin._id } }
-        );
-
-        assignedRestaurant = {
+      const assignedRestaurant = selectedRestaurant
+        ? {
           id: String(selectedRestaurant._id),
           name: selectedRestaurant.name,
-        };
-      }
+        }
+        : null;
 
       return res.status(201).json({
         admin: {
@@ -1179,15 +1409,8 @@ function createAdminRouter({
         return res.status(404).json({ error: 'Étterem nem található.' });
       }
 
-      await Restaurant.updateMany(
-        { adminUserIds: adminUser._id },
-        { $pull: { adminUserIds: adminUser._id } }
-      );
-
-      await Restaurant.updateOne(
-        { _id: restaurant._id },
-        { $addToSet: { adminUserIds: adminUser._id } }
-      );
+      adminUser.managedRestaurantIds = [restaurant._id];
+      await adminUser.save();
 
       return res.json({
         admin: {
@@ -1202,6 +1425,56 @@ function createAdminRouter({
       });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült hozzárendelni az admint az étteremhez.', details: err.message });
+    }
+  });
+
+  router.delete('/superadmin/restaurants/:restaurantId', requireAuth, requireRole('superadmin'), async (req, res) => {
+    try {
+      const restaurantId = cleanText(req.params.restaurantId, 64);
+      if (!isObjectId(restaurantId)) {
+        return res.status(400).json({ error: 'Érvénytelen étterem azonosító.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, req.body?.adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
+      const restaurant = await Restaurant.findById(restaurantObjectId).select('_id name').lean();
+      if (!restaurant) {
+        return res.status(404).json({ error: 'Étterem nem található.' });
+      }
+
+      const [reservationDeleteResult, capacityDeleteResult, menuDeleteResult, userAssignmentUpdateResult] = await Promise.all([
+        Reservation.deleteMany({ restaurantId: restaurantObjectId }),
+        CapacitySlot.deleteMany({ restaurantId: restaurantObjectId }),
+        RestaurantMenu.deleteMany({ restaurantId: restaurantObjectId }),
+        User.updateMany(
+          { managedRestaurantIds: restaurantObjectId },
+          { $pull: { managedRestaurantIds: restaurantObjectId } }
+        ),
+      ]);
+
+      await User.updateMany(
+        { 'preferences.favoriteRestaurantIds': restaurantObjectId },
+        { $pull: { 'preferences.favoriteRestaurantIds': restaurantObjectId } }
+      );
+
+      await Restaurant.deleteOne({ _id: restaurantObjectId });
+
+      return res.json({
+        deletedRestaurant: {
+          id: String(restaurant._id),
+          name: restaurant.name,
+        },
+        deletedReservations: Number(reservationDeleteResult.deletedCount || 0),
+        deletedCapacitySlots: Number(capacityDeleteResult.deletedCount || 0),
+        deletedMenus: Number(menuDeleteResult.deletedCount || 0),
+        updatedAdmins: Number(userAssignmentUpdateResult.modifiedCount || 0),
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült törölni az éttermet.', details: err.message });
     }
   });
 

@@ -52,6 +52,12 @@ function createAuthController({
         phone,
         passwordHash,
         role: 'user',
+        allergyFlagIds: [],
+        sensitivityFlagIds: [],
+        preferences: {
+          favoriteRestaurantIds: [],
+          favoriteFoodNotes: '',
+        },
       });
 
       return res.status(201).json({

@@ -11,6 +11,7 @@ const {
 
 function createBookingRouter({
   mongoose,
+  User,
   CapacitySlot,
   Reservation,
   parseDate,
@@ -34,11 +35,6 @@ function createBookingRouter({
 }) {
   const router = express.Router();
 
-  function hasAdminRestaurantAccess(restaurant, userId) {
-    return Array.isArray(restaurant?.adminUserIds)
-      && restaurant.adminUserIds.some(adminId => String(adminId) === String(userId));
-  }
-
   async function requireScopedRestaurantAccess(req, res, next) {
     try {
       if (req.auth?.role === 'superadmin') {
@@ -50,7 +46,12 @@ function createBookingRouter({
         return res.status(404).json({ error: 'Étterem nem található.' });
       }
 
-      if (!hasAdminRestaurantAccess(restaurant, req.auth?.userId)) {
+      const adminUser = await User.findById(req.auth?.userId).select('managedRestaurantIds').lean();
+      const managedRestaurantIds = Array.isArray(adminUser?.managedRestaurantIds)
+        ? adminUser.managedRestaurantIds
+        : [];
+
+      if (!managedRestaurantIds.some(id => String(id) === String(restaurant._id))) {
         return res.status(403).json({ error: 'Nincs jogosultság az étterem kezeléséhez.' });
       }
 

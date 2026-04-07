@@ -22,6 +22,16 @@ export interface AdminRestaurant {
   updatedAt?: string;
 }
 
+export interface StaffRestaurantOption {
+  id: string;
+  name: string;
+  isActive: boolean;
+  location?: {
+    city?: string;
+    address?: string;
+  } | null;
+}
+
 export interface UpdateMyRestaurantPayload {
   adminPassword: string;
   name?: string;
@@ -130,27 +140,44 @@ export interface AdminCapacitySlot {
 export class AdminApiService {
   constructor(private readonly apiAuthService: ApiAuthService) {}
 
-  async getMyRestaurant(): Promise<AdminRestaurant> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>('/admin/my-restaurant', {
+  private withRestaurantQuery(path: string, restaurantId?: string): string {
+    const cleaned = typeof restaurantId === 'string' ? restaurantId.trim() : '';
+    if (!cleaned) {
+      return path;
+    }
+
+    return `${path}${path.includes('?') ? '&' : '?'}restaurantId=${encodeURIComponent(cleaned)}`;
+  }
+
+  async listRestaurantOptions(): Promise<StaffRestaurantOption[]> {
+    const response = await this.apiAuthService.requestJson<{ items?: StaffRestaurantOption[] }>('/admin/restaurant-options', {
+      method: 'GET',
+    });
+
+    return Array.isArray(response.items) ? response.items : [];
+  }
+
+  async getMyRestaurant(restaurantId?: string): Promise<AdminRestaurant> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>(this.withRestaurantQuery('/admin/my-restaurant', restaurantId), {
       method: 'GET',
     });
 
     return response.item;
   }
 
-  async updateMyRestaurant(payload: UpdateMyRestaurantPayload): Promise<AdminRestaurant> {
-    const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>('/admin/my-restaurant', {
+  async updateMyRestaurant(payload: UpdateMyRestaurantPayload, restaurantId?: string): Promise<AdminRestaurant> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>(this.withRestaurantQuery('/admin/my-restaurant', restaurantId), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, ...(restaurantId ? { restaurantId } : {}) }),
     });
 
     return response.item;
   }
 
-  async listMyReservations(filters: AdminReservationFilter = {}): Promise<AdminReservationListItem[]> {
+  async listMyReservations(filters: AdminReservationFilter = {}, restaurantId?: string): Promise<AdminReservationListItem[]> {
     const params = new URLSearchParams();
 
     if (filters.status && filters.status !== 'all') {
@@ -169,6 +196,10 @@ export class AdminApiService {
       params.set('paymentStatus', filters.paymentStatus);
     }
 
+    if (restaurantId?.trim()) {
+      params.set('restaurantId', restaurantId.trim());
+    }
+
     const query = params.toString();
     const response = await this.apiAuthService.requestJson<{ items?: AdminReservationListItem[] }>(
       `/admin/my-reservations${query ? `?${query}` : ''}`,
@@ -178,16 +209,16 @@ export class AdminApiService {
     return Array.isArray(response.items) ? response.items : [];
   }
 
-  async getReservationDetails(reservationId: string): Promise<AdminReservationDetails> {
+  async getReservationDetails(reservationId: string, restaurantId?: string): Promise<AdminReservationDetails> {
     const response = await this.apiAuthService.requestJson<{ item: AdminReservationDetails }>(
-      `/admin/my-reservations/${encodeURIComponent(reservationId)}`,
+      this.withRestaurantQuery(`/admin/my-reservations/${encodeURIComponent(reservationId)}`, restaurantId),
       { method: 'GET' }
     );
 
     return response.item;
   }
 
-  async confirmReservationViewAccess(reservationId: string, adminPassword: string): Promise<void> {
+  async confirmReservationViewAccess(reservationId: string, adminPassword: string, restaurantId?: string): Promise<void> {
     await this.apiAuthService.requestJson<{ ok: boolean }>(
       `/admin/my-reservations/${encodeURIComponent(reservationId)}/confirm-view`,
       {
@@ -195,12 +226,12 @@ export class AdminApiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ adminPassword }),
+        body: JSON.stringify({ adminPassword, ...(restaurantId ? { restaurantId } : {}) }),
       }
     );
   }
 
-  async cancelReservation(reservationId: string, reason: string, adminPassword = ''): Promise<void> {
+  async cancelReservation(reservationId: string, reason: string, adminPassword = '', restaurantId?: string): Promise<void> {
     await this.apiAuthService.requestJson<{ id: string }>(
       `/admin/my-reservations/${encodeURIComponent(reservationId)}/cancel`,
       {
@@ -208,7 +239,7 @@ export class AdminApiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason, adminPassword }),
+        body: JSON.stringify({ reason, adminPassword, ...(restaurantId ? { restaurantId } : {}) }),
       }
     );
   }
@@ -216,7 +247,8 @@ export class AdminApiService {
   async revealReservationContactField(
     reservationId: string,
     adminPassword: string,
-    field: 'name' | 'email' | 'phone'
+    field: 'name' | 'email' | 'phone',
+    restaurantId?: string
   ): Promise<string> {
     const response = await this.apiAuthService.requestJson<{ field: 'name' | 'email' | 'phone'; value: string }>(
       `/admin/my-reservations/${encodeURIComponent(reservationId)}/reveal-contact`,
@@ -225,15 +257,15 @@ export class AdminApiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ adminPassword, field }),
+        body: JSON.stringify({ adminPassword, field, ...(restaurantId ? { restaurantId } : {}) }),
       }
     );
 
     return typeof response.value === 'string' ? response.value : '';
   }
 
-  async listMyDishes(): Promise<AdminDishListResult> {
-    const response = await this.apiAuthService.requestJson<{ items?: AdminDish[]; hasManagedRestaurant?: boolean }>('/admin/my-dishes', {
+  async listMyDishes(restaurantId?: string): Promise<AdminDishListResult> {
+    const response = await this.apiAuthService.requestJson<{ items?: AdminDish[]; hasManagedRestaurant?: boolean }>(this.withRestaurantQuery('/admin/my-dishes', restaurantId), {
       method: 'GET',
     });
 
@@ -259,7 +291,8 @@ export class AdminApiService {
       prepTimeMinutes: number;
       category: string;
       ingredientIds: string[];
-    }
+    },
+    restaurantId?: string
   ): Promise<AdminDish> {
     const response = await this.apiAuthService.requestJson<{ item: AdminDish }>(
       '/admin/my-dishes',
@@ -268,18 +301,22 @@ export class AdminApiService {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, ...(restaurantId ? { restaurantId } : {}) }),
       }
     );
 
     return response.item;
   }
 
-  async attachDishToMyRestaurant(dishId: string): Promise<AdminDish> {
+  async attachDishToMyRestaurant(dishId: string, restaurantId?: string): Promise<AdminDish> {
     const response = await this.apiAuthService.requestJson<{ item: AdminDish }>(
       `/admin/my-dishes/${encodeURIComponent(dishId)}/attach`,
       {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ...(restaurantId ? { restaurantId } : {}) }),
       }
     );
 
@@ -312,9 +349,39 @@ export class AdminApiService {
     return response.item;
   }
 
-  async removeDishFromMyRestaurant(dishId: string, adminPassword: string): Promise<void> {
+  async removeDishFromMyRestaurant(dishId: string, adminPassword: string, restaurantId?: string): Promise<void> {
     await this.apiAuthService.requestJson<unknown>(
       `/admin/my-dishes/${encodeURIComponent(dishId)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminPassword, ...(restaurantId ? { restaurantId } : {}) }),
+      }
+    );
+  }
+
+  async removeDishPermanently(dishId: string, adminPassword: string): Promise<{ removedFromRestaurantCount: number }> {
+    const response = await this.apiAuthService.requestJson<{ removedFromRestaurantCount?: number }>(
+      `/admin/my-dishes/${encodeURIComponent(dishId)}/permanent`,
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminPassword }),
+      }
+    );
+
+    return {
+      removedFromRestaurantCount: Number(response.removedFromRestaurantCount || 0),
+    };
+  }
+
+  async removeRestaurantPermanently(restaurantId: string, adminPassword: string): Promise<void> {
+    await this.apiAuthService.requestJson<unknown>(
+      `/superadmin/restaurants/${encodeURIComponent(restaurantId)}`,
       {
         method: 'DELETE',
         headers: {
@@ -325,8 +392,8 @@ export class AdminApiService {
     );
   }
 
-  async listMyCapacitySlots(from: string, to: string): Promise<AdminCapacitySlot[]> {
-    const params = new URLSearchParams({ from, to });
+  async listMyCapacitySlots(from: string, to: string, restaurantId?: string): Promise<AdminCapacitySlot[]> {
+    const params = new URLSearchParams({ from, to, ...(restaurantId?.trim() ? { restaurantId: restaurantId.trim() } : {}) });
     const response = await this.apiAuthService.requestJson<{ items?: AdminCapacitySlot[] }>(
       `/admin/my-capacity-slots?${params.toString()}`,
       { method: 'GET' }
@@ -340,13 +407,13 @@ export class AdminApiService {
     endAt: string;
     defaultCapacityPerSlot: number;
     isOpen: boolean;
-  }): Promise<void> {
+  }, restaurantId?: string): Promise<void> {
     await this.apiAuthService.requestJson<{ slotCount: number }>('/admin/my-capacity-slots/bulk', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, ...(restaurantId ? { restaurantId } : {}) }),
     });
   }
 }

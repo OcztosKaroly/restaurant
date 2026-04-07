@@ -1,0 +1,17 @@
+<section class="selector-shell themed-form-card">
+  <p class="selector-title">{{ selectorTitle }}</p>
+
+  <mat-form-field appearance="outline" class="selector-field">
+    <mat-label>Étterem kiválasztása</mat-label>
+    <mat-select [value]="selectedRestaurantId" (valueChange)="onSelectionChanged($event)" [disabled]="isLoading">
+      <mat-option value="">- Nincs étterem kiválasztva -</mat-option>
+      @for (option of options; track option.id) {
+        <mat-option [value]="option.id">{{ getRestaurantLabel(option) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-raised-button type="button" class="btn-open selector-load-btn" (click)="onLoadClicked()" [disabled]="isLoading">
+    {{ loadButtonLabel }}
+  </button>
+</section>

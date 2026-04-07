@@ -28,7 +28,7 @@
         Foglaláskereső
       </button>
     }
-    @if (isAdminRole()) {
+    @if (isStaffRole()) {
       <button mat-button routerLink="/admin/restaurant/settings" routerLinkActive="active">
         Étterem beállítások
       </button>
@@ -40,9 +40,6 @@
       </button>
     }
     @if (isSuperadminRole()) {
-      <button mat-button routerLink="/superadmin/dashboard" routerLinkActive="active">
-        Szuperadmin
-      </button>
       <button mat-button routerLink="/superadmin/admins" routerLinkActive="active">
         Admin kezelés
       </button>
@@ -79,10 +76,6 @@
           </button>
         }
         @if (isSuperadminRole()) {
-          <button mat-menu-item routerLink="/superadmin/dashboard">
-            <mat-icon>shield</mat-icon>
-            <span>Szuperadmin irányítópult</span>
-          </button>
           <button mat-menu-item routerLink="/superadmin/admins">
             <mat-icon>supervisor_account</mat-icon>
             <span>Admin felhasználók</span>
@@ -134,7 +127,7 @@
         <span>Foglaláskereső</span>
       </button>
     }
-    @if (isAdminRole()) {
+    @if (isStaffRole()) {
       <button mat-menu-item routerLink="/admin/restaurant/settings">
         <mat-icon>storefront</mat-icon>
         <span>Étterem beállítások</span>
@@ -149,10 +142,6 @@
       </button>
     }
     @if (isSuperadminRole()) {
-      <button mat-menu-item routerLink="/superadmin/dashboard">
-        <mat-icon>shield</mat-icon>
-        <span>Szuperadmin</span>
-      </button>
       <button mat-menu-item routerLink="/superadmin/admins">
         <mat-icon>supervisor_account</mat-icon>
         <span>Admin kezelés</span>

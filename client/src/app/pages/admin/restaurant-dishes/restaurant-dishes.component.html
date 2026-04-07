@@ -1,6 +1,16 @@
 <section class="dishes-shell">
+  <app-superadmin-restaurant-selector
+    [options]="restaurantOptions"
+    [selectedRestaurantId]="selectedRestaurantId"
+    [isLoading]="isSelectorLoading || isLoading || isRefreshing"
+    selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+    loadButtonLabel="Ételkatalógus betöltése"
+    (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+    (loadRequested)="onRestaurantLoadRequested($event)"
+  ></app-superadmin-restaurant-selector>
+
   <header class="page-header">
-    <h1>Ételek kezelése</h1>
+    <h1>{{ getPageTitle() }}</h1>
     <p>Közös ételkatalógus böngészése, saját étteremhez adás és jelszavas módosítás egy felületen.</p>
   </header>
 
@@ -134,15 +144,22 @@
                     {{ isAttaching ? 'Hozzáadás...' : 'Saját étteremhez adás' }}
                   </button>
                 }
+
+                <div class="permanent-delete-block">
+                  <p class="usage-note">Jelenleg {{ getSelectedDish()?.usageCount || 0 }} étterem használja ezt az ételt.</p>
+                  <button mat-raised-button type="button" class="btn-delete" (click)="removeSelectedDishPermanently()" [disabled]="isDeletingPermanent">
+                    {{ isDeletingPermanent ? 'Végleges törlés...' : 'Végleges eltávolítás' }}
+                  </button>
+                </div>
               } @else {
-                <button mat-raised-button type="submit" class="btn-create" [disabled]="isSubmitting || !hasManagedRestaurant">
+                <button mat-raised-button type="submit" class="btn-create" [disabled]="isSubmitting">
                   {{ isSubmitting ? 'Létrehozás...' : 'Étel létrehozása' }}
                 </button>
               }
             </div>
 
-            @if (!hasManagedRestaurant) {
-              <p class="editor-feedback error">Nincs hozzárendelt étterem a fiókhoz, ezért étteremhez adás nem érhető el.</p>
+            @if (getSelectedDish() && !hasManagedRestaurant) {
+              <p class="editor-feedback error">Nincs kiválasztott étterem, ezért az étel étteremhez adása nem érhető el.</p>
             }
 
             @if (editorStatusMessage) {

@@ -1,4 +1,14 @@
 <section class="settings-shell">
+  <app-superadmin-restaurant-selector
+    [options]="restaurantOptions"
+    [selectedRestaurantId]="selectedRestaurantId"
+    [isLoading]="isSelectorLoading || isLoading"
+    selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+    loadButtonLabel="Étterem adatainak betöltése"
+    (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+    (loadRequested)="onRestaurantLoadRequested($event)"
+  ></app-superadmin-restaurant-selector>
+
   <header class="settings-header">
     <h1>{{ getPageTitle() }}</h1>
     <p>Alapadatok és nyitvatartás szerkesztése.</p>
@@ -238,6 +248,14 @@
           </form>
         </mat-card-content>
       </mat-card>
+
+      @if (isSuperadminRole()) {
+        <app-restaurant-delete-panel
+          [restaurantId]="getLoadedRestaurantId()"
+          [restaurantName]="getLoadedRestaurantDisplayName()"
+          (deleted)="onRestaurantDeleted()"
+        ></app-restaurant-delete-panel>
+      }
     </div>
   }
 </section>

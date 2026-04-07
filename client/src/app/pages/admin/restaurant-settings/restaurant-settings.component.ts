@@ -21,9 +21,13 @@ import { MatSelectModule } from '@angular/material/select';
 import {
   AdminApiService,
   AdminRestaurant,
+  StaffRestaurantOption,
   UpdateMyRestaurantPayload,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
+import { AuthService } from '../../../services/auth.service';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
+import { RestaurantDeletePanelComponent } from '../../../components/superadmin/restaurant-delete-panel/restaurant-delete-panel.component';
 
 type StatusType = '' | 'error' | 'success';
 
@@ -64,6 +68,8 @@ const SERVICE_OPTIONS: ServiceOption[] = [
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
+    SuperadminRestaurantSelectorComponent,
+    RestaurantDeletePanelComponent,
   ],
   templateUrl: './restaurant-settings.component.html',
   styleUrl: './restaurant-settings.component.scss',
@@ -103,8 +109,11 @@ export class RestaurantSettingsComponent {
   });
 
   isLoading = false;
+  isSelectorLoading = false;
   isSavingBasic = false;
   isSavingOpeningHours = false;
+  restaurantOptions: StaffRestaurantOption[] = [];
+  selectedRestaurantId = '';
 
   loadError = '';
   basicStatusType: StatusType = '';
@@ -118,6 +127,7 @@ export class RestaurantSettingsComponent {
 
   constructor(
     private readonly adminApiService: AdminApiService,
+    private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef
   ) {
     this.initializeOpeningHourRowValidation();
@@ -136,8 +146,46 @@ export class RestaurantSettingsComponent {
     return `${restaurantName} étterem beállításai`;
   }
 
+  isSuperadminRole(): boolean {
+    return this.authService.currentUser()?.role === 'superadmin';
+  }
+
+  getLoadedRestaurantDisplayName(): string {
+    return this.loadedRestaurant?.name || '';
+  }
+
+  getLoadedRestaurantId(): string {
+    return this.loadedRestaurant?.id || '';
+  }
+
   async ngOnInit() {
+    await this.loadRestaurantOptions();
+  }
+
+  async loadRestaurantOptions() {
+    this.isSelectorLoading = true;
+    this.loadError = '';
+
+    try {
+      this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
+      this.selectedRestaurantId = '';
+      this.loadedRestaurant = null;
+      this.loadError = 'Válassz éttermet az adatok betöltéséhez.';
+    } catch (err) {
+      this.loadError = this.resolveErrorMessage(err, 'Nem sikerült betölteni az étterem listát.');
+    } finally {
+      this.isSelectorLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async onRestaurantLoadRequested(restaurantId: string | null) {
+    this.selectedRestaurantId = restaurantId || '';
     await this.loadRestaurant();
+  }
+
+  async onRestaurantDeleted() {
+    await this.loadRestaurantOptions();
   }
 
   async loadRestaurant() {
@@ -147,7 +195,13 @@ export class RestaurantSettingsComponent {
     this.setOpeningStatus('', '');
 
     try {
-      const restaurant = await this.adminApiService.getMyRestaurant();
+      if (!this.selectedRestaurantId) {
+        this.loadedRestaurant = null;
+        this.loadError = 'Válassz éttermet az adatok betöltéséhez.';
+        return;
+      }
+
+      const restaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId);
       this.loadedRestaurant = restaurant;
       this.patchFormsFromRestaurant(restaurant);
     } catch (err) {
@@ -217,7 +271,7 @@ export class RestaurantSettingsComponent {
     this.cdr.markForCheck();
 
     try {
-      const updatedRestaurant = await this.adminApiService.updateMyRestaurant(payload);
+      const updatedRestaurant = await this.adminApiService.updateMyRestaurant(payload, this.selectedRestaurantId || undefined);
       this.loadedRestaurant = updatedRestaurant;
       this.clearSectionServerErrors('basic');
       this.patchBasicFormFromRestaurant(updatedRestaurant);
@@ -257,7 +311,7 @@ export class RestaurantSettingsComponent {
     this.cdr.markForCheck();
 
     try {
-      const updatedRestaurant = await this.adminApiService.updateMyRestaurant(payload);
+      const updatedRestaurant = await this.adminApiService.updateMyRestaurant(payload, this.selectedRestaurantId || undefined);
       this.loadedRestaurant = updatedRestaurant;
       this.clearSectionServerErrors('opening');
       this.patchOpeningHoursFromRestaurant(updatedRestaurant);

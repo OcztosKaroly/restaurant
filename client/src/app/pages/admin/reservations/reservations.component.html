@@ -1,7 +1,17 @@
 <section class="reservations-shell">
+  <app-superadmin-restaurant-selector
+    [options]="restaurantOptions"
+    [selectedRestaurantId]="selectedRestaurantId"
+    [isLoading]="isSelectorLoading || isPageLoading"
+    selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+    loadButtonLabel="Étterem adatainak betöltése"
+    (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+    (loadRequested)="onRestaurantLoadRequested($event)"
+  ></app-superadmin-restaurant-selector>
+
   <header class="page-header">
     <div class="header-top-row">
-      <h1>Foglalások kezelése</h1>
+      <h1>{{ getPageTitle() }}</h1>
       <button
         mat-raised-button
         type="button"
@@ -23,36 +33,23 @@
     <div class="form-notice success success-desktop">{{ successMessage }}</div>
   }
 
-  @if (isPageLoading) {
-    <div class="list-loading">
-      <mat-spinner diameter="28"></mat-spinner>
-      <span>Foglalások betöltése...</span>
-    </div>
-  }
-
-  @if (!isPageLoading) {
-    <div class="layout-grid">
+  <div class="layout-grid">
       <aside class="filters-rail themed-form-card">
-        <mat-form-field appearance="outline" class="full-width blocked-input">
-          <mat-label>Étterem</mat-label>
-          <input matInput [value]="getRestaurantName()" readonly disabled />
-        </mat-form-field>
-
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Ettől a naptól</mat-label>
-          <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" name="fromDate" autocomplete="off" />
+          <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" (ngModelChange)="onFiltersChanged()" name="fromDate" autocomplete="off" />
           <mat-datepicker-toggle matIconSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #fromDatePicker></mat-datepicker>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Eddig a napig</mat-label>
-          <input matInput [matDatepicker]="toDatePicker" [(ngModel)]="toDate" name="toDate" autocomplete="off" />
+          <input matInput [matDatepicker]="toDatePicker" [(ngModel)]="toDate" (ngModelChange)="onFiltersChanged()" name="toDate" autocomplete="off" />
           <mat-datepicker-toggle matIconSuffix [for]="toDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #toDatePicker></mat-datepicker>
         </mat-form-field>
 
-        <mat-checkbox [(ngModel)]="showOnlyUpcoming" name="showOnlyUpcoming" class="mode-toggle">
+        <mat-checkbox [(ngModel)]="showOnlyUpcoming" (ngModelChange)="onFiltersChanged()" name="showOnlyUpcoming" class="mode-toggle">
           Csak még nem lejárt foglalások
         </mat-checkbox>
 
@@ -166,7 +163,6 @@
                         matInput
                         [type]="getPasswordFieldType(item.id)"
                         [formControl]="getRowForm(item.id).controls.password"
-                        [disabled]="isRowLoading(item.id)"
                       />
                       <button
                         mat-icon-button
@@ -258,5 +254,4 @@
         }
       </main>
     </div>
-  }
 </section>

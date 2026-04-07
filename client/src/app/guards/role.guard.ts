@@ -8,7 +8,7 @@ function redirectByRole(role: AuthRole | null, router: Router) {
   }
 
   if (role === 'superadmin') {
-    return router.createUrlTree(['/superadmin/dashboard']);
+    return router.createUrlTree(['/']);
   }
 
   return router.createUrlTree(['/']);

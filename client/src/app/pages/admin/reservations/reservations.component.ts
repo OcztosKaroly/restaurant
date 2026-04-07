@@ -15,8 +15,10 @@ import {
   AdminApiService,
   AdminRestaurant,
   AdminReservationListItem,
+  StaffRestaurantOption,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
 import {
   HU_YMD_DATE_FORMATS,
   HuYmdDateAdapter,
@@ -45,6 +47,7 @@ type RowFormGroup = FormGroup<{
     MatInputModule,
     MatNativeDateModule,
     MatProgressSpinnerModule,
+    SuperadminRestaurantSelectorComponent,
   ],
   providers: [
     { provide: MAT_DATE_LOCALE, useValue: 'hu-HU' },
@@ -56,10 +59,13 @@ type RowFormGroup = FormGroup<{
 })
 export class ReservationsComponent {
   managedRestaurant: AdminRestaurant | null = null;
+  restaurantOptions: StaffRestaurantOption[] = [];
+  selectedRestaurantId = '';
   reservations: AdminReservationListItem[] = [];
 
-  isPageLoading = false;
-  isLoading = false;
+  isPageLoading = true;
+  isSelectorLoading = true;
+  isLoading = true;
   successMessage = '';
   errorMessage = '';
 
@@ -86,22 +92,56 @@ export class ReservationsComponent {
   ) {}
 
   async ngOnInit() {
-    await this.loadPageData();
+    await this.loadRestaurantOptions();
   }
 
-  async loadPageData() {
+  async loadRestaurantOptions() {
+    this.isSelectorLoading = true;
+    this.errorMessage = '';
+
+    try {
+      this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
+      this.selectedRestaurantId = '';
+      this.managedRestaurant = null;
+      await this.loadSelectedRestaurantData();
+    } catch (err) {
+      this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a foglaláskezelő adatokat.');
+    } finally {
+      this.isSelectorLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async onRestaurantLoadRequested(restaurantId: string | null) {
+    this.selectedRestaurantId = restaurantId || '';
+    await this.loadSelectedRestaurantData();
+  }
+
+  getPageTitle(): string {
+    const restaurantName = this.managedRestaurant?.name?.trim();
+    if (!restaurantName) {
+      return 'Foglalások kezelése';
+    }
+
+    return `${restaurantName} foglalásainak kezelése`;
+  }
+
+  async loadSelectedRestaurantData() {
     this.isPageLoading = true;
     this.errorMessage = '';
 
     try {
-      const [restaurant] = await Promise.all([
-        this.adminApiService.getMyRestaurant(),
-      ]);
+      if (this.selectedRestaurantId) {
+        this.managedRestaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId);
+      } else {
+        this.managedRestaurant = null;
+      }
 
-      this.managedRestaurant = restaurant;
       await this.loadReservations();
     } catch (err) {
-      this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a foglaláskezelő adatokat.');
+      this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a kiválasztott étterem adatait.');
+      this.reservations = [];
+      this.managedRestaurant = null;
     } finally {
       this.isPageLoading = false;
       this.cdr.markForCheck();
@@ -122,7 +162,7 @@ export class ReservationsComponent {
     try {
       this.reservations = await this.adminApiService.listMyReservations({
         status: 'active',
-      });
+      }, this.selectedRestaurantId || undefined);
       await new Promise(resolve => setTimeout(resolve, 500));
       this.collapseAllRows();
     } catch (err) {
@@ -142,18 +182,29 @@ export class ReservationsComponent {
     this.toDate = null;
     this.showOnlyUpcoming = false;
     this.paymentFilter = 'all';
+    this.onFiltersChanged();
+  }
+
+  onFiltersChanged() {
+    this.collapseAllRows();
   }
 
   setPaymentFilter(value: string) {
     if (value === 'paid' || value === 'unpaid' || value === 'all') {
       this.paymentFilter = value;
+      this.onFiltersChanged();
       return;
     }
 
     this.paymentFilter = 'all';
+    this.onFiltersChanged();
   }
 
   getRestaurantName(): string {
+    if (!this.selectedRestaurantId) {
+      return 'Nincs étterem kiválasztva';
+    }
+
     return this.managedRestaurant?.name || 'Nincs hozzárendelt étterem';
   }
 
@@ -355,12 +406,12 @@ export class ReservationsComponent {
     try {
       if (!this.contactCacheByReservationId[item.id]) {
         const adminPassword = this.getRowPassword(item.id).trim();
-        await this.adminApiService.confirmReservationViewAccess(item.id, adminPassword);
+        await this.adminApiService.confirmReservationViewAccess(item.id, adminPassword, this.selectedRestaurantId || undefined);
 
         const [name, email, phone] = await Promise.all([
-          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'name'),
-          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'email'),
-          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'phone'),
+          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'name', this.selectedRestaurantId || undefined),
+          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'email', this.selectedRestaurantId || undefined),
+          this.adminApiService.revealReservationContactField(item.id, adminPassword, 'phone', this.selectedRestaurantId || undefined),
         ]);
 
         this.contactCacheByReservationId[item.id] = { name, email, phone };
@@ -429,7 +480,7 @@ export class ReservationsComponent {
     this.cdr.markForCheck();
 
     try {
-      await this.adminApiService.cancelReservation(item.id, reason, adminPassword);
+      await this.adminApiService.cancelReservation(item.id, reason, adminPassword, this.selectedRestaurantId || undefined);
       this.successMessage = 'A foglalás visszamondása sikeres.';
       this.removeReservationFromList(item.id);
     } catch (err) {

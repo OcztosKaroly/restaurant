@@ -15,7 +15,6 @@ import { ReservationsComponent } from './pages/admin/reservations/reservations.c
 import { RestaurantDishesComponent } from './pages/admin/restaurant-dishes/restaurant-dishes.component';
 import { RestaurantSettingsComponent } from './pages/admin/restaurant-settings/restaurant-settings.component';
 import { AdminsComponent } from './pages/superadmin/admins/admins.component';
-import { SuperDashboardComponent } from './pages/superadmin/dashboard/dashboard.component';
 import { guestOnlyCanActivate, guestOnlyCanMatch } from './guards/guest-only.guard';
 import { authRequiredCanActivate, authRequiredCanMatch } from './guards/auth-required.guard';
 import {
@@ -108,8 +107,7 @@ export const routes: Routes = [
     canMatch: [superadminOnlyCanMatch],
     canActivate: [superadminOnlyCanActivate],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: SuperDashboardComponent },
+      { path: '', pathMatch: 'full', redirectTo: 'admins' },
       { path: 'admins', component: AdminsComponent },
     ],
   },
