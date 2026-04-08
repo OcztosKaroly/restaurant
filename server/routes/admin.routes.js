@@ -55,6 +55,16 @@ function createAdminRouter({
     };
   }
 
+  function mapAssignedAdminOption(admin) {
+    return {
+      id: String(admin._id),
+      firstName: typeof admin.firstName === 'string' ? admin.firstName : '',
+      lastName: typeof admin.lastName === 'string' ? admin.lastName : '',
+      email: typeof admin.email === 'string' ? admin.email : '',
+      phone: typeof admin.phone === 'string' ? admin.phone : '',
+    };
+  }
+
   async function findManagedRestaurantIdsByAdminUserId(userId) {
     const adminUser = await User.findById(userId).select('managedRestaurantIds').lean();
     return Array.isArray(adminUser?.managedRestaurantIds)
@@ -444,6 +454,23 @@ function createAdminRouter({
 
   router.get('/admin/my-restaurant', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
     return res.json({ item: mapRestaurantForAdmin(req.managedRestaurant) });
+  });
+
+  router.get('/admin/my-restaurant/admins', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
+    try {
+      const restaurantObjectId = new mongoose.Types.ObjectId(req.managedRestaurant._id);
+      const admins = await User.find({
+        role: 'admin',
+        managedRestaurantIds: restaurantObjectId,
+      })
+        .select('_id firstName lastName email phone')
+        .sort({ email: 1 })
+        .lean();
+
+      return res.json({ items: admins.map(mapAssignedAdminOption) });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült betölteni a hozzárendelt adminokat.', details: err.message });
+    }
   });
 
   router.put('/admin/my-restaurant', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), async (req, res) => {
@@ -1259,7 +1286,8 @@ function createAdminRouter({
 
   router.get('/superadmin/admins', requireAuth, requireRole('superadmin'), async (req, res) => {
     try {
-      const admins = await User.find({ role: 'admin' })
+      const admins = await User.find({ role: { $in: ['admin', 'superadmin'] } })
+        .sort({ email: 1, createdAt: 1 })
         .select('_id firstName lastName email phone role createdAt managedRestaurantIds')
         .lean();
 
@@ -1307,23 +1335,38 @@ function createAdminRouter({
       const firstName = cleanText(req.body?.firstName, 80);
       const lastName = cleanText(req.body?.lastName, 80);
       const email = cleanText(req.body?.email, 120).toLowerCase();
+      const confirmEmail = cleanText(req.body?.confirmEmail, 120).toLowerCase();
       const phone = cleanText(req.body?.phone, 25);
       const tempPassword = typeof req.body?.tempPassword === 'string' ? req.body.tempPassword : '';
+      const confirmTempPassword = typeof req.body?.confirmTempPassword === 'string' ? req.body.confirmTempPassword : '';
+      const adminPassword = typeof req.body?.adminPassword === 'string' ? req.body.adminPassword : '';
       const restaurantId = cleanText(req.body?.restaurantId, 64);
 
-      if (firstName.length < 2) {
-        return res.status(400).json({ error: 'A keresztnév legalább 2 karakter legyen.' });
-      }
-
-      if (lastName.length < 2) {
-        return res.status(400).json({ error: 'A vezetéknév legalább 2 karakter legyen.' });
-      }
+      const trimmedFirstName = firstName || '';
+      const trimmedLastName = lastName || '';
+      const trimmedPhone = phone || '';
 
       if (!EMAIL_PATTERN.test(email)) {
         return res.status(400).json({ error: 'Érvénytelen email cím.' });
       }
 
-      if (!PHONE_PATTERN.test(phone)) {
+      if (!confirmEmail || confirmEmail !== email) {
+        return res.status(400).json({ error: 'Az email cím és a megerősítés nem egyezik.' });
+      }
+
+      if (!trimmedFirstName && firstName) {
+        return res.status(400).json({ error: 'A keresztnév legalább 2 karakter legyen.' });
+      }
+
+      if (trimmedFirstName && trimmedFirstName.length < 2) {
+        return res.status(400).json({ error: 'A keresztnév legalább 2 karakter legyen.' });
+      }
+
+      if (trimmedLastName && trimmedLastName.length < 2) {
+        return res.status(400).json({ error: 'A vezetéknév legalább 2 karakter legyen.' });
+      }
+
+      if (trimmedPhone && !PHONE_PATTERN.test(trimmedPhone)) {
         return res.status(400).json({ error: 'Érvénytelen telefonszám.' });
       }
 
@@ -1331,6 +1374,15 @@ function createAdminRouter({
         return res.status(400).json({
           error: 'Az ideiglenes jelszónak legalább 8 karakteresnek kell lennie, és tartalmaznia kell kisbetűt, nagybetűt, valamint számot.',
         });
+      }
+
+      if (tempPassword !== confirmTempPassword) {
+        return res.status(400).json({ error: 'Az ideiglenes jelszó és a megerősítés nem egyezik.' });
+      }
+
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
       }
 
       let selectedRestaurant = null;
@@ -1352,10 +1404,10 @@ function createAdminRouter({
 
       const passwordHash = await authService.hashPassword(tempPassword);
       const createdAdmin = await User.create({
-        firstName,
-        lastName,
+        firstName: trimmedFirstName || undefined,
+        lastName: trimmedLastName || undefined,
         email,
-        phone,
+        phone: trimmedPhone || undefined,
         passwordHash,
         role: 'admin',
         managedRestaurantIds: selectedRestaurant ? [selectedRestaurant._id] : [],
@@ -1384,6 +1436,122 @@ function createAdminRouter({
       });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült létrehozni az admin felhasználót.', details: err.message });
+    }
+  });
+
+  router.put('/superadmin/admins/:adminId', requireAuth, requireRole('superadmin'), async (req, res) => {
+    try {
+      const adminId = cleanText(req.params.adminId, 64);
+      if (!isObjectId(adminId)) {
+        return res.status(400).json({ error: 'Érvénytelen admin azonosító.' });
+      }
+
+      const adminPassword = typeof req.body?.adminPassword === 'string' ? req.body.adminPassword : '';
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const [adminUser, selectedRestaurant] = await Promise.all([
+        User.findById(adminId),
+        cleanText(req.body?.restaurantId, 64) ? Restaurant.findById(cleanText(req.body?.restaurantId, 64)) : Promise.resolve(null),
+      ]);
+
+      if (!adminUser || (adminUser.role !== 'admin' && adminUser.role !== 'superadmin')) {
+        return res.status(404).json({ error: 'Admin felhasználó nem található.' });
+      }
+
+      const email = cleanText(req.body?.email, 120).toLowerCase();
+      const confirmEmail = cleanText(req.body?.confirmEmail, 120).toLowerCase();
+      if (!EMAIL_PATTERN.test(email)) {
+        return res.status(400).json({ error: 'Érvénytelen email cím.' });
+      }
+
+      if (confirmEmail !== email) {
+        return res.status(400).json({ error: 'Az email cím és a megerősítés nem egyezik.' });
+      }
+
+      const firstName = cleanText(req.body?.firstName, 80);
+      const lastName = cleanText(req.body?.lastName, 80);
+      const phone = cleanText(req.body?.phone, 25);
+
+      if (phone && !PHONE_PATTERN.test(phone)) {
+        return res.status(400).json({ error: 'Érvénytelen telefonszám.' });
+      }
+
+      const duplicate = await User.findOne({ email, _id: { $ne: adminUser._id } }).select('_id').lean();
+      if (duplicate) {
+        return res.status(409).json({ error: 'Ez az email cím már foglalt.' });
+      }
+
+      adminUser.firstName = firstName || undefined;
+      adminUser.lastName = lastName || undefined;
+      adminUser.email = email;
+      adminUser.phone = phone || undefined;
+
+      if (adminUser.role === 'admin') {
+        adminUser.managedRestaurantIds = selectedRestaurant ? [selectedRestaurant._id] : [];
+      } else {
+        adminUser.managedRestaurantIds = [];
+      }
+
+      await adminUser.save();
+
+      return res.json({
+        admin: {
+          id: String(adminUser._id),
+          firstName: adminUser.firstName,
+          lastName: adminUser.lastName,
+          email: adminUser.email,
+          phone: adminUser.phone,
+          role: adminUser.role,
+        },
+        managedRestaurant: selectedRestaurant && adminUser.role === 'admin'
+          ? {
+            id: String(selectedRestaurant._id),
+            name: selectedRestaurant.name,
+          }
+          : null,
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült frissíteni az admin felhasználót.', details: err.message });
+    }
+  });
+
+  router.delete('/superadmin/admins/:adminId', requireAuth, requireRole('superadmin'), async (req, res) => {
+    try {
+      const adminId = cleanText(req.params.adminId, 64);
+      if (!isObjectId(adminId)) {
+        return res.status(400).json({ error: 'Érvénytelen admin azonosító.' });
+      }
+
+      const adminPassword = typeof req.body?.adminPassword === 'string' ? req.body.adminPassword : '';
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      if (String(req.auth.userId) === String(adminId)) {
+        return res.status(400).json({ error: 'A saját fiók nem törölhető.' });
+      }
+
+      const targetAdmin = await User.findById(adminId).select('_id role').lean();
+      if (!targetAdmin || (targetAdmin.role !== 'admin' && targetAdmin.role !== 'superadmin')) {
+        return res.status(404).json({ error: 'Admin felhasználó nem található.' });
+      }
+
+      if (targetAdmin.role === 'superadmin') {
+        const superadminCount = await User.countDocuments({ role: 'superadmin' });
+        if (superadminCount <= 1) {
+          return res.status(400).json({ error: 'Az utolsó szuperadmin nem törölhető.' });
+        }
+      }
+
+      await User.deleteOne({ _id: targetAdmin._id });
+
+      return res.status(204).send();
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült törölni az admin felhasználót.', details: err.message });
     }
   });
 
@@ -1425,6 +1593,71 @@ function createAdminRouter({
       });
     } catch (err) {
       return res.status(500).json({ error: 'Nem sikerült hozzárendelni az admint az étteremhez.', details: err.message });
+    }
+  });
+
+  router.post('/superadmin/restaurants', requireAuth, requireRole('superadmin'), async (req, res) => {
+    try {
+      const adminPassword = typeof req.body?.adminPassword === 'string' ? req.body.adminPassword : '';
+      const isPasswordValid = await verifyAdminPassword(req.auth.userId, adminPassword);
+      if (!isPasswordValid) {
+        return res.status(401).json({ error: 'Hibás admin jelszó.' });
+      }
+
+      const name = cleanText(req.body?.name, 120);
+      const city = cleanText(req.body?.location?.city, 80);
+      const address = cleanText(req.body?.location?.address, 140);
+      const services = req.body?.services === undefined ? [] : normalizeServices(req.body?.services);
+      const openingHoursWeekly = req.body?.openingHoursWeekly === undefined
+        ? []
+        : normalizeOpeningHoursWeekly(req.body?.openingHoursWeekly);
+      const defaultCapacityPerSlot = Number(req.body?.defaultCapacityPerSlot);
+      const isActive = req.body?.isActive === undefined ? true : Boolean(req.body?.isActive);
+
+      if (name.length < 2) {
+        return res.status(400).json({ error: 'Az étterem neve legalább 2 karakter legyen.' });
+      }
+
+      if (!city || !address) {
+        return res.status(400).json({ error: 'A város és cím megadása kötelező.' });
+      }
+
+      if (!services) {
+        return res.status(400).json({ error: 'A services mező formátuma hibás.' });
+      }
+
+      if (!openingHoursWeekly) {
+        return res.status(400).json({ error: 'A nyitvatartás formátuma hibás.' });
+      }
+
+      if (!Number.isInteger(defaultCapacityPerSlot) || defaultCapacityPerSlot < 0 || defaultCapacityPerSlot > 1000) {
+        return res.status(400).json({ error: 'A defaultCapacityPerSlot mező 0 és 1000 közötti egész szám legyen.' });
+      }
+
+      const duplicateByName = await Restaurant.findOne({
+        name: { $regex: `^${escapeRegExp(name)}$`, $options: 'i' },
+      }).select('_id').lean();
+
+      if (duplicateByName) {
+        return res.status(409).json({ error: 'Már létezik ilyen nevű étterem.' });
+      }
+
+      const createdRestaurant = await Restaurant.create({
+        name,
+        location: { city, address },
+        services,
+        openingHoursWeekly,
+        defaultCapacityPerSlot,
+        isActive,
+      });
+
+      await ensureSingleManagedMenu(createdRestaurant);
+
+      return res.status(201).json({
+        item: mapRestaurantForAdmin(createdRestaurant),
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'Nem sikerült létrehozni az éttermet.', details: err.message });
     }
   });
 

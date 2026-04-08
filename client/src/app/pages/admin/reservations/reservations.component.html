@@ -1,29 +1,40 @@
 <section class="reservations-shell">
-  <app-superadmin-restaurant-selector
-    [options]="restaurantOptions"
-    [selectedRestaurantId]="selectedRestaurantId"
-    [isLoading]="isSelectorLoading || isPageLoading"
-    selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
-    loadButtonLabel="Étterem adatainak betöltése"
-    (selectedRestaurantIdChange)="selectedRestaurantId = $event"
-    (loadRequested)="onRestaurantLoadRequested($event)"
-  ></app-superadmin-restaurant-selector>
+  @if (isSuperadminRole()) {
+    <app-superadmin-restaurant-selector
+      [options]="restaurantOptions"
+      [selectedRestaurantId]="selectedRestaurantId"
+      [isLoading]="isSelectorLoading || isPageLoading"
+      selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+      loadButtonLabel="Étterem adatainak betöltése"
+      (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+      (loadRequested)="onRestaurantLoadRequested($event)"
+    ></app-superadmin-restaurant-selector>
+  }
 
   <header class="page-header">
     <div class="header-top-row">
       <h1>{{ getPageTitle() }}</h1>
-      <button
-        mat-raised-button
-        type="button"
-        class="btn-refresh"
-        (click)="refreshFromServer()"
-        [disabled]="isLoading || isPageLoading"
-      >
-        Frissítés
-      </button>
+      @if (hasRestaurantContext) {
+        <button
+          mat-raised-button
+          type="button"
+          class="btn-refresh"
+          (click)="refreshFromServer()"
+          [disabled]="isLoading || isPageLoading"
+        >
+          Frissítés
+        </button>
+      }
     </div>
     <p>Csak a működéshez szükséges, minimális adatkijelzéssel.</p>
   </header>
+
+  @if (isPageLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Foglalások betöltése...</span>
+    </div>
+  }
 
   @if (errorMessage) {
     <div class="form-notice error">{{ errorMessage }}</div>
@@ -33,8 +44,10 @@
     <div class="form-notice success success-desktop">{{ successMessage }}</div>
   }
 
-  <div class="layout-grid">
+  @if (hasRestaurantContext && !isPageLoading) {
+    <div class="layout-grid">
       <aside class="filters-rail themed-form-card">
+        <h2 class="filters-title">Szűrők</h2>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Ettől a naptól</mat-label>
           <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" (ngModelChange)="onFiltersChanged()" name="fromDate" autocomplete="off" />
@@ -84,7 +97,7 @@
           type="button"
           class="btn-refresh mobile-only"
           (click)="refreshFromServer()"
-          [disabled]="isLoading || isPageLoading"
+          [disabled]="isLoading || isPageLoading || !hasRestaurantContext"
         >
           Frissítés
         </button>
@@ -254,4 +267,5 @@
         }
       </main>
     </div>
+  }
 </section>

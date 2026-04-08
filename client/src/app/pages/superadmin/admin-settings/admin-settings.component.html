@@ -1,0 +1,280 @@
+<section class="admins-shell page-shell">
+  <header class="page-header">
+    <h1>Admin felhasználók kezelése</h1>
+    <p>Új admin létrehozása, meglévő admin szerkesztése, valamint szerepkör és étterem szerinti szűrés.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="notice success">{{ successMessage }}</div>
+  }
+
+  <div class="layout-grid">
+    <mat-card class="form-card top-card">
+      <mat-card-header class="form-card-header">
+        <div class="card-header-copy">
+          <mat-card-title>{{ isEditMode ? 'Admin szerkesztése' : 'Új admin létrehozása' }}</mat-card-title>
+        </div>
+        <button mat-stroked-button type="button" class="btn-open create-mode-btn" (click)="startCreateMode()">Új admin létrehozása</button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="editorForm" #editorFormDirective="ngForm" (ngSubmit)="submitAdmin()" autocomplete="off" class="editor-form">
+          <div class="form-grid two-col">
+            <mat-form-field appearance="outline">
+              <mat-label>Vezetéknév</mat-label>
+              <input matInput formControlName="lastName" />
+              @if (editorForm.controls.lastName.touched && editorForm.controls.lastName.hasError('minlength')) {
+                <mat-error>Legalább 2 karakter szükséges.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Keresztnév</mat-label>
+              <input matInput formControlName="firstName" />
+              @if (editorForm.controls.firstName.touched && editorForm.controls.firstName.hasError('minlength')) {
+                <mat-error>Legalább 2 karakter szükséges.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width" [class.blocked-input]="isEditMode">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" [readonly]="isEditMode" [attr.aria-readonly]="isEditMode" />
+            @if (editorForm.controls.email.touched && editorForm.controls.email.invalid) {
+              <mat-error>Érvényes email cím szükséges.</mat-error>
+            }
+            @if (editorForm.controls.email.touched && editorForm.controls.email.hasError('server')) {
+              <mat-error>{{ editorForm.controls.email.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          @if (!isEditMode) {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email megerősítése</mat-label>
+              <input matInput type="email" formControlName="emailConfirm" />
+              @if (editorForm.controls.emailConfirm.touched && editorForm.controls.emailConfirm.hasError('required')) {
+                <mat-error>Az email megerősítése kötelező.</mat-error>
+              }
+              @if (editorForm.controls.emailConfirm.touched && editorForm.controls.emailConfirm.hasError('email')) {
+                <mat-error>Érvényes email cím szükséges.</mat-error>
+              }
+              @if (editorForm.controls.emailConfirm.touched && editorForm.controls.emailConfirm.hasError('server')) {
+                <mat-error>{{ editorForm.controls.emailConfirm.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Telefonszám</mat-label>
+            <input matInput formControlName="phone" />
+            @if (editorForm.controls.phone.touched && editorForm.controls.phone.hasError('pattern')) {
+              <mat-error>Érvényes telefonszám szükséges.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (!isEditMode) {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Ideiglenes jelszó</mat-label>
+              <input matInput [type]="hideTempPassword ? 'password' : 'text'" formControlName="tempPassword" />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="toggleTempPasswordVisibility()"
+                [attr.aria-label]="hideTempPassword ? 'Jelszó megjelenítése' : 'Jelszó elrejtése'"
+              >
+                <mat-icon>{{ hideTempPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (editorForm.controls.tempPassword.touched && editorForm.controls.tempPassword.hasError('required')) {
+                <mat-error>Minimum 8 karakter szükséges.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Ideiglenes jelszó megerősítése</mat-label>
+              <input matInput [type]="hideTempPasswordConfirm ? 'password' : 'text'" formControlName="tempPasswordConfirm" />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="toggleTempPasswordConfirmVisibility()"
+                [attr.aria-label]="hideTempPasswordConfirm ? 'Jelszó megjelenítése' : 'Jelszó elrejtése'"
+              >
+                <mat-icon>{{ hideTempPasswordConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (editorForm.controls.tempPasswordConfirm.touched && editorForm.controls.tempPasswordConfirm.hasError('required')) {
+                <mat-error>Az ideiglenes jelszó megerősítése kötelező.</mat-error>
+              }
+              @if (editorForm.controls.tempPasswordConfirm.touched && editorForm.controls.tempPasswordConfirm.hasError('server')) {
+                <mat-error>{{ editorForm.controls.tempPasswordConfirm.getError('server') }}</mat-error>
+              }
+            </mat-form-field>
+          }
+
+          @if (selectedAdmin?.role !== 'superadmin') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kezelt étterem (opcionális)</mat-label>
+              <mat-select formControlName="restaurantId">
+                <mat-option value="">Nincs hozzárendelés</mat-option>
+                @for (restaurant of restaurantOptions; track restaurant.id) {
+                  <mat-option [value]="restaurant.id">{{ getRestaurantLabel(restaurant) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Szuperadmin jelszó megerősítés</mat-label>
+            <input matInput [type]="hideAdminPassword ? 'password' : 'text'" formControlName="adminPassword" />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="toggleAdminPasswordVisibility()"
+              [attr.aria-label]="hideAdminPassword ? 'Jelszó megjelenítése' : 'Jelszó elrejtése'"
+            >
+              <mat-icon>{{ hideAdminPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (editorForm.controls.adminPassword.touched && editorForm.controls.adminPassword.hasError('required')) {
+              <mat-error>A művelethez jelszó megerősítés szükséges.</mat-error>
+            }
+            @if (editorForm.controls.adminPassword.touched && editorForm.controls.adminPassword.hasError('server')) {
+              <mat-error>{{ editorForm.controls.adminPassword.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-raised-button type="submit" class="btn-create" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Mentés...' : (isEditMode ? 'Módosítások mentése' : 'Admin létrehozása') }}
+            </button>
+
+            @if (isEditMode) {
+              <button mat-raised-button type="button" class="btn-delete" (click)="deleteSelectedAdmin()" [disabled]="isDeleting">
+                {{ isDeleting ? 'Törlés...' : 'Admin törlése' }}
+              </button>
+            }
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="filter-card top-card">
+      <mat-card-header>
+        <mat-card-title>Szűrők</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="filterForm" class="filter-form" autocomplete="off">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Admin keresése</mat-label>
+            <input matInput formControlName="search" />
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+
+          <div class="filter-toggle-wrap">
+            <span class="filter-label">Szerepkör</span>
+            <mat-button-toggle-group
+              class="three-way-filter-group"
+              [value]="filterForm.controls.role.value"
+              (valueChange)="setRoleFilter($event)"
+              aria-label="Szerepkör szűrés"
+            >
+              <mat-button-toggle value="all">Mind</mat-button-toggle>
+              <mat-button-toggle value="admin">Admin</mat-button-toggle>
+              <mat-button-toggle value="superadmin">Szuperadmin</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+
+          <div class="filter-toggle-wrap">
+            <span class="filter-label">Étteremhez rendelve</span>
+            <mat-button-toggle-group
+              class="three-way-filter-group"
+              [value]="filterForm.controls.restaurantStatus.value"
+              (valueChange)="setRestaurantStatusFilter($event)"
+              aria-label="Étteremhez rendelés szűrés"
+            >
+              <mat-button-toggle value="all">Bármelyik</mat-button-toggle>
+              <mat-button-toggle value="assigned">Van</mat-button-toggle>
+              <mat-button-toggle value="unassigned">Nincs</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Konkrét étterem</mat-label>
+            <mat-select [value]="filterForm.controls.restaurantId.value" (valueChange)="setRestaurantFilter($event)">
+              <mat-option value="all">Összes étterem</mat-option>
+              @for (restaurant of restaurantOptions; track restaurant.id) {
+                <mat-option [value]="restaurant.id">{{ getRestaurantLabel(restaurant) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="filter-actions">
+            <button mat-stroked-button type="button" class="btn-cancel filter-reset" (click)="resetFilters()">Szűrők törlése</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <section class="results-section wide-card">
+    <header class="results-header">
+      <p class="results-count">Adminok ({{ filteredAdmins.length }} / {{ admins.length }})</p>
+      <button mat-stroked-button type="button" class="btn-refresh" (click)="loadData()" [disabled]="isLoading || isSubmitting || isDeleting">
+        Frissítés
+      </button>
+    </header>
+
+    <div class="results-content">
+      @if (isLoading) {
+        <div class="list-loading">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>Admin adatok betöltése...</span>
+        </div>
+      }
+
+      @if (!isLoading && filteredAdmins.length === 0) {
+        <p class="empty-state">Nincs megjeleníthető admin a szűrők szerint.</p>
+      }
+
+      @if (!isLoading) {
+        @for (admin of filteredAdmins; track admin.id) {
+          <article
+            class="admin-row"
+            [class.role-admin]="admin.role === 'admin'"
+            [class.role-superadmin]="admin.role === 'superadmin'"
+            [class.is-selected]="isSelected(admin.id)"
+          >
+            <div class="admin-main">
+              <div class="row-top">
+                <div class="summary-compact-grid">
+                  <div><strong>Email:</strong> {{ admin.email }}</div>
+                  <div><strong>Szerepkör:</strong> {{ getRoleLabel(admin.role) }}</div>
+                  <div><strong>Étterem:</strong> {{ getRestaurantStatusLabel(admin.managedRestaurant) }}</div>
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="admin-details-grid details-meta-grid">
+                <div><strong>Vezetéknév:</strong> {{ getDisplayValue(admin.lastName) }}</div>
+                <div><strong>Keresztnév:</strong> {{ getDisplayValue(admin.firstName) }}</div>
+                <div><strong>Telefonszám:</strong> {{ getDisplayValue(admin.phone) }}</div>
+              </div>
+            </div>
+
+            <div class="row-actions">
+              <button mat-stroked-button type="button" class="btn-save" (click)="loadAdminIntoEditor(admin)">
+                {{ isSelected(admin.id) ? 'Betöltve' : 'Betöltés szerkesztésre' }}
+              </button>
+            </div>
+          </article>
+        }
+      }
+    </div>
+  </section>
+</section>

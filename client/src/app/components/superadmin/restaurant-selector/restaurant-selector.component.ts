@@ -10,8 +10,8 @@ import { StaffRestaurantOption } from '../../../services/admin-api.service';
   selector: 'app-superadmin-restaurant-selector',
   standalone: true,
   imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatSelectModule],
-  templateUrl: './superadmin-restaurant-selector.component.html',
-  styleUrl: './superadmin-restaurant-selector.component.scss',
+  templateUrl: './restaurant-selector.component.html',
+  styleUrl: './restaurant-selector.component.scss',
 })
 export class SuperadminRestaurantSelectorComponent {
   @Input() options: StaffRestaurantOption[] = [];

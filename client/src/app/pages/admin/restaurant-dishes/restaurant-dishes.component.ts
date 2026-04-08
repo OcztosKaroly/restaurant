@@ -17,7 +17,8 @@ import {
   StaffRestaurantOption,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
-import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
+import { AuthService } from '../../../services/auth.service';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/restaurant-selector/restaurant-selector.component';
 
 type EditorStatusType = '' | 'error' | 'success';
 
@@ -71,7 +72,7 @@ export class RestaurantDishesComponent {
   hasManagedRestaurant = true;
   showAdminPassword = false;
 
-  isLoading = true;
+  isLoading = false;
   isSelectorLoading = true;
   isRefreshing = false;
   isSubmitting = false;
@@ -87,23 +88,30 @@ export class RestaurantDishesComponent {
 
   constructor(
     private readonly adminApiService: AdminApiService,
+    private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit() {
     this.filterForm.valueChanges.subscribe(() => this.applyFilters());
-    await this.loadRestaurantOptions();
+    if (this.isSuperadminRole()) {
+      await this.loadRestaurantOptions();
+      await this.loadData();
+    } else {
+      await this.loadData();
+    }
+  }
+
+  isSuperadminRole(): boolean {
+    return this.authService.currentUser()?.role === 'superadmin';
   }
 
   async loadRestaurantOptions() {
     this.isSelectorLoading = true;
-    this.catalogErrorMessage = '';
+    this.isLoading = false;
 
     try {
       this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
-      this.selectedRestaurantId = '';
-      this.loadedRestaurantId = '';
-      await this.loadData();
     } catch (err) {
       this.catalogErrorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni az étterem listát.');
     } finally {
@@ -140,6 +148,8 @@ export class RestaurantDishesComponent {
       this.hasManagedRestaurant = dishList.hasManagedRestaurant;
       this.loadedRestaurantId = this.selectedRestaurantId;
       this.ingredientOptions = ingredientOptions;
+
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       this.restoreSelectionIfNeeded();
       this.applyFilters();

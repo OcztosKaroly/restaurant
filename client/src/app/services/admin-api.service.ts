@@ -49,6 +49,31 @@ export interface UpdateMyRestaurantPayload {
   isActive?: boolean;
 }
 
+export interface CreateSuperadminRestaurantPayload {
+  name: string;
+  location: {
+    city: string;
+    address: string;
+  };
+  services?: string[];
+  openingHoursWeekly?: Array<{
+    day: number;
+    open: string;
+    close: string;
+  }>;
+  defaultCapacityPerSlot: number;
+  isActive?: boolean;
+  adminPassword: string;
+}
+
+export interface AdminRestaurantAssignedAdmin {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+}
+
 export interface AdminReservationListItem {
   id: string;
   partySize: number;
@@ -165,6 +190,17 @@ export class AdminApiService {
     return response.item;
   }
 
+  async listMyRestaurantAssignedAdmins(restaurantId?: string): Promise<AdminRestaurantAssignedAdmin[]> {
+    const response = await this.apiAuthService.requestJson<{ items?: AdminRestaurantAssignedAdmin[] }>(
+      this.withRestaurantQuery('/admin/my-restaurant/admins', restaurantId),
+      {
+        method: 'GET',
+      }
+    );
+
+    return Array.isArray(response.items) ? response.items : [];
+  }
+
   async updateMyRestaurant(payload: UpdateMyRestaurantPayload, restaurantId?: string): Promise<AdminRestaurant> {
     const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>(this.withRestaurantQuery('/admin/my-restaurant', restaurantId), {
       method: 'PUT',
@@ -173,6 +209,21 @@ export class AdminApiService {
       },
       body: JSON.stringify({ ...payload, ...(restaurantId ? { restaurantId } : {}) }),
     });
+
+    return response.item;
+  }
+
+  async createRestaurantAsSuperadmin(payload: CreateSuperadminRestaurantPayload): Promise<AdminRestaurant> {
+    const response = await this.apiAuthService.requestJson<{ item: AdminRestaurant }>(
+      '/superadmin/restaurants',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      }
+    );
 
     return response.item;
   }

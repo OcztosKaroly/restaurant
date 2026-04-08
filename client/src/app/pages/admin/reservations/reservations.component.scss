@@ -3,7 +3,7 @@
 }
 
 .reservations-shell {
-  width: min(1380px, calc(100% - 2rem));
+  width: min(1240px, calc(100% - 2rem));
   margin: 1.5rem auto 2.5rem;
 }
 
@@ -60,6 +60,13 @@
   gap: 0.8rem;
   max-height: calc(100vh - 100px);
   overflow: hidden;
+}
+
+.filters-title {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  color: var(--text-dark);
+  font-weight: 700;
 }
 
 .full-width {

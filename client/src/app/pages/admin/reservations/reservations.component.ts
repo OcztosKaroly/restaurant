@@ -18,7 +18,8 @@ import {
   StaffRestaurantOption,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
-import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
+import { AuthService } from '../../../services/auth.service';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/restaurant-selector/restaurant-selector.component';
 import {
   HU_YMD_DATE_FORMATS,
   HuYmdDateAdapter,
@@ -62,10 +63,11 @@ export class ReservationsComponent {
   restaurantOptions: StaffRestaurantOption[] = [];
   selectedRestaurantId = '';
   reservations: AdminReservationListItem[] = [];
+  hasRestaurantContext = false;
 
-  isPageLoading = true;
+  isPageLoading = false;
   isSelectorLoading = true;
-  isLoading = true;
+  isLoading = false;
   successMessage = '';
   errorMessage = '';
 
@@ -88,22 +90,32 @@ export class ReservationsComponent {
 
   constructor(
     private readonly adminApiService: AdminApiService,
+    private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit() {
-    await this.loadRestaurantOptions();
+    if (this.isSuperadminRole()) {
+      await this.loadRestaurantOptions();
+      await this.loadSelectedRestaurantData();
+      return;
+    }
+
+    await this.loadSelectedRestaurantData();
+  }
+
+  isSuperadminRole(): boolean {
+    return this.authService.currentUser()?.role === 'superadmin';
   }
 
   async loadRestaurantOptions() {
     this.isSelectorLoading = true;
-    this.errorMessage = '';
+    this.isPageLoading = false;
+    this.isLoading = false;
+    this.hasRestaurantContext = false;
 
     try {
       this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
-      this.selectedRestaurantId = '';
-      this.managedRestaurant = null;
-      await this.loadSelectedRestaurantData();
     } catch (err) {
       this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a foglaláskezelő adatokat.');
     } finally {
@@ -129,19 +141,30 @@ export class ReservationsComponent {
   async loadSelectedRestaurantData() {
     this.isPageLoading = true;
     this.errorMessage = '';
+    this.hasRestaurantContext = this.isSuperadminRole();
 
     try {
-      if (this.selectedRestaurantId) {
-        this.managedRestaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId);
-      } else {
+      if (this.isSuperadminRole() && !this.selectedRestaurantId) {
         this.managedRestaurant = null;
+        this.selectedRestaurantId = '';
+        this.hasRestaurantContext = true;
+        await this.loadReservations();
+        return;
       }
+
+      this.managedRestaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId || undefined);
+      this.selectedRestaurantId = this.managedRestaurant.id;
+      this.hasRestaurantContext = true;
 
       await this.loadReservations();
     } catch (err) {
-      this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a kiválasztott étterem adatait.');
-      this.reservations = [];
-      this.managedRestaurant = null;
+      this.clearLoadedData();
+      this.errorMessage = this.resolveErrorMessage(
+        err,
+        this.isSuperadminRole()
+          ? 'Nem sikerült betölteni a foglalásokat.'
+          : 'Nincs hozzárendelt étterem a fiókhoz.'
+      );
     } finally {
       this.isPageLoading = false;
       this.cdr.markForCheck();
@@ -167,6 +190,7 @@ export class ReservationsComponent {
       this.collapseAllRows();
     } catch (err) {
       this.errorMessage = this.resolveErrorMessage(err, 'Nem sikerült betölteni a foglalásokat.');
+      this.clearLoadedData(false);
     } finally {
       this.isLoading = false;
       this.cdr.markForCheck();
@@ -593,6 +617,17 @@ export class ReservationsComponent {
     this.expandedByReservationId = {};
     this.contactSectionVisibleByReservationId = {};
     this.clearAllRowState();
+  }
+
+  private clearLoadedData(resetRestaurant = true) {
+    this.reservations = [];
+    this.collapseAllRows();
+    this.isLoading = false;
+    if (resetRestaurant) {
+      this.managedRestaurant = null;
+      this.selectedRestaurantId = '';
+      this.hasRestaurantContext = false;
+    }
   }
 
   private clearAllRowState() {

@@ -1,13 +1,15 @@
 <section class="dishes-shell">
-  <app-superadmin-restaurant-selector
-    [options]="restaurantOptions"
-    [selectedRestaurantId]="selectedRestaurantId"
-    [isLoading]="isSelectorLoading || isLoading || isRefreshing"
-    selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
-    loadButtonLabel="Ételkatalógus betöltése"
-    (selectedRestaurantIdChange)="selectedRestaurantId = $event"
-    (loadRequested)="onRestaurantLoadRequested($event)"
-  ></app-superadmin-restaurant-selector>
+  @if (isSuperadminRole()) {
+    <app-superadmin-restaurant-selector
+      [options]="restaurantOptions"
+      [selectedRestaurantId]="selectedRestaurantId"
+      [isLoading]="isSelectorLoading || isLoading || isRefreshing"
+      selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+      loadButtonLabel="Étterem adatainak betöltése"
+      (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+      (loadRequested)="onRestaurantLoadRequested($event)"
+    ></app-superadmin-restaurant-selector>
+  }
 
   <header class="page-header">
     <h1>{{ getPageTitle() }}</h1>

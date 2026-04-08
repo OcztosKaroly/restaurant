@@ -143,7 +143,7 @@
             mat-raised-button
             type="button"
             class="btn-delete"
-            [disabled]="isSubmitting"
+            [disabled]="isSubmitting || !canDeleteAccount()"
             (click)="onDeleteAccount()"
           >
             Fiók törlése

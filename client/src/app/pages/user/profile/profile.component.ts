@@ -104,6 +104,10 @@ export class ProfileComponent {
     this.hideConfirmNewPassword = !this.hideConfirmNewPassword;
   }
 
+  canDeleteAccount(): boolean {
+    return this.authService.currentUser()?.role === 'user';
+  }
+
   private clearNewPasswordConsistencyErrors() {
     const control = this.profileForm.get('newPassword');
     if (!control?.errors) {
@@ -256,7 +260,7 @@ export class ProfileComponent {
   }
 
   async onDeleteAccount() {
-    if (this.isSubmitting) {
+    if (this.isSubmitting || !this.canDeleteAccount()) {
       return;
     }
 

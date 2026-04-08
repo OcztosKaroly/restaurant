@@ -238,6 +238,14 @@ a:focus-visible {
   opacity: 1 !important;
 }
 
+button:disabled,
+button[disabled],
+.mat-mdc-button-disabled {
+  cursor: not-allowed !important;
+  pointer-events: auto !important;
+  opacity: 0.58 !important;
+}
+
 .inline-error {
   color: var(--error-color) !important;
   font-size: 0.78rem !important;

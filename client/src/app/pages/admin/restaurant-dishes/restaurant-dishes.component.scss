@@ -145,6 +145,10 @@ mat-card-header {
   text-align: right;
 }
 
+.btn-save, .btn-create {
+  align-self: end;
+}
+
 .btn-create:disabled {
   pointer-events: auto !important;
   cursor: not-allowed !important;
@@ -471,15 +475,20 @@ mat-card-header {
 
 @media (max-width: 760px) {
   .form-card-header {
-    flex-direction: column;
+    flex-direction: row;
     align-items: flex-start;
   }
 
   .create-mode-btn {
-    width: 100%;
+    width: auto;
+    margin-left: auto;
   }
 
   .form-actions button {
+    width: 100%;
+  }
+
+  .permanent-delete-block .btn-delete {
     width: 100%;
   }
 }

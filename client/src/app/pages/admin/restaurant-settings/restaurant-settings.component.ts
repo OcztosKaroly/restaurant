@@ -20,13 +20,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import {
   AdminApiService,
+  AdminRestaurantAssignedAdmin,
   AdminRestaurant,
+  CreateSuperadminRestaurantPayload,
   StaffRestaurantOption,
   UpdateMyRestaurantPayload,
 } from '../../../services/admin-api.service';
 import { ApiRequestError } from '../../../services/api-auth.service';
 import { AuthService } from '../../../services/auth.service';
-import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/superadmin-restaurant-selector/superadmin-restaurant-selector.component';
+import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/restaurant-selector/restaurant-selector.component';
 import { RestaurantDeletePanelComponent } from '../../../components/superadmin/restaurant-delete-panel/restaurant-delete-panel.component';
 
 type StatusType = '' | 'error' | 'success';
@@ -108,20 +110,30 @@ export class RestaurantSettingsComponent {
     ),
   });
 
+  readonly createConfirmForm = this.formBuilder.nonNullable.group({
+    adminPassword: ['', [Validators.required]],
+  });
+
   isLoading = false;
   isSelectorLoading = false;
   isSavingBasic = false;
   isSavingOpeningHours = false;
+  isCreatingRestaurant = false;
+  isAdminsLoading = false;
   restaurantOptions: StaffRestaurantOption[] = [];
   selectedRestaurantId = '';
+  assignedAdmins: AdminRestaurantAssignedAdmin[] = [];
 
   loadError = '';
   basicStatusType: StatusType = '';
   basicStatusMessage = '';
   openingStatusType: StatusType = '';
   openingStatusMessage = '';
+  createStatusType: StatusType = '';
+  createStatusMessage = '';
   showBasicPassword = false;
   showOpeningPassword = false;
+  showCreatePassword = false;
 
   private loadedRestaurant: AdminRestaurant | null = null;
 
@@ -138,6 +150,10 @@ export class RestaurantSettingsComponent {
   }
 
   getPageTitle(): string {
+    if (this.isSuperadminCreateMode()) {
+      return 'Új étterem létrehozása';
+    }
+
     const restaurantName = this.loadedRestaurant?.name?.trim();
     if (!restaurantName) {
       return 'Saját étterem beállításai';
@@ -150,6 +166,10 @@ export class RestaurantSettingsComponent {
     return this.authService.currentUser()?.role === 'superadmin';
   }
 
+  isSuperadminCreateMode(): boolean {
+    return this.isSuperadminRole() && !this.selectedRestaurantId;
+  }
+
   getLoadedRestaurantDisplayName(): string {
     return this.loadedRestaurant?.name || '';
   }
@@ -159,18 +179,23 @@ export class RestaurantSettingsComponent {
   }
 
   async ngOnInit() {
-    await this.loadRestaurantOptions();
+    if (this.isSuperadminRole()) {
+      await this.loadRestaurantOptions();
+      return;
+    }
+
+    await this.loadRestaurant();
   }
 
   async loadRestaurantOptions() {
     this.isSelectorLoading = true;
+    this.selectedRestaurantId = '';
+    this.loadedRestaurant = null;
+    this.clearLoadedRestaurantState();
     this.loadError = '';
 
     try {
       this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
-      this.selectedRestaurantId = '';
-      this.loadedRestaurant = null;
-      this.loadError = 'Válassz éttermet az adatok betöltéséhez.';
     } catch (err) {
       this.loadError = this.resolveErrorMessage(err, 'Nem sikerült betölteni az étterem listát.');
     } finally {
@@ -195,17 +220,26 @@ export class RestaurantSettingsComponent {
     this.setOpeningStatus('', '');
 
     try {
-      if (!this.selectedRestaurantId) {
+      if (this.isSuperadminRole() && !this.selectedRestaurantId) {
         this.loadedRestaurant = null;
-        this.loadError = 'Válassz éttermet az adatok betöltéséhez.';
+        this.clearLoadedRestaurantState();
         return;
       }
 
       const restaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId);
       this.loadedRestaurant = restaurant;
       this.patchFormsFromRestaurant(restaurant);
+      await this.loadAssignedAdmins();
     } catch (err) {
-      this.loadError = this.resolveErrorMessage(err, 'Nem sikerült betölteni az étterem adatait.');
+      this.loadedRestaurant = null;
+      this.assignedAdmins = [];
+      this.clearLoadedRestaurantState();
+      this.loadError = this.resolveErrorMessage(
+        err,
+        this.isSuperadminRole()
+          ? 'Válassz éttermet az adatok betöltéséhez.'
+          : 'Nincs hozzárendelt étterem a fiókhoz.'
+      );
     } finally {
       this.isLoading = false;
       this.cdr.markForCheck();
@@ -240,6 +274,74 @@ export class RestaurantSettingsComponent {
 
   toggleOpeningPasswordVisibility() {
     this.showOpeningPassword = !this.showOpeningPassword;
+  }
+
+  toggleCreatePasswordVisibility() {
+    this.showCreatePassword = !this.showCreatePassword;
+  }
+
+  async createRestaurant() {
+    if (this.isCreatingRestaurant || !this.isSuperadminCreateMode()) {
+      return;
+    }
+
+    this.setCreateStatus('', '');
+    this.createConfirmForm.controls.adminPassword.markAsUntouched();
+    this.clearServerError(this.createConfirmForm.controls.adminPassword);
+
+    if (!this.validateCreateRestaurantInputs()) {
+      return;
+    }
+
+    const adminPassword = this.createConfirmForm.controls.adminPassword.value.trim();
+    if (!adminPassword) {
+      this.createConfirmForm.controls.adminPassword.markAsTouched();
+      this.createConfirmForm.controls.adminPassword.setErrors({
+        ...(this.createConfirmForm.controls.adminPassword.errors || {}),
+        required: true,
+      });
+      return;
+    }
+
+    const basicValue = this.basicForm.getRawValue();
+    const payload: CreateSuperadminRestaurantPayload = {
+      name: basicValue.name.trim(),
+      location: {
+        city: basicValue.city.trim(),
+        address: basicValue.address.trim(),
+      },
+      services: this.normalizeServices(basicValue.services),
+      openingHoursWeekly: this.buildOpeningHoursPayload(),
+      defaultCapacityPerSlot: Number(basicValue.defaultCapacityPerSlot),
+      isActive: basicValue.isActive,
+      adminPassword,
+    };
+
+    this.isCreatingRestaurant = true;
+    this.cdr.markForCheck();
+
+    try {
+      const createdRestaurant = await this.adminApiService.createRestaurantAsSuperadmin(payload);
+      this.restaurantOptions = await this.adminApiService.listRestaurantOptions();
+      this.createConfirmForm.reset({ adminPassword: '' });
+      this.showCreatePassword = false;
+      this.selectedRestaurantId = createdRestaurant.id;
+      await this.loadRestaurant();
+    } catch (err) {
+      const message = this.resolveErrorMessage(err, 'Nem sikerült létrehozni az éttermet.');
+      if (message.toLowerCase().includes('jelszó')) {
+        this.createConfirmForm.controls.adminPassword.setErrors({
+          ...(this.createConfirmForm.controls.adminPassword.errors || {}),
+          server: true,
+        });
+        this.createConfirmForm.controls.adminPassword.markAsTouched();
+      } else {
+        this.setCreateStatus('error', message);
+      }
+    } finally {
+      this.isCreatingRestaurant = false;
+      this.cdr.markForCheck();
+    }
   }
 
   async saveBasicSection() {
@@ -649,6 +751,35 @@ export class RestaurantSettingsComponent {
     this.openingStatusMessage = message;
   }
 
+  private setCreateStatus(type: StatusType, message: string) {
+    this.createStatusType = type;
+    this.createStatusMessage = message;
+  }
+
+  getAssignedAdminDisplayName(admin: AdminRestaurantAssignedAdmin): string {
+    const firstName = String(admin.firstName || '').trim();
+    const lastName = String(admin.lastName || '').trim();
+    const fullName = [lastName, firstName].filter(Boolean).join(' ').trim();
+    return fullName || '-Nincs adat-';
+  }
+
+  getAssignedAdminFieldValue(value: string | null | undefined): string {
+    const cleaned = typeof value === 'string' ? value.trim() : '';
+    return cleaned || '-Nincs adat-';
+  }
+
+  private async loadAssignedAdmins() {
+    this.isAdminsLoading = true;
+
+    try {
+      this.assignedAdmins = await this.adminApiService.listMyRestaurantAssignedAdmins(this.selectedRestaurantId || undefined);
+    } catch {
+      this.assignedAdmins = [];
+    } finally {
+      this.isAdminsLoading = false;
+    }
+  }
+
   private resolveErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof ApiRequestError && error.message) {
       return error.message;
@@ -659,5 +790,64 @@ export class RestaurantSettingsComponent {
     }
 
     return fallback;
+  }
+
+  private clearLoadedRestaurantState() {
+    this.patchFormsFromRestaurant(this.createEmptyRestaurantState());
+    this.assignedAdmins = [];
+    this.isAdminsLoading = false;
+    this.isCreatingRestaurant = false;
+    this.createConfirmForm.reset({ adminPassword: '' });
+    this.showCreatePassword = false;
+    this.setCreateStatus('', '');
+    this.showBasicPassword = false;
+    this.showOpeningPassword = false;
+    this.setBasicStatus('', '');
+    this.setOpeningStatus('', '');
+  }
+
+  private validateCreateRestaurantInputs(): boolean {
+    const controlsToTouch = [
+      this.basicForm.controls.name,
+      this.basicForm.controls.city,
+      this.basicForm.controls.address,
+      this.basicForm.controls.defaultCapacityPerSlot,
+    ];
+    for (const control of controlsToTouch) {
+      control.markAsTouched();
+      control.updateValueAndValidity({ emitEvent: false });
+    }
+
+    this.touchEnabledOpeningRows();
+    this.syncOpeningRowsValidation();
+
+    if (controlsToTouch.some(control => control.invalid)) {
+      return false;
+    }
+
+    const invalidOpeningRow = this.openingDayGroups.some(row => {
+      if (!row.controls.enabled.value) {
+        return false;
+      }
+
+      return row.controls.open.invalid || row.controls.close.invalid;
+    });
+
+    return !invalidOpeningRow;
+  }
+
+  private createEmptyRestaurantState(): AdminRestaurant {
+    return {
+      id: '',
+      name: '',
+      location: {
+        city: '',
+        address: '',
+      },
+      services: [],
+      openingHoursWeekly: [],
+      defaultCapacityPerSlot: 0,
+      isActive: true,
+    };
   }
 }
