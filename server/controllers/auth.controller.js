@@ -74,7 +74,7 @@ function createAuthController({
         return res.status(409).json({ error: 'Ez az email cím már foglalt.' });
       }
 
-      return res.status(500).json({ error: 'A regisztráció nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A regisztráció nem sikerült.' });
     }
   }
 
@@ -111,7 +111,7 @@ function createAuthController({
 
       return res.json(session);
     } catch (err) {
-      return res.status(500).json({ error: 'A bejelentkezés nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A bejelentkezés nem sikerült.' });
     }
   }
 
@@ -132,11 +132,16 @@ function createAuthController({
         return res.status(204).end();
       }
 
-      const session = authService.issueAccessSession(user);
+      const session = await authService.issueAuthSession({
+        req,
+        res,
+        userDoc: user,
+        isPersistent: Boolean(user.refreshTokenPersistent),
+      });
 
       return res.json(session);
     } catch (err) {
-      return res.status(500).json({ error: 'A munkamenet frissítése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A munkamenet frissítése nem sikerült.' });
     }
   }
 
@@ -159,7 +164,7 @@ function createAuthController({
       authService.clearRefreshCookie(res, req);
       return res.json({ loggedOut: true });
     } catch (err) {
-      return res.status(500).json({ error: 'A kijelentkezés nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A kijelentkezés nem sikerült.' });
     }
   }
 
@@ -231,7 +236,7 @@ function createAuthController({
         user: authService.mapUserToAuthDto(user),
       });
     } catch (err) {
-      return res.status(500).json({ error: 'A profil mentése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A profil mentése nem sikerült.' });
     }
   }
 
@@ -271,7 +276,7 @@ function createAuthController({
 
       return res.json({ deleted: true });
     } catch (err) {
-      return res.status(500).json({ error: 'A fiók törlése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A fiók törlése nem sikerült.' });
     }
   }
 

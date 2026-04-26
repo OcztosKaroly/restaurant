@@ -51,16 +51,11 @@ function createAuthService({ User }) {
     return crypto.randomBytes(REFRESH_TOKEN_BYTES).toString('base64url');
   }
 
-  async function hashRefreshToken(token) {
-    return bcrypt.hash(`${refreshTokenPepper}:${token}`, BCRYPT_SALT_ROUNDS);
-  }
-
-  async function verifyRefreshToken(token, refreshTokenHash) {
-    if (typeof refreshTokenHash !== 'string' || !BCRYPT_HASH_PATTERN.test(refreshTokenHash)) {
-      return false;
-    }
-
-    return bcrypt.compare(`${refreshTokenPepper}:${token}`, refreshTokenHash);
+  function hashRefreshToken(token) {
+    return crypto
+      .createHmac('sha256', refreshTokenPepper)
+      .update(token)
+      .digest('hex');
   }
 
   function getRefreshTtlMs(isPersistent) {
@@ -115,7 +110,7 @@ function createAuthService({ User }) {
 
   async function persistRefreshTokenForUser(userDoc, refreshToken, isPersistent) {
     const expiresAt = new Date(Date.now() + getRefreshTtlMs(isPersistent));
-    userDoc.refreshTokenHash = await hashRefreshToken(refreshToken);
+    userDoc.refreshTokenHash = hashRefreshToken(refreshToken);
     userDoc.refreshTokenExpiresAt = expiresAt;
     userDoc.refreshTokenPersistent = Boolean(isPersistent);
     await userDoc.save();
@@ -126,23 +121,19 @@ function createAuthService({ User }) {
       return null;
     }
 
-    const query = requireNotExpired
-      ? { refreshTokenExpiresAt: { $gt: new Date() } }
-      : {};
-
-    const candidates = await User.find({
-      ...query,
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+    const query = {
       refreshTokenHash: { $type: 'string', $ne: '' },
-    });
+    };
 
-    for (const candidate of candidates) {
-      const isMatching = await verifyRefreshToken(refreshToken, candidate.refreshTokenHash);
-      if (isMatching) {
-        return candidate;
-      }
+    if (requireNotExpired) {
+      query.refreshTokenExpiresAt = { $gt: new Date() };
     }
 
-    return null;
+    return User.findOne({
+      ...query,
+      refreshTokenHash,
+    });
   }
 
   async function issueAuthSession({ req, res, userDoc, isPersistent }) {

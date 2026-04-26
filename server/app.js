@@ -11,9 +11,37 @@ function resolveAllowedOrigins() {
     .filter(Boolean);
 }
 
+function resolveTrustProxySetting() {
+  const raw = process.env.TRUST_PROXY;
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return false;
+  }
+
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'true') {
+    return true;
+  }
+
+  if (normalized === 'false') {
+    return false;
+  }
+
+  const numeric = Number.parseInt(normalized, 10);
+  if (Number.isFinite(numeric) && numeric >= 0) {
+    return numeric;
+  }
+
+  return raw;
+}
+
 function createApp() {
   const app = express();
   const allowedOrigins = resolveAllowedOrigins();
+  const trustProxySetting = resolveTrustProxySetting();
+
+  if (trustProxySetting !== false) {
+    app.set('trust proxy', trustProxySetting);
+  }
 
   app.use(cors({
     origin(origin, callback) {

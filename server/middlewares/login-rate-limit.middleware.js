@@ -13,15 +13,36 @@ function resolveClientIp(req) {
   return req.ip || req.socket?.remoteAddress || 'unknown';
 }
 
-function createLoginRateLimitMiddleware() {
-  const maxAttempts = Number.parseInt(process.env.LOGIN_RATE_LIMIT_MAX_ATTEMPTS || '10', 10);
-  const windowMs = Number.parseInt(process.env.LOGIN_RATE_LIMIT_WINDOW_MS || String(15 * 60 * 1000), 10);
-  const blockMs = Number.parseInt(process.env.LOGIN_RATE_LIMIT_BLOCK_MS || String(15 * 60 * 1000), 10);
-  const staleEntryMs = Number.parseInt(
-    process.env.LOGIN_RATE_LIMIT_STALE_ENTRY_MS || String(Math.max(windowMs, blockMs) * 2),
-    10
-  );
-  const cleanupEveryRequests = Number.parseInt(process.env.LOGIN_RATE_LIMIT_CLEANUP_EVERY || '100', 10);
+function getNumericEnvOrDefault(envName, defaultValue) {
+  const raw = process.env[envName];
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return defaultValue;
+  }
+
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultValue;
+}
+
+function createLoginRateLimitMiddleware(options = {}) {
+  const {
+    maxAttemptsEnv = 'LOGIN_RATE_LIMIT_MAX_ATTEMPTS',
+    windowMsEnv = 'LOGIN_RATE_LIMIT_WINDOW_MS',
+    blockMsEnv = 'LOGIN_RATE_LIMIT_BLOCK_MS',
+    staleEntryMsEnv = 'LOGIN_RATE_LIMIT_STALE_ENTRY_MS',
+    cleanupEveryRequestsEnv = 'LOGIN_RATE_LIMIT_CLEANUP_EVERY',
+    defaultMaxAttempts = 10,
+    defaultWindowMs = 15 * 60 * 1000,
+    defaultBlockMs = 15 * 60 * 1000,
+    defaultStaleEntryMs = Math.max(defaultWindowMs, defaultBlockMs) * 2,
+    defaultCleanupEveryRequests = 100,
+    errorMessage = 'Túl sok bejelentkezési kísérlet erről az IP címről. Próbáld meg később.',
+  } = options;
+
+  const maxAttempts = getNumericEnvOrDefault(maxAttemptsEnv, defaultMaxAttempts);
+  const windowMs = getNumericEnvOrDefault(windowMsEnv, defaultWindowMs);
+  const blockMs = getNumericEnvOrDefault(blockMsEnv, defaultBlockMs);
+  const staleEntryMs = getNumericEnvOrDefault(staleEntryMsEnv, defaultStaleEntryMs);
+  const cleanupEveryRequests = getNumericEnvOrDefault(cleanupEveryRequestsEnv, defaultCleanupEveryRequests);
 
   const attemptsByIp = new Map();
   let requestCounter = 0;
@@ -61,7 +82,7 @@ function createLoginRateLimitMiddleware() {
       const retryAfterSeconds = Math.ceil((current.blockedUntil - now) / 1000);
       res.setHeader('Retry-After', String(retryAfterSeconds));
       return res.status(429).json({
-        error: 'Túl sok bejelentkezési kísérlet erről az IP címről. Próbáld meg később.',
+        error: errorMessage,
       });
     }
 
@@ -80,7 +101,7 @@ function createLoginRateLimitMiddleware() {
       const retryAfterSeconds = Math.ceil(blockMs / 1000);
       res.setHeader('Retry-After', String(retryAfterSeconds));
       return res.status(429).json({
-        error: 'Túl sok bejelentkezési kísérlet erről az IP címről. Próbáld meg később.',
+        error: errorMessage,
       });
     }
 

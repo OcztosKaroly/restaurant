@@ -9,6 +9,16 @@ cp .env.example .env
 docker-compose up --build
 ```
 
+Environment notes:
+- The backend now reads auth/session/rate-limit settings from `.env`.
+- `./.env.production.example` is included as a production-oriented template.
+- For production-like setup, set at least:
+	- `NODE_ENV=production`
+	- `TRUST_PROXY=1` (when behind reverse proxy)
+	- strong `JWT_SECRET` and `REFRESH_TOKEN_PEPPER`
+	- exact public `CLIENT_ORIGIN` value(s)
+- Time-based env values that end with `_MS` must be numeric milliseconds.
+
 - Backend: http://localhost:3000/api/health
 - Frontend (static): http://localhost:7400/
 
