@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   mongo:
     image: mongo:8.0.17
@@ -10,19 +9,26 @@ services:
     volumes:
       - mongo_data:/data/db
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username \"$${MONGO_INITDB_ROOT_USERNAME}\" --password \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1 >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
 
   backend:
     build: ./server
     restart: unless-stopped
     environment:
+      TZ: ${TZ:-Europe/Budapest}
       PORT: ${PORT:-3000}
       MONGO_URI: ${MONGO_URI:-mongodb://root:example@mongo:27017/restaurant?authSource=admin}
       NODE_ENV: ${NODE_ENV:-development}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:7400}
       TRUST_PROXY: ${TRUST_PROXY:-false}
-      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret}
-      REFRESH_TOKEN_PEPPER: ${REFRESH_TOKEN_PEPPER:-change-this-refresh-pepper}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      REFRESH_TOKEN_PEPPER: ${REFRESH_TOKEN_PEPPER:?REFRESH_TOKEN_PEPPER is required}
       REFRESH_COOKIE_NAME: ${REFRESH_COOKIE_NAME:-restaurant_rt}
       ACCESS_TOKEN_EXPIRES_IN: ${ACCESS_TOKEN_EXPIRES_IN:-15m}
       REFRESH_SESSION_TTL_MS: ${REFRESH_SESSION_TTL_MS:-43200000}
@@ -42,8 +48,15 @@ services:
     command: sh -c "npm run dev"
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
 
   frontend:
     build: 
@@ -58,7 +71,8 @@ services:
     environment:
       - WATCHPACK_POLLING=true
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   mongo_data:

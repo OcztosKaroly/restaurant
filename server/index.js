@@ -1,3 +1,5 @@
+process.env.TZ = process.env.TZ || 'Europe/Budapest';
+
 require('dotenv').config();
 const mongoose = require('mongoose');
 const createApp = require('./app');

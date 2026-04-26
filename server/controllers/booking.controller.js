@@ -9,6 +9,7 @@ function createBookingController({
   getRestaurantOpeningRuleForDate,
   isTimeRangeInsideOpeningWindow,
   addMinutes,
+  formatLocalDateTime,
   formatTimeLabel,
   ensureCapacitySlotExists,
   isFullHour,
@@ -23,6 +24,10 @@ function createBookingController({
   const RESERVATION_FEE_PER_STARTED_HOUR_HUF = 1000;
   const BOOKING_SLOT_MINUTES = 60;
 
+  function serializeDateTime(value) {
+    return formatLocalDateTime(value);
+  }
+
   function mapReservationToPublicDto(reservation) {
     return {
       id: String(reservation._id),
@@ -31,18 +36,18 @@ function createBookingController({
       guestContact: null,
       contactSnapshot: reservation.contact || null,
       partySize: reservation.partySize,
-      startAt: reservation.startAt,
-      endAt: reservation.endAt,
+      startAt: serializeDateTime(reservation.startAt),
+      endAt: serializeDateTime(reservation.endAt),
       status: reservation.status,
       paymentRequired: false,
       paymentStatus: reservation.paymentStatus || 'pending',
       reservationFeeAmount: Number(reservation.reservationFee || 0),
       reservationFeeCurrency: 'HUF',
       preferences: reservation.preferences || null,
-      cancelledAt: reservation.cancelledAt || null,
+      cancelledAt: reservation.cancelledAt ? serializeDateTime(reservation.cancelledAt) : null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
-      createdAt: reservation.createdAt,
-      updatedAt: reservation.updatedAt,
+      createdAt: serializeDateTime(reservation.createdAt),
+      updatedAt: serializeDateTime(reservation.updatedAt),
     };
   }
 
@@ -61,8 +66,8 @@ function createBookingController({
         }
         : null,
       partySize: reservation.partySize,
-      startAt: reservation.startAt,
-      endAt: reservation.endAt,
+      startAt: serializeDateTime(reservation.startAt),
+      endAt: serializeDateTime(reservation.endAt),
       status: reservation.status,
       paymentRequired: false,
       paymentStatus: reservation.paymentStatus || 'pending',
@@ -70,9 +75,9 @@ function createBookingController({
       reservationFeeCurrency: 'HUF',
       contactSnapshot: reservation.contact || null,
       preferences: reservation.preferences || null,
-      cancelledAt: reservation.cancelledAt || null,
+      cancelledAt: reservation.cancelledAt ? serializeDateTime(reservation.cancelledAt) : null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
-      createdAt: reservation.createdAt,
+      createdAt: serializeDateTime(reservation.createdAt),
     };
   }
 
@@ -128,7 +133,11 @@ function createBookingController({
       }
 
       const slots = await bookingService.listCapacitySlotsInRange({ restaurantId, from, to });
-      return res.json(slots);
+      return res.json(slots.map(slot => ({
+        ...slot,
+        slotStart: serializeDateTime(slot.slotStart),
+        slotEnd: serializeDateTime(slot.slotEnd),
+      })));
     } catch (err) {
       return res.status(500).json({ error: 'Failed to fetch capacity slots', details: err.message });
     }
@@ -239,8 +248,8 @@ function createBookingController({
         const availableGuests = Math.max(maxGuests - reservedGuests, 0);
 
         return {
-          slotStart: slot.slotStart,
-          slotEnd: slot.slotEnd,
+          slotStart: serializeDateTime(slot.slotStart),
+          slotEnd: serializeDateTime(slot.slotEnd),
           timeLabel: formatTimeLabel(slot.slotStart),
           maxGuests,
           reservedGuests,
@@ -397,7 +406,7 @@ function createBookingController({
           await rollbackCapacity(restaurant._id, reservedSlotStarts, partySize);
           return res.status(409).json({
             error: 'Selected interval is not available for the requested party size.',
-            failedSlot: slotStart,
+            failedSlot: serializeDateTime(slotStart),
           });
         }
 

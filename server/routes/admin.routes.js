@@ -16,6 +16,7 @@ function createAdminRouter({
   Reservation,
   CapacitySlot,
   buildHourlySlots,
+  formatLocalDateTime,
   cleanText,
   EMAIL_PATTERN,
   PHONE_PATTERN,
@@ -171,13 +172,13 @@ function createAdminRouter({
     return {
       id: String(reservation._id),
       partySize: reservation.partySize,
-      startAt: reservation.startAt,
-      endAt: reservation.endAt,
+      startAt: formatLocalDateTime(reservation.startAt),
+      endAt: formatLocalDateTime(reservation.endAt),
       status: reservation.status,
       paymentStatus: reservation.paymentStatus || 'pending',
       reservationFee: Number(reservation.reservationFee || 0),
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
-      createdAt: reservation.createdAt,
+      createdAt: formatLocalDateTime(reservation.createdAt),
     };
   }
 
@@ -191,8 +192,8 @@ function createAdminRouter({
 
     return {
       id: String(slot._id),
-      slotStart: slot.slotStart,
-      slotEnd: slot.slotEnd,
+      slotStart: formatLocalDateTime(slot.slotStart),
+      slotEnd: formatLocalDateTime(slot.slotEnd),
       maxGuests,
       reservedGuests,
       availableGuests: Math.max(maxGuests - reservedGuests, 0),
@@ -218,17 +219,17 @@ function createAdminRouter({
       restaurantId: String(reservation.restaurantId),
       userId: reservation.userId ? String(reservation.userId) : null,
       partySize: reservation.partySize,
-      startAt: reservation.startAt,
-      endAt: reservation.endAt,
+      startAt: formatLocalDateTime(reservation.startAt),
+      endAt: formatLocalDateTime(reservation.endAt),
       status: reservation.status,
       paymentStatus: reservation.paymentStatus,
       reservationFee: Number(reservation.reservationFee || 0),
       preferences: reservation.preferences || null,
       contact: null,
-      cancelledAt: reservation.cancelledAt || null,
+      cancelledAt: reservation.cancelledAt ? formatLocalDateTime(reservation.cancelledAt) : null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
-      createdAt: reservation.createdAt,
-      updatedAt: reservation.updatedAt,
+      createdAt: formatLocalDateTime(reservation.createdAt),
+      updatedAt: formatLocalDateTime(reservation.updatedAt),
     };
   }
 
@@ -819,7 +820,7 @@ function createAdminRouter({
       return res.json({
         id: String(reservation._id),
         status: reservation.status,
-        cancelledAt: reservation.cancelledAt,
+        cancelledAt: formatLocalDateTime(reservation.cancelledAt),
         cancelReason: reservation.cancelReason,
       });
     } catch (err) {
