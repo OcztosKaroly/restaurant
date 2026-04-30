@@ -16,7 +16,7 @@ import {
   AdminIngredientOption,
   StaffRestaurantOption,
 } from '../../../services/admin-api.service';
-import { ApiRequestError } from '../../../services/api-auth.service';
+import { ApiRequestError, resolveBackendAssetUrl } from '../../../services/api-auth.service';
 import { AuthService } from '../../../services/auth.service';
 import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/restaurant-selector/restaurant-selector.component';
 
@@ -71,6 +71,7 @@ export class RestaurantDishesComponent {
   selectedDishId = '';
   hasManagedRestaurant = true;
   showAdminPassword = false;
+  pendingDishImageFile: File | null = null;
 
   isLoading = false;
   isSelectorLoading = true;
@@ -82,6 +83,9 @@ export class RestaurantDishesComponent {
   catalogErrorMessage = '';
   editorStatusType: EditorStatusType = '';
   editorStatusMessage = '';
+  // image upload state
+  isUploadingDishImage = false;
+  dishImageError = '';
 
   @ViewChild('editorFormDirective')
   private editorFormDirective?: FormGroupDirective;
@@ -100,6 +104,18 @@ export class RestaurantDishesComponent {
     } else {
       await this.loadData();
     }
+  }
+
+  async onDishImageSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (!input || !input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const selected = this.getSelectedDish();
+    if (!selected) return;
+
+    this.pendingDishImageFile = file;
+    this.dishImageError = '';
+    this.cdr.markForCheck();
   }
 
   isSuperadminRole(): boolean {
@@ -144,7 +160,10 @@ export class RestaurantDishesComponent {
         this.adminApiService.listIngredientOptions(),
       ]);
 
-      this.dishes = dishList.items;
+      this.dishes = dishList.items.map(item => ({
+        ...item,
+        imageUrl: resolveBackendAssetUrl(item.imageUrl),
+      }));
       this.hasManagedRestaurant = dishList.hasManagedRestaurant;
       this.loadedRestaurantId = this.selectedRestaurantId;
       this.ingredientOptions = ingredientOptions;
@@ -311,6 +330,21 @@ export class RestaurantDishesComponent {
 
     try {
       if (selectedDish) {
+        if (this.pendingDishImageFile) {
+          this.isUploadingDishImage = true;
+          try {
+            const imageUrl = await this.adminApiService.uploadDishImage(selectedDish.id, this.pendingDishImageFile, this.selectedRestaurantId || undefined);
+            this.pendingDishImageFile = null;
+          } catch (err) {
+            this.dishImageError = this.resolveErrorMessage(err, 'Nem sikerült feltölteni a képet.');
+            this.isUploadingDishImage = false;
+            this.cdr.markForCheck();
+            this.isSubmitting = false;
+            return;
+          }
+          this.isUploadingDishImage = false;
+        }
+
         await this.adminApiService.updateDish(selectedDish.id, {
           ...payload,
           adminPassword: value.adminPassword.trim(),

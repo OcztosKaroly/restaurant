@@ -26,7 +26,7 @@ import {
   StaffRestaurantOption,
   UpdateMyRestaurantPayload,
 } from '../../../services/admin-api.service';
-import { ApiRequestError } from '../../../services/api-auth.service';
+import { ApiRequestError, resolveBackendAssetUrl } from '../../../services/api-auth.service';
 import { AuthService } from '../../../services/auth.service';
 import { SuperadminRestaurantSelectorComponent } from '../../../components/superadmin/restaurant-selector/restaurant-selector.component';
 import { RestaurantDeletePanelComponent } from '../../../components/superadmin/restaurant-delete-panel/restaurant-delete-panel.component';
@@ -124,6 +124,10 @@ export class RestaurantSettingsComponent {
   selectedRestaurantId = '';
   assignedAdmins: AdminRestaurantAssignedAdmin[] = [];
 
+  // image upload state
+  isUploadingImage = false;
+  imageUploadError = '';
+  pendingImageFile: File | null = null;
   loadError = '';
   basicStatusType: StatusType = '';
   basicStatusMessage = '';
@@ -135,7 +139,7 @@ export class RestaurantSettingsComponent {
   showOpeningPassword = false;
   showCreatePassword = false;
 
-  private loadedRestaurant: AdminRestaurant | null = null;
+  loadedRestaurant: AdminRestaurant | null = null;
 
   constructor(
     private readonly adminApiService: AdminApiService,
@@ -227,7 +231,10 @@ export class RestaurantSettingsComponent {
       }
 
       const restaurant = await this.adminApiService.getMyRestaurant(this.selectedRestaurantId);
-      this.loadedRestaurant = restaurant;
+      this.loadedRestaurant = {
+        ...restaurant,
+        imageUrl: resolveBackendAssetUrl(restaurant.imageUrl),
+      };
       this.patchFormsFromRestaurant(restaurant);
       await this.loadAssignedAdmins();
     } catch (err) {
@@ -244,6 +251,17 @@ export class RestaurantSettingsComponent {
       this.isLoading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  async onRestaurantImageSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (!input || !input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    if (!this.loadedRestaurant) return;
+
+    this.pendingImageFile = file;
+    this.imageUploadError = '';
+    this.cdr.markForCheck();
   }
 
   resetBasicSection() {
@@ -354,6 +372,24 @@ export class RestaurantSettingsComponent {
     if (this.basicForm.invalid) {
       this.basicForm.markAllAsTouched();
       return;
+    }
+
+    if (this.pendingImageFile) {
+      this.isUploadingImage = true;
+      this.imageUploadError = '';
+      try {
+        const imageUrl = await this.adminApiService.uploadRestaurantImage(this.getLoadedRestaurantId(), this.pendingImageFile);
+        if (imageUrl && this.loadedRestaurant) {
+          this.loadedRestaurant.imageUrl = resolveBackendAssetUrl(imageUrl);
+          this.pendingImageFile = null;
+        }
+      } catch (err) {
+        this.imageUploadError = this.resolveErrorMessage(err, 'Nem sikerült feltölteni a képet.');
+        this.isUploadingImage = false;
+        this.cdr.markForCheck();
+        return;
+      }
+      this.isUploadingImage = false;
     }
 
     const value = this.basicForm.getRawValue();

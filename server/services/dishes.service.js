@@ -80,6 +80,7 @@ function createDishesService({
         id: String(dish._id),
         name: dish.name,
         description: dish.description || '',
+        imageUrl: typeof dish.imageUrl === 'string' ? dish.imageUrl : '',
         category: dish.category || 'foetel',
         fixedPrice: Number(dish.price || 0),
         prepTimeMinutes: Number(dish.prepTimeMinutes || 15),

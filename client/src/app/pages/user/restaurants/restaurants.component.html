@@ -64,7 +64,11 @@
             @for (restaurant of filteredRestaurants; track restaurant.id) {
               <mat-card class="restaurant-card" [routerLink]="['/restaurants', restaurant.id]">
                 <div class="restaurant-image">
-                  <mat-icon>{{ restaurant.image }}</mat-icon>
+                  @if (restaurant.imageUrl) {
+                    <img [src]="restaurant.imageUrl" alt="{{ restaurant.name }}" loading="lazy" />
+                  } @else {
+                    <mat-icon>storefront</mat-icon>
+                  }
                   <span class="status-badge" [class.open]="restaurant.isOpen">{{ restaurant.isOpen ? 'Nyitva' : 'Zárva' }}</span>
                 </div>
 

@@ -44,6 +44,7 @@ const restaurantSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+    imageUrl: { type: String, trim: true, default: '' },
     isActive: {
       type: Boolean,
       default: true,

@@ -3,6 +3,24 @@ import { AuthService } from './auth.service';
 
 export const API_BASE_URL = 'http://localhost:3000/api';
 
+export function resolveBackendAssetUrl(assetUrl: string | null | undefined): string {
+  if (typeof assetUrl !== 'string') {
+    return '';
+  }
+
+  const trimmed = assetUrl.trim();
+  if (!trimmed) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  const backendBaseUrl = API_BASE_URL.replace(/\/api$/, '');
+  return `${backendBaseUrl}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+}
+
 export class ApiRequestError extends Error {
   constructor(
     message: string,

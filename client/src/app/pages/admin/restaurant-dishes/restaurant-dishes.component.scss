@@ -168,14 +168,12 @@ mat-card-header {
   color: #1e7a31;
 }
 
-.upload-placeholder {
+.upload-actions {
   position: relative;
   border: 1px dashed rgb(71 85 105 / 45%);
   border-radius: 12px;
   background: rgb(248 250 252);
   padding: 0.8rem;
-  cursor: not-allowed;
-  user-select: none;
   overflow: hidden;
 }
 
@@ -201,23 +199,25 @@ mat-card-header {
   font-size: 0.84rem;
 }
 
-.upload-blocked {
-  position: absolute;
-  inset: 0;
+.upload-preview {
+  margin-top: 0.8rem;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: rgb(15 23 42 / 42%);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  opacity: 0;
-  transition: opacity 0.2s ease;
 }
 
-.upload-placeholder:hover .upload-blocked {
-  opacity: 1;
+.upload-preview img {
+  display: block;
+  width: 50%;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .upload-preview img {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 .results-section {

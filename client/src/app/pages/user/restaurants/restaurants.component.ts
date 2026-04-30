@@ -10,6 +10,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { resolveBackendAssetUrl } from '../../../services/api-auth.service';
 
 interface Restaurant {
   id: string;
@@ -17,7 +18,7 @@ interface Restaurant {
   location: string;
   rating: number;
   cuisine: string;
-  image: string;
+  imageUrl?: string;
   isOpen: boolean;
 }
 
@@ -207,7 +208,7 @@ export class RestaurantsComponent {
       location: `${location?.address || ''}, ${location?.city || ''}`.replace(/^,\s*|,\s*$/g, ''),
       rating,
       cuisine: services.length ? services[0] : '',
-      image: 'restaurant',
+      imageUrl: resolveBackendAssetUrl(typeof input['imageUrl'] === 'string' ? input['imageUrl'] : ''),
       isOpen: Boolean(input['isActive']),
     };
   }

@@ -56,6 +56,8 @@ function createApp() {
   app.use(cookieParser());
   app.use(express.json());
   app.use('/api', apiRouter);
+  const path = require('path');
+  app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
   return app;
 }

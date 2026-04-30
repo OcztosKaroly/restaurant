@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { resolveBackendAssetUrl } from '../../../services/api-auth.service';
 
 interface DishIngredient {
   id: string;
@@ -31,7 +32,7 @@ interface Dish {
   id: string;
   name: string;
   description: string;
-  image: string;
+  imageUrl?: string;
   category: string;
   fixedPrice: number;
   prepTimeMinutes: number;
@@ -278,7 +279,7 @@ export class DishesComponent {
       id: candidate.id,
       name: candidate.name,
       description: typeof candidate.description === 'string' ? candidate.description : '',
-      image: 'restaurant',
+      imageUrl: resolveBackendAssetUrl(typeof candidate.imageUrl === 'string' ? candidate.imageUrl : ''),
       category: typeof candidate.category === 'string' ? candidate.category : 'foetel',
       fixedPrice:
         typeof candidate.fixedPrice === 'number'

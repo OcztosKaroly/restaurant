@@ -148,9 +148,19 @@
         width: 100%;
         height: 150px;
         background: linear-gradient(135deg, var(--color-accent-lighter), var(--color-accent-light));
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
+
+        img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
 
         mat-icon {
           width: 34px;

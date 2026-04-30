@@ -54,15 +54,28 @@
               }
             </mat-form-field>
 
-            <div class="upload-placeholder" title="Hamarosan elérhető funkció">
+            <div class="upload-actions">
               <div class="upload-copy">
                 <mat-icon>image</mat-icon>
                 <div>
-                  <p class="upload-title">Képfeltöltés (hamarosan)</p>
-                  <p class="upload-subtitle">A funkció jelenleg zárolt, későbbi verzióban lesz aktív.</p>
+                  <p class="upload-title">Kép (opcionális)</p>
+                  <p class="upload-subtitle">Tölts fel képet az ételhez.</p>
                 </div>
               </div>
-              <span class="upload-blocked">Jelenleg nem használható</span>
+              <div class="upload-area">
+                <input type="file" accept="image/*" (change)="onDishImageSelected($event)" />
+                @if (isUploadingDishImage) {
+                  <div class="upload-spinner"><mat-spinner diameter="24"></mat-spinner></div>
+                }
+                @if (dishImageError) {
+                  <p class="upload-error">{{ dishImageError }}</p>
+                }
+                @if (getSelectedDish()?.imageUrl) {
+                  <div class="upload-preview">
+                    <img [src]="getSelectedDish()?.imageUrl" alt="Dish image" loading="lazy" />
+                  </div>
+                }
+              </div>
             </div>
 
             <mat-form-field appearance="outline" class="full-width">

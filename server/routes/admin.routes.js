@@ -1,4 +1,7 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
 const { createAuthService } = require('../services/auth.service');
 const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
@@ -25,6 +28,45 @@ function createAdminRouter({
   const router = express.Router();
   const authService = createAuthService({ User });
 
+  // prepare upload directories and multer
+  const uploadsRoot = path.join(__dirname, '..', 'uploads');
+  const ensureDir = (p) => { try { fs.mkdirSync(p, { recursive: true }); } catch (e) {} };
+  ensureDir(uploadsRoot);
+  const dishUploads = path.join(uploadsRoot, 'dishes');
+  const restaurantUploads = path.join(uploadsRoot, 'restaurants');
+  ensureDir(dishUploads);
+  ensureDir(restaurantUploads);
+
+  const imageFileFilter = (req, file, cb) => {
+    const allowed = /\.(jpg|jpeg|png|webp)$/i;
+    if (!allowed.test(file.originalname)) {
+      return cb(new Error('Csak JPG/PNG/WEBP képfájlok engedélyezettek.'));
+    }
+    return cb(null, true);
+  };
+
+  const storageFor = (dest) => multer.diskStorage({
+    destination: (req, file, cb) => cb(null, dest),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2,8)}${ext}`;
+      cb(null, name);
+    }
+  });
+
+  const uploadDishImage = multer({ storage: storageFor(dishUploads), fileFilter: imageFileFilter, limits: { fileSize: 3 * 1024 * 1024 } });
+  const uploadRestaurantImage = multer({ storage: storageFor(restaurantUploads), fileFilter: imageFileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
+
+  function safeUnlinkLocal(relativeUrl) {
+    try {
+      if (!relativeUrl) return;
+      // expect format like /uploads/dishes/filename
+      const cleaned = String(relativeUrl).replace(/^\//, '');
+      const full = path.join(__dirname, '..', cleaned);
+      if (fs.existsSync(full)) fs.unlinkSync(full);
+    } catch (e) {}
+  }
+
   function isObjectId(value) {
     return mongoose.Types.ObjectId.isValid(value);
   }
@@ -37,6 +79,7 @@ function createAdminRouter({
     return {
       id: String(restaurant._id),
       name: restaurant.name,
+      imageUrl: typeof restaurant.imageUrl === 'string' ? restaurant.imageUrl : '',
       slug: restaurant.slug,
       location: restaurant.location,
       services: Array.isArray(restaurant.services) ? restaurant.services : [],
@@ -241,6 +284,7 @@ function createAdminRouter({
 
     return {
       id: String(dish._id),
+      imageUrl: typeof dish.imageUrl === 'string' ? dish.imageUrl : '',
       name: dish.name,
       description: typeof dish.description === 'string' ? dish.description : '',
       price: Number(dish.price || 0),
@@ -1110,6 +1154,38 @@ function createAdminRouter({
     }
   });
 
+  // Upload image for a dish (only admins/superadmins with managed restaurant)
+  router.post('/admin/my-dishes/:dishId/image', requireAuth, requireRole('admin', 'superadmin'), requireManagedRestaurant(), uploadDishImage.single('image'), async (req, res) => {
+    try {
+      const dishId = cleanText(req.params.dishId, 64);
+      if (!isObjectId(dishId)) {
+        return res.status(400).json({ error: 'Érvénytelen étel azonosító.' });
+      }
+
+      const dish = await Dish.findById(dishId);
+      if (!dish) {
+        return res.status(404).json({ error: 'Az étel nem található.' });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: 'Nincs kiválasztott fájl.' });
+      }
+
+      // remove previous file if exists
+      if (dish.imageUrl) {
+        safeUnlinkLocal(dish.imageUrl);
+      }
+
+      dish.imageUrl = `/uploads/dishes/${req.file.filename}`;
+      await dish.save();
+
+      return res.json({ imageUrl: dish.imageUrl });
+    } catch (err) {
+      const message = err && err.message ? err.message : 'Nem sikerült feltölteni a képet.';
+      return res.status(500).json({ error: 'Nem sikerült feltölteni a képet.', details: message });
+    }
+  });
+
   router.put('/admin/my-dishes/:dishId', requireAuth, requireRole('admin', 'superadmin'), async (req, res) => {
     try {
       const dishId = cleanText(req.params.dishId, 64);
@@ -1234,7 +1310,7 @@ function createAdminRouter({
         return res.status(401).json({ error: 'Hibás admin jelszó.' });
       }
 
-      const existingDish = await Dish.findById(dishId).select('_id').lean();
+      const existingDish = await Dish.findById(dishId).select('_id imageUrl').lean();
       if (!existingDish) {
         return res.status(404).json({ error: 'Az étel nem található.' });
       }
@@ -1247,6 +1323,11 @@ function createAdminRouter({
         ),
         Dish.deleteOne({ _id: dishObjectId }),
       ]);
+
+      // remove image file if any
+      if (existingDish.imageUrl) {
+        safeUnlinkLocal(existingDish.imageUrl);
+      }
 
       return res.json({
         removedFromRestaurantCount: Number(menuUpdateResult.modifiedCount || 0),
@@ -1662,6 +1743,37 @@ function createAdminRouter({
     }
   });
 
+  // Upload image for a restaurant (superadmin or assigned admin via requireManagedRestaurant not used here)
+  router.post('/superadmin/restaurants/:restaurantId/image', requireAuth, requireRole('superadmin'), uploadRestaurantImage.single('image'), async (req, res) => {
+    try {
+      const restaurantId = cleanText(req.params.restaurantId, 64);
+      if (!isObjectId(restaurantId)) {
+        return res.status(400).json({ error: 'Érvénytelen étterem azonosító.' });
+      }
+
+      const restaurant = await Restaurant.findById(restaurantId);
+      if (!restaurant) {
+        return res.status(404).json({ error: 'Étterem nem található.' });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ error: 'Nincs kiválasztott fájl.' });
+      }
+
+      if (restaurant.imageUrl) {
+        safeUnlinkLocal(restaurant.imageUrl);
+      }
+
+      restaurant.imageUrl = `/uploads/restaurants/${req.file.filename}`;
+      await restaurant.save();
+
+      return res.json({ imageUrl: restaurant.imageUrl });
+    } catch (err) {
+      const message = err && err.message ? err.message : 'Nem sikerült feltölteni a képet.';
+      return res.status(500).json({ error: 'Nem sikerült feltölteni a képet.', details: message });
+    }
+  });
+
   router.delete('/superadmin/restaurants/:restaurantId', requireAuth, requireRole('superadmin'), async (req, res) => {
     try {
       const restaurantId = cleanText(req.params.restaurantId, 64);
@@ -1675,7 +1787,7 @@ function createAdminRouter({
       }
 
       const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
-      const restaurant = await Restaurant.findById(restaurantObjectId).select('_id name').lean();
+      const restaurant = await Restaurant.findById(restaurantObjectId).select('_id name imageUrl').lean();
       if (!restaurant) {
         return res.status(404).json({ error: 'Étterem nem található.' });
       }
@@ -1696,6 +1808,11 @@ function createAdminRouter({
       );
 
       await Restaurant.deleteOne({ _id: restaurantObjectId });
+
+      // remove restaurant image if present
+      if (restaurant.imageUrl) {
+        safeUnlinkLocal(restaurant.imageUrl);
+      }
 
       return res.json({
         deletedRestaurant: {

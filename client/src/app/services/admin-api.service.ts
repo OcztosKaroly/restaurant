@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ApiAuthService } from './api-auth.service';
+import { ApiAuthService, resolveBackendAssetUrl } from './api-auth.service';
 
 export type AdminReservationStatus = 'active' | 'cancelled' | 'completed' | 'no_show';
 
@@ -7,6 +7,7 @@ export interface AdminRestaurant {
   id: string;
   name: string;
   slug?: string;
+  imageUrl?: string;
   location: {
     city: string;
     address: string;
@@ -137,6 +138,7 @@ export interface AdminDish {
   id: string;
   name: string;
   description: string;
+  imageUrl?: string;
   price: number;
   prepTimeMinutes: number;
   category: string;
@@ -187,7 +189,10 @@ export class AdminApiService {
       method: 'GET',
     });
 
-    return response.item;
+    return {
+      ...response.item,
+      imageUrl: resolveBackendAssetUrl(response.item.imageUrl),
+    };
   }
 
   async listMyRestaurantAssignedAdmins(restaurantId?: string): Promise<AdminRestaurantAssignedAdmin[]> {
@@ -210,7 +215,10 @@ export class AdminApiService {
       body: JSON.stringify({ ...payload, ...(restaurantId ? { restaurantId } : {}) }),
     });
 
-    return response.item;
+    return {
+      ...response.item,
+      imageUrl: resolveBackendAssetUrl(response.item.imageUrl),
+    };
   }
 
   async createRestaurantAsSuperadmin(payload: CreateSuperadminRestaurantPayload): Promise<AdminRestaurant> {
@@ -225,7 +233,10 @@ export class AdminApiService {
       }
     );
 
-    return response.item;
+    return {
+      ...response.item,
+      imageUrl: resolveBackendAssetUrl(response.item.imageUrl),
+    };
   }
 
   async listMyReservations(filters: AdminReservationFilter = {}, restaurantId?: string): Promise<AdminReservationListItem[]> {
@@ -321,7 +332,12 @@ export class AdminApiService {
     });
 
     return {
-      items: Array.isArray(response.items) ? response.items : [],
+      items: Array.isArray(response.items)
+        ? response.items.map(item => ({
+          ...item,
+          imageUrl: resolveBackendAssetUrl(item.imageUrl),
+        }))
+        : [],
       hasManagedRestaurant: response.hasManagedRestaurant !== false,
     };
   }
@@ -357,6 +373,29 @@ export class AdminApiService {
     );
 
     return response.item;
+  }
+
+  async uploadDishImage(dishId: string, file: File, restaurantId?: string): Promise<string> {
+    const form = new FormData();
+    form.append('image', file);
+    const path = this.withRestaurantQuery(`/admin/my-dishes/${encodeURIComponent(dishId)}/image`, restaurantId);
+    const response = await this.apiAuthService.requestJson<{ imageUrl?: string }>(path, {
+      method: 'POST',
+      body: form,
+    });
+
+    return resolveBackendAssetUrl(response.imageUrl);
+  }
+
+  async uploadRestaurantImage(restaurantId: string, file: File): Promise<string> {
+    const form = new FormData();
+    form.append('image', file);
+    const response = await this.apiAuthService.requestJson<{ imageUrl?: string }>(`/superadmin/restaurants/${encodeURIComponent(restaurantId)}/image`, {
+      method: 'POST',
+      body: form,
+    });
+
+    return resolveBackendAssetUrl(response.imageUrl);
   }
 
   async attachDishToMyRestaurant(dishId: string, restaurantId?: string): Promise<AdminDish> {

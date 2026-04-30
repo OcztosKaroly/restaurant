@@ -46,6 +46,8 @@ services:
     # Use image-contained sources and dependencies (built into image)
     # Remove the host bind-mount so container uses the image's node_modules.
     command: sh -c "npm run dev"
+    volumes:
+      - ./server/uploads:/usr/src/app/uploads
     ports:
       - "3000:3000"
     healthcheck:

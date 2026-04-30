@@ -138,15 +138,28 @@
               </div>
             </div>
 
-            <div class="upload-placeholder" aria-label="Étterem kép feltöltés helye">
+            <div class="upload-actions" aria-label="Étterem kép feltöltés helye">
               <div class="upload-copy">
                 <mat-icon>image</mat-icon>
                 <div>
                   <p class="upload-title">Borítókép feltöltése</p>
-                  <p class="upload-subtitle">Hamarosan elérhető funkció.</p>
+                  <p class="upload-subtitle">Tölts fel egy képet az étteremhez.</p>
                 </div>
               </div>
-              <div class="upload-blocked">Placeholder</div>
+              <div class="upload-area">
+                <input type="file" accept="image/*" (change)="onRestaurantImageSelected($event)" />
+                @if (isUploadingImage) {
+                  <div class="upload-spinner"><mat-spinner diameter="24"></mat-spinner></div>
+                }
+                @if (imageUploadError) {
+                  <p class="upload-error">{{ imageUploadError }}</p>
+                }
+                @if (loadedRestaurant?.imageUrl) {
+                  <div class="upload-preview">
+                    <img [src]="loadedRestaurant?.imageUrl" alt="Restaurant image" loading="lazy" />
+                  </div>
+                }
+              </div>
             </div>
 
             @if (!isSuperadminCreateMode()) {

@@ -13,6 +13,7 @@ const dishSchema = new mongoose.Schema(
       default: [],
       ref: 'Ingredient',
     },
+    imageUrl: { type: String, trim: true, default: '' },
   },
   { timestamps: true }
 );

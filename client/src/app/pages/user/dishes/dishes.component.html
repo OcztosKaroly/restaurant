@@ -85,8 +85,12 @@
           <div class="dish-grid">
             @for (dish of filteredDishes; track dish.id) {
               <mat-card class="dish-card">
-                <div class="dish-image" aria-hidden="true">
-                  <mat-icon>{{ dish.image }}</mat-icon>
+                <div class="dish-image">
+                  @if (dish.imageUrl) {
+                    <img [src]="dish.imageUrl" alt="{{ dish.name }}" loading="lazy" />
+                  } @else {
+                    <mat-icon>restaurant_menu</mat-icon>
+                  }
                 </div>
                 <mat-card-content>
                   <div class="top-row">
