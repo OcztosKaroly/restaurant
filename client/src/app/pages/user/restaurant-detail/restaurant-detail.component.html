@@ -53,11 +53,10 @@
 
         @if (rest.services?.length) {
           <div class="services">
-            <h3>Szolgáltatások</h3>
+            <h2>Szolgáltatások</h2>
             <div class="services-list">
               @for (service of rest.services; track service) {
                 <div class="service-chip" role="button" tabindex="0">
-                  <mat-icon class="service-icon">check</mat-icon>
                   <span class="service-text">{{ service }}</span>
                 </div>
               }

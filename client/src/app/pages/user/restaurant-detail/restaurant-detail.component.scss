@@ -144,9 +144,8 @@
   }
 
   .services {
-    h3 {
-      margin: 0 0 12px 0;
-      font-size: 1rem;
+    h2 {
+      margin-bottom: 24px;
     }
 
     mat-chip-set {
@@ -158,6 +157,7 @@
       color: #fff !important;
       border: none !important;
       box-shadow: none !important;
+      font-size: small;
 
       mat-icon {
         color: #fff !important;

@@ -11,18 +11,6 @@
   gap: 24px;
 }
 
-@media (max-width: 960px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .filter-section {
-    position: static;
-    max-height: none;
-    overflow: visible;
-  }
-}
-
 .filter-section {
   position: sticky;
   top: calc(var(--navbar-height) + 24px);
@@ -167,23 +155,23 @@
   }
 }
 
-@media (max-width: 600px) {
-  .dishes-container {
-    padding: 20px 16px;
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
   }
 
   .filter-section {
-    padding: 16px;
-
-    h1 {
-      font-size: 1.5rem;
-    }
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
   }
+}
 
+@media (max-width: 720px) {
   .results-section {
-    .dish-grid {
+    .restaurant-grid {
       grid-template-columns: 1fr;
     }
   }
 }
-
