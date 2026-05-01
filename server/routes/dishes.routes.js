@@ -8,7 +8,7 @@ function createDishesRouter({
   Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
@@ -25,7 +25,7 @@ function createDishesRouter({
 
   const dishesController = createDishesController({
     dishesService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     DEFAULT_DISH_PAGE_SIZE,
   });

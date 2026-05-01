@@ -9,7 +9,7 @@ function createMenusRouter({
   Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
@@ -30,7 +30,7 @@ function createMenusRouter({
 
   const menusController = createMenusController({
     menusService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     mongoose,
     DEFAULT_MENU_ITEM_PAGE_SIZE,

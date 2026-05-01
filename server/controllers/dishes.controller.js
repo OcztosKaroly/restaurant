@@ -1,12 +1,12 @@
 function createDishesController({
   dishesService,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   DEFAULT_DISH_PAGE_SIZE,
 }) {
   async function listDishes(req, res) {
     try {
-      await ensureSeedDataIfCompletelyEmpty();
+      await ensureInitDataIfCompletelyEmpty();
 
       const offset = parsePaginationParam(req.query.offset, 0, 0, 10000);
       const limit = parsePaginationParam(req.query.limit, DEFAULT_DISH_PAGE_SIZE, 1, 50);

@@ -8,7 +8,11 @@
       <!-- Hero Section -->
       <section class="hero">
         <div class="hero-image">
-          <mat-icon>storefront</mat-icon>
+          @if (rest.imageUrl) {
+            <img [src]="rest.imageUrl" alt="{{ rest.name }}" loading="lazy" />
+          } @else {
+            <mat-icon>storefront</mat-icon>
+          }
         </div>
       </section>
 
@@ -19,12 +23,12 @@
 
           <div class="basic-info">
             <div class="info-item">
-              <mat-icon>location_on</mat-icon>
-              <span>{{ rest.location.address }}</span>
-            </div>
-            <div class="info-item">
               <mat-icon>location_city</mat-icon>
               <span>{{ rest.location.city }}</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ rest.location.address }}</span>
             </div>
           </div>
 
@@ -42,14 +46,9 @@
       <!-- Status & Services -->
       <section class="status-services">
         <div class="status">
-          <span class="status-badge" [class.active]="rest.isActive">
-            {{ rest.isActive ? 'Aktív' : 'Inaktív' }}
+          <span class="status-badge" [ngClass]="isOpenNow(rest) ? 'open' : 'closed'">
+            {{ isOpenNow(rest) ? 'Nyitva' : 'Zárva' }}
           </span>
-          @if (rest.defaultCapacityPerSlot) {
-            <span class="capacity">
-              Alapértelmezett slot kapacitás: {{ rest.defaultCapacityPerSlot }} fő
-            </span>
-          }
         </div>
 
         @if (rest.services?.length) {
@@ -57,7 +56,7 @@
             <h3>Szolgáltatások</h3>
             <mat-chip-set aria-label="Services">
               @for (service of rest.services; track service) {
-                <mat-chip selected>
+                <mat-chip selected class="service-chip">
                   <mat-icon matChipAvatar>check</mat-icon>
                   {{ service }}
                 </mat-chip>
@@ -70,11 +69,17 @@
       <!-- Opening Hours -->
       <section class="opening-hours">
         <h2>Nyitvatartás</h2>
-        <div class="hours-list">
-          @for (hour of rest.openingHoursWeekly; track hour) {
-            <div class="hour-item">
-              <span class="day">{{ dayLabels[hour.day] }}</span>
-              <span class="time">{{ hour.open }} - {{ hour.close }}</span>
+        
+        <div class="opening-columns">
+          <span>Nap</span>
+          <span>Nyitvatartási idő</span>
+        </div>
+
+        <div class="opening-rows">
+          @for (hour of rest.openingHoursWeekly; track hour.day) {
+            <div class="opening-row">
+              <div class="day-label">{{ dayLabels[hour.day] }}</div>
+              <div class="time-label">{{ hour.open }} - {{ hour.close }}</div>
             </div>
           }
         </div>
@@ -100,49 +105,45 @@
 
         <div class="menu-grid">
           @for (item of menuItems(); track item._id) {
-            <mat-card class="menu-item-card">
-              <mat-card-content>
-                <div class="item-header">
-                  <h3>{{ item.name }}</h3>
-                  <span class="price">{{ item.price }} Ft</span>
-                </div>
+            <div class="menu-card-wrapper">
+              <app-dish-card [dish]="getDishCardData(item)" />
+              @if (item.ingredients.length) {
+                <button mat-button class="expand-button" (click)="selectMenuItem(item)">
+                  {{ isMenuItemExpanded(item) ? 'Összetevők jelzések (Elrejtés)' : 'Összetevők jelzések Megtekintése' }}
+                  <mat-icon>
+                    {{ isMenuItemExpanded(item) ? 'expand_less' : 'expand_more' }}
+                  </mat-icon>
+                </button>
+              }
 
-                <p class="menu-name">{{ item.menuName }}</p>
-
-                <p class="description">{{ item.description }}</p>
-
-                @if (item.ingredients.length) {
-                  <button mat-button class="expand-button" (click)="selectMenuItem(item)">
-                    {{ isMenuItemExpanded(item) ? 'Összetevők (Elrejtés)' : 'Összetevők Megtekintése' }}
-                    <mat-icon>
-                      {{ isMenuItemExpanded(item) ? 'expand_less' : 'expand_more' }}
-                    </mat-icon>
-                  </button>
-                }
-
-                <!-- Ingredients Details -->
-                @if (isMenuItemExpanded(item) && item.ingredients.length) {
-                  <div class="ingredients-detail">
-                    <mat-divider></mat-divider>
-                    <h4>Összetevők:</h4>
-                    <div class="ingredients-list">
-                      @for (ingredient of item.ingredients; track ingredient._id) {
-                        <div class="ingredient">
-                          <span class="ingredient-name">{{ ingredient.name }}</span>
-                          @for (flag of ingredient.flags; track flag._id) {
-                            <mat-chip
-                              [color]="getAllergenColor(flag.type)" selected class="allergen-chip">
-                              <mat-icon matChipAvatar>warning</mat-icon>
-                              {{ flag.label }} ({{ getAllergenLabel(flag.type) }})
-                            </mat-chip>
-                          }
-                        </div>
-                      }
-                    </div>
+              @if (isMenuItemExpanded(item) && item.ingredients.length) {
+                <div class="ingredients-detail">
+                  <mat-divider></mat-divider>
+                  <h4>Allergia / érzékenység jelzések:</h4>
+                  <div class="ingredients-list">
+                    @for (ingredient of item.ingredients; track ingredient._id) {
+                      <div class="ingredient-row">
+                        <span class="ingredient-name">{{ ingredient.name }}</span>
+                        @if (ingredient.flags && ingredient.flags.length) {
+                          <div class="allergen-badges">
+                            @for (flag of ingredient.flags; track flag._id) {
+                              <mat-chip
+                                [color]="getAllergenColor(flag.type)"
+                                selected
+                                class="allergen-chip"
+                              >
+                                <mat-icon matChipAvatar>warning</mat-icon>
+                                {{ flag.label }}
+                              </mat-chip>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
-                }
-              </mat-card-content>
-            </mat-card>
+                </div>
+              }
+            </div>
           }
         </div>
 

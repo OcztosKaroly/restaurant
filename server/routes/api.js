@@ -41,19 +41,21 @@ const {
   createRestaurantPublicHelpers,
   createCapacityHelpers,
 } = require('../services/api-shared.service');
-const { createSeedService } = require('../services/seed.service');
+const { createInitDataService } = require('../services/init-data.service');
 
 const router = express.Router();
 const {
-  seedDatabase,
-  ensureSeedDataIfCompletelyEmpty,
-} = createSeedService({
+  initializeDatabase,
+  ensureInitDataIfCompletelyEmpty,
+} = createInitDataService({
   Restaurant,
   DietaryFlag,
   Ingredient,
   Dish,
   RestaurantMenu,
   User,
+  Reservation,
+  CapacitySlot,
 });
 
 const {
@@ -88,7 +90,7 @@ router.use(createCatalogRouter({
     Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
@@ -150,8 +152,7 @@ router.use(createAdminRouter({
   PASSWORD_PATTERN,
 }));
 
-
-module.exports = { router, seedDatabase };
+module.exports = { router, initializeDatabase };
 
 
 

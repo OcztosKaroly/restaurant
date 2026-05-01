@@ -6,7 +6,7 @@ const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 function createRestaurantsRouter({
   Restaurant,
   RestaurantMenu,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   mapRestaurantToPublicDto,
   resolveRestaurantFromParam,
@@ -24,7 +24,7 @@ function createRestaurantsRouter({
 
   const restaurantsController = createRestaurantsController({
     restaurantsService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     DEFAULT_RESTAURANT_PAGE_SIZE,
   });

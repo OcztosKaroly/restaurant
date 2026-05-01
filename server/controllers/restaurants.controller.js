@@ -1,6 +1,6 @@
 function createRestaurantsController({
   restaurantsService,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   DEFAULT_RESTAURANT_PAGE_SIZE,
 }) {
@@ -15,7 +15,7 @@ function createRestaurantsController({
 
   async function listRestaurants(req, res) {
     try {
-      await ensureSeedDataIfCompletelyEmpty();
+      await ensureInitDataIfCompletelyEmpty();
 
       const hasPagination = req.query.offset !== undefined || req.query.limit !== undefined;
       const offset = parsePaginationParam(req.query.offset, 0, 0, 10000);
@@ -49,7 +49,7 @@ function createRestaurantsController({
 
   async function getRestaurantById(req, res) {
     try {
-      await ensureSeedDataIfCompletelyEmpty();
+      await ensureInitDataIfCompletelyEmpty();
 
       const restaurant = await restaurantsService.getRestaurantById(req.params.id);
       if (!restaurant) {

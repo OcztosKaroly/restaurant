@@ -3,7 +3,7 @@ process.env.TZ = process.env.TZ || 'Europe/Budapest';
 require('dotenv').config();
 const mongoose = require('mongoose');
 const createApp = require('./app');
-const { seedDatabase } = require('./routes/api');
+const { initializeDatabase } = require('./routes/api');
 
 const app = createApp();
 const PORT = process.env.PORT || 3000;
@@ -13,9 +13,9 @@ mongoose.connect(MONGO_URI)
   .then(async () => {
     console.log('Connected to MongoDB');
     try {
-      await seedDatabase();
+      await initializeDatabase();
     } catch (err) {
-      console.error('Failed to seed database:', err);
+      console.error('Failed to initialize database:', err);
     }
   })
   .catch(err => console.error('MongoDB connection error:', err));
