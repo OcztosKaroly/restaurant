@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -47,6 +47,7 @@ interface Restaurant {
     city: string;
     address: string;
   };
+  imageUrl?: string;
   services?: string[];
   openingHoursWeekly?: OpeningHours[];
   defaultCapacityPerSlot?: number;
@@ -78,7 +79,7 @@ interface MenuItemsResponse {
   templateUrl: './restaurant-detail.component.html',
   styleUrl: './restaurant-detail.component.scss',
 })
-export class RestaurantDetailComponent {
+export class RestaurantDetailComponent implements AfterViewInit {
   restaurantId = signal<string | null>(null);
 
   dayLabels = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
@@ -97,6 +98,7 @@ export class RestaurantDetailComponent {
   private readonly menuPageSize = 6;
 
   selectedMenuItemId = signal<string | null>(null);
+  hoveredRowIndex = signal<number | null>(null);
 
   constructor(private route: ActivatedRoute, private router: Router) {}
 
@@ -119,6 +121,15 @@ export class RestaurantDetailComponent {
     });
   }
 
+  ngAfterViewInit() {
+    // Attach event listeners to table rows for hover effect
+    const rows = document.querySelectorAll('table tbody tr.hours-row');
+    rows.forEach((row, index) => {
+      row.addEventListener('mouseenter', () => this.onRowMouseEnter(index));
+      row.addEventListener('mouseleave', () => this.onRowMouseLeave());
+    });
+  }
+
   async loadRestaurant(id: string) {
     this.isRestaurantLoading.set(true);
     this.restaurantError.set('');
@@ -136,7 +147,13 @@ export class RestaurantDetailComponent {
         throw new Error('Invalid restaurant payload format');
       }
 
-      this.restaurant.set(payload as Restaurant);
+      const restaurant = payload as Restaurant;
+      // Resolve image URL for client-side loading
+      if (restaurant.imageUrl) {
+        restaurant.imageUrl = this.resolveImageUrl(restaurant.imageUrl);
+      }
+      
+      this.restaurant.set(restaurant);
     } catch (err) {
       console.error('Failed to load restaurant', err);
       this.restaurantError.set('Nem sikerült betölteni az étterem adatait.');
@@ -313,11 +330,67 @@ export class RestaurantDetailComponent {
     return type === 'allergy' ? 'warn' : 'accent';
   }
 
+  isOpen(restaurant: Restaurant | null): boolean {
+    if (!restaurant) return false;
+    const hours = restaurant.openingHoursWeekly;
+    if (!hours || !hours.length) {
+      return !!restaurant.isActive;
+    }
+
+    const now = new Date();
+    // incoming model: 0 = Monday ... 6 = Sunday
+    const jsDay = now.getDay(); // 0 = Sunday, 1 = Monday ...
+    const dayIndex = jsDay === 0 ? 6 : jsDay - 1; // map to 0..6 where 0=Monday
+
+    const today = hours.find(h => h.day === dayIndex);
+    if (!today) return !!restaurant.isActive;
+
+    const toMinutes = (t: string) => {
+      const [hh, mm] = t.split(':').map(Number);
+      return hh * 60 + (mm || 0);
+    };
+
+    const openMin = toMinutes(today.open || '00:00');
+    const closeMin = toMinutes(today.close || '00:00');
+    const currentMin = now.getHours() * 60 + now.getMinutes();
+
+    if (closeMin > openMin) {
+      return currentMin >= openMin && currentMin < closeMin;
+    }
+
+    // overnight closing (e.g., open 18:00 close 02:00)
+    return currentMin >= openMin || currentMin < closeMin;
+  }
+
   bookTable() {
     if (this.restaurantId()) {
       this.router.navigate(['/booking'], {
         queryParams: { restaurant: this.restaurantId() },
       });
     }
+  }
+
+  onRowMouseEnter(index: number) {
+    this.hoveredRowIndex.set(index);
+  }
+
+  onRowMouseLeave() {
+    this.hoveredRowIndex.set(null);
+  }
+
+  private resolveImageUrl(imageUrl: string | undefined): string {
+    if (!imageUrl) return '';
+    
+    // If it's already an absolute URL, return as-is
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+      return imageUrl;
+    }
+    
+    // If it's a relative path starting with /, convert to backend URL
+    if (imageUrl.startsWith('/')) {
+      return `http://localhost:3000${imageUrl}`;
+    }
+    
+    return imageUrl;
   }
 }
