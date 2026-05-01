@@ -202,6 +202,9 @@ export class RestaurantsComponent {
       ? input['services'].filter((service): service is string => typeof service === 'string')
       : [];
 
+    const openingHoursWeekly = input['openingHoursWeekly'] as Array<{ day?: number; open?: string; close?: string }> | undefined;
+    const isOpen = this.isRestaurantOpenNow(openingHoursWeekly);
+
     return {
       id,
       name,
@@ -209,7 +212,7 @@ export class RestaurantsComponent {
       rating,
       cuisine: services.length ? services[0] : '',
       imageUrl: resolveBackendAssetUrl(typeof input['imageUrl'] === 'string' ? input['imageUrl'] : ''),
-      isOpen: Boolean(input['isActive']),
+      isOpen,
     };
   }
 
@@ -227,6 +230,18 @@ export class RestaurantsComponent {
       typeof candidate.hasMore === 'boolean' &&
       typeof candidate.nextOffset === 'number'
     );
+  }
+
+  private isRestaurantOpenNow(openingHoursWeekly: Array<{ day?: number; open?: string; close?: string }> | undefined): boolean {
+    if (!Array.isArray(openingHoursWeekly)) return false;
+    const now = new Date();
+    const jsDay = now.getDay();
+    const todayIndex = jsDay === 0 ? 6 : jsDay - 1;
+    const today = openingHoursWeekly.find((h) => Number(h.day) === Number(todayIndex));
+    if (!today || !today.open || !today.close) return false;
+
+    const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    return nowTime >= today.open && nowTime <= today.close;
   }
 
   viewRestaurant(id: string) {
