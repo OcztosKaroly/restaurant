@@ -12,7 +12,17 @@
         <p class="name">{{ getSelectedRestaurantName() }}</p>
         @if (getSelectedRestaurant(); as selected) {
           <p class="address">{{ selected.location.address }}, {{ selected.location.city }}</p>
-          <p class="opening">{{ getSelectedRestaurantOpeningSummary() }}</p>
+          @if (getSelectedRestaurantOpeningRows(selected).length > 0) {
+            <div class="opening-hours-summary">
+              @for (hour of getSelectedRestaurantOpeningRows(selected); track hour.day) {
+                <div class="opening-row">
+                  {{ dayLabels[hour.day] || 'Nap' }}: {{ hour.open }} - {{ hour.close }}
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="opening">Nincs megadott nyitvatartás.</p>
+          }
         } @else {
           <p class="opening">Kérlek válassz éttermet a foglaláshoz.</p>
         }

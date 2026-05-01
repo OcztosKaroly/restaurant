@@ -112,7 +112,7 @@ export class BookingComponent {
   timeCompatibilityWarning = signal('');
   selectedIntervalSummaryText = signal('');
 
-  dayLabels = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'];
+  dayLabels = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
   maxPartySize = 24;
 
   guestCounts = Array.from({ length: this.maxPartySize }, (_, index) => index + 1);
@@ -434,17 +434,21 @@ export class BookingComponent {
     return this.getSelectedRestaurant()?.name || 'Étterem választása';
   }
 
-  getSelectedRestaurantOpeningSummary(): string {
-    const selected = this.getSelectedRestaurant();
+  getSelectedRestaurantOpeningRows(selected: RestaurantOption | null): OpeningHours[] {
     if (!selected?.openingHoursWeekly?.length) {
+      return [];
+    }
+
+    return [...selected.openingHoursWeekly].sort((a, b) => a.day - b.day);
+  }
+
+  getSelectedRestaurantOpeningSummary(): string {
+    const rows = this.getSelectedRestaurantOpeningRows(this.getSelectedRestaurant());
+    if (!rows.length) {
       return 'Nincs megadott nyitvatartás.';
     }
 
-    const rows = [...selected.openingHoursWeekly]
-      .sort((a, b) => a.day - b.day)
-      .map(hours => `${this.dayLabels[hours.day] || 'Nap'}: ${hours.open}-${hours.close}`);
-
-    return rows.join(' | ');
+    return rows.map(hours => `${this.dayLabels[hours.day] || 'Nap'}: ${hours.open}-${hours.close}`).join(' | ');
   }
 
   getMinDate(): Date {
