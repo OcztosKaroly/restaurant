@@ -98,54 +98,12 @@
         }
 
         @if (menuItems().length > 0) {
-          <p class="menu-meta">{{ menuItems().length }} fogás látszik / {{ menuTotal() }} összesen</p>
+          <p class="menu-meta">{{ menuItems().length }} fogás / {{ menuTotal() }} összesen</p>
         }
 
         <div class="menu-grid">
           @for (item of menuItems(); track item._id) {
-            <mat-card class="menu-item-card">
-              <mat-card-content>
-                <div class="item-header">
-                  <h3>{{ item.name }}</h3>
-                  <span class="price">{{ item.price }} Ft</span>
-                </div>
-
-                <p class="menu-name">{{ item.menuName }}</p>
-
-                <p class="description">{{ item.description }}</p>
-
-                @if (item.ingredients.length) {
-                  <button mat-button class="expand-button" (click)="selectMenuItem(item)">
-                    {{ isMenuItemExpanded(item) ? 'Összetevők (Elrejtés)' : 'Összetevők Megtekintése' }}
-                    <mat-icon>
-                      {{ isMenuItemExpanded(item) ? 'expand_less' : 'expand_more' }}
-                    </mat-icon>
-                  </button>
-                }
-
-                <!-- Ingredients Details -->
-                @if (isMenuItemExpanded(item) && item.ingredients.length) {
-                  <div class="ingredients-detail">
-                    <mat-divider></mat-divider>
-                    <h4>Összetevők:</h4>
-                    <div class="ingredients-list">
-                      @for (ingredient of item.ingredients; track ingredient._id) {
-                        <div class="ingredient">
-                          <span class="ingredient-name">{{ ingredient.name }}</span>
-                          @for (flag of ingredient.flags; track flag._id) {
-                            <mat-chip
-                              [color]="getAllergenColor(flag.type)" selected class="allergen-chip">
-                              <mat-icon matChipAvatar>warning</mat-icon>
-                              {{ flag.label }} ({{ getAllergenLabel(flag.type) }})
-                            </mat-chip>
-                          }
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-              </mat-card-content>
-            </mat-card>
+            <app-dish-card [dish]="convertMenuItemToDish(item)"></app-dish-card>
           }
         </div>
 

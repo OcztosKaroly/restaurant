@@ -1,69 +1,35 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import {
+  Dish,
+  DishIngredient,
+  DishFlag,
+  DishListResponse,
+  DishRestaurant,
+} from '../../../models/dish.model';
+import { DishCardComponent } from '../../../components/dish-card/dish-card.component';
 import { resolveBackendAssetUrl } from '../../../services/api-auth.service';
-
-interface DishIngredient {
-  id: string;
-  name: string;
-}
-
-interface DishFlag {
-  id: string;
-  key: string;
-  label: string;
-  type: 'allergy' | 'sensitivity';
-}
-
-interface DishRestaurant {
-  id: string;
-  name: string;
-}
-
-interface Dish {
-  id: string;
-  name: string;
-  description: string;
-  imageUrl?: string;
-  category: string;
-  fixedPrice: number;
-  prepTimeMinutes: number;
-  ingredients: DishIngredient[];
-  dietaryFlags: DishFlag[];
-  restaurants: DishRestaurant[];
-}
-
-interface DishListResponse {
-  items: Dish[];
-  total: number;
-  offset: number;
-  limit: number;
-  hasMore: boolean;
-  nextOffset: number;
-}
 
 @Component({
   selector: 'app-dishes',
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatCardModule,
     MatSelectModule,
     MatProgressSpinnerModule,
+    DishCardComponent,
   ],
   templateUrl: './dishes.component.html',
   styleUrl: './dishes.component.scss',
@@ -82,10 +48,7 @@ export class DishesComponent {
 
   private readonly pageSize = 8;
   private nextOffset = 0;
-  private readonly restaurantPreviewCount = 3;
   private readonly searchPattern = /^[\p{L}\p{N}\s\-.,'"()!?/]*$/u;
-
-  expandedRestaurants: Record<string, boolean> = {};
 
   constructor(
     private formBuilder: FormBuilder,
@@ -359,30 +322,4 @@ export class DishesComponent {
     return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'hu'));
   }
 
-  getVisibleRestaurants(dish: Dish) {
-    if (this.expandedRestaurants[dish.id]) {
-      return dish.restaurants;
-    }
-    return dish.restaurants.slice(0, this.restaurantPreviewCount);
-  }
-
-  hasHiddenRestaurants(dish: Dish) {
-    return dish.restaurants.length > this.restaurantPreviewCount;
-  }
-
-  toggleRestaurants(dishId: string) {
-    this.expandedRestaurants[dishId] = !this.expandedRestaurants[dishId];
-  }
-
-  formatPrice(dish: Dish) {
-    return `${dish.fixedPrice} Ft`;
-  }
-
-  getFlagIcon(flagType: 'allergy' | 'sensitivity') {
-    return flagType === 'allergy' ? 'priority_high' : 'warning_amber';
-  }
-
-  getFlagClass(flagType: 'allergy' | 'sensitivity') {
-    return flagType === 'allergy' ? 'allergy' : 'sensitivity';
-  }
 }

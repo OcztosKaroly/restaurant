@@ -189,10 +189,6 @@
       overflow: hidden;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 
-      .hours-row {
-        /* No hover state per design decision — keep rows simple */
-      }
-
       td {
         padding: 14px 16px;
         border-bottom: 1px solid var(--border-light);
@@ -307,113 +303,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 24px;
-
-    .menu-item-card {
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      border: 1px solid rgb(var(--color-primary-light-rgb) / 24%);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-
-      &:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--shadow-lg);
-      }
-
-      mat-card-content {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        flex: 1;
-        padding: 24px;
-        background: linear-gradient(180deg, rgb(var(--color-primary-light-rgb) / 12%), #fff);
-
-        .item-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: start;
-          gap: 12px;
-
-          h3 {
-            margin: 0;
-            font-size: 1.2rem;
-            flex: 1;
-          }
-
-          .price {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--color-primary);
-            white-space: nowrap;
-          }
-        }
-
-        .description {
-          color: var(--text-secondary);
-          font-size: 0.95rem;
-          line-height: 1.5;
-          margin: 0;
-        }
-
-        .menu-name {
-          color: var(--color-primary-dark);
-          font-size: 0.85rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin: 0;
-        }
-
-        .expand-button {
-          margin-top: auto;
-          justify-self: end;
-        }
-
-        .ingredients-detail {
-          margin-top: 12px;
-          padding-top: 12px;
-
-          h4 {
-            margin: 12px 0 8px 0;
-            font-size: 0.95rem;
-          }
-
-          .ingredients-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-
-            .ingredient {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 8px;
-
-              .ingredient-name {
-                color: var(--text-secondary);
-                flex: 1;
-              }
-
-              .allergen-chip {
-                height: 24px !important;
-                padding: 0 8px !important;
-                font-size: 0.75rem !important;
-
-                mat-icon {
-                  font-size: 14px !important;
-                  width: 14px !important;
-                  height: 14px !important;
-                  margin: 0 4px 0 -4px !important;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+    align-items: stretch;
   }
 }
 

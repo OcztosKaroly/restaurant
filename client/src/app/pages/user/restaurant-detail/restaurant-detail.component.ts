@@ -4,10 +4,10 @@ import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { A11yModule } from '@angular/cdk/a11y';
+import { DishCardComponent } from '../../../components/dish-card/dish-card.component';
+import { Dish } from '../../../models/dish.model';
 
 interface DietaryFlag {
   _id: string;
@@ -25,12 +25,12 @@ interface Ingredient {
 interface MenuItem {
   _id: string;
   menuId: string;
-  menuName: string;
   name: string;
   description: string;
   price: number;
   prepTimeMinutes: number;
   category: string;
+  imageUrl?: string;
   ingredients: Ingredient[];
 }
 
@@ -71,10 +71,9 @@ interface MenuItemsResponse {
     MatTabsModule,
     MatButtonModule,
     MatIconModule,
-    MatCardModule,
-    MatChipsModule,
     MatDividerModule,
     A11yModule,
+    DishCardComponent,
   ],
   templateUrl: './restaurant-detail.component.html',
   styleUrl: './restaurant-detail.component.scss',
@@ -97,7 +96,6 @@ export class RestaurantDetailComponent implements AfterViewInit {
   private menuNextOffset = 0;
   private readonly menuPageSize = 6;
 
-  selectedMenuItemId = signal<string | null>(null);
   hoveredRowIndex = signal<number | null>(null);
 
   constructor(private route: ActivatedRoute, private router: Router) {}
@@ -221,7 +219,6 @@ export class RestaurantDetailComponent implements AfterViewInit {
     this.menuHasMore.set(true);
     this.menuNextOffset = 0;
     this.menuError.set('');
-    this.selectedMenuItemId.set(null);
     this.isMenuInitialLoading.set(true);
   }
 
@@ -242,12 +239,12 @@ export class RestaurantDetailComponent implements AfterViewInit {
     return {
       _id: candidate._id,
       menuId: typeof candidate.menuId === 'string' ? candidate.menuId : '',
-      menuName: typeof candidate.menuName === 'string' ? candidate.menuName : 'Étlap',
       name: candidate.name,
       description: typeof candidate.description === 'string' ? candidate.description : '',
       price: candidate.price,
       prepTimeMinutes: typeof candidate.prepTimeMinutes === 'number' ? candidate.prepTimeMinutes : 15,
       category: typeof candidate.category === 'string' ? candidate.category : 'foetel',
+      imageUrl: typeof candidate.imageUrl === 'string' ? candidate.imageUrl : undefined,
       ingredients: Array.isArray(candidate.ingredients)
         ? candidate.ingredients
             .map(ingredient => this.normalizeIngredient(ingredient))
@@ -314,20 +311,37 @@ export class RestaurantDetailComponent implements AfterViewInit {
     );
   }
 
-  selectMenuItem(item: MenuItem) {
-    this.selectedMenuItemId.set(this.selectedMenuItemId() === item._id ? null : item._id);
-  }
+  convertMenuItemToDish(item: MenuItem): Dish {
+    const flagMap = new Map<string, DietaryFlag>();
+    const ingredients = item.ingredients.map((ingredient) => {
+      ingredient.flags.forEach((flag) => {
+        if (!flagMap.has(flag._id)) {
+          flagMap.set(flag._id, flag);
+        }
+      });
+      return {
+        id: ingredient._id,
+        name: ingredient.name,
+      };
+    });
 
-  isMenuItemExpanded(item: MenuItem) {
-    return this.selectedMenuItemId() === item._id;
-  }
-
-  getAllergenLabel(type: 'allergy' | 'sensitivity'): string {
-    return type === 'allergy' ? 'Allergia' : 'Érzékenység';
-  }
-
-  getAllergenColor(type: 'allergy' | 'sensitivity'): string {
-    return type === 'allergy' ? 'warn' : 'accent';
+    return {
+      id: item._id,
+      name: item.name,
+      description: item.description,
+      category: item.category,
+      fixedPrice: item.price,
+      prepTimeMinutes: item.prepTimeMinutes,
+      imageUrl: item.imageUrl ? this.resolveImageUrl(item.imageUrl) : undefined,
+      ingredients,
+      dietaryFlags: Array.from(flagMap.values()).map((flag) => ({
+        id: flag._id,
+        key: flag.key,
+        label: flag.label,
+        type: flag.type,
+      })),
+      restaurants: [],
+    };
   }
 
   isOpen(restaurant: Restaurant | null): boolean {
@@ -342,16 +356,18 @@ export class RestaurantDetailComponent implements AfterViewInit {
     const jsDay = now.getDay(); // 0 = Sunday, 1 = Monday ...
     const dayIndex = jsDay === 0 ? 6 : jsDay - 1; // map to 0..6 where 0=Monday
 
-    const today = hours.find(h => h.day === dayIndex);
-    if (!today) return !!restaurant.isActive;
+    const today = hours.find((h) => Number(h.day) === dayIndex);
+    if (!today || !today.open || !today.close) {
+      return false;
+    }
 
     const toMinutes = (t: string) => {
       const [hh, mm] = t.split(':').map(Number);
       return hh * 60 + (mm || 0);
     };
 
-    const openMin = toMinutes(today.open || '00:00');
-    const closeMin = toMinutes(today.close || '00:00');
+    const openMin = toMinutes(today.open);
+    const closeMin = toMinutes(today.close);
     const currentMin = now.getHours() * 60 + now.getMinutes();
 
     if (closeMin > openMin) {
@@ -380,17 +396,18 @@ export class RestaurantDetailComponent implements AfterViewInit {
 
   private resolveImageUrl(imageUrl: string | undefined): string {
     if (!imageUrl) return '';
-    
-    // If it's already an absolute URL, return as-is
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
+
+    const trimmed = imageUrl.trim();
+    if (!trimmed) return '';
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
     }
-    
-    // If it's a relative path starting with /, convert to backend URL
-    if (imageUrl.startsWith('/')) {
-      return `http://localhost:3000${imageUrl}`;
+
+    if (trimmed.startsWith('/')) {
+      return `http://localhost:3000${trimmed}`;
     }
-    
-    return imageUrl;
+
+    return `http://localhost:3000/${trimmed}`;
   }
 }

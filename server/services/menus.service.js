@@ -33,6 +33,7 @@ function createMenusService({
         price: Number(dish.price || 0),
         prepTimeMinutes: Number(dish.prepTimeMinutes || 15),
         category: dish.category || 'foetel',
+        imageUrl: typeof dish.imageUrl === 'string' && dish.imageUrl ? dish.imageUrl : undefined,
         ingredients: (dish.ingredientIds || [])
           .map(ingredientId => ingredientById[String(ingredientId)])
           .filter(Boolean),
@@ -103,6 +104,7 @@ function createMenusService({
             price: dish.price,
             prepTimeMinutes: dish.prepTimeMinutes,
             category: dish.category,
+            imageUrl: dish.imageUrl,
             ingredients: dish.ingredients,
           };
         })
