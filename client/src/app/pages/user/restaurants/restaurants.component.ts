@@ -17,7 +17,7 @@ interface Restaurant {
   name: string;
   location: string;
   rating: number;
-  cuisine: string;
+  services: string[];
   imageUrl?: string;
   isOpen: boolean;
 }
@@ -52,6 +52,8 @@ interface RestaurantsPageResponse {
 })
 export class RestaurantsComponent {
   restaurants: Restaurant[] = [];
+  filteredRestaurants: Restaurant[] = [];
+
   isLoaded = false;
   isLoadingMore = false;
   hasMore = true;
@@ -60,7 +62,6 @@ export class RestaurantsComponent {
   totalRestaurants = 0;
 
   filterForm: FormGroup;
-  filteredRestaurants: Restaurant[];
   private nextOffset = 0;
   private readonly pageSize = 9;
   private readonly searchPattern = /^[\p{L}\p{N}\s\-.,'"()!?/]*$/u;
@@ -70,7 +71,6 @@ export class RestaurantsComponent {
     private router: Router,
     private cd: ChangeDetectorRef
   ) {
-    this.filteredRestaurants = this.restaurants;
     this.filterForm = this.formBuilder.group({
       search: ['', [Validators.maxLength(100), Validators.pattern(this.searchPattern)]],
       cuisine: [''],
@@ -96,17 +96,15 @@ export class RestaurantsComponent {
       this.isLoaded = true;
       this.cd.detectChanges();
     } catch (err) {
-      console.error('Failed to load restaurants', err);
-      this.loadError = 'Nem sikerült betölteni az éttermeket. Kérlek próbáld meg később.';
+      console.error(err);
+      this.loadError = 'Nem sikerült betölteni az éttermeket.';
       this.isLoaded = true;
       this.cd.detectChanges();
     }
   }
 
   async loadNextPage() {
-    if (!this.hasMore || this.isLoadingMore) {
-      return;
-    }
+    if (!this.hasMore || this.isLoadingMore) return;
 
     this.isLoadingMore = true;
     this.cd.detectChanges();
@@ -115,19 +113,22 @@ export class RestaurantsComponent {
       const res = await fetch(
         `http://localhost:3000/api/restaurants?offset=${this.nextOffset}&limit=${this.pageSize}`
       );
+
       if (!res.ok) {
-        throw new Error(`Failed to fetch restaurants chunk (${res.status})`);
+        throw new Error(`HTTP ${res.status}`);
       }
 
       const payload: unknown = await res.json();
+
       if (!this.isRestaurantsPageResponse(payload)) {
-        throw new Error('Invalid restaurants payload format');
+        throw new Error('Invalid payload');
       }
 
       const page = payload as RestaurantsPageResponse;
+
       const normalized = page.items
         .map(item => this.normalizeRestaurant(item))
-        .filter((item): item is Restaurant => item !== null);
+        .filter((r): r is Restaurant => r !== null);
 
       this.restaurants = [...this.restaurants, ...normalized];
       this.totalRestaurants = page.total;
@@ -135,7 +136,6 @@ export class RestaurantsComponent {
       this.nextOffset = page.nextOffset;
 
       this.applyFilters();
-      this.cd.detectChanges();
     } finally {
       this.isLoadingMore = false;
       this.cd.detectChanges();
@@ -144,7 +144,7 @@ export class RestaurantsComponent {
 
   applyFilters() {
     if (this.filterForm.invalid) {
-      this.filterError = 'Érvénytelen keresési érték. Kérlek ellenőrizd a szűrőt.';
+      this.filterError = 'Érvénytelen keresés.';
       this.filteredRestaurants = this.restaurants;
       return;
     }
@@ -153,14 +153,16 @@ export class RestaurantsComponent {
 
     const { search, cuisine, openOnly } = this.getSafeFilterValues();
 
-    this.filteredRestaurants = this.restaurants.filter((restaurant) => {
+    this.filteredRestaurants = this.restaurants.filter(r => {
       const matchSearch =
         !search ||
-        restaurant.name.toLowerCase().includes(search.toLowerCase()) ||
-        restaurant.location.toLowerCase().includes(search.toLowerCase());
+        r.name.toLowerCase().includes(search.toLowerCase()) ||
+        r.location.toLowerCase().includes(search.toLowerCase());
 
-      const matchCuisine = !cuisine || restaurant.cuisine === cuisine;
-      const matchOpen = !openOnly || restaurant.isOpen;
+      const matchCuisine =
+        !cuisine || r.services.includes(cuisine);
+
+      const matchOpen = !openOnly || r.isOpen;
 
       return matchSearch && matchCuisine && matchOpen;
     });
@@ -172,37 +174,45 @@ export class RestaurantsComponent {
       cuisine: '',
       openOnly: false,
     });
+
     this.filterError = '';
     this.applyFilters();
   }
 
   getSafeFilterValues() {
     const raw = this.filterForm.value;
-    const search = typeof raw.search === 'string' ? raw.search.slice(0, 100).trim() : '';
-    const cuisine = typeof raw.cuisine === 'string' ? raw.cuisine : '';
-    const openOnly = Boolean(raw.openOnly);
 
-    return { search, cuisine, openOnly };
+    return {
+      search: typeof raw.search === 'string' ? raw.search.trim() : '',
+      cuisine: typeof raw.cuisine === 'string' ? raw.cuisine : '',
+      openOnly: Boolean(raw.openOnly),
+    };
   }
 
   getUniqueCuisines() {
-    return [...new Set(this.restaurants.map((r) => r.cuisine))];
+    return [...new Set(this.restaurants.flatMap(r => r.services))];
   }
 
   normalizeRestaurant(input: Record<string, unknown>): Restaurant | null {
     const id = input['id'];
     const name = input['name'];
+
     if (typeof id !== 'string' || typeof name !== 'string') {
       return null;
     }
 
     const location = input['location'] as { city?: string; address?: string } | undefined;
-    const rating = typeof input['rating'] === 'number' ? input['rating'] : 0;
+
+    const rating =
+      typeof input['rating'] === 'number' ? input['rating'] : 0;
+
     const services = Array.isArray(input['services'])
-      ? input['services'].filter((service): service is string => typeof service === 'string')
+      ? input['services'].filter((s): s is string => typeof s === 'string')
       : [];
 
-    const openingHoursWeekly = input['openingHoursWeekly'] as Array<{ day?: number; open?: string; close?: string }> | undefined;
+    const openingHoursWeekly =
+      input['openingHoursWeekly'] as Array<{ day?: number; open?: string; close?: string }> | undefined;
+
     const isOpen = this.isRestaurantOpenNow(openingHoursWeekly);
 
     return {
@@ -210,37 +220,47 @@ export class RestaurantsComponent {
       name,
       location: `${location?.address || ''}, ${location?.city || ''}`.replace(/^,\s*|,\s*$/g, ''),
       rating,
-      cuisine: services.length ? services[0] : '',
-      imageUrl: resolveBackendAssetUrl(typeof input['imageUrl'] === 'string' ? input['imageUrl'] : ''),
+      services,
+      imageUrl: resolveBackendAssetUrl(
+        typeof input['imageUrl'] === 'string' ? input['imageUrl'] : ''
+      ),
       isOpen,
     };
   }
 
   isRestaurantsPageResponse(payload: unknown): payload is RestaurantsPageResponse {
-    if (!payload || typeof payload !== 'object') {
-      return false;
-    }
+    if (!payload || typeof payload !== 'object') return false;
 
-    const candidate = payload as Partial<RestaurantsPageResponse>;
+    const c = payload as Partial<RestaurantsPageResponse>;
+
     return (
-      Array.isArray(candidate.items) &&
-      typeof candidate.total === 'number' &&
-      typeof candidate.offset === 'number' &&
-      typeof candidate.limit === 'number' &&
-      typeof candidate.hasMore === 'boolean' &&
-      typeof candidate.nextOffset === 'number'
+      Array.isArray(c.items) &&
+      typeof c.total === 'number' &&
+      typeof c.offset === 'number' &&
+      typeof c.limit === 'number' &&
+      typeof c.hasMore === 'boolean' &&
+      typeof c.nextOffset === 'number'
     );
   }
 
-  private isRestaurantOpenNow(openingHoursWeekly: Array<{ day?: number; open?: string; close?: string }> | undefined): boolean {
+  private isRestaurantOpenNow(
+    openingHoursWeekly: Array<{ day?: number; open?: string; close?: string }> | undefined
+  ): boolean {
     if (!Array.isArray(openingHoursWeekly)) return false;
+
     const now = new Date();
     const jsDay = now.getDay();
     const todayIndex = jsDay === 0 ? 6 : jsDay - 1;
-    const today = openingHoursWeekly.find((h) => Number(h.day) === Number(todayIndex));
+
+    const today = openingHoursWeekly.find(
+      h => Number(h.day) === Number(todayIndex)
+    );
+
     if (!today || !today.open || !today.close) return false;
 
-    const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const nowTime =
+      `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
     return nowTime >= today.open && nowTime <= today.close;
   }
 

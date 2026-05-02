@@ -84,7 +84,9 @@
 
                   <div class="info-row">
                     <mat-icon class="small-icon">restaurant</mat-icon>
-                    <p class="cuisine">{{ restaurant.cuisine }}</p>
+                    <p class="cuisine">
+                      {{ restaurant.services.join(', ') }}
+                    </p>
                   </div>
 
                   <div class="actions">
