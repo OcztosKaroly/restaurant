@@ -269,6 +269,24 @@
     line-height: 1.45;
   }
 
+  .cancel-inline-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .password-field {
+    flex: 1 1 320px;
+    margin: 0;
+  }
+
+  .cancel-inline-button {
+    margin-top: 6px;
+    align-self: top;
+    white-space: nowrap;
+  }
+
 }
 
 @media (max-width: 1050px) {
@@ -308,5 +326,14 @@
   .summary-actions {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .strip-details .cancel-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .strip-details .cancel-inline-button {
+    width: 100%;
   }
 }

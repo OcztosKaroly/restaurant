@@ -6,7 +6,7 @@
 
     <mat-card-content>
       <p class="lead">
-        Add meg a foglaláskor használt adataidat, és megmutatjuk az aktuálisan aktív foglalásodat.
+        Add meg a foglaláskor használt adataidat, és megmutatjuk a hozzájuk tartozó foglalásokat.
       </p>
 
       @if (errorMessage) {
@@ -67,25 +67,74 @@
 
       @if (reservations.length > 0) {
         <div class="reservation-results">
-          <h3>{{ reservations.length === 1 ? 'Aktív foglalás' : 'Aktív foglalások' }}</h3>
+          @if (getVisibleActiveReservations().length > 0) {
+            <section class="reservation-group">
+              <h3>Aktív foglalások</h3>
 
-          @for (reservation of reservations; track reservation.id) {
-            <div class="reservation-result">
-              <p><strong>Étterem:</strong>
-                @if (reservation.restaurant?.id) {
-                  <a [routerLink]="['/restaurants', reservation.restaurant?.id]">
-                    {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
-                  </a>
-                } @else {
-                  {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
-                }
-              </p>
-              <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
-              <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
-              <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
-              <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
-              <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
-            </div>
+              @for (reservation of getVisibleActiveReservations(); track reservation.id) {
+                <div class="reservation-result">
+                  <div class="result-header">
+                    <div>
+                      <p class="result-title">
+                        @if (reservation.restaurant?.id) {
+                          <a [routerLink]="['/restaurants', reservation.restaurant?.id]">
+                            {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                          </a>
+                        } @else {
+                          {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                        }
+                      </p>
+                      <p class="result-time">{{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
+                    </div>
+                    <span class="status-badge">{{ getStatusLabel(reservation.status) }}</span>
+                  </div>
+
+                  <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
+                  <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
+                  <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+                  <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
+                </div>
+              }
+            </section>
+          }
+
+          @if (getVisibleDeletedReservations().length > 0) {
+            <section class="reservation-group">
+              <h3>Törölt foglalások</h3>
+
+              @for (reservation of getVisibleDeletedReservations(); track reservation.id) {
+                <div class="reservation-result deleted">
+                  <div class="result-header">
+                    <div>
+                      <p class="result-title">
+                        @if (reservation.restaurant?.id) {
+                          <a [routerLink]="['/restaurants', reservation.restaurant?.id]">
+                            {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                          </a>
+                        } @else {
+                          {{ reservation.restaurant?.name || 'Ismeretlen étterem' }}
+                        }
+                      </p>
+                      <p class="result-time">{{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
+                    </div>
+                    <span class="status-badge deleted">{{ getStatusLabel(reservation.status) }}</span>
+                  </div>
+
+                  <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
+                  <p><strong>Asztalhely preferencia:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
+                  <p><strong>Különleges alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+                  <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megjegyzés' }}</p>
+                  <p><strong>Törlés ideje:</strong> {{ reservation.cancelledAt ? formatDateTime(reservation.cancelledAt) : '-' }}</p>
+                  @if (reservation.cancelReason) {
+                    <p><strong>Megadott ok:</strong> {{ reservation.cancelReason }}</p>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @if (getVisibleActiveReservations().length === 0 && getVisibleDeletedReservations().length === 0) {
+            <p class="empty-state">Nincs a keresésnek megfelelő aktív vagy törölt foglalás.</p>
           }
         </div>
       }

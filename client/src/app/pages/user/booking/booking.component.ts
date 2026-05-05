@@ -14,6 +14,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { AuthService } from '../../../services/auth.service';
+import { UserPreferencesService } from '../../../services/user-preferences.service';
 import { BookingTimePickerDialogComponent } from '../../../components/booking-time-picker-dialog/booking-time-picker-dialog.component';
 import { BookingTimePickerDialogResult } from '../../../components/booking-time-picker-dialog/booking-time-picker-dialog.types';
 import {
@@ -68,7 +69,6 @@ interface BookingAvailabilityResponse {
 interface ReservationResponse {
   id: string;
   status: 'active' | 'cancelled' | 'completed' | 'no_show';
-  paymentRequired: boolean;
 }
 
 @Component({
@@ -144,7 +144,8 @@ export class BookingComponent {
     private cd: ChangeDetectorRef,
     private location: Location,
     private readonly dialog: MatDialog,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    private readonly userPreferencesService: UserPreferencesService,
   ) {
     this.bookingForm = this.formBuilder.group({
       restaurantId: ['', [Validators.required]],
@@ -198,7 +199,24 @@ export class BookingComponent {
   }
 
   ngOnInit() {
+    this.loadUserPreferences();
     this.loadRestaurantsProgressively();
+  }
+
+  private async loadUserPreferences() {
+    try {
+      const preferences = await this.userPreferencesService.getUserPreferences();
+      if (preferences.favoriteRestaurantIds && preferences.favoriteRestaurantIds.length > 0) {
+        const favoriteRestaurantId = preferences.favoriteRestaurantIds[0];
+        if (!this.preselectedRestaurantId) {
+          this.preselectedRestaurantId = favoriteRestaurantId;
+          this.bookingForm.patchValue({ restaurantId: favoriteRestaurantId }, { emitEvent: false });
+        }
+      }
+    } catch (err) {
+      // If preferences fail to load, continue without auto-select
+      console.warn('Failed to load user preferences for booking auto-select:', err);
+    }
   }
 
   async loadRestaurantsProgressively() {
@@ -399,12 +417,8 @@ export class BookingComponent {
         throw new Error('A foglalás létrejött, de a válasz formátuma hibás.');
       }
 
-      const reservation = jsonPayload as ReservationResponse;
-      const postMessage = reservation.paymentRequired
-        ? 'Foglalás rögzítve. Előlegfizetés szükséges a véglegesítéshez.'
-        : 'Foglalás sikeresen létrehozva.';
-
-      this.submitSuccess.set(postMessage);
+      
+      this.submitSuccess.set('Foglalás sikeresen létrehozva.');
       this.submitted.set(false);
 
       // Redirect shortly after success so the user can read confirmation.
@@ -609,8 +623,7 @@ export class BookingComponent {
     const candidate = payload as Partial<ReservationResponse>;
     return (
       typeof candidate.id === 'string' &&
-      typeof candidate.status === 'string' &&
-      typeof candidate.paymentRequired === 'boolean'
+      typeof candidate.status === 'string'
     );
   }
 

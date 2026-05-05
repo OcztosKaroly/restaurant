@@ -85,16 +85,6 @@ const reservationSchema = new mongoose.Schema(
       default: 'active',
       index: true,
     },
-    paymentStatus: {
-      type: String,
-      enum: ['pending', 'paid', 'refunded'],
-      default: 'pending',
-    },
-    reservationFee: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
     preferences: {
       type: reservationPreferenceSchema,
       default: () => ({}),

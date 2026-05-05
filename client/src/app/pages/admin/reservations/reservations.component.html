@@ -6,7 +6,6 @@
       [isLoading]="isSelectorLoading || isPageLoading"
       selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
       loadButtonLabel="Étterem adatainak betöltése"
-      (selectedRestaurantIdChange)="selectedRestaurantId = $event"
       (loadRequested)="onRestaurantLoadRequested($event)"
     ></app-superadmin-restaurant-selector>
   }
@@ -48,6 +47,7 @@
     <div class="layout-grid">
       <aside class="filters-rail themed-form-card">
         <h2 class="filters-title">Szűrők</h2>
+
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Ettől a naptól</mat-label>
           <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" (ngModelChange)="onFiltersChanged()" name="fromDate" autocomplete="off" />
@@ -62,23 +62,53 @@
           <mat-datepicker #toDatePicker></mat-datepicker>
         </mat-form-field>
 
-        <mat-checkbox [(ngModel)]="showOnlyUpcoming" (ngModelChange)="onFiltersChanged()" name="showOnlyUpcoming" class="mode-toggle">
-          Csak még nem lejárt foglalások
-        </mat-checkbox>
-
-        <div class="payment-filter-wrap">
-          <span class="filter-label">Fizetési állapot</span>
+        <div class="filter-section">
+          <span class="filter-label">Állapot</span>
           <mat-button-toggle-group
-            class="payment-filter-group"
-            [value]="paymentFilter"
-            (valueChange)="setPaymentFilter($event)"
-            aria-label="Fizetési szűrés"
+            class="status-filter-group"
+            [value]="statusFilter"
+            (valueChange)="statusFilter = $event; onFiltersChanged()"
+            aria-label="Foglalás állapot szűrés"
           >
             <mat-button-toggle value="all">Mind</mat-button-toggle>
-            <mat-button-toggle value="paid">Fizetett</mat-button-toggle>
-             <mat-button-toggle value="unpaid">Nem fizetett</mat-button-toggle>
+            <mat-button-toggle value="active">Aktív</mat-button-toggle>
+            <mat-button-toggle value="expired">Lejárt</mat-button-toggle>
           </mat-button-toggle-group>
         </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ülőhely</mat-label>
+          <mat-select [(ngModel)]="seatingAreaFilter" (selectionChange)="onFiltersChanged()" name="seatingAreaFilter">
+            <mat-option value="any">Bármilyen</mat-option>
+            <mat-option value="indoor">Beltéri</mat-option>
+            <mat-option value="outdoor">Kültéri</mat-option>
+            <mat-option value="window">Ablak mellett</mat-option>
+            <mat-option value="quiet">Csendes rész</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Alkalom</mat-label>
+          <mat-select [(ngModel)]="occasionFilter" (selectionChange)="onFiltersChanged()" name="occasionFilter">
+            <mat-option value="">Bármilyen</mat-option>
+            @for (occasion of occasionOptions; track occasion) {
+              <mat-option [value]="occasion">{{ occasion }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Létszám</mat-label>
+          <input matInput type="number" min="0" [(ngModel)]="partySizeFilter" (ngModelChange)="onFiltersChanged()" name="partySizeFilter" />
+        </mat-form-field>
+
+        <mat-checkbox [(ngModel)]="hasNotesOnly" (ngModelChange)="onFiltersChanged()" name="hasNotesOnly" class="mode-toggle">
+          Csak megjegyzésesek
+        </mat-checkbox>
+
+        <mat-checkbox [(ngModel)]="showOnlyUpcoming" (ngModelChange)="onFiltersChanged()" name="showOnlyUpcoming" class="mode-toggle">
+          Csak aktív foglalások
+        </mat-checkbox>
 
         <div class="rail-actions">
           <button mat-raised-button type="button" class="btn-cancel" (click)="resetFilters()" [disabled]="isLoading">
@@ -116,154 +146,163 @@
         }
 
         @if (!isLoading) {
-        @for (item of getVisibleReservations(); track item.id) {
-          <article
-            class="reservation-row"
-            [class.row-active]="isUpcomingActive(item)"
-            [class.row-expired]="isExpired(item)"
-          >
-            <div class="row-top">
-              <div class="summary-compact-grid">
-                <div><strong>Kezdet:</strong> {{ formatDateTime(item.startAt) }}</div>
-                <div><strong>Vége:</strong> {{ formatDateTime(item.endAt) }}</div>
-                <div><strong>Létszám:</strong> {{ item.partySize }} fő</div>
-              </div>
+          @for (group of getVisibleReservationGroups(); track group.key) {
+            <section class="restaurant-group">
+              @if (shouldGroupReservationsByRestaurant()) {
+                <h2 class="restaurant-group-title">{{ group.label }}</h2>
+              }
 
-              <button
-                mat-icon-button
-                type="button"
-                class="expand-toggle-btn"
-                [attr.aria-label]="getExpandButtonAriaLabel(item.id)"
-                (click)="toggleExpanded(item.id)"
-              >
-                <mat-icon>{{ isExpanded(item.id) ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</mat-icon>
-              </button>
-            </div>
+              @for (item of group.reservations; track item.id) {
+                <article
+                  class="reservation-row"
+                  [class.row-active]="isUpcomingActive(item)"
+                  [class.row-expired]="isExpired(item)"
+                >
+                  <div class="row-top">
+                    <div class="summary-compact-grid">
+                      <div><strong>Kezdet:</strong> {{ formatDateTime(item.startAt) }}</div>
+                      <div><strong>Vége:</strong> {{ formatDateTime(item.endAt) }}</div>
+                      <div><strong>Létszám:</strong> {{ item.partySize }} fő</div>
+                    </div>
 
-            @if (isExpanded(item.id)) {
-              <div class="section-divider"></div>
-
-              <div class="details-section-grid">
-                <div class="details-meta-grid">
-                  <div><strong>Létrehozva:</strong> {{ formatDateTime(item.createdAt) }}</div>
-                  <div><strong>Foglalási díj:</strong> {{ getReservationFee(item) }}</div>
-                  <div><strong>Fizetés:</strong> {{ getPaymentLabel(item) }}</div>
-                </div>
-
-                <div class="details-left">
-                  <div class="field-with-error">
-                    <mat-form-field appearance="outline" class="reason-field" [class.is-disabled]="isCancelBlocked(item)">
-                      <mat-label>Visszamondás indoklása</mat-label>
-                      <textarea
-                        matInput
-                        rows="2"
-                        [formControl]="getReasonControl(item)"
-                      ></textarea>
-                      @if (getReasonError(item.id)) {
-                        <mat-error>{{ getReasonError(item.id) }}</mat-error>
-                      }
-                    </mat-form-field>
-                  </div>
-
-                  <div class="field-with-error">
-                    <mat-form-field 
-                      appearance="outline" 
-                      class="password-field" 
-                      [class.mat-form-field-invalid]="isPasswordInvalid(item.id)"
-                    >
-                      <mat-label>Admin jelszó</mat-label>
-                      <input
-                        matInput
-                        [type]="getPasswordFieldType(item.id)"
-                        [formControl]="getRowForm(item.id).controls.password"
-                      />
-                      <button
-                        mat-icon-button
-                        matSuffix
-                        type="button"
-                        (click)="togglePasswordVisibility(item.id)"
-                        [attr.aria-label]="isPasswordVisible(item.id) ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
-                      >
-                        <mat-icon>{{ isPasswordVisible(item.id) ? 'visibility' : 'visibility_off' }}</mat-icon>
-                      </button>
-                      @if (getPasswordError(item.id)) {
-                        <mat-error>{{ getPasswordError(item.id) }}</mat-error>
-                      }
-                    </mat-form-field>
-                  </div>
-                </div>
-
-                <div class="details-right">
-                  <button
-                    mat-raised-button
-                    type="button"
-                    class="btn-open action-button"
-                    (click)="viewSensitiveDetails(item)"
-                    [disabled]="isRowLoading(item.id)"
-                  >
-                    Megtekintés
-                  </button>
-
-                  <div class="action-button-wrap" [class.is-disabled]="isCancelBlocked(item) || isRowLoading(item.id)">
                     <button
-                      mat-raised-button
+                      mat-icon-button
                       type="button"
-                      class="cancel-button btn-danger action-button"
-                      [class.is-disabled]="isCancelBlocked(item)"
-                      (click)="cancelReservation(item)"
-                      [disabled]="isCancelBlocked(item) || isRowLoading(item.id)"
+                      class="expand-toggle-btn"
+                      [attr.aria-label]="getExpandButtonAriaLabel(item.id)"
+                      (click)="toggleExpanded(item.id)"
                     >
-                      Törlés
+                      <mat-icon>{{ isExpanded(item.id) ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</mat-icon>
                     </button>
                   </div>
 
-                </div>
-              </div>
+                  @if (isExpanded(item.id)) {
+                    <div class="section-divider"></div>
 
-              @if (isContactSectionVisible(item.id)) {
-                <div class="section-divider"></div>
+                    <div class="details-section-grid">
+                      <div class="details-meta-grid">
+                        <div><strong>Létrehozva:</strong> {{ formatDateTime(item.createdAt) }}</div>
+                        <div><strong>Ülőhely:</strong> {{ getSeatingAreaLabel(item.preferences?.seatingArea) }}</div>
+                        <div><strong>Alkalom:</strong> {{ getReservationPreferenceValue(item, 'specialOccasion') }}</div>
+                        <div class="details-notes"><strong>Megjegyzés:</strong> {{ getReservationPreferenceValue(item, 'notes') }}</div>
+                      </div>
 
-                <div class="contact-section-grid">
-                  <div class="contact-field-wrap">
-                    <label class="contact-field-label" for="contact-name-{{ item.id }}">Név</label>
-                    <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'name')" (click)="revealContactField(item.id, 'name')">
-                      <input
-                        id="contact-name-{{ item.id }}"
-                        matInput
-                        [value]="getContactFieldValue(item.id, 'name')"
-                        readonly
-                      />
-                    </mat-form-field>
-                  </div>
+                      <div class="details-left">
+                        <div class="field-with-error">
+                          <mat-form-field appearance="outline" class="reason-field" [class.is-disabled]="isCancelBlocked(item)">
+                            <mat-label>Visszamondás indoklása</mat-label>
+                            <textarea
+                              matInput
+                              rows="2"
+                              [formControl]="getReasonControl(item)"
+                            ></textarea>
+                            @if (getReasonError(item.id)) {
+                              <mat-error>{{ getReasonError(item.id) }}</mat-error>
+                            }
+                          </mat-form-field>
+                        </div>
 
-                  <div class="contact-field-wrap">
-                    <label class="contact-field-label" for="contact-email-{{ item.id }}">Email</label>
-                    <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'email')" (click)="revealContactField(item.id, 'email')">
-                      <input
-                        id="contact-email-{{ item.id }}"
-                        matInput
-                        [value]="getContactFieldValue(item.id, 'email')"
-                        readonly
-                      />
-                    </mat-form-field>
-                  </div>
+                        <div class="field-with-error">
+                          <mat-form-field
+                            appearance="outline"
+                            class="password-field"
+                            [class.mat-form-field-invalid]="isPasswordInvalid(item.id)"
+                          >
+                            <mat-label>Admin jelszó</mat-label>
+                            <input
+                              matInput
+                              [type]="getPasswordFieldType(item.id)"
+                              [formControl]="getRowForm(item.id).controls.password"
+                            />
+                            <button
+                              mat-icon-button
+                              matSuffix
+                              type="button"
+                              (click)="togglePasswordVisibility(item.id)"
+                              [attr.aria-label]="isPasswordVisible(item.id) ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                            >
+                              <mat-icon>{{ isPasswordVisible(item.id) ? 'visibility' : 'visibility_off' }}</mat-icon>
+                            </button>
+                            @if (getPasswordError(item.id)) {
+                              <mat-error>{{ getPasswordError(item.id) }}</mat-error>
+                            }
+                          </mat-form-field>
+                        </div>
+                      </div>
 
-                  <div class="contact-field-wrap">
-                    <label class="contact-field-label" for="contact-phone-{{ item.id }}">Telefonszám</label>
-                    <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'phone')" (click)="revealContactField(item.id, 'phone')">
-                      <input
-                        id="contact-phone-{{ item.id }}"
-                        matInput
-                        [value]="getContactFieldValue(item.id, 'phone')"
-                        readonly
-                      />
-                    </mat-form-field>
-                  </div>
-                </div>
+                      <div class="details-right">
+                        <button
+                          mat-raised-button
+                          type="button"
+                          class="btn-open action-button"
+                          (click)="viewSensitiveDetails(item)"
+                          [disabled]="isRowLoading(item.id)"
+                        >
+                          Megtekintés
+                        </button>
+
+                        <div class="action-button-wrap" [class.is-disabled]="isCancelBlocked(item) || isRowLoading(item.id)">
+                          <button
+                            mat-raised-button
+                            type="button"
+                            class="cancel-button btn-danger action-button"
+                            [class.is-disabled]="isCancelBlocked(item)"
+                            (click)="cancelReservation(item)"
+                            [disabled]="isCancelBlocked(item) || isRowLoading(item.id)"
+                          >
+                            Törlés
+                          </button>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    @if (isContactSectionVisible(item.id)) {
+                      <div class="section-divider"></div>
+
+                      <div class="contact-section-grid">
+                        <div class="contact-field-wrap">
+                          <label class="contact-field-label" for="contact-name-{{ item.id }}">Név</label>
+                          <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'name')" (click)="revealContactField(item.id, 'name')">
+                            <input
+                              id="contact-name-{{ item.id }}"
+                              matInput
+                              [value]="getContactFieldValue(item.id, 'name')"
+                              readonly
+                            />
+                          </mat-form-field>
+                        </div>
+
+                        <div class="contact-field-wrap">
+                          <label class="contact-field-label" for="contact-email-{{ item.id }}">Email</label>
+                          <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'email')" (click)="revealContactField(item.id, 'email')">
+                            <input
+                              id="contact-email-{{ item.id }}"
+                              matInput
+                              [value]="getContactFieldValue(item.id, 'email')"
+                              readonly
+                            />
+                          </mat-form-field>
+                        </div>
+
+                        <div class="contact-field-wrap">
+                          <label class="contact-field-label" for="contact-phone-{{ item.id }}">Telefonszám</label>
+                          <mat-form-field appearance="outline" class="full-width clickable-field" [class.is-masked]="!isContactFieldRevealed(item.id, 'phone')" (click)="revealContactField(item.id, 'phone')">
+                            <input
+                              id="contact-phone-{{ item.id }}"
+                              matInput
+                              [value]="getContactFieldValue(item.id, 'phone')"
+                              readonly
+                            />
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    }
+                  }
+                </article>
               }
-            }
-          </article>
-        }
+            </section>
+          }
         }
       </main>
     </div>

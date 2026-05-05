@@ -125,7 +125,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 3290,
     prepTimeMinutes: 18,
     category: 'Előétel',
-    ingredientNames: ['Mozzarella', 'Fokhagyma'],
+    ingredientNames: ['Mozzarella', 'Tojás', 'Panírmorzsa', 'Fokhagyma'],
   },
   {
     name: 'Paprikás csirke nokedlivel',
@@ -133,7 +133,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 3990,
     prepTimeMinutes: 40,
     category: 'Főétel',
-    ingredientNames: ['Csirkemell', 'Tojás', 'Búzabuci'],
+    ingredientNames: ['Csirkemell', 'Paprika', 'Tejföl', 'Tojás', 'Liszt'],
   },
   {
     name: 'Töltött káposzta',
@@ -149,7 +149,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 1990,
     prepTimeMinutes: 10,
     category: 'Desszert',
-    ingredientNames: ['Tejszín'],
+    ingredientNames: ['Csokoládé', 'Tejszín', 'Tojásfehérje'],
   },
   {
     name: 'Palacsinta nutellával',
@@ -157,7 +157,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 1490,
     prepTimeMinutes: 12,
     category: 'Desszert',
-    ingredientNames: ['Tojás', 'Vaj'],
+    ingredientNames: ['Tojás', 'Liszt', 'Vaj', 'Nutella', 'Porcukor'],
   },
   {
     name: 'Zöldséges lasagne',
@@ -165,7 +165,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 4290,
     prepTimeMinutes: 50,
     category: 'Főétel',
-    ingredientNames: ['Tészta', 'Paradicsom', 'Spenót', 'Gomba'],
+    ingredientNames: ['Tészta', 'Paradicsom', 'Spenót', 'Gomba', 'Besamel', 'Parmezán'],
   },
   {
     name: 'Házi fokhagymás kenyér',
@@ -181,7 +181,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 5590,
     prepTimeMinutes: 150,
     category: 'Főétel',
-    ingredientNames: ['Burgonya', 'Vöröshagyma'],
+    ingredientNames: ['Csülök', 'Burgonya', 'Vöröshagyma', 'Só', 'Bors'],
   },
   {
     name: 'Epres-túrós desszert',
@@ -189,7 +189,7 @@ const DISH_INIT_DEFINITIONS = [
     price: 1890,
     prepTimeMinutes: 12,
     category: 'Desszert',
-    ingredientNames: [],
+    ingredientNames: ['Túró', 'Eper', 'Cukor', 'Vanília'],
   },
 ];
 

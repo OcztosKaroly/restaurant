@@ -20,8 +20,8 @@ function createBookingController({
   isActiveOrMissing,
   EMAIL_PATTERN,
   PHONE_PATTERN,
+  verifyUserPassword,
 }) {
-  const RESERVATION_FEE_PER_STARTED_HOUR_HUF = 1000;
   const BOOKING_SLOT_MINUTES = 60;
 
   function serializeDateTime(value) {
@@ -39,10 +39,6 @@ function createBookingController({
       startAt: serializeDateTime(reservation.startAt),
       endAt: serializeDateTime(reservation.endAt),
       status: reservation.status,
-      paymentRequired: false,
-      paymentStatus: reservation.paymentStatus || 'pending',
-      reservationFeeAmount: Number(reservation.reservationFee || 0),
-      reservationFeeCurrency: 'HUF',
       preferences: reservation.preferences || null,
       cancelledAt: reservation.cancelledAt ? serializeDateTime(reservation.cancelledAt) : null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
@@ -69,16 +65,16 @@ function createBookingController({
       startAt: serializeDateTime(reservation.startAt),
       endAt: serializeDateTime(reservation.endAt),
       status: reservation.status,
-      paymentRequired: false,
-      paymentStatus: reservation.paymentStatus || 'pending',
-      reservationFeeAmount: Number(reservation.reservationFee || 0),
-      reservationFeeCurrency: 'HUF',
       contactSnapshot: reservation.contact || null,
       preferences: reservation.preferences || null,
       cancelledAt: reservation.cancelledAt ? serializeDateTime(reservation.cancelledAt) : null,
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
       createdAt: serializeDateTime(reservation.createdAt),
     };
+  }
+
+  function isReservationClosed(reservation) {
+    return reservation.status === 'cancelled' || reservation.status === 'completed' || reservation.status === 'no_show';
   }
 
   async function upsertCapacitySlotsBulk(req, res) {
@@ -413,8 +409,6 @@ function createBookingController({
         reservedSlotStarts.push(slotStart);
       }
 
-      const reservationFeeAmount = Math.ceil(reservationDurationMinutes / 60) * RESERVATION_FEE_PER_STARTED_HOUR_HUF;
-
       const reservation = await bookingService.createReservation({
         restaurantId: restaurant._id,
         userId: authenticatedUserId,
@@ -428,8 +422,6 @@ function createBookingController({
         startAt: start,
         endAt: end,
         status: 'active',
-        paymentStatus: 'pending',
-        reservationFee: reservationFeeAmount,
         preferences: {
           seatingArea: normalizedPreferences.seatingArea,
           specialOccasion: normalizedPreferences.specialOccasion,
@@ -451,6 +443,7 @@ function createBookingController({
     try {
       const { reservationId } = req.params;
       const { reason = '' } = req.body;
+      const providedPassword = typeof req.body?.password === 'string' ? req.body.password : '';
       const currentUserId = req.auth?.userId;
       const reservation = await bookingService.findReservationById(reservationId);
 
@@ -460,6 +453,18 @@ function createBookingController({
 
       if (!currentUserId || !reservation.userId || String(reservation.userId) !== String(currentUserId)) {
         return res.status(403).json({ error: 'Nincs jogosultság ehhez a foglaláshoz.' });
+      }
+
+      // Require account password to confirm cancellation
+      if (typeof verifyUserPassword === 'function') {
+        if (!providedPassword) {
+          return res.status(400).json({ error: 'A jelszó megadása kötelező a visszamondáshoz.' });
+        }
+
+        const isPasswordValid = await verifyUserPassword(currentUserId, providedPassword);
+        if (!isPasswordValid) {
+          return res.status(401).json({ error: 'Hibás jelszó.' });
+        }
       }
 
       if (reservation.status !== 'active') {
@@ -525,17 +530,16 @@ function createBookingController({
         return res.status(400).json({ error: 'Invalid customerPhone format.' });
       }
 
-      const reservations = await bookingService.findActiveGuestReservations({
+      const reservations = await bookingService.findGuestReservations({
         lastName,
         firstName,
         email,
         phone,
-        now: new Date(),
       });
 
       if (!Array.isArray(reservations) || reservations.length === 0) {
         return res.status(404).json({
-          error: 'Nincs a megadott adatokhoz tartozó aktív foglalás, vagy a foglalás már nem aktív.',
+          error: 'Nincs a megadott adatokhoz tartozó foglalás.',
         });
       }
 

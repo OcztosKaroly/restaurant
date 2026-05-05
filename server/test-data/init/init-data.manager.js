@@ -304,8 +304,6 @@ async function runInitDataManager({
       startAt,
       endAt,
       status: reservationTemplate.status,
-      paymentStatus: reservationTemplate.paymentStatus,
-      reservationFee: Number(reservationTemplate.reservationFee || 0),
       preferences: {
         seatingArea: reservationTemplate.preferences?.seatingArea || 'any',
         specialOccasion: reservationTemplate.preferences?.specialOccasion || '',

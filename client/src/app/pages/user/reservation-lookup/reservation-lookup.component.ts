@@ -28,6 +28,9 @@ interface ReservationLookupItem {
     specialOccasion?: string;
     notes?: string;
   } | null;
+  cancelledAt: string | null;
+  cancelReason: string;
+  createdAt: string;
 }
 
 @Component({
@@ -105,7 +108,7 @@ export class ReservationLookupComponent {
       if (response.status === 404) {
         const apiError = this.extractApiError(payload);
         if (this.isReservationNotFoundError(apiError)) {
-          this.infoMessage = 'Nincs a megadott adatokkal elmentett foglalás, vagy a foglalás már nem aktív.';
+          this.infoMessage = 'Nincs a megadott adatokkal elmentett foglalás.';
           return;
         }
 
@@ -187,6 +190,49 @@ export class ReservationLookupComponent {
     }
   }
 
+  getVisibleActiveReservations(): ReservationLookupItem[] {
+    return this.reservations
+      .filter((item) => this.isActiveWithinDeadline(item))
+      .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+  }
+
+  getVisibleDeletedReservations(): ReservationLookupItem[] {
+    return this.reservations
+      .filter((item) => this.isDeletedReservation(item))
+      .sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime());
+  }
+
+  getStatusLabel(status: ReservationLookupItem['status']): string {
+    switch (status) {
+      case 'active':
+        return 'Aktív';
+      case 'cancelled':
+      case 'no_show':
+        return 'Törölt';
+      case 'completed':
+        return 'Lezárt';
+      default:
+        return status;
+    }
+  }
+
+  isDeletedReservation(item: ReservationLookupItem): boolean {
+    return item.status === 'cancelled' || item.status === 'no_show';
+  }
+
+  private isActiveWithinDeadline(item: ReservationLookupItem): boolean {
+    return item.status === 'active' && !this.isExpired(item);
+  }
+
+  private isExpired(item: ReservationLookupItem): boolean {
+    const endAtMillis = new Date(item.endAt).getTime();
+    if (Number.isNaN(endAtMillis)) {
+      return false;
+    }
+
+    return endAtMillis <= Date.now();
+  }
+
   private isLookupResponse(payload: unknown): payload is { items: ReservationLookupItem[] } {
     if (!payload || typeof payload !== 'object') {
       return false;
@@ -213,6 +259,6 @@ export class ReservationLookupComponent {
 
   private isReservationNotFoundError(message: string): boolean {
     const normalized = message.trim().toLowerCase();
-    return normalized.includes('nincs a megadott adatokhoz tartozó aktív foglalás');
+    return normalized.includes('nincs a megadott adatokhoz tartozó foglalás');
   }
 }

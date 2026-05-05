@@ -9,6 +9,7 @@ import { BookingComponent } from './pages/user/booking/booking.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { ProfileComponent } from './pages/user/profile/profile.component';
 import { MyReservationsComponent } from './pages/user/my-reservations/my-reservations.component';
+import { PreferencesComponent } from './pages/user/preferences/preferences.component';
 import { ReservationLookupComponent } from './pages/user/reservation-lookup/reservation-lookup.component';
 import { ReservationDetailComponent } from './pages/admin/reservation-detail/reservation-detail.component';
 import { ReservationsComponent } from './pages/admin/reservations/reservations.component';
@@ -86,6 +87,12 @@ export const routes: Routes = [
   {
     path: 'my-reservations',
     component: MyReservationsComponent,
+    canMatch: [userOnlyCanMatch],
+    canActivate: [userOnlyCanActivate],
+  },
+  {
+    path: 'preferences',
+    component: PreferencesComponent,
     canMatch: [userOnlyCanMatch],
     canActivate: [userOnlyCanActivate],
   },

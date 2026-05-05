@@ -32,8 +32,6 @@
           <p><strong>Állapot:</strong> {{ getStatusLabel(reservation.status) }}</p>
           <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
           <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
-          <p><strong>Fizetés státusz:</strong> {{ reservation.paymentStatus || '-' }}</p>
-          <p><strong>Foglalási díj:</strong> {{ reservation.reservationFee || 0 }} Ft</p>
           <p><strong>Létrehozva:</strong> {{ formatDateTime(reservation.createdAt) }}</p>
 
           @if (reservation.cancelledAt) {

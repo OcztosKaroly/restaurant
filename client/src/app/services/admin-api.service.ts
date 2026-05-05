@@ -77,14 +77,25 @@ export interface AdminRestaurantAssignedAdmin {
 
 export interface AdminReservationListItem {
   id: string;
+  restaurant: {
+    id: string;
+    name: string;
+    location?: {
+      city?: string;
+      address?: string;
+    } | null;
+  } | null;
   partySize: number;
   startAt: string;
   endAt: string;
   status: AdminReservationStatus;
-  paymentStatus: 'pending' | 'paid' | 'refunded';
-  reservationFee: number;
   cancelReason: string;
   createdAt: string;
+  preferences: {
+    seatingArea?: string;
+    specialOccasion?: string;
+    notes?: string;
+  } | null;
 }
 
 export interface AdminReservationDetails {
@@ -95,8 +106,6 @@ export interface AdminReservationDetails {
   startAt: string;
   endAt: string;
   status: AdminReservationStatus;
-  paymentStatus: string;
-  reservationFee: number;
   preferences: {
     seatingArea?: string;
     specialOccasion?: string;
@@ -116,7 +125,6 @@ export interface AdminReservationDetails {
 
 export interface AdminReservationFilter {
   status?: 'all' | AdminReservationStatus;
-  paymentStatus?: 'pending' | 'paid' | 'refunded';
   from?: string;
   to?: string;
 }
@@ -242,7 +250,7 @@ export class AdminApiService {
   async listMyReservations(filters: AdminReservationFilter = {}, restaurantId?: string): Promise<AdminReservationListItem[]> {
     const params = new URLSearchParams();
 
-    if (filters.status && filters.status !== 'all') {
+    if (filters.status) {
       params.set('status', filters.status);
     }
 
@@ -254,9 +262,6 @@ export class AdminApiService {
       params.set('to', filters.to);
     }
 
-    if (filters.paymentStatus) {
-      params.set('paymentStatus', filters.paymentStatus);
-    }
 
     if (restaurantId?.trim()) {
       params.set('restaurantId', restaurantId.trim());

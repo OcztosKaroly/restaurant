@@ -16,6 +16,7 @@ import {
 } from '../../../models/dish.model';
 import { DishCardComponent } from '../../../components/dish-card/dish-card.component';
 import { resolveBackendAssetUrl } from '../../../services/api-auth.service';
+import { UserPreferencesService } from '../../../services/user-preferences.service';
 
 @Component({
   selector: 'app-dishes',
@@ -52,7 +53,8 @@ export class DishesComponent {
 
   constructor(
     private formBuilder: FormBuilder,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private readonly userPreferencesService: UserPreferencesService,
   ) {
     this.filterForm = this.formBuilder.group({
       search: ['', [Validators.maxLength(100), Validators.pattern(this.searchPattern)]],
@@ -66,7 +68,27 @@ export class DishesComponent {
   }
 
   ngOnInit() {
+    this.loadUserPreferences();
     this.loadDishesProgressively();
+  }
+
+  private loadUserPreferences() {
+    this.userPreferencesService.getUserPreferences().then(
+      (preferences) => {
+        const excludedFlagIds = [
+          ...preferences.allergyFlagIds,
+          ...preferences.sensitivityFlagIds,
+        ];
+        
+        if (excludedFlagIds.length > 0) {
+          this.filterForm.patchValue({ excludedFlagIds }, { emitEvent: false });
+          this.applyFilters();
+        }
+      }
+    ).catch((err) => {
+      // If preferences fail to load, continue without auto-filtering
+      console.warn('Failed to load user preferences for dishes filtering:', err);
+    });
   }
 
   async loadDishesProgressively() {

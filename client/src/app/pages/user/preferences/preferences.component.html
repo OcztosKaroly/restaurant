@@ -1,0 +1,84 @@
+<main class="preferences-container">
+  <mat-card class="preferences-card">
+    <mat-card-header>
+      <mat-card-title>Preferenciák</mat-card-title>
+      <mat-card-subtitle>Személyes beállítások az étteremi foglalásokhoz</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (isLoading) {
+        <div class="loading-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      } @else if (preferencesForm) {
+        <form [formGroup]="preferencesForm">
+          <!-- Favorite Restaurant Section -->
+          <div class="section">
+            <h3>Kedvenc étterem</h3>
+            <p class="section-hint">Válaszd ki kedvenc éttermedet.</p>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Kedvenc étterem</mat-label>
+              <mat-select formControlName="favoriteRestaurantId">
+                <mat-option value="">-- nincs kiválasztva --</mat-option>
+                @for (restaurant of restaurants; track restaurant.id) {
+                  <mat-option [value]="restaurant.id">{{ restaurant.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Allergy Section -->
+          <div class="section">
+            <h3>Allergiák</h3>
+            <p class="section-hint">Jelöld be az allergiáidat, hogy elkerülhetsd azokat az ételeket.</p>
+
+            @if (allergyFlags.length > 0) {
+              <div class="flags-grid">
+                @for (flag of allergyFlags; track flag.id) {
+                  <mat-checkbox 
+                    [checked]="isAllergySelected(flag.id)"
+                    (change)="toggleAllergy(flag.id)"
+                    class="flag-checkbox"
+                  >
+                    {{ flag.label }}
+                  </mat-checkbox>
+                }
+              </div>
+            } @else {
+              <p class="no-options">Nincsenek allergia lehetőségek.</p>
+            }
+          </div>
+
+          <!-- Sensitivity Section -->
+          <div class="section">
+            <h3>Érzékenységek</h3>
+            <p class="section-hint">Jelöld be az érzékenységeidet, hogy elkerülhetsd azokat az ételeket.</p>
+
+            @if (sensitivityFlags.length > 0) {
+              <div class="flags-grid">
+                @for (flag of sensitivityFlags; track flag.id) {
+                  <mat-checkbox 
+                    [checked]="isSensitivitySelected(flag.id)"
+                    (change)="toggleSensitivity(flag.id)"
+                    class="flag-checkbox"
+                  >
+                    {{ flag.label }}
+                  </mat-checkbox>
+                }
+              </div>
+            } @else {
+              <p class="no-options">Nincsenek érzékenység lehetőségek.</p>
+            }
+          </div>
+        </form>
+      }
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-raised-button class="btn-save full-width" color="primary" (click)="onSubmit()" [disabled]="isSaving || isLoading">
+        {{ isSaving ? 'Mentés folyamatban...' : 'Mentés' }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</main>

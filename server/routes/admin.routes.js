@@ -212,16 +212,26 @@ function createAdminRouter({
   }
 
   function mapReservationForAdminList(reservation) {
+    const restaurant = reservation.restaurantId && typeof reservation.restaurantId === 'object'
+      ? reservation.restaurantId
+      : null;
+
     return {
       id: String(reservation._id),
+      restaurant: restaurant
+        ? {
+          id: String(restaurant._id),
+          name: restaurant.name || 'Ismeretlen étterem',
+          location: restaurant.location || null,
+        }
+        : null,
       partySize: reservation.partySize,
       startAt: formatLocalDateTime(reservation.startAt),
       endAt: formatLocalDateTime(reservation.endAt),
       status: reservation.status,
-      paymentStatus: reservation.paymentStatus || 'pending',
-      reservationFee: Number(reservation.reservationFee || 0),
       cancelReason: typeof reservation.cancelReason === 'string' ? reservation.cancelReason : '',
       createdAt: formatLocalDateTime(reservation.createdAt),
+      preferences: reservation.preferences || null,
     };
   }
 
@@ -265,8 +275,6 @@ function createAdminRouter({
       startAt: formatLocalDateTime(reservation.startAt),
       endAt: formatLocalDateTime(reservation.endAt),
       status: reservation.status,
-      paymentStatus: reservation.paymentStatus,
-      reservationFee: Number(reservation.reservationFee || 0),
       preferences: reservation.preferences || null,
       contact: null,
       cancelledAt: reservation.cancelledAt ? formatLocalDateTime(reservation.cancelledAt) : null,
@@ -618,42 +626,34 @@ function createAdminRouter({
 
       const managedRestaurant = resolution.restaurant;
       const status = cleanText(req.query.status, 40).toLowerCase();
-      const paymentStatus = cleanText(req.query.paymentStatus, 40).toLowerCase();
       const fromRaw = cleanText(req.query.from, 32);
       const toRaw = cleanText(req.query.to, 32);
       const fromDate = fromRaw ? new Date(fromRaw) : null;
       const toDate = toRaw ? new Date(toRaw) : null;
 
-      if (status && !['active', 'cancelled', 'completed', 'no_show'].includes(status)) {
+      if (status && !['all', 'active', 'cancelled', 'completed', 'no_show'].includes(status)) {
         return res.status(400).json({ error: 'Érvénytelen státusz szűrő.' });
       }
 
-      if (paymentStatus && !['pending', 'paid', 'refunded'].includes(paymentStatus)) {
-        return res.status(400).json({ error: 'Érvénytelen fizetési státusz szűrő.' });
-      }
-
+      
       const query = {};
 
       if (managedRestaurant) {
         query.restaurantId = managedRestaurant._id;
       }
 
-      if (!managedRestaurant && req.auth?.role === 'superadmin') {
+      if (!managedRestaurant && req.auth?.role === 'superadmin' && status !== 'all') {
         query.status = 'active';
         query.$or = [
           { endAt: { $gt: new Date() } },
-          { paymentStatus: { $ne: 'paid' } },
         ];
       }
 
-      if (status) {
+      if (status && status !== 'all') {
         query.status = status;
       }
 
-      if (paymentStatus) {
-        query.paymentStatus = paymentStatus;
-      }
-
+      
       if (fromDate instanceof Date && !Number.isNaN(fromDate.getTime())) {
         query.startAt = { ...(query.startAt || {}), $gte: fromDate };
       }
@@ -666,6 +666,7 @@ function createAdminRouter({
       }
 
       const items = await Reservation.find(query)
+        .populate('restaurantId', 'name location')
         .sort({ startAt: 1, createdAt: 1 })
         .lean();
 
@@ -787,7 +788,9 @@ function createAdminRouter({
         query.restaurantId = resolution.restaurant._id;
       }
 
-      const reservation = await Reservation.findOne(query).lean();
+      const reservation = await Reservation.findOne(query)
+        .populate('restaurantId', 'name location')
+        .lean();
 
       if (!reservation) {
         return res.status(404).json({ error: 'A foglalás nem található.' });

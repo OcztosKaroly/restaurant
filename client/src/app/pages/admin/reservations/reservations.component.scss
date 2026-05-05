@@ -58,8 +58,8 @@
   border-radius: var(--radius-md);
   display: grid;
   gap: 0.8rem;
-  max-height: calc(100vh - 100px);
-  overflow: hidden;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
 }
 
 .filters-title {
@@ -73,19 +73,7 @@
   width: 100%;
 }
 
-.blocked-input :is(input, .mat-mdc-form-field-infix) {
-  cursor: not-allowed;
-}
-
-.blocked-input .mat-mdc-text-field-wrapper {
-  background: rgb(255 255 255 / 58%) !important;
-}
-
-.mode-toggle {
-  margin-top: -0.2rem;
-}
-
-.payment-filter-wrap {
+.filter-section {
   display: grid;
   gap: 0.35rem;
 }
@@ -96,40 +84,47 @@
   font-weight: 600;
 }
 
-.payment-filter-group {
+.status-filter-group {
   width: 100%;
   border: 1px solid var(--color-primary-dark);
   border-radius: 8px;
   background: #fff;
-  overflow: hidden;
 }
 
-.payment-filter-group mat-button-toggle {
+.status-filter-group mat-button-toggle {
   flex: 1;
 }
 
-:host ::ng-deep .payment-filter-group .mat-button-toggle-button {
+:host ::ng-deep .status-filter-group .mat-button-toggle-button {
   font-size: 0.8rem;
   color: var(--text-dark) !important;
 }
 
-:host ::ng-deep .payment-filter-group .mat-button-toggle {
+:host ::ng-deep .status-filter-group .mat-button-toggle {
   background: #fff !important;
   color: var(--text-dark) !important;
-  border-right: 1px solid rgb(63 109 34 / 35%);
+  border-right: 1px solid rgb(var(--color-primary-light-rgb) / 40%);
 }
 
-:host ::ng-deep .payment-filter-group .mat-button-toggle:last-child {
+:host ::ng-deep .status-filter-group .mat-button-toggle:last-child {
   border-right: 0;
 }
 
-:host ::ng-deep .payment-filter-group .mat-button-toggle-checked {
+:host ::ng-deep .status-filter-group .mat-button-toggle-checked {
   background: var(--color-primary-light) !important;
   color: var(--text-dark) !important;
 }
 
-:host ::ng-deep .payment-filter-group .mat-pseudo-checkbox {
-  color: var(--text-dark) !important;
+.blocked-input :is(input, .mat-mdc-form-field-infix) {
+  cursor: not-allowed;
+}
+
+.blocked-input .mat-mdc-text-field-wrapper {
+  background: rgb(255 255 255 / 58%) !important;
+}
+
+.mode-toggle {
+  margin-top: -0.2rem;
 }
 
 .rail-actions {
@@ -153,6 +148,19 @@
 
 .reservations-list {
   min-width: 0;
+}
+
+.restaurant-group {
+  margin-bottom: 1rem;
+}
+
+.restaurant-group-title {
+  margin: 0 0 0.55rem;
+  padding: 0.15rem 0.1rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: rgb(15 23 42);
 }
 
 .reservation-row {
@@ -202,13 +210,18 @@
   display: grid;
   gap: 0.6rem;
   grid-column: 1 / -1;
-  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+  grid-template-columns: 1.15fr 1fr 1fr;
   font-size: 0.92rem;
+}
+
+.details-notes {
+  grid-column: 1 / -1;
+  margin-top: 0.3rem;
 }
 
 .details-section-grid {
   display: grid;
-  gap: 0.7rem;
+  gap: 1rem;
   grid-template-columns: minmax(0, 1fr) 170px;
   align-items: start;
 }

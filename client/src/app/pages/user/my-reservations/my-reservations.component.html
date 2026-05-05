@@ -67,14 +67,6 @@
         </button>
       </div>
 
-      @if (placeholderNotice) {
-        <div class="notice info">{{ placeholderNotice }}</div>
-      }
-
-      @if (errorMessage) {
-        <div class="notice error">{{ errorMessage }}</div>
-      }
-
       @if (isLoading) {
         <div class="loading">
           <mat-spinner diameter="28"></mat-spinner>
@@ -91,6 +83,10 @@
 
           @if (getActiveReservations().length === 0) {
             <p class="empty-state">Nincs a szűrésnek megfelelő folyamatban lévő foglalás.</p>
+          } @else {
+            @if (errorMessage) {
+              <div class="notice error">{{ errorMessage }}</div>
+            }
           }
 
           @for (item of getActiveReservations(); track item.id) {
@@ -107,9 +103,6 @@
                 </div>
 
                 <div class="summary-actions">
-                  <button mat-stroked-button type="button" class="btn-delete" (click)="triggerCancelPlaceholder(item)">
-                    Visszamondás
-                  </button>
                   <button mat-icon-button type="button" (click)="toggleExpanded(item.id)" aria-label="Részletek">
                     <mat-icon>{{ isExpanded(item.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
                   </button>
@@ -131,6 +124,32 @@
                   <p>Asztalhely preferencia: {{ getSeatingAreaLabel(item.preferences?.seatingArea) }}</p>
                   <p>Különleges alkalom: {{ item.preferences?.specialOccasion || 'Nincs megadva' }}</p>
                   <p>Megjegyzés: {{ item.preferences?.notes || 'Nincs megjegyzés' }}</p>
+
+                  <div class="cancel-inline-row">
+                    <mat-form-field appearance="outline" class="password-field">
+                      <mat-label>Jelszó</mat-label>
+                      <input
+                        matInput
+                        [type]="getPasswordFieldType(item.id)"
+                        [(ngModel)]="passwordByReservationId[item.id]"
+                        [name]="'pw-' + item.id"
+                        autocomplete="current-password"
+                      />
+                      <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility(item.id)" aria-label="Jelszó megjelenítése/elrejtése">
+                        <mat-icon>{{ showPasswordByReservationId[item.id] ? 'visibility' : 'visibility_off' }}</mat-icon>
+                      </button>
+                    </mat-form-field>
+
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="btn-delete cancel-inline-button"
+                      (click)="cancelReservation(item)"
+                      [disabled]="isCancelLoading(item.id) || !(passwordByReservationId[item.id] || '').trim()"
+                    >
+                      {{ isCancelLoading(item.id) ? 'Visszamondás...' : 'Visszamondás' }}
+                    </button>
+                  </div>
                 </div>
               }
             </article>

@@ -261,7 +261,11 @@
             @for (dish of filteredDishes; track dish.id) {
               <mat-card class="dish-card" [class.in-managed]="dish.usedByManagedRestaurant">
                 <div class="dish-image" aria-hidden="true">
-                  <mat-icon>restaurant_menu</mat-icon>
+                  @if (dish.imageUrl) {
+                    <img [src]="dish.imageUrl" alt="{{ dish.name }}" loading="lazy" />
+                  } @else {
+                    <mat-icon>restaurant_menu</mat-icon>
+                  }
                 </div>
                 <mat-card-content>
                   @if (dish.usedByManagedRestaurant) {

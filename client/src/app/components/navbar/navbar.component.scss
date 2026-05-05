@@ -61,6 +61,12 @@
   margin: 0 8px;
 }
 
+@media (max-width: 1120px) {
+  .app-name {
+    display: none;
+  }
+}
+
 .auth-buttons {
   display: flex;
   align-items: center;

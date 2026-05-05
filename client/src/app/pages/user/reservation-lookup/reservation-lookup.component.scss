@@ -66,12 +66,21 @@
   }
 }
 
+.reservation-group {
+  margin-top: 16px;
+}
+
 .reservation-result {
   margin-top: 12px;
   border: 1px solid rgb(var(--color-primary-light-rgb) / 35%);
   border-radius: var(--radius-sm);
   background: #fff;
   padding: 14px;
+
+  &.deleted {
+    background: rgb(255 152 0 / 8%);
+    border-color: rgb(255 152 0 / 28%);
+  }
 
   h3 {
     margin: 0 0 10px;
@@ -81,6 +90,41 @@
   p {
     margin: 6px 0;
     color: var(--text-dark);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .result-title {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .result-time {
+    margin: 0.15rem 0 0;
+    color: rgb(71 85 105);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgb(34 197 94 / 12%);
+    color: rgb(21 128 61);
+
+    &.deleted {
+      background: rgb(251 146 60 / 14%);
+      color: rgb(194 65 12);
+    }
   }
 
 }

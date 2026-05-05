@@ -43,8 +43,6 @@ type ReservationListItem = {
   startAt: string;
   endAt: string;
   status: ReservationStatus;
-  paymentRequired: boolean;
-  paymentStatus: string;
   preferences: {
     seatingArea?: string;
     specialOccasion?: string;
@@ -83,7 +81,6 @@ export class MyReservationsComponent {
   reservations: ReservationListItem[] = [];
   isLoading = false;
   errorMessage = '';
-  placeholderNotice = '';
 
   searchTerm = '';
   statusFilter: StatusFilter = 'all';
@@ -92,6 +89,9 @@ export class MyReservationsComponent {
   toDate: Date | null = null;
 
   private readonly expandedReservationIds = new Set<string>();
+  passwordByReservationId: Record<string, string> = {};
+  showPasswordByReservationId: Record<string, boolean> = {};
+  cancelLoadingByReservationId: Record<string, boolean> = {};
 
   constructor(
     private readonly authService: AuthService,
@@ -237,8 +237,53 @@ export class MyReservationsComponent {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
-  triggerCancelPlaceholder(item: ReservationListItem) {
-    this.placeholderNotice = `A(z) ${item.restaurant?.name || 'választott étterem'} foglalás visszamondása hamarosan elérhető lesz ezen az oldalon.`;
+  getPasswordFieldType(itemId: string): 'text' | 'password' {
+    return this.showPasswordByReservationId[itemId] ? 'text' : 'password';
+  }
+
+  togglePasswordVisibility(itemId: string) {
+    this.showPasswordByReservationId[itemId] = !this.showPasswordByReservationId[itemId];
+  }
+
+  async cancelReservation(item: ReservationListItem) {
+    this.errorMessage = '';
+
+    const password = (this.passwordByReservationId[item.id] || '').trim();
+    if (!password) {
+      this.errorMessage = 'A jelszó megadása kötelező a visszamondáshoz.';
+      return;
+    }
+
+    this.cancelLoadingByReservationId[item.id] = true;
+
+    try {
+      const reason = '';
+      const response = await this.fetchWithAuthRetry(`http://localhost:3000/api/reservations/${encodeURIComponent(item.id)}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, password }),
+      });
+
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        this.errorMessage = (body && body.error) || 'Nem sikerült visszamondani a foglalást.';
+        return;
+      }
+
+      // Refresh list to reflect cancellation
+      await this.loadReservations();
+      delete this.passwordByReservationId[item.id];
+      delete this.showPasswordByReservationId[item.id];
+    } catch (err) {
+      this.errorMessage = 'Hálózati hiba történt, kérlek próbáld újra később.';
+    } finally {
+      delete this.cancelLoadingByReservationId[item.id];
+      this.cdr.detectChanges();
+    }
+  }
+
+  isCancelLoading(itemId: string): boolean {
+    return this.cancelLoadingByReservationId[itemId] === true;
   }
 
   private getFilteredReservations(): ReservationListItem[] {

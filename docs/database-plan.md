@@ -14,8 +14,6 @@ Example fields:
 - `services` (e.g. outdoor seating, special diets)
 - `openingHoursWeekly[]`
 - `defaultCapacityPerSlot`
-- `bookingPolicy.guestPrepaymentRequired`
-- `bookingPolicy.registeredPrepaymentRequired`
 - `bookingPolicy.slotMinutes`
 
 ### `capacity_slots`
@@ -43,7 +41,7 @@ Example fields:
 - `partySize`
 - `startAt`, `endAt`
 - `slotStarts[]`
-- `status`, `paymentRequired`, `paymentStatus`
+- `status`
 - `preferences.seatingArea`
 - `preferences.specialOccasion`
 - `preferences.notes`

@@ -1,6 +1,8 @@
 const express = require('express');
 const { createBookingService } = require('../services/booking.service');
 const { createBookingController } = require('../controllers/booking.controller');
+const { createAuthService } = require('../services/auth.service');
+const { createReservationLimitMiddleware } = require('../middlewares/reservation-limit.middleware');
 const {
   requireAuth,
   attachAuthIfPresent,
@@ -62,6 +64,22 @@ function createBookingRouter({
     }
   }
 
+  const authService = createAuthService({ User });
+
+  async function verifyUserPassword(userId, rawPassword) {
+    const password = typeof rawPassword === 'string' ? rawPassword : '';
+    if (!password) {
+      return false;
+    }
+
+    const currentUser = await User.findById(userId).select('passwordHash').lean();
+    if (!currentUser) {
+      return false;
+    }
+
+    return authService.verifyPassword(password, currentUser.passwordHash);
+  }
+
   const bookingService = createBookingService({ CapacitySlot, Reservation });
   const bookingController = createBookingController({
     mongoose,
@@ -85,7 +103,10 @@ function createBookingRouter({
     isActiveOrMissing,
     EMAIL_PATTERN,
     PHONE_PATTERN,
+    verifyUserPassword,
   });
+
+  const reservationLimit = createReservationLimitMiddleware({ Reservation, limit: 3 });
 
   router.post(
     '/restaurants/:restaurantId/capacity-slots/bulk',
@@ -102,7 +123,7 @@ function createBookingRouter({
     bookingController.listCapacitySlots
   );
   router.get('/restaurants/:restaurantId/booking-availability', bookingController.getBookingAvailability);
-  router.post('/reservations', attachAuthIfPresent, rejectStaff, bookingController.createReservation);
+  router.post('/reservations', attachAuthIfPresent, rejectStaff, reservationLimit, bookingController.createReservation);
   router.get('/reservations/active-lookup', attachAuthIfPresent, rejectStaff, bookingController.lookupGuestActiveReservation);
   router.post('/reservations/:reservationId/cancel', requireAuth, requireRole('user'), bookingController.cancelReservation);
   router.get('/my-reservations', requireAuth, requireRole('user'), bookingController.listMyReservations);

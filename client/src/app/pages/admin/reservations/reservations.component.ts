@@ -10,6 +10,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
   AdminApiService,
@@ -26,11 +27,16 @@ import {
 } from '../../../components/booking-time-picker-dialog/booking-time-picker-dialog.date-adapter';
 
 type ContactField = 'name' | 'email' | 'phone';
-type PaymentFilter = 'all' | 'paid' | 'unpaid';
 type RowFormGroup = FormGroup<{
   password: FormControl<string>;
   reason: FormControl<string>;
 }>;
+
+interface ReservationGroup {
+  key: string;
+  label: string;
+  reservations: AdminReservationListItem[];
+}
 
 @Component({
   selector: 'app-reservations',
@@ -46,6 +52,7 @@ type RowFormGroup = FormGroup<{
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     MatNativeDateModule,
     MatProgressSpinnerModule,
     SuperadminRestaurantSelectorComponent,
@@ -74,7 +81,12 @@ export class ReservationsComponent {
   fromDate: Date | null = null;
   toDate: Date | null = null;
   showOnlyUpcoming = false;
-  paymentFilter: PaymentFilter = 'all';
+  statusFilter: 'all' | 'active' | 'expired' = 'all';
+  seatingAreaFilter: 'all' | 'indoor' | 'outdoor' | 'window' | 'quiet' | 'any' = 'any';
+  occasionFilter = '';
+  occasionOptions: string[] = [];
+  partySizeFilter = '';
+  hasNotesOnly = false;
 
   passwordByReservationId: Record<string, string> = {};
   showPasswordByReservationId: Record<string, boolean> = {};
@@ -184,8 +196,19 @@ export class ReservationsComponent {
 
     try {
       this.reservations = await this.adminApiService.listMyReservations({
-        status: 'active',
+        status: 'all',
       }, this.selectedRestaurantId || undefined);
+      
+      // Extract unique occasions from reservations
+      const occasions = new Set<string>();
+      for (const res of this.reservations) {
+        const occasion = res.preferences?.specialOccasion?.trim();
+        if (occasion) {
+          occasions.add(occasion);
+        }
+      }
+      this.occasionOptions = Array.from(occasions).sort();
+      
       await new Promise(resolve => setTimeout(resolve, 500));
       this.collapseAllRows();
     } catch (err) {
@@ -205,7 +228,11 @@ export class ReservationsComponent {
     this.fromDate = null;
     this.toDate = null;
     this.showOnlyUpcoming = false;
-    this.paymentFilter = 'all';
+    this.statusFilter = 'all';
+    this.seatingAreaFilter = 'any';
+    this.occasionFilter = '';
+    this.partySizeFilter = '';
+    this.hasNotesOnly = false;
     this.onFiltersChanged();
   }
 
@@ -213,16 +240,6 @@ export class ReservationsComponent {
     this.collapseAllRows();
   }
 
-  setPaymentFilter(value: string) {
-    if (value === 'paid' || value === 'unpaid' || value === 'all') {
-      this.paymentFilter = value;
-      this.onFiltersChanged();
-      return;
-    }
-
-    this.paymentFilter = 'all';
-    this.onFiltersChanged();
-  }
 
   getRestaurantName(): string {
     if (!this.selectedRestaurantId) {
@@ -235,23 +252,59 @@ export class ReservationsComponent {
   getVisibleReservations(): AdminReservationListItem[] {
     const fromDate = this.normalizeStartOfDay(this.fromDate);
     const toDate = this.normalizeEndOfDay(this.toDate);
+    const partySizeNum = this.partySizeFilter ? Number(this.partySizeFilter) : 0;
 
     const sorted = this.reservations
-      .filter(item => item.status === 'active')
-      .filter(item => this.matchesPaymentFilter(item))
+      .filter(item => {
+        // Status filter
+        if (this.statusFilter === 'active') {
+          return item.status === 'active' && !this.isExpired(item);
+        }
+        if (this.statusFilter === 'expired') {
+          return this.isExpired(item);
+        }
+        return true; // 'all'
+      })
       .filter(item => {
         if (!fromDate) {
           return true;
         }
-
         return new Date(item.startAt).getTime() >= fromDate.getTime();
       })
       .filter(item => {
         if (!toDate) {
           return true;
         }
-
         return new Date(item.startAt).getTime() <= toDate.getTime();
+      })
+      .filter(item => {
+        // Seating area filter - 'any' means show all
+        if (this.seatingAreaFilter !== 'any') {
+          return (item.preferences?.seatingArea || 'any') === this.seatingAreaFilter;
+        }
+        return true;
+      })
+      .filter(item => {
+        // Occasion filter - exact match
+        if (!this.occasionFilter?.trim()) {
+          return true;
+        }
+        const occasion = item.preferences?.specialOccasion || '';
+        return occasion === this.occasionFilter;
+      })
+      .filter(item => {
+        // Party size filter
+        if (!partySizeNum || partySizeNum <= 0) {
+          return true;
+        }
+        return item.partySize === partySizeNum;
+      })
+      .filter(item => {
+        // Has notes filter
+        if (!this.hasNotesOnly) {
+          return true;
+        }
+        return !!(item.preferences?.notes?.trim());
       })
       .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
 
@@ -260,6 +313,39 @@ export class ReservationsComponent {
     }
 
     return sorted.filter(item => !this.isExpired(item));
+  }
+
+  shouldGroupReservationsByRestaurant(): boolean {
+    return this.isSuperadminRole() && !this.selectedRestaurantId;
+  }
+
+  getVisibleReservationGroups(): ReservationGroup[] {
+    const reservations = this.getVisibleReservations();
+    if (!this.shouldGroupReservationsByRestaurant()) {
+      return [{ key: 'all', label: 'Foglalások', reservations }];
+    }
+
+    const groups = new Map<string, ReservationGroup>();
+
+    for (const reservation of reservations) {
+      const restaurant = reservation.restaurant;
+      const key = restaurant?.id || restaurant?.name?.trim() || 'unknown-restaurant';
+      const label = restaurant?.name?.trim() || 'Ismeretlen étterem';
+
+      const group = groups.get(key);
+      if (group) {
+        group.reservations.push(reservation);
+        continue;
+      }
+
+      groups.set(key, {
+        key,
+        label,
+        reservations: [reservation],
+      });
+    }
+
+    return Array.from(groups.values()).sort((a, b) => a.label.localeCompare(b.label, 'hu'));
   }
 
   toggleExpanded(itemId: string) {
@@ -283,20 +369,30 @@ export class ReservationsComponent {
     return this.isExpired(item);
   }
 
-  getPaymentLabel(item: AdminReservationListItem): string {
-    if (item.paymentStatus === 'paid') {
-      return 'Fizetve';
-    }
-
-    if (item.paymentStatus === 'refunded') {
-      return 'Visszatérítve';
-    }
-
-    return 'Folyamatban';
+  getRestaurantLabel(item: AdminReservationListItem): string {
+    return item.restaurant?.name?.trim() || 'Ismeretlen étterem';
   }
 
-  getReservationFee(item: AdminReservationListItem): string {
-    return `${Number(item.reservationFee || 0)} Ft`;
+  getSeatingAreaLabel(value: string | undefined): string {
+    switch (value) {
+      case 'indoor':
+        return 'Beltéri';
+      case 'outdoor':
+        return 'Kültéri';
+      case 'window':
+        return 'Ablak mellett';
+      case 'quiet':
+        return 'Csendes rész';
+      case 'any':
+        return 'Bármilyen';
+      default:
+        return 'Nincs megadva';
+    }
+  }
+
+  getReservationPreferenceValue(item: AdminReservationListItem, field: 'specialOccasion' | 'notes'): string {
+    const value = item.preferences?.[field];
+    return typeof value === 'string' && value.trim() ? value.trim() : 'Nincs megadva';
   }
 
   getRowPassword(itemId: string): string {
@@ -591,17 +687,6 @@ export class ReservationsComponent {
     return normalized;
   }
 
-  private matchesPaymentFilter(item: AdminReservationListItem): boolean {
-    if (this.paymentFilter === 'paid') {
-      return item.paymentStatus === 'paid';
-    }
-
-    if (this.paymentFilter === 'unpaid') {
-      return item.paymentStatus !== 'paid';
-    }
-
-    return true;
-  }
 
   private looksLikePasswordError(message: string): boolean {
     const normalized = (message || '').toLowerCase();

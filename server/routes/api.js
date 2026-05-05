@@ -3,8 +3,6 @@ const mongoose = require('mongoose');
 const Restaurant = require('../models/Restaurant');
 const CapacitySlot = require('../models/CapacitySlot');
 const Reservation = require('../models/Reservation');
-const Payment = require('../models/Payment');
-const Invoice = require('../models/Invoice');
 const DietaryFlag = require('../models/DietaryFlag');
 const Ingredient = require('../models/Ingredient');
 const Dish = require('../models/Dish');
@@ -13,8 +11,8 @@ const User = require('../models/User');
 const { createAuthRouter } = require('./auth.routes');
 const { createCatalogRouter } = require('./catalog.routes');
 const { createBookingRouter } = require('./booking.routes');
-const { createBillingRouter } = require('./billing.routes');
 const { createAdminRouter } = require('./admin.routes');
+const { createUserPreferencesRouter } = require('./user-preferences.routes');
 const {
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_RESTAURANT_PAGE_SIZE,
@@ -87,7 +85,7 @@ router.use(createCatalogRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
-    Dish,
+  Dish,
   Ingredient,
   DietaryFlag,
   ensureInitDataIfCompletelyEmpty,
@@ -127,19 +125,12 @@ router.use(createBookingRouter({
   PHONE_PATTERN,
 }));
 
-router.use(createBillingRouter({
-  mongoose,
-  Reservation,
-  Payment,
-  Invoice,
-}));
-
 router.use(createAdminRouter({
   mongoose,
   User,
   Restaurant,
   RestaurantMenu,
-    Dish,
+  Dish,
   Ingredient,
   DietaryFlag,
   Reservation,
@@ -150,6 +141,14 @@ router.use(createAdminRouter({
   EMAIL_PATTERN,
   PHONE_PATTERN,
   PASSWORD_PATTERN,
+}));
+
+router.use(createUserPreferencesRouter({
+  mongoose,
+  User,
+  DietaryFlag,
+  Restaurant,
+  cleanText,
 }));
 
 module.exports = { router, initializeDatabase };

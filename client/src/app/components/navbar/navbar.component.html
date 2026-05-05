@@ -74,6 +74,10 @@
             <mat-icon>event</mat-icon>
             <span>Saját foglalások</span>
           </button>
+          <button mat-menu-item routerLink="/preferences">
+            <mat-icon>tune</mat-icon>
+            <span>Preferenciák</span>
+          </button>
         }
         <mat-divider></mat-divider>
         <button mat-menu-item (click)="logout()">
@@ -164,6 +168,10 @@
         <button mat-menu-item routerLink="/my-reservations">
           <mat-icon>event</mat-icon>
           <span>Saját foglalások</span>
+        </button>
+        <button mat-menu-item routerLink="/preferences">
+          <mat-icon>tune</mat-icon>
+          <span>Preferenciák</span>
         </button>
       }
       <button mat-menu-item (click)="logout()">
