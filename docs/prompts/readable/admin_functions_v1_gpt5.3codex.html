@@ -1,0 +1,665 @@
+<html><head>
+    <link rel="stylesheet" href="styles.css">
+</head><body>
+<div><b>user</b><pre>Helló! Az admin (és szuperadmin) oldalakat kellene megvalósítani az admin-roadmap.md alapján. Ez egy kis egyszemélyes fejlesztésű egyetemi projekt, MEAN stackben van fejlesztve. Fontos, hogy ne alakuljanak ki hatalmas fájlok, hanem akkor legyenek szétválasztva funkciók és szerepek szerint.
+
+
+
+Tudod folytatni az admin funkciók elkészítését?</pre></div>
+<div><b>assistant</b><pre>
+Átnézem az admin ütemtervet és a jelenlegi kliens/szerver megvalósítást, majd célzottan továbbépítem az admin és szuperadmin funkciókat szerepkör szerint szétválasztott modulokkal, hogy ne nőjenek túl nagyra a fájlok. Először feltérképezem, mi készült el már, és ehhez igazítom a konkrét implementációt.
+
+A következő lépésben gyorsan összegyűjtöm az admin-roadmap követelményeit és az adminhoz kapcsolódó meglévő oldalak/szervizek helyét, hogy pontosan arra fejlesszek tovább, ami hiányzik.
+
+Most elolvasom részletesen az admin-roadmap dokumentumot és a meglévő route/guard/page struktúrát, hogy pontosan azok a funkciók készüljenek el, amelyek még hiányoznak, és maradjon a kód moduláris. Utána készítek egy rövid implementációs tervet, majd végig is viszem a módosításokat.
+
+Látszik, hogy az alap admin/szuperadmin route-váz már bent van, de csak dashboard szintig. Most a guardok, dashboardok, navbar és szerver oldali admin API-k jelenlegi állapotát olvasom be, hogy pontosan milyen bővítést kell megírni.
+
+
+
+A backenden már vannak fontos admin endpointok, viszont a frontend oldalak és szolgáltatások még nagyrészt hiányoznak. Most megnézem az API összerakását és a modelleket, hogy az új admin/szuperadmin UI-k közvetlenül a már létező végpontokra épüljenek.
+
+Most a meglévő kliensoldali mintákat nézem meg (lista/részlet/form), és ezekre a mintákra építem az új admin oldalakat, hogy illeszkedjen a projekt stílusához és ne legyenek monolit fájlok.
+
+
+
+
+
+Megvan a pontos hiánylista: a backend admin API-k jó része kész, de a kliensoldali admin és szuperadmin oldalak nagy része még hiányzik. Mielőtt szerkesztek, gyorsan ellenőrzöm a menü/étel route-ok jogosultságait is, hogy a roadmap biztonsági részével is konzisztens maradjon a folytatás.
+
+
+
+A következő körben ténylegesen implementálok: admin étterem beállítások oldal, admin foglaláslista + részlet (lemondással), valamint szuperadmin admin-kezelő oldal, és bekötöm ezeket az útvonalakba/dashbordokba. Ezzel a roadmap első mérföldkövének frontend része használható lesz a már meglévő backend endpointokra építve.
+
+Most elkezdem a konkrét fájlmódosításokat: először az új admin/szuperadmin API service-eket hozom létre, utána a hozzájuk tartozó új oldalakat, végül bekötöm route-okba és dashboard gombokba. Igyekszem külön fájlokban tartani a felelősségeket, hogy ne legyenek túl nagy komponensek.
+
+
+
+
+
+Az API réteg és az első két admin oldal (étterem beállítások, foglaláslista) már létrejött külön komponensekben/szervizekben. Most megírom az admin foglalás részlet oldalt és a szuperadmin admin-kezelő oldalt, majd bekötöm route-okba és dashboard kártyákba.
+
+
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+A fő fejlesztések elkészültek: új admin/szuperadmin oldalak, dedikált API service-ek és route/dashboard/nav bekötések bent vannak. Most buildet futtatok a kliensen, és minden fordítási hibát kijavítok, hogy ténylegesen működő állapotban maradjon.
+
+A következő lépésben a kliens buildet futtatom, hogy lássuk a pontos TypeScript/Angular hibákat, és célzottan javítsam őket.
+
+
+
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+
+
+
+
+Igen, folytattam, és most már van egy használható admin + szuperadmin frontend réteg a roadmap első mérföldkövéhez.
+
+**Mi készült el**
+- Új admin oldalak:
+  - Étterem beállítások: 
+
+  - Foglaláslista: 
+
+  - Foglalás részlet + törlés indokkal: 
+
+- Új szuperadmin oldal:
+  - Admin felhasználók kezelése (lista, létrehozás, étterem-hozzárendelés): 
+
+- Kliensoldali API réteg szétválasztva, hogy ne nőjenek monolitra a komponensek:
+  - Auth retry + közös hibakezelés: 
+
+  - Admin endpoint wrapper: 
+
+  - Szuperadmin endpoint wrapper: 
+
+- Route bekötések:
+  - 
+
+  - Új útvonalak:
+    - /admin/restaurant/settings
+    - /admin/reservations
+    - /admin/reservations/:id
+    - /superadmin/admins
+- Navigáció és dashboard gombok frissítve:
+  - Navbar: 
+
+  - Admin dashboard: 
+
+  - Szuperadmin dashboard: 
+
+  - Home CTA role szerint bővítve: 
+
+
+**Ellenőrzés**
+- Lefuttattam:
+  - npm install a kliens mappában
+  - npm run build
+- Eredmény:
+  - Build sikeres.
+  - Van egy meglévő bundle budget figyelmeztetés (1.19 MB > 1.00 MB), de fordítási hiba nincs.
+
+**Mit tudsz most azonnal használni**
+- Admin:
+  - saját étterem adatainak és foglalási policy-jának szerkesztése
+  - saját étterem foglalásainak listázása szűrőkkel
+  - foglalás részletek megnyitása, kontakt adatok célzott felfedése, foglalás törlése indokkal
+- Szuperadmin:
+  - adminok listázása
+  - új admin létrehozása ideiglenes jelszóval
+  - admin étteremhez rendelése
+
+1. Ha szeretnéd, következő körben megcsinálom az admin kapacitás/closure oldalt és backend oldali bulk lezárás flow-t.
+2. Utána tudom folytatni a menü/étel admin CRUD felülettel role-szétválasztva.
+3. Végül rá tudunk menni az audit log (Phase 5) backend + szuperadmin log UI megvalósításra.</pre></div>
+<div><b>user</b><pre>,,Ha szeretnéd, következő körben megcsinálom az admin kapacitás/closure oldalt és backend oldali bulk lezárás flow-t." - ezt kifejtenéd, hogy mit értesz ez alatt?
+
+
+
+Az menü/étel crud mehet tovább.</pre></div>
+<div><b>user</b><pre>@agent Try Again</pre></div>
+<div><b>assistant</b><pre>
+Kifejtem röviden a „kapacitás/closure” részt, és közben el is kezdem a menü/étel CRUD implementálását az admin oldalon, hogy ne csak terv maradjon. Először feltérképezem a meglévő menü/étel adatmodelleket és API-kat, hogy kompatibilis bővítést írjak.
+
+Megvan a backend alap: a menü és étel jelenleg csak publikus olvasásban van, ezért most beépítem az admin-szintű CRUD végpontokat a saját étterem scope-ra. Utána erre ráhúzom a két új admin oldalt (menük és ételek) a kliensen.
+
+
+Most backenden felveszem a saját étteremre scoped menü- és étel-CRUD végpontokat (plusz alapanyag-opció lista), hogy a frontendnek valódi API-ja legyen. Utána jön a kliensoldali két új admin oldal bekötése.
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+
+```
+
+
+```
+
+
+A backend CRUD végpontok bent vannak. Most felépítem a két külön admin oldalt (menük és ételek) külön komponensekben, hogy tisztán szétváljon a felelősség, majd route-okra kötöm őket.
+
+A két új oldal elkészült külön komponensekben: egy a menükhöz, egy az ételekhez, és mindkettő a most bővített admin API-ra épül. Következő lépésben bekötöm őket route-ba és navigációba, majd builddel ellenőrzöm.
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+Most futtatok egy gyors szerver-szintaxis ellenőrzést és egy kliens buildet, így azonnal kiderül, hogy a menü/étel CRUD bővítés fordítható-e hibamentesen.
+
+
+
+
+Persze, ez alatt ezt értettem:
+
+**Mit jelent a capacity/closure oldal + bulk lezárás flow**
+- Capacity oldal:
+Admin éttermenként, idősávonként állítja a maximális vendégszámot (pl. 18:00-19:00 sáv 40 fő).
+- Closure oldal:
+Admin dátumtartományt jelöl ki, amikor a foglalás tiltva van (pl. felújítás, céges zártkörű esemény).
+- Bulk lezárás backend flow:
+1. Az admin kiválaszt egy intervallumot.
+2. A rendszer lezárja az érintett sávokat (új foglalás ne menjen be).
+3. Opcionálisan a meglévő aktív foglalásokat is tömegesen kezeli (pl. lemondás indokkal).
+4. Elindulhat értesítési hook (email), és audit logba is bekerülhet az esemény.
+- Röviden:
+Ez egy üzemeltetési vészfék és tervezett leállás kezelő, ahol nem egyesével kell foglalásokat/sávokat állítani.
+
+A másik kérésed alapján továbbvittem a menü/étel CRUD-ot is.
+
+**Elkészült menü/étel CRUD (admin oldalon)**
+- Backend admin API bővítve:
+  - Menük listázás/létrehozás/módosítás/törlés
+  - Menüelemek (ételek) létrehozás/módosítás/törlés
+  - Alapanyag opciók listázása
+  - Fájl: 
+
+- Router bekötés frissítve:
+  - Fájl: 
+
+- Frontend admin API service bővítve új DTO-kkal és CRUD metódusokkal:
+  - Fájl: 
+
+- Új admin Menük oldal:
+  - 
+
+  - 
+
+- Új admin Ételek oldal:
+  - 
+
+  - 
+
+- Útvonalak bekötve:
+  - /admin/restaurant/menus
+  - /admin/restaurant/dishes
+  - Fájl: 
+
+- Navbar és admin dashboard frissítve az új oldalakhoz:
+  - 
+
+  - 
+
+
+**Ellenőrzés**
+- Frontend build sikeres.
+- Backend route szintaxis ellenőrzés rendben.
+- Maradt egy meglévő Angular bundle budget warning, de fordítási hiba nincs.
+
+Ha szeretnéd, következő körben megcsinálom a capacity/closure részt is end-to-end (backend flow + admin UI), hogy a roadmap Phase 2-3 ezen ága is kész legyen.</pre></div>
+<div><b>user</b><pre>Akkor szerintem mehet az is.</pre></div>
+<div><b>assistant</b><pre>
+Rendben, akkor végigviszem end-to-end: backendben lezárási modell + tömeges lezáró API + kapacitás API, frontendben admin Capacity/Closure oldal és route bekötés. Először gyorsan átnézem a booking flow-t, hogy a lezárás ténylegesen blokkolja az új foglalásokat is.
+
+A következő csomagban létrehozom a lezárási modellt és a kapcsolódó backend endpointokat, majd bekötöm a booking ellenőrzésbe, így a lezárt időszakok valóban blokkolják az új foglalást. Ezzel a flow szerveroldalról teljes lesz.
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+Most elkészítem az admin Capacity + Closure közös oldalt, és bekötöm route-ba/navbarba/dashboardba, hogy azonnal használható legyen a frissen beépített backend flow. utána jön a build és hibajavítás.
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+Most futtatok szerver-szintaxis és kliens build ellenőrzést, hogy biztosan működő állapotban maradjon a friss capacity/closure és booking-blokkolás logika. Ha bármi hiba jön, azonnal javítom.
+
+
+
+Elkészült, mehetett, és most már a capacity/closure ág is működik végponttól a UI-ig.
+
+**Mi készült el**
+1. Új lezárási modell:
+
+
+
+2. Booking oldali lezárás-kikényszerítés:
+- Availability lekérésnél a lezárt időszakok ténylegesen zártnak látszanak.
+- Új foglalás létrehozásakor a lezárt intervallumokra a backend visszautasít.
+- Fájl: 
+
+
+3. Admin kapacitás és closure API-k:
+- Saját kapacitás idősávok listázása
+- Tömeges kapacitás beállítás (nyitott/zárt + maxGuests)
+- Saját closure lista
+- Closure létrehozás (opcionális aktív foglalás lemondással)
+- Closure visszanyitás
+- Fájl: 
+
+
+4. Router bekötések frissítve:
+- Closure modell átadása booking/admin route-okhoz
+- Fájl: 
+, 
+
+
+5. Frontend admin API bővítve capacity/closure műveletekkel:
+
+
+
+6. Új admin oldal: Kapacitás és zárási időszakok:
+- Fájlok:
+
+
+
+
+
+
+
+7. Route + navigáció bekötve:
+- Új route: /admin/restaurant/capacity
+- Fájlok:
+
+
+
+
+
+
+
+**Validálás**
+1. Backend szintaxis ellenőrzés lefutott:
+- node --check 
+
+- node --check 
+
+
+2. Frontend build sikeres:
+- npm run build
+- Maradt egy meglévő bundle budget warning, de fordítási hiba nincs.
+
+**Mit kapsz most funkcionálisan**
+1. Admin oldalon tömegesen tudsz idősávot nyitni/zárni és kapacitást állítani.
+2. Admin tud zárási intervallumot létrehozni indoklással.
+3. Opcionálisan az átfedő aktív foglalásokat automatikusan lemondja a rendszer.
+4. Zárási intervallum visszanyitható.
+5. Lezárt időszakra új foglalást már backend szinten sem enged a rendszer.
+
+1. Ha szeretnéd, következő körben ráteszem a closure műveletekre az audit log bejegyzést is (ki, mikor, milyen intervallum, hány foglalás érintett).
+2. Utána tudok csinálni egy egyszerű szuperadmin closure áttekintő nézetet is.</pre></div>
+<div><b>user</b><pre>Étteremkezelő oldalak már vannak adminoknak?</pre></div>
+<div><b>assistant</b><pre>
+Igen, már vannak admin étteremkezelő oldalak.
+
+Elérhető admin útvonalak:
+1. /admin/restaurant/settings – étterem alapadatok és booking policy
+2. /admin/restaurant/menus – menük CRUD
+3. /admin/restaurant/dishes – ételek CRUD menün belül
+4. /admin/restaurant/capacity – kapacitás idősávok + closure kezelés
+
+Bekötés helye:
+1. 
+
+2. 
+
+3. 
+
+
+Ha szeretnéd, a következő lépésben végig tudunk menni egy gyors tesztlistán (admin login → menü létrehozás → étel felvitel → closure létrehozás), hogy minden flow rendben megy-e.</pre></div>
+<div><b>user</b><pre>Minden admin csak a saját éttermét tudja kezelni, elérni stb?</pre></div>
+<div><b>assistant</b><pre>
+Igen, backend oldalról alapvetően igen: az admin csak a hozzá rendelt éttermet tudja kezelni.
+
+Miért:
+1. Az adminos „my-*” végpontok mind a bejelentkezett adminhoz rendelt éttermet töltik be, és arra korlátoznak: 
+.
+2. A staff capacity route-oknál külön étterem-scope ellenőrzés van (
+), így admin csak olyan étteremre mehet, ahol szerepel az 
+ listában: 
+.
+3. A szuperadmin műveletek külön role-checkkel védettek (
+), admin nem fér hozzájuk: 
+.
+4. Admin-hozzárendelésnél a rendszer előbb lehúzza a korábbi hozzárendelést, utána adja az újat, így normál flow-ban 1 admin = 1 étterem marad: 
+.
+
+Fontos megjegyzés:
+1. Frontenden az /admin route jelenleg `staffOnly`, ezért a superadmin meg tudja nyitni az admin UI-t, de a backend ettől még 403-at ad az admin-only API-kra: 
+, 
+.
+2. Ha adatbázisban manuálisan több étteremhez lenne rendelve ugyanaz az admin, akkor több scope is elérhető lehetne egyes route-okon. A jelenlegi hivatalos hozzárendelő flow ezt nem engedi.
+
+Ha szeretnéd, következő lépésben szigorítom úgy, hogy frontend oldalon is „admin-only” legyen az /admin ág (superadmin ne is lássa azt).</pre></div>
+<div><b>user</b><pre>Lehet a nyitvatartást is szerkeszteni?</pre></div>
+<div><b>assistant</b><pre>
+Igen, lehet.
+
+Az admin oldalon a nyitvatartás szerkeszthető itt:
+1. 
+
+2. 
+
+
+Backend oldalon ez mentésre is kerül az openingHoursWeekly mezőbe:
+1. 
+
+
+A mostani működés:
+1. Napokra bontva tudod kapcsolni, hogy nyitva legyen-e.
+2. Nyitás és zárás időpontját tudod megadni ÓÓ:PP formátumban.
+3. Mentéskor validálja, hogy a zárás később legyen, mint a nyitás.</pre></div>
+<div><b>user</b><pre>A kapacitást minden órára lehet állítani?</pre></div>
+<div><b>assistant</b><pre>
+Igen.
+
+Most 1 órás idősávok vannak, és egész órás határok adhatók meg. A kapacitás frissítés a kiválasztott intervallum minden órájára beállítja ugyanazt értéket.
+
+Példa:
+- 10:00-14:00 esetén a 10-11, 11-12, 12-13, 13-14 sávokra megy a beállítás.
+- Ha óránként eltérő kapacitás kell, több lépésben kell menteni (pl. 10-12 más érték, 12-14 más érték).</pre></div>
+<div><b>user</b><pre>A kapacitást az egész étteremnek kell megadni, ami minden órára érvényes lesz. Addig lehet foglalni, amíg a foglalások száma (azon belül, hogy hány főre) egy adott órában meg nem haladja a kapacitást. </pre></div>
+<div><b>assistant</b><pre>
+A következő módosítással a foglalási limitet tényleg globális étterem-kapacitásra állítom át: a foglalásellenőrzés az étterem alap kapacitását fogja használni minden órára, nem egyedi slot max értéket.
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+
+
+```
+
+
+```
+
+
+
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+```
+
+
+
+```
+
+
+```
+
+
+Gyors konzisztencia-ellenőrzést futtatok most: átnézem, hogy minden reserveCapacitySlot hívás át lett-e állítva, majd lefuttatom a szerver-szintaxis és kliens build validációt.
+
+
+Igen, ezt most átállítottam erre a működésre.
+
+1. A kapacitás globális étterem-kapacitás lett (fő/óra), nem egyedi óránkénti limit.
+2. A foglalás addig engedett, amíg az adott órában a foglalt főszám nem haladja meg ezt a globális kapacitást.
+3. A lezárás továbbra is órás idősáv szinten működik (nyitott/zárt), de a férőhely-limit központi.
+
+A fő módosítások itt vannak:
+1. Foglalási ellenőrzés globális kapacitásra állítva:
+
+
+2. Slot foglalás összehasonlítás globális kapacitással:
+
+
+3. Admin kapacitás bulk API átállítva defaultCapacityPerSlot szemantikára:
+
+
+4. Admin API service payload frissítve:
+
+
+5. Admin kapacitás oldal szöveg és mezők frissítve globális logikára:
+
+
+
+
+
+Ellenőriztem:
+1. Backend szintaxis rendben.
+2. Frontend build sikeres (csak a korábbi bundle budget warning maradt).</pre></div>
+<div><b>user</b><pre>Adminként a login oldalon lehet bejelentkezni, ugye?
+
+Az admin oldalak védve vannak a felhasználóktól, a szuperadmin oldalak védve vannak az adinoktól. UgyeM</pre></div>
+<div><b>assistant</b><pre>
+Gyorsan ellenőrzöm a login redirectet és a guardokat a route-konfigban, hogy pontos, biztos választ adjak a jogosultsági védelemről.
+
+Majdnem teljesen így van.
+
+1. Igen, adminként is a sima login oldalon lépsz be: 
+, route: 
+.
+2. A user szerepkör valóban nem fér az admin oldalakhoz, mert az /admin ág staff guardos: 
+, 
+.
+3. Fontos eltérés: az /admin oldalak jelenleg a superadmin számára is elérhetők, mert a staff guard adminot és superadmint is beenged.
+4. A /superadmin oldalak viszont igen, védve vannak az adminoktól: a superadmin-only guard admin esetén visszairányít az admin dashboardra: 
+.
+
+Ha szeretnéd, átállítom most az /admin route-ot admin-only-ra, hogy a superadmin se tudja megnyitni.</pre></div>
+<div><b>user</b><pre>Jelenleg az admin pl étteremszerkesztő oldal van felhasználva a szuperadmin étteremszerkesztőjének? És mondjuk létre van hozva egy szuperadmin étteremkereső oldal, ahol minden éttermet meg tud nyitni és átirányítja az adminos étteremszerkesztőre?</pre></div>
+<div><b>assistant</b><pre>
+Röviden: nem, jelenleg nincs így összekötve.
+
+1. Nincs külön szuperadmin étteremkereső/étteremkezelő oldal route-olva.
+- A szuperadmin ágban most ezek vannak: 
+
+  - /superadmin/dashboard
+  - /superadmin/admins
+
+2. A meglévő szuperadmin oldal az admin-hozzárendelésre szolgál, nem étterem-szerkesztésre.
+- 
+
+- Itt az étteremlista csak admin hozzárendeléshez van használva.
+
+3. Az admin étteremszerkesztő oldal nem a szuperadmin editora.
+- 
+
+- Ehhez az API admin-only és saját étterem scope-os:
+  - 
+ (/admin/my-restaurant + requireRole('admin'))
+
+4. Tehát még ha szuperadmin át is menne admin UI-ra, a szerveroldali végpontok nem erre a szerepkörre készültek, ezért ez nem tekinthető működő szuperadmin étteremszerkesztésnek.
+
+Ha szeretnéd, a következő lépésben megcsinálom a dedikált:
+1. /superadmin/restaurants lista/kereső oldalt,
+2. /superadmin/restaurants/:id szerkesztőt,
+3. hozzá backend superadmin CRUD végpontokat.</pre></div>
+<div><b>user</b><pre>Én azt gondoltam egy jó megoldásnak, hogy az alap felhasználók étteremkereső oldalát felhasználnánk a szuperadminoknál éttermek keresésére és áttekintésére, és ott ha megnyitásra kerül szuperadmin által egy étterem, akkor az adminos egy adott étterem szerkesztő oldala jelenik meg a szuperadminnak, az amelyiket kiválasztotta.
+
+Csak az új étterem hozzáadását nem tudom hova lehetne betenni, hogy ne zsúfoljunk túl oldalt.
+
+Szerinted?</pre></div>
+<div><b>assistant</b><pre>
+Jó irány, és szerintem működőképes, csak egy fontos pontosítással.
+
+1. A kereső oldal újrahasznosítása szuperadminnak nagyon jó ötlet.
+2. Nem javaslom, hogy a szuperadmin ténylegesen az admin route-ra legyen átdobva.
+3. Inkább ugyanazt a UI-komponenst használd, de külön szuperadmin route és külön szuperadmin API mögé tedd.
+
+Miért:
+1. Tiszta marad a jogosultsági modell.
+2. Nem lesz “trükkös” role-keverés az admin oldallal.
+3. Később könnyebb bővíteni (pl. audit log, extra mezők, tömeges műveletek).
+
+Javasolt felépítés:
+1. Szuperadmin lista/kereső: /superadmin/restaurants
+2. Szuperadmin szerkesztő: /superadmin/restaurants/:id
+3. A szerkesztőben ugyanaz a form UI lehet, mint adminnál, csak a data source szuperadmin endpoint.
+4. Backend: külön GET/PUT superadmin végpont étterem ID alapján.
+5. A meglévő új étterem létrehozó végpont már adott szuperadminra: 
+
+
+Hova kerüljön az “Új étterem”:
+1. Legjobb a /superadmin/restaurants oldal fejlécébe egy egyértelmű gombként.
+2. Gomb megnyit egy dedikált /superadmin/restaurants/new oldalt.
+3. Ez kevésbé zsúfol, mint mindent dashboardra tenni, és skálázhatóbb, mint egy túl nagy modal.
+
+Összegzés:
+Az alap felhasználói étteremkereső UI-ötlet jó, csak route/API szinten maradjon külön szuperadmin térben. Ez lesz a legstabilabb és legátláthatóbb megoldás.</pre></div>
+</body></html>

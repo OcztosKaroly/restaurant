@@ -72,7 +72,7 @@ def process_file(file, output_dir):
 
 def main():
     input_dir = Path(".")
-    output_dir = Path("html_output")
+    output_dir = Path("readable")
     output_dir.mkdir(exist_ok=True)
 
     json_files = list(input_dir.glob("*.json"))
@@ -88,3 +88,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    # If you want to use the pre made styles, you should copy this to the html file, 
+    # right after the <html> tag:
+    # <head>
+    #     <link rel="stylesheet" href="styles.css">
+    # </head>
