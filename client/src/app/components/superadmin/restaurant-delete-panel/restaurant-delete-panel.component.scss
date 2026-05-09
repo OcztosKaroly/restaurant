@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.danger-panel {
+  border: 1px solid rgb(188 38 0 / 22%);
+  border-radius: var(--radius-lg);
+}
+
+.warning-copy,
+.target-copy {
+  margin: 0;
+}
+
+.danger-panel .mat-mdc-card-subtitle {
+  color: var(--error-color) !important;
+  font-size: 0.98rem;
+}
+
+.warning-copy {
+  color: #b91c1c;
+  font-size: 0.98rem;
+}
+
+.target-copy {
+  margin-top: 0.55rem;
+  color: rgb(15 23 42);
+  font-size: 0.92rem;
+}
+
+.delete-form {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.panel-feedback {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.panel-feedback.error {
+  color: var(--error-color);
+}
+
+.panel-feedback.success {
+  color: #1e7a31;
+}
+
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .action-row button {
+    width: 100%;
+  }
+}

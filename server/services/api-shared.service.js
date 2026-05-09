@@ -1,7 +1,6 @@
 const DEFAULT_DISH_PAGE_SIZE = 8;
 const DEFAULT_RESTAURANT_PAGE_SIZE = 9;
 const DEFAULT_MENU_ITEM_PAGE_SIZE = 6;
-const { toPublicSlug } = require('../utils/slug.util');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[\d\s\-()]{7,25}$/;
@@ -110,7 +109,7 @@ function isWithinBookingWindow(startAt) {
 
 function getRestaurantOpeningRuleForDate(restaurant, date) {
   const weekly = Array.isArray(restaurant.openingHoursWeekly) ? restaurant.openingHoursWeekly : [];
-  const targetDay = date.getDay();
+  const targetDay = (date.getDay() + 6) % 7;
   return weekly.find(rule => rule.day === targetDay) || null;
 }
 
@@ -121,26 +120,48 @@ function isTimeRangeInsideOpeningWindow(restaurant, startAt, endAt) {
     return false;
   }
 
-  if (startAt.getFullYear() !== endAt.getFullYear() ||
-      startAt.getMonth() !== endAt.getMonth() ||
-      startAt.getDate() !== endAt.getDate()) {
+  const openMinutes = parseClockToMinutes(openingRule.open);
+  const closeMinutes = parseClockToMinutes(openingRule.close);
+  const effectiveCloseMinutes = openingRule.close === '00:00' ? 24 * 60 : closeMinutes;
+  if (openMinutes === null || closeMinutes === null || effectiveCloseMinutes <= openMinutes) {
     return false;
   }
 
-  const openMinutes = parseClockToMinutes(openingRule.open);
-  const closeMinutes = parseClockToMinutes(openingRule.close);
-  if (openMinutes === null || closeMinutes === null || closeMinutes <= openMinutes) {
+  const startDayStart = new Date(startAt.getFullYear(), startAt.getMonth(), startAt.getDate());
+  const endDayStart = new Date(endAt.getFullYear(), endAt.getMonth(), endAt.getDate());
+  const dayDiff = Math.round((endDayStart.getTime() - startDayStart.getTime()) / (24 * 60 * 60 * 1000));
+  if (dayDiff < 0 || dayDiff > 1) {
+    return false;
+  }
+
+  if (dayDiff === 1 && effectiveCloseMinutes < 24 * 60) {
     return false;
   }
 
   const startMinutes = (startAt.getHours() * 60) + startAt.getMinutes();
-  const endMinutes = (endAt.getHours() * 60) + endAt.getMinutes();
+  const endMinutes = (dayDiff * 24 * 60) + (endAt.getHours() * 60) + endAt.getMinutes();
 
-  return startMinutes >= openMinutes && endMinutes <= closeMinutes;
+  return startMinutes >= openMinutes && endMinutes <= effectiveCloseMinutes;
 }
 
 function addMinutes(date, minutes) {
   return new Date(date.getTime() + (minutes * 60 * 1000));
+}
+
+function formatLocalDateTime(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  const year = String(date.getFullYear());
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 }
 
 function formatTimeLabel(date) {
@@ -168,53 +189,24 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
     return Boolean(record) && record.isActive !== false;
   }
 
-  function getRestaurantPublicSlug(restaurant) {
-    if (restaurant && typeof restaurant.slug === 'string' && restaurant.slug.trim()) {
-      return restaurant.slug.trim().toLowerCase();
-    }
-
-    const fromName = toPublicSlug(restaurant?.name);
-    if (fromName) {
-      return fromName;
-    }
-
-    return restaurant && restaurant._id ? String(restaurant._id) : '';
-  }
-
   function mapRestaurantToPublicDto(restaurant) {
+    let imageUrl = typeof restaurant.imageUrl === 'string' ? restaurant.imageUrl : '';
+    
+    // Convert relative image paths to absolute URLs for client-side loading
+    if (imageUrl && imageUrl.startsWith('/')) {
+      imageUrl = `http://localhost:3000${imageUrl}`;
+    }
+    
     return {
+      id: String(restaurant._id),
       name: restaurant.name,
-      slug: getRestaurantPublicSlug(restaurant),
       location: restaurant.location,
-      timezone: restaurant.timezone,
+      imageUrl,
       services: Array.isArray(restaurant.services) ? restaurant.services : [],
       openingHoursWeekly: Array.isArray(restaurant.openingHoursWeekly) ? restaurant.openingHoursWeekly : [],
       defaultCapacityPerSlot: restaurant.defaultCapacityPerSlot,
-      bookingPolicy: restaurant.bookingPolicy,
       isActive: restaurant.isActive,
     };
-  }
-
-  async function findRestaurantByPublicIdentifier(identifier) {
-    if (typeof identifier !== 'string' || !identifier.trim()) {
-      return null;
-    }
-
-    const normalized = identifier.trim().toLowerCase();
-
-    const bySlug = await Restaurant.findOne({
-      ...ACTIVE_OR_MISSING_QUERY,
-      slug: normalized,
-    });
-    if (bySlug) {
-      return bySlug;
-    }
-
-    const candidates = await Restaurant.find(ACTIVE_OR_MISSING_QUERY);
-    return candidates.find(candidate => {
-      const asObject = typeof candidate.toObject === 'function' ? candidate.toObject() : candidate;
-      return getRestaurantPublicSlug(asObject) === normalized;
-    }) || null;
   }
 
   async function resolveRestaurantFromParam(paramValue) {
@@ -223,21 +215,17 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
     }
 
     const raw = paramValue.trim();
-    if (mongoose.Types.ObjectId.isValid(raw)) {
-      const byId = await Restaurant.findById(raw);
-      if (isActiveOrMissing(byId)) {
-        return byId;
-      }
+    if (!mongoose.Types.ObjectId.isValid(raw)) {
+      return null;
     }
 
-    return findRestaurantByPublicIdentifier(raw);
+    const byId = await Restaurant.findById(raw);
+    return isActiveOrMissing(byId) ? byId : null;
   }
 
   return {
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     mapRestaurantToPublicDto,
-    findRestaurantByPublicIdentifier,
     resolveRestaurantFromParam,
   };
 }
@@ -299,6 +287,7 @@ module.exports = {
   getRestaurantOpeningRuleForDate,
   isTimeRangeInsideOpeningWindow,
   addMinutes,
+  formatLocalDateTime,
   formatTimeLabel,
   isFullHour,
   buildHourlySlots,

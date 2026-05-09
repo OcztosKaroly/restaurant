@@ -6,13 +6,13 @@ function createMenusRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
 }) {
@@ -20,17 +20,17 @@ function createMenusRouter({
   const menusService = createMenusService({
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
     resolveRestaurantFromParam,
     isActiveOrMissing,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
   });
 
   const menusController = createMenusController({
     menusService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     mongoose,
     DEFAULT_MENU_ITEM_PAGE_SIZE,

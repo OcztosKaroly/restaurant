@@ -52,6 +52,12 @@ function createAuthController({
         phone,
         passwordHash,
         role: 'user',
+        allergyFlagIds: [],
+        sensitivityFlagIds: [],
+        preferences: {
+          favoriteRestaurantIds: [],
+          favoriteFoodNotes: '',
+        },
       });
 
       return res.status(201).json({
@@ -68,7 +74,7 @@ function createAuthController({
         return res.status(409).json({ error: 'Ez az email cím már foglalt.' });
       }
 
-      return res.status(500).json({ error: 'A regisztráció nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A regisztráció nem sikerült.' });
     }
   }
 
@@ -99,9 +105,13 @@ function createAuthController({
         isPersistent: rememberMe,
       });
 
+      if (typeof req.clearLoginRateLimitAttempts === 'function') {
+        req.clearLoginRateLimitAttempts();
+      }
+
       return res.json(session);
     } catch (err) {
-      return res.status(500).json({ error: 'A bejelentkezés nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A bejelentkezés nem sikerült.' });
     }
   }
 
@@ -126,12 +136,12 @@ function createAuthController({
         req,
         res,
         userDoc: user,
-        isPersistent: user.refreshTokenPersistent,
+        isPersistent: Boolean(user.refreshTokenPersistent),
       });
 
       return res.json(session);
     } catch (err) {
-      return res.status(500).json({ error: 'A munkamenet frissítése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A munkamenet frissítése nem sikerült.' });
     }
   }
 
@@ -154,7 +164,7 @@ function createAuthController({
       authService.clearRefreshCookie(res, req);
       return res.json({ loggedOut: true });
     } catch (err) {
-      return res.status(500).json({ error: 'A kijelentkezés nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A kijelentkezés nem sikerült.' });
     }
   }
 
@@ -226,7 +236,7 @@ function createAuthController({
         user: authService.mapUserToAuthDto(user),
       });
     } catch (err) {
-      return res.status(500).json({ error: 'A profil mentése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A profil mentése nem sikerült.' });
     }
   }
 
@@ -266,7 +276,7 @@ function createAuthController({
 
       return res.json({ deleted: true });
     } catch (err) {
-      return res.status(500).json({ error: 'A fiók törlése nem sikerült.', details: err.message });
+      return res.status(500).json({ error: 'A fiók törlése nem sikerült.' });
     }
   }
 

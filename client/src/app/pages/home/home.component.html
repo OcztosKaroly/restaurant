@@ -8,15 +8,53 @@
         Éttermi foglalások gyorsan és gördülékenyen, egy helyen
       </p>
       <div class="cta-buttons">
-        <button mat-raised-button color="primary" routerLink="/register">
-          Regisztráció
-        </button>
-        <button mat-raised-button color="accent" routerLink="/login">
-          Bejelentkezés
-        </button>
-        <button mat-raised-button routerLink="/restaurants">
-          Éttermek Felfedezése
-        </button>
+        @if (!isAuthenticated()) {
+          <button mat-raised-button color="primary" routerLink="/register">
+            Regisztráció
+          </button>
+          <button mat-raised-button color="accent" routerLink="/login">
+            Bejelentkezés
+          </button>
+          <button mat-raised-button routerLink="/restaurants">
+            Éttermek felfedezése
+          </button>
+        }
+
+        @if (isUserRole()) {
+          <button mat-raised-button color="primary" routerLink="/booking">
+            Új foglalás
+          </button>
+          <button mat-raised-button color="accent" routerLink="/my-reservations">
+            Saját foglalások
+          </button>
+          <button mat-raised-button routerLink="/restaurants">
+            Éttermek
+          </button>
+        }
+
+        @if (isAdminRole()) {
+          <button mat-raised-button color="primary" routerLink="/admin/reservations">
+            Admin irányítópult
+          </button>
+          <button mat-raised-button color="accent" routerLink="/admin/reservations">
+            Foglalások kezelése
+          </button>
+          <button mat-raised-button routerLink="/restaurants">
+            Nyilvános étteremnézet
+          </button>
+        }
+
+        @if (isSuperadminRole()) {
+          <button mat-raised-button color="primary" routerLink="/admin/reservations">
+            Foglalások kezelése
+          </button>
+          <button mat-raised-button color="accent" routerLink="/superadmin/admin-settings">
+            Admin felhasználók
+          </button>
+          <button mat-raised-button routerLink="/restaurants">
+            Étteremhálózat nézet
+          </button>
+        }
       </div>
     </div>
   </section>

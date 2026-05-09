@@ -20,12 +20,10 @@ const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
-      required: true,
       trim: true,
     },
     lastName: {
       type: String,
-      required: true,
       trim: true,
     },
     email: {
@@ -37,7 +35,6 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      required: true,
       trim: true,
     },
     passwordHash: {
@@ -62,19 +59,21 @@ const userSchema = new mongoose.Schema(
       default: 'user',
       index: true,
     },
+    managedRestaurantIds: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: 'Restaurant',
+      index: true,
+    },
     allergyFlagIds: {
       type: [mongoose.Schema.Types.ObjectId],
-      default: [],
       ref: 'DietaryFlag',
     },
     sensitivityFlagIds: {
       type: [mongoose.Schema.Types.ObjectId],
-      default: [],
       ref: 'DietaryFlag',
     },
     preferences: {
       type: userPreferenceSchema,
-      default: () => ({}),
     },
   },
   { timestamps: true }

@@ -1,66 +1,155 @@
-# Restaurant reservation — Docker scaffold
+# Étterem foglalási rendszer
 
-This repo contains a minimal Docker-based scaffold for the course project.
+Ez a repository egy egyetemi projektként készített, teljes web-rendszert mutat be. A rendszer egy étteremfoglaló alkalmazás, ahol a vendégek éttermeket böngészhetnek és foglalhatnak, az adminok pedig a kapacitást és a foglalásokat kezelhetik.
 
-Quick start (from repository root):
+## Rövid áttekintés
 
-```bash
-cp .env.example .env
-docker-compose up --build
+Az alkalmazás MEAN stackben készült, három fő rétegből áll:
+
+- adatbázis: MongoDB
+- szerver oldal: Node.js + Express REST API
+- webalkalmazás: Angular kliens
+
+A projekt emellett tartalmaz:
+
+- konténerizált futtatási környezetet Docker Compose-szal
+- szoftveres dokumentációt a [docs](docs) mappában
+- AI prompt-elemzéshez gyűjtött anyagokat a [docs/prompts](docs/prompts) mappában
+
+## Mit tud az alkalmazás
+
+- éttermek listázása és részleteinek megjelenítése
+- menük és ételek böngészése
+- foglalási felület időpont- és kapacitáskezeléssel
+- regisztráció és bejelentkezés JWT-alapú azonosítással
+- szerepkör-alapú működés vendég és admin felhasználóknak
+- kapacitás-alapú foglalási logika, visszavonással együtt
+- konténerből futtatható fejlesztői környezet
+
+## Technológiai stack - MEAN stack
+
+- Frontend: Angular, TypeScript, SCSS
+- Backend: Node.js, Express
+- Adatbázis: MongoDB, Mongoose
+- Hitelesítés: JWT, bcryptjs, cookie-parser
+- Futási környezet: Docker, Docker Compose, Nginx
+
+## A projekt szerkezete
+
+```text
+restaurant/
+├── client/      # Angular webalkalmazás
+├── server/      # Express REST API és adatkezelés
+├── docs/        # Projektdokumentáció és promptok
+├── docker-compose.yml
+└── README.md
 ```
 
-- Backend: http://localhost:3000/api/health
-- Frontend (static): http://localhost:7400/
+## Előfeltételek
 
-Notes:
-- MongoDB image: `mongo:8.0.17` (container `mongo:27017`)
-- Backend Node: `node:24` (LTS) (see `server/Dockerfile`)
-- Frontend served by `nginx` (see `client/Dockerfile`)
+Ha Dockerrel futtatod az egészet, elegendő a következő:
 
-Next steps I can do for you:
-- seed demo data into MongoDB
-- implement authentication and session handling
-- add REST endpoints for Reservations, Users, Restaurants
+- Docker
+- Docker Compose
 
-Current backend API now includes a first database implementation for a simplified reservation model:
+Ha külön akarod futtatni a részeket, akkor még szükséges:
 
-- `POST /api/restaurants`
-- `GET /api/restaurants`
-- `POST /api/restaurants/:restaurantId/capacity-slots/bulk`
-- `GET /api/restaurants/:restaurantId/capacity-slots?from=...&to=...`
-- `POST /api/reservations`
-- `POST /api/reservations/:reservationId/cancel`
+- Node.js 24 vagy újabb
+- npm
+- MongoDB példány
 
-Model summary:
-- Admins set accepted guest count per hour slot.
-- Reservations consume guest capacity from those slots.
-- Reservation preferences are stored (`seatingArea`, `specialOccasion`, `notes`).
-- Restaurant services are stored on the restaurant document.
+## Környezeti változók
 
-Detailed model document: `docs/database-plan.md`.
-
-Development workflow (simple — dev mode runs from main compose):
-
-1. Create `.env` then start the stack using standard Docker Compose commands.
+A gyökérkönyvtárban található [`.env.example`](.env.example) fájlból másold ki a saját `.env` fájlt.
 
 ```bash
-# create .env if missing
 cp .env.example .env
+```
 
-# stop existing, build images and start detached
-docker compose down --volumes --remove-orphans
-docker compose up --build -d
+Ha production-szerű beállítást szeretnél, a [`.env.production.example`](.env.production.example) fájl is használható mintaként.
 
-# or run in foreground to see logs
+Legalább ezeket érdemes helyesen kitölteni:
+
+- `JWT_SECRET`
+- `REFRESH_TOKEN_PEPPER`
+- `CLIENT_ORIGIN`
+- `MONGO_URI`
+
+Időalapú értékeknél, amelyek `_MS` végződésűek, egész millimásodperc értéket kell megadni.
+
+## Futtatás Dockerrel
+
+Ez az ajánlott futtatási mód.
+
+```bash
+cp .env.example .env
 docker compose up --build
 ```
 
-- The backend image installs dependencies at build time, so you normally don't need to run `npm install` on the host.
-- If you prefer installing dependencies on the host (for iterative development), run in `server`:
+### Elérhetőségek
+
+- Frontend: http://localhost:7400
+- Backend health check: http://localhost:3000/api/health
+- MongoDB: localhost:27017
+
+## Helyi fejlesztés Docker nélkül
+
+### Backend
 
 ```bash
 cd server
 npm ci
+npm run dev
 ```
 
-After host install, the container will use the host `node_modules` if you choose to bind-mount in a development workflow.
+### Frontend
+
+```bash
+cd client
+npm ci
+npm run start
+```
+
+## Hasznos parancsok
+
+### Frontend build
+
+```bash
+cd client
+npm run build
+```
+
+### Frontend teszt
+
+```bash
+cd client
+npm test
+```
+
+### Backend normál indítás
+
+```bash
+cd server
+npm start
+```
+
+## API és dokumentáció
+
+- A részletes adatmodell leírása: [docs/database-plan.md](docs/database-plan.md)
+- A jelenlegi implementációs állapot: [docs/application-status.md](docs/application-status.md)
+- További fejlesztési jegyzetek: [docs/ideas.md](docs/ideas.md)
+- AI prompt anyagok: [docs/prompts](docs/prompts)
+
+## Megjegyzés a beadási követelményhez
+
+A repository tartalmaz külön dokumentációt és futtatási útmutatót is. Ez a README kifejezetten azt a célt szolgálja, hogy a rendszer elemei telepíthetők és futtathatók legyenek, illetve gyorsan áttekinthető legyen a projekt szerkezete.
+
+## Kiegészítő információ
+
+- MongoDB image: `mongo:8.0.17`
+- Backend Node image: `node:24`
+- Frontend: Angular fejlesztői szerver a 7400-as porton
+
+## Fejlesztési státusz
+
+A projekt dokumentált, konténerből futtatható, és a főbb rendszerkomponensek elkülönítve vannak kezelve. A részletes funkcionális státusz a [docs/application-status.md](docs/application-status.md) fájlban található.

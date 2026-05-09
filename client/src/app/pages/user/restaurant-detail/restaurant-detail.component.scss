@@ -1,0 +1,322 @@
+.restaurant-detail-container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--navbar-height));
+}
+
+.page-loading,
+.page-error {
+  margin: 24px;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-weight: 600;
+}
+
+.page-loading {
+  background: rgb(var(--color-primary-light-rgb) / 22%);
+  color: var(--color-primary-dark);
+}
+
+.page-error {
+  border: 1px solid rgb(188 38 0 / 35%);
+  background: rgb(188 38 0 / 10%);
+  color: #7a2300;
+}
+
+.hero {
+  width: 100%;
+  height: 300px;
+  background: linear-gradient(135deg, var(--color-accent-lighter), var(--color-accent-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  .hero-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    img {
+      display: block;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .fallback-icon {
+      width: 120px;
+      height: 120px;
+      font-size: 120px;
+      color: var(--color-primary);
+      opacity: 0.3;
+    }
+  }
+}
+
+.restaurant-header {
+  padding: 40px 20px;
+  border-bottom: 1px solid var(--border-light);
+
+  .header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 16px 0;
+    }
+
+    .basic-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text-secondary);
+
+        mat-icon {
+          color: var(--color-primary);
+          flex-shrink: 0;
+        }
+
+        span {
+          line-height: 1.4;
+        }
+      }
+    }
+
+    .book-button {
+      margin-top: 24px;
+      padding: 12px 32px !important;
+      font-size: 1rem !important;
+      height: auto !important;
+
+      @media (max-width: 600px) {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.status-services {
+  padding: 24px 20px;
+  background: var(--color-accent-lighter);
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--error-color);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      &.open {
+        background: var(--success-color);
+      }
+
+      &.closed {
+        background: var(--error-color);
+      }
+    }
+
+    .capacity {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+  }
+
+  .services {
+    h2 {
+      margin-bottom: 24px;
+    }
+
+    mat-chip-set {
+      gap: 12px;
+    }
+
+    .service-chip {
+      background-color: var(--color-primary) !important;
+      color: #fff !important;
+      border: none !important;
+      box-shadow: none !important;
+      font-size: small;
+
+      mat-icon {
+        color: #fff !important;
+      }
+    }
+  }
+}
+
+.opening-hours {
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  background: var(--color-accent-lighter);
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+  }
+
+  .hours-table-wrap {
+    overflow: auto;
+
+    .hours-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+      td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .day {
+        font-weight: 600;
+        width: 55%;
+        color: #333;
+      }
+
+      .time {
+        color: var(--color-primary);
+        font-weight: 700;
+        text-align: right;
+        width: 45%;
+      }
+    }
+  }
+}
+
+/* Removed ::ng-deep hover overrides — no hover functionality required */
+
+/* Make service chip text selectable */
+.service-chip {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  cursor: pointer;
+
+  /* Ensure inner text is selectable even if parent Material styles block it */
+  &, & * {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    pointer-events: auto !important;
+  }
+}
+
+.services-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.service-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.service-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.service-text {
+  user-select: text !important;
+  pointer-events: auto !important;
+}
+
+.menu-section {
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+
+  h2 {
+    font-size: 1.8rem;
+    margin-bottom: 16px;
+  }
+
+  .menu-meta {
+    color: var(--text-secondary);
+    margin: 0 0 16px;
+  }
+
+  .menu-loading,
+  .menu-empty,
+  .menu-error {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .menu-loading {
+    background: rgb(var(--color-primary-light-rgb) / 22%);
+    color: var(--color-primary-dark);
+  }
+
+  .menu-empty {
+    background: var(--surface-soft);
+    color: var(--text-secondary);
+  }
+
+  .menu-error {
+    border: 1px solid rgb(188 38 0 / 35%);
+    background: rgb(188 38 0 / 10%);
+    color: #7a2300;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 768px) {
+  .restaurant-header .header-content h1 {
+    font-size: 1.8rem;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .basic-info {
+    grid-template-columns: 1fr !important;
+  }
+}

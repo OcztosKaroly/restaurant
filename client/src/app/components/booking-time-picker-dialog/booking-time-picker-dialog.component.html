@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>Időpont választás - {{ data.restaurantName }}</h2>
+
+<button
+  type="button"
+  class="close-button"
+  mat-icon-button
+  aria-label="Bezárás"
+  (click)="close()"
+>
+  <mat-icon>close</mat-icon>
+</button>
+
+<mat-dialog-content class="time-picker-content">
+  <form [formGroup]="pickerForm" class="dialog-form">
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Dátum</mat-label>
+        <input matInput [matDatepicker]="pickerDate" [min]="minBookingDate" [max]="maxBookingDate" formControlName="date" (click)="pickerDate.open()" (focus)="pickerDate.open()" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerDate"></mat-datepicker-toggle>
+        <mat-datepicker #pickerDate></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Létszám</mat-label>
+        <mat-select formControlName="partySize">
+          @for (count of guestCounts; track count) {
+            <mat-option [value]="count">{{ count }} fő</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (isLoading) {
+      <div class="inline-loading">
+        <mat-spinner diameter="22"></mat-spinner>
+        <span>Napi idősávok betöltése...</span>
+      </div>
+    }
+
+    @if (loadError) {
+      <p class="inline-error">{{ loadError }}</p>
+    }
+
+    <section class="hour-strip-wrapper">
+      <h3>Óránkénti foglalások</h3>
+      <div class="hour-strip" role="list" aria-label="Napi órás foglalások">
+        @for (item of hourBar; track item.label) {
+          <div
+            class="hour-item"
+            [class.closed]="item.colorClass === 'closed'"
+            [class.full]="item.colorClass === 'full'"
+            [class.limited]="item.colorClass === 'limited'"
+            [class.free]="item.colorClass === 'free'"
+            role="listitem"
+            [attr.title]="item.label + ' | szabad: ' + item.availableGuests + ' fő'"
+          >
+            <span class="hour-label">{{ item.label }}</span>
+            <span class="hour-guests">{{ item.availableGuests }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="legend">
+        <span><i class="dot free"></i>Elég hely</span>
+        <span><i class="dot limited"></i>Kevés hely</span>
+        <span><i class="dot full"></i>Teltház</span>
+        <span><i class="dot closed"></i>Zárva / nyitvatartáson kívül</span>
+      </div>
+    </section>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Ekkortól</mat-label>
+        <mat-select formControlName="from">
+          @for (slot of startOptions; track slot.slotStart) {
+            <mat-option [value]="slot.slotStart">{{ slot.timeLabel }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Eddig</mat-label>
+        <mat-select formControlName="to">
+          @for (option of toOptions; track option.iso) {
+            <mat-option [value]="option.iso">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (intervalError) {
+      <p class="inline-error">{{ intervalError }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button type="button" class="btn-cancel" (click)="close()">Mégsem</button>
+  <button mat-raised-button type="button" class="btn-save" (click)="confirmSelection()">Kiválasztás</button>
+</mat-dialog-actions>

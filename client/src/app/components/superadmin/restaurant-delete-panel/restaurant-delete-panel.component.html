@@ -1,0 +1,55 @@
+<mat-card class="panel card-with-spaced-header themed-form-card danger-panel">
+  <mat-card-header>
+    <mat-card-title>Étterem törlése</mat-card-title>
+    <mat-card-subtitle>A művelet végleges, visszavonhatatlan törlés.</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <p class="warning-copy">
+      A kiválasztott étteremhez tartozó összes foglalás, kapacitás idősáv és menüadat törlődni fog.
+      Az admin hozzárendelésekből is kikerül az étterem azonosítója.
+    </p>
+
+    <p class="target-copy">
+      Kiválasztott étterem:
+      <strong>{{ restaurantName || 'Nincs kiválasztva' }}</strong>
+    </p>
+
+    <form [formGroup]="deleteForm" (ngSubmit)="deleteRestaurant()" class="delete-form" autocomplete="off">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Szuperadmin jelszó megerősítés</mat-label>
+        <input
+          matInput
+          [type]="showPassword ? 'text' : 'password'"
+          formControlName="adminPassword"
+          autocomplete="current-password"
+          required
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+        >
+          <mat-icon>{{ showPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        @if (getPasswordError()) {
+          <mat-error>{{ getPasswordError() }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (statusMessage) {
+        <p class="panel-feedback" [class.error]="statusType === 'error'" [class.success]="statusType === 'success'">
+          {{ statusMessage }}
+        </p>
+      }
+
+      <div class="action-row">
+        <button mat-raised-button type="submit" class="btn-delete" [disabled]="isDeleting || !restaurantId">
+          {{ isDeleting ? 'Törlés folyamatban...' : 'Étterem végleges törlése' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -5,11 +5,14 @@ const CapacitySlot = require('../models/CapacitySlot');
 const Reservation = require('../models/Reservation');
 const DietaryFlag = require('../models/DietaryFlag');
 const Ingredient = require('../models/Ingredient');
+const Dish = require('../models/Dish');
 const RestaurantMenu = require('../models/RestaurantMenu');
 const User = require('../models/User');
 const { createAuthRouter } = require('./auth.routes');
 const { createCatalogRouter } = require('./catalog.routes');
 const { createBookingRouter } = require('./booking.routes');
+const { createAdminRouter } = require('./admin.routes');
+const { createUserPreferencesRouter } = require('./user-preferences.routes');
 const {
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_RESTAURANT_PAGE_SIZE,
@@ -29,30 +32,33 @@ const {
   getRestaurantOpeningRuleForDate,
   isTimeRangeInsideOpeningWindow,
   addMinutes,
+  formatLocalDateTime,
   formatTimeLabel,
   isFullHour,
   buildHourlySlots,
   createRestaurantPublicHelpers,
   createCapacityHelpers,
 } = require('../services/api-shared.service');
-const { createSeedService } = require('../services/seed.service');
+const { createInitDataService } = require('../services/init-data.service');
 
 const router = express.Router();
 const {
-  seedDatabase,
-  ensureSeedDataIfCompletelyEmpty,
-} = createSeedService({
+  initializeDatabase,
+  ensureInitDataIfCompletelyEmpty,
+} = createInitDataService({
   Restaurant,
   DietaryFlag,
   Ingredient,
+  Dish,
   RestaurantMenu,
+  User,
+  Reservation,
+  CapacitySlot,
 });
 
 const {
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
   resolveRestaurantFromParam,
 } = createRestaurantPublicHelpers({ Restaurant, mongoose });
 
@@ -79,15 +85,14 @@ router.use(createCatalogRouter({
   mongoose,
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   resolveRestaurantFromParam,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
@@ -96,6 +101,7 @@ router.use(createCatalogRouter({
 
 router.use(createBookingRouter({
   mongoose,
+  User,
   CapacitySlot,
   Reservation,
   parseDate,
@@ -106,6 +112,7 @@ router.use(createBookingRouter({
   getRestaurantOpeningRuleForDate,
   isTimeRangeInsideOpeningWindow,
   addMinutes,
+  formatLocalDateTime,
   formatTimeLabel,
   ensureCapacitySlotExists,
   isFullHour,
@@ -114,12 +121,37 @@ router.use(createBookingRouter({
   resolveRestaurantFromParam,
   resolveReservationPreferences,
   isActiveOrMissing,
-  getRestaurantPublicSlug,
   EMAIL_PATTERN,
+  PHONE_PATTERN,
 }));
 
+router.use(createAdminRouter({
+  mongoose,
+  User,
+  Restaurant,
+  RestaurantMenu,
+  Dish,
+  Ingredient,
+  DietaryFlag,
+  Reservation,
+  CapacitySlot,
+  buildHourlySlots,
+  formatLocalDateTime,
+  cleanText,
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PASSWORD_PATTERN,
+}));
 
-module.exports = { router, seedDatabase };
+router.use(createUserPreferencesRouter({
+  mongoose,
+  User,
+  DietaryFlag,
+  Restaurant,
+  cleanText,
+}));
+
+module.exports = { router, initializeDatabase };
 
 
 

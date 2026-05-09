@@ -1,0 +1,558 @@
+<html><head>
+    <link rel="stylesheet" href="styles.css">
+</head><body>
+<div><b>user</b><pre>Helló! Segítened kellene megterverzi az alkalmazáshoz az adatbázist. Jelenleg még csak a kontenerizált környezet áll rendelkezésre, semmi más.
+
+A követelmények:
+
+Egy éttermi foglalásos weboldal. MEAN stack lesz használva, tehát MongoDB-t fogunk használni.
+
+Az étterem adminisztrátorai tudnak saját éttermeket felvenni és szerkeszteni, oda asztalokat, nyitvatartást kiírni. Meg tudnak adni -tól -ig időpontot, amikor nem lehet majd további foglalásokat leadni adott étteremben. Van olyan másik funkció is, hogy -tól -ig megadásával törlik adott intervallumban az összes foglalást adott étteremben. Foglalás törlésekor majd egy értesítő és visszatérítő emailt is küld. A felhasználók tudnak regisztrálni, asztalt foglalni előre, nyitvatartást, asztalokat és foglaltságukat megtekinteni. Böngészni az éttermek között. Valamint foglalást visszamondani. Megnézhetik saját foglalásaikat, számláikat. Beállíthatnak preferenciákat, mint a kedvenc éttermük, kedvenc ételük, megadhatják érzékenységeiket és allergiáikat. Továbbá meg is tudják tekinteni az étlapokat, összetevőket. Az ételeknek külön vannak felsorolva az összetevőik, az összetevőknek pedig szerepel ott, hogy érzékenység vagy allergia tartozik-e hozzá. Az étleknek szerepel még az áruk is. Minden étterem rendelkezik névvel, helyszínnel, elérhető asztalokkal, saját nyitvatartással és saját étlappal. A számlákban szerepel, hogy kihez tartozik (vagy konkrét felhasználóhoz, vagy egy anonim vendéghez), összeg, fizetve van-e, és a tartalom, hogy miből áll össze a számla. Az asztalok megadott fővel állnak rendelkezésre, úgy mint 1-2-4-6-8 stb. fős asztalok. Minden étteremhez konkrét megadott mennyiségű és meretű (hány fős) asztal fog tartozni, és úgy fog működni, hogy adott étteremben adott időpontban adott szabad asztalt/asztalokat szeretne foglalni a felhasználó/vendég. Az asztalokat teljes órás idősávokban lehet foglalni és attól függően, hogy mekkora az asztal, eltérő árazása van (nem egyenletes). 
+
+Lett említve, hogy lesznek majd vendégek (nem regisztrált). Ők foglaláskor majd emailt adnak meg, és ezzel fogják tudni megtekinteni foglalásukat (ezt nem tudom így tövényes-e). Nekik szükséges az, hogy előre fizessenek. Nekik is kiküldik az emailt a fizetésről és a foglalásról. Miután véget ért a foglalás, töröljük majd az email címét a rendszerből, csak a számla és fizetettségi állapota marad meg könyveléshez (és az, hogy nem regisztrált felhasználótól van). 
+
+Az előre fizetésre azért van szükség, hogy ne legyen az, hogy lefoglalják az időpontot és utána nem jelennek meg. Regisztrált felhasználóknak viszont nem kötelező előre kifizetni, helyszínen is lehetőség lesz rá. Legalábbsi én így képzeltem el. Ha ezzel probléma van, akkor elfogadó vagyok más lehetőségekre is.
+
+Ha van olyan észrevétel, amit kihagytam volna, jelezd külön szedve egy blokkban. Szerintem mindent felsoroltam, amire gondoltam.</pre></div>
+<div><b>assistant</b><pre>**Creating detailed Hungarian database design**
+
+
+Szuper alapkövetelmény-lista, ebből már lehet stabil MongoDB adatmodellt tervezni.  
+Az alábbi tervet úgy raktam össze, hogy jól illeszkedjen MEAN stackhez és később Mongoose-szal könnyen implementálható legyen.
+
+**Ajánlott gyűjtemények (collections)**
+
+1. `users`
+- regisztrált felhasználók + adminok
+- fő mezők:
+  - `_id`
+  - `email` (unique)
+  - `passwordHash`
+  - `role` (`user`, `admin`, `superadmin`)
+  - `favoriteRestaurantIds: ObjectId[]`
+  - `favoriteDishIds: ObjectId[]`
+  - `allergyIds: ObjectId[]`
+  - `sensitivityIds: ObjectId[]`
+  - `createdAt`, `updatedAt`
+
+2. `restaurants`
+- éttermek törzsadatai
+- fő mezők:
+  - `_id`
+  - `name`
+  - `location` (cím + opcionálisan geo)
+  - `adminUserIds: ObjectId[]`
+  - `timezone` (pl. `Europe/Budapest`)
+  - `bookingPolicy`:
+    - `guestPrepaymentRequired: true`
+    - `registeredPrepaymentRequired: false`
+    - `slotMinutes: 60`
+  - `openingHoursWeekly` (hétfő-vasárnap sávok)
+  - `isActive`
+  - `createdAt`, `updatedAt`
+
+3. `restaurant_tables`
+- étterem asztalai, kapacitás, ár
+- fő mezők:
+  - `_id`
+  - `restaurantId`
+  - `nameOrCode` (pl. `T1`)
+  - `capacity` (1,2,4,6,8...)
+  - `hourlyPrice`
+  - `isActive`
+  - `createdAt`, `updatedAt`
+
+4. `booking_blocks`
+- „-tól -ig nem lehet foglalni” időszakok
+- fő mezők:
+  - `_id`
+  - `restaurantId`
+  - `startAt`, `endAt`
+  - `reason`
+  - `createdByUserId`
+  - `createdAt`
+
+5. `reservations`
+- foglalások (regisztrált vagy vendég)
+- fő mezők:
+  - `_id`
+  - `restaurantId`
+  - `userId` (nullable, ha vendég)
+  - `guestContact`:
+    - `email` (titkosítva vagy legalább védetten kezelve)
+    - `accessTokenHash` (vendég lekérdezéshez)
+  - `partySize`
+  - `startAt`, `endAt` (mindig teljes órák)
+  - `status` (`pending_payment`, `confirmed`, `cancelled`, `completed`, `no_show`)
+  - `tableAssignments: [{ tableId, pricePerHourSnapshot }]`
+  - `pricingSnapshot` (összeg, pénznem, részletek)
+  - `paymentRequired`
+  - `paymentStatus`
+  - `cancelledAt`, `cancelReason`
+  - `createdAt`, `updatedAt`
+
+6. `reservation_slots`
+- ütközésmentes foglalhatóság biztosítására órás slotonként
+- fő mezők:
+  - `_id`
+  - `reservationId`
+  - `restaurantId`
+  - `tableId`
+  - `slotStart` (óra eleje)
+  - `slotEnd`
+- kritikus index:
+  - unique: `{ restaurantId, tableId, slotStart }`
+- ezzel garantálható, hogy egy asztal ugyanarra az órára ne legyen kétszer foglalva.
+
+7. `menus`
+- éttermek étlapjai (verziózható)
+- fő mezők:
+  - `_id`
+  - `restaurantId`
+  - `name` (pl. „Tavaszi étlap”)
+  - `activeFrom`, `activeTo`
+  - `isActive`
+  - `createdAt`
+
+8. `dishes`
+- ételek
+- fő mezők:
+  - `_id`
+  - `menuId`
+  - `restaurantId`
+  - `name`
+  - `description`
+  - `price`
+  - `ingredientIds: ObjectId[]`
+  - `isAvailable`
+
+9. `ingredients`
+- összetevők + allergén/szenzitív jelölések
+- fő mezők:
+  - `_id`
+  - `name`
+  - `allergenTags: string[]` (pl. glutén, tej, mogyoró)
+  - `sensitivityTags: string[]`
+
+10. `invoices`
+- számlázási rekordok (könyveléshez megmarad)
+- fő mezők:
+  - `_id`
+  - `reservationId`
+  - `ownerType` (`registered_user`, `guest`)
+  - `ownerUserId` (nullable)
+  - `guestReference` (anonim azonosító, nem email)
+  - `totalAmount`
+  - `currency`
+  - `isPaid`
+  - `lineItems: [{ type, label, qty, unitPrice, total }]`
+  - `issuedAt`, `paidAt`
+
+11. `payments`
+- fizetési tranzakciók
+- fő mezők:
+  - `_id`
+  - `reservationId`
+  - `invoiceId`
+  - `provider` (Stripe/Barion/...)
+  - `providerPaymentId` (unique)
+  - `amount`
+  - `status` (`initiated`, `authorized`, `captured`, `failed`, `refunded`)
+  - `createdAt`, `updatedAt`
+
+12. `notifications`
+- email log (foglalás, törlés, refund)
+- fő mezők:
+  - `_id`
+  - `reservationId`
+  - `type` (`booking_confirmation`, `cancellation`, `refund`)
+  - `toMasked`
+  - `status`
+  - `sentAt`
+
+---
+
+**Kapcsolatok röviden**
+- `restaurant` 1 - N `restaurant_tables`
+- `restaurant` 1 - N `booking_blocks`
+- `restaurant` 1 - N `reservations`
+- `reservation` 1 - N `reservation_slots`
+- `restaurant` 1 - N `menus`
+- `menu` 1 - N `dishes`
+- `dish` N - N `ingredients` (ObjectId tömb)
+- `reservation` 1 - 1 `invoice` (vagy 1 - N, ha részfizetéses modell)
+- `reservation` 1 - N `payments`
+
+---
+
+**Kulcs indexek**
+- `users.email` unique
+- `restaurants.name` + `location.city` kereséshez
+- `restaurant_tables`: `{ restaurantId, capacity, isActive }`
+- `booking_blocks`: `{ restaurantId, startAt, endAt }`
+- `reservations`: `{ restaurantId, startAt, endAt, status }`
+- `reservations.userId` (saját foglalások listázása)
+- `reservation_slots`: unique `{ restaurantId, tableId, slotStart }`
+- `invoices`: `{ ownerUserId, issuedAt }`, `{ ownerType, guestReference }`
+- `payments.providerPaymentId` unique
+
+---
+
+**Fontos működési logika**
+
+1. Foglalás létrehozása:
+- tranzakcióban:
+  - ellenőrzöd, van-e aktív `booking_block`
+  - kiválasztod az asztal(oka)t kapacitás alapján
+  - létrehozod a `reservation_slots` rekordokat (unique védi az ütközést)
+  - létrehozod a `reservation` rekordot
+- vendégnél `paymentRequired = true`, regisztráltnál policy szerint.
+
+2. „-tól -ig ne lehessen foglalni”:
+- új `booking_blocks` rekord.
+- új foglalásnál ezt kötelező ellenőrizni.
+
+3. „-tól -ig töröld a foglalásokat”:
+- lekéred adott étterem időintervallum foglalásait (aktív státuszban),
+- státusz `cancelled`,
+- felszabadítod `reservation_slots`,
+- refund folyamat + email értesítések.
+
+4. Vendég email törlése foglalás után:
+- reservation lezárás + retention idő után:
+  - `reservations.guestContact.email = null`
+  - marad `guestReference` az `invoices`-ban.
+- így könyvelési adat megmarad, személyes kontakt törölhető.
+
+---
+
+**Észrevételek, amiket érdemes külön kezelni**
+- Jogi/GDPR: vendég email megőrzési idő, törlés és naplózás szabályait rögzítsétek adatkezelési tájékoztatóban.
+- Számla jogi tartalom: országfüggő, könyvelővel egyeztetendő, milyen adatok kötelezők.
+- Időzóna és óraátállítás: mindig `timezone` + UTC tárolás.
+- Versenyhelyzet (race condition): foglalásnál Mongo tranzakció + unique slot index kötelező.
+- Ár snapshot: foglaláskor mentsd le az akkori árat, későbbi árváltozás ne írja át a múltat.
+- Fizetési webhook idempotencia: ugyanaz a payment event ne fusson le kétszer.
+- Audit log: admin műveleteket (tömeges törlés, blokkolás) külön naplózni kell.
+
+---
+
+Ha szeretnéd, következő lépésként adok egy konkrét `Mongoose schema` csomagot (`server/models/*.js`) és hozzá egy induló index/migration scriptet is, amit rögtön be tudtok rakni a projektbe.</pre></div>
+<div><b>user</b><pre>Szuper! 
+
+Egy másik modelltől azt a visszajelzést kaptam, hogy jelenleg a menünél ez egy jó normalizált rendszer, viszont mongoDB-ben általában beágyazva szokták csinálni. A menu-nél nem tudom pontosan hogyan nézne ki a beágyazott modell, én eddig csak SQL-ekkel foglalkoztam, nekem jónak tűnik. 
+
+Nekem viszont az tűnt fel, hogy szerintem a dishes-ben felesleges a restaurantID, mert az elérhető a menus-on keresztül. A foglalást meg nem teljesen értem, ami létre van hozva (szintén a mongo jelleg/struktúra miatt). De kicsit beszélek róla részletesebben, hogy hátha csak félreértjük egymást. Ugye alapvetően rendelkezésre áll minden étteremben nyitástól zárásig a foglalás. Akár több héttel előre is. Egy étteremhez megadható, hogy mondjuk van 5 1-fős asztal, 15 2-fős asztal, 5 4-fős asztal, 1 8 fős asztal. Felhasználó szempontjából annyit lehet látni, hogy elérhető ez a 16 féle asztal. Ő kiválaszt egy napot, azon a napon megjelenik az idősoros táblázat, ahol mutatja, hogy mennyire sok foglalás van. Ahogy ráviszi az egeret egy időpontra (pl 13-14 óra közötti sáv), látja, hogy szabad még 4db 1 fős asztal, 3db 2 fős asztal, 1db 8 fős asztal. Mondjuk kisebb baráti ebéd van, 5-en vannak, és kiválasztja magának 13-14 óra között elérhető asztalok közül a 8 főset. És akkor rögzíti a foglalását. Ez után mondjuk jöne egy másik társaság is, egy 6 fős, és akkor egyikőjük kiválaszt az elérhető asztalok közül 3db 2-fős asztalt, majd rögzíti a foglalását. Kb ezt a működési struktúrát képzeltem el, ennek kellene működnie. (Note: Ez csak egy kis egyetemi projekt, nem kell világmegváltó éttermi lánc legújabb foglalási rendszerét elkészíteni.)
+
+
+
+Ezeket azért írtam le, mert olyan visszajelzést is kaptam, hogy a reservation_slots lehet túl sok rekord lesz. 
+
+Valamint az allergiákat és érzékenységeket a felhasználó majd listából tudja kiválasztani és a fiókjához hozáadni, nem saját magának írja be. (Későbbiekben az oldal az ő allergiáját tartalmazó ételeket piros felkiáltójellel, az érzékenységeit sárga felkiáltójellel fogja jelezni.) A kérdésem az, hogy ehhez megfelel a jelenlegi beágyazott(?) forma?
+
+
+
+Továbbá itt van az eredeti feladatkiírás is, amiből a korábban elküldött leírást én fejlesztettem ki:
+
+A vezetők felsorolhatják éttermüket, frissíthetik a foglalható időpontokat, beállíthatják az egyes időpontokra fogadható vendégek számát és részletezhetik az étterem szolgáltatásait (pl. kültéri ülőhely, speciális étrendek). Kezelhetik a foglalásokat, beleértve a lemondásokat és módosításokat is. Az vendégek fiókot hozhatnak létre foglalásokhoz, megadhatják preferenciáikat (pl. asztal hely, különleges alkalmak) és megtekinthetik foglalási előzményeiket.
+
+Ebből csak arra van szükségünk, hogy az éttermekhez fel lehessen sorolni a szolgáltatásokat is (pl. kültéri ülőhely, speciális étrendek stb.)</pre></div>
+<div><b>assistant</b><pre>**Designing simplified reservation model**
+
+
+Nagyon jó, amit leírtál, és teljesen jogosak a kérdéseid. A use-case-ed alapján a modell finomhangolható úgy, hogy MongoDB-sebb legyen, és közben egyszerű maradjon egy egyetemi projekthez.
+
+**Rövid válasz a fő pontokra**
+1. `dishes.restaurantId`: nem kötelező, ha `menu` alá beágyazod az ételeket.  
+2. `reservation_slots`: a te működésedhez tényleg lehet túl részletes. Jobb egy aggregáltabb slot-modell méret (férőhely) szerint.  
+3. Allergia/érzékenység listából: igen, erre jó a modell, de érdemes központi „szótár” (`dietary_flags`) gyűjteményt bevezetni.
+
+## Javasolt, egyszerűbb Mongo modell (a te folyamataidra)
+
+### 1) Étterem + asztalkészlet + szolgáltatások
+`restaurants` dokumentumban:
+
+```json
+{
+  "_id": "rest1",
+  "name": "Duna Bistro",
+  "location": { "city": "Budapest", "address": "..." },
+  "timezone": "Europe/Budapest",
+  "services": ["outdoor_seating", "vegan_options", "gluten_free_options"],
+  "openingHoursWeekly": [
+    { "day": 1, "open": "10:00", "close": "22:00" }
+  ],
+  "tableInventory": [
+    { "capacity": 1, "count": 5, "pricePerHour": 2000 },
+    { "capacity": 2, "count": 15, "pricePerHour": 3000 },
+    { "capacity": 4, "count": 5, "pricePerHour": 5000 },
+    { "capacity": 8, "count": 1, "pricePerHour": 9000 }
+  ],
+  "bookingPolicy": {
+    "slotMinutes": 60,
+    "guestPrepaymentRequired": true,
+    "registeredPrepaymentRequired": false
+  }
+}
+```
+
+Ez pontosan lefedi, amit írtál: nem konkrét asztal-ID-val dolgozol, hanem kapacitás+darabszám alapon.
+
+---
+
+### 2) Menü beágyazva (Mongo-barát)
+`restaurant_menus` (1 dokumentum/étterem vagy verziónként 1):
+
+```json
+{
+  "_id": "menu_rest1_v1",
+  "restaurantId": "rest1",
+  "name": "Alap étlap",
+  "isActive": true,
+  "items": [
+    {
+      "_id": "dish1",
+      "name": "Csirkepaprikás",
+      "price": 4200,
+      "ingredientIds": ["ing1", "ing2", "ing3"]
+    }
+  ],
+  "updatedAt": "..."
+}
+```
+
+Itt tényleg nem kell külön `dishes.restaurantId`, mert az étel a menübe van ágyazva, a menü pedig étteremhez kötött.
+
+---
+
+### 3) Összetevők + allergia/érzékenység (központi lista)
+`dietary_flags` (központi, listából választás miatt):
+
+```json
+{ "_id": "flag_gluten", "type": "allergy", "label": "Glutén" }
+{ "_id": "flag_lactose", "type": "sensitivity", "label": "Laktóz" }
+```
+
+`ingredients`:
+
+```json
+{
+  "_id": "ing1",
+  "name": "Búzaliszt",
+  "flagIds": ["flag_gluten"]
+}
+```
+
+`users`:
+
+```json
+{
+  "_id": "user1",
+  "email": "...",
+  "allergyFlagIds": ["flag_gluten"],
+  "sensitivityFlagIds": ["flag_lactose"]
+}
+```
+
+Ez tökéletes a piros/sárga felkiáltójeles logikához.
+
+---
+
+### 4) Foglalás a te működésed szerint
+`reservations`:
+
+```json
+{
+  "_id": "res1",
+  "restaurantId": "rest1",
+  "userId": "user1",
+  "guestContact": null,
+  "partySize": 6,
+  "startAt": "2026-03-20T13:00:00Z",
+  "endAt": "2026-03-20T14:00:00Z",
+  "status": "confirmed",
+  "selectedTables": [
+    { "capacity": 2, "quantity": 3, "unitPriceSnapshot": 3000 }
+  ],
+  "totalPrice": 9000
+}
+```
+
+Nem konkrét asztal-azonosító, hanem „3 db 2-fős” - pont, amit leírtál.
+
+---
+
+### 5) Elérhetőség kezelése (`reservation_slots` helyett)
+`availability_slots` dokumentum slotonként és asztalméretenként:
+
+```json
+{
+  "_id": "rest1_2026-03-20T13:00:00Z_cap2",
+  "restaurantId": "rest1",
+  "slotStart": "2026-03-20T13:00:00Z",
+  "capacity": 2,
+  "totalCount": 15,
+  "reservedCount": 12,
+  "blocked": false
+}
+```
+
+Foglaláskor tranzakcióban:
+1. ellenőrzöd, hogy `totalCount - reservedCount >= kért mennyiség`
+2. növeled `reservedCount`-ot
+3. létrehozod a `reservation`-t
+
+Ez sokkal kevesebb rekord, mint asztal-szintű `reservation_slots`, és a UI-hoz közvetlenül passzol („még 3 db 2-fős szabad”).
+
+## A konkrét kérdéseidre egyértelműen
+
+1. **„Felesleges a dishes.restaurantId?”**  
+Igen, ha beágyazott menüt használsz. Akkor elhagyható.
+
+2. **„Reservation_slots túl sok lehet?”**  
+A te use-case-edre igen, lehet túl sok és túl komplex.  
+Az `availability_slots` (aggregált, kapacitás-alapú) jobb kompromisszum.
+
+3. **„Allergia/érzékenység listából választás jó így?”**  
+Igen. Központi `dietary_flags` + `ingredients.flagIds` + `users.*FlagIds` ajánlott.
+
+4. **„Szolgáltatások étteremhez”**  
+`restaurants.services: string[]` vagy `serviceIds[]` teljesen jó.
+
+## Külön észrevételek blokk
+
+- Vendég email törlés: jó irány, de legyen retention szabály (pl. X nap után anonimizálás).
+- Időzóna: tárolás UTC-ben, étteremhez külön `timezone`.
+- Ár snapshot: foglaláskor mentsd az akkori árat (`unitPriceSnapshot`), ne élőből számold később.
+- Foglalás módosítás: egyszerűbb, ha „cancel + új foglalás” logikával kezeled projekt szinten.
+
+Ha kéred, következő lépésben adok egy konkrét Mongoose séma-csomagot erre az egyszerűsített modellre (`restaurants`, `restaurant_menus`, `reservations`, `availability_slots`, `dietary_flags`, `ingredients`, `users`).</pre></div>
+<div><b>user</b><pre>Egyszerűsítsük le az asztalok foglalását egyelőre a következőképpen:
+
+Az adminok beállíthatják az egyes időpontokra fogadható vendégek számát.
+
+Ezzel jobban illeszkedik majd a program az eredeti feladatkiíráshoz. 
+
+Valamint azt is vegyük figyelembe, hogy a vendégek megadhatják a preferenciáikat a foglalásokhoz (asztalhely, különleges alkalmak stb.)
+
+
+
+Módosítsd a terveket, amjd kezdd el elkészíteni, lekódolni a tervek alapján az adatbázist.</pre></div>
+<div><b>assistant</b><pre>**Planning initial repo inspection**
+
+
+A kérést úgy értelmezem, hogy egyszerűsített, kapacitásalapú foglalási modellt kell bevezetni (idősávonként fogadható vendégszám), és ezt már kódban is le kell rakni a projektben. Először gyorsan felmérem a jelenlegi 
+ állapotát és a konténeres környezetet, utána ennek megfelelően létrehozom a Mongo/Mongoose modelleket és egy induló API-vázat.
+**Inspecting server directory**
+
+
+Átnéztem a jelenlegi állapotot: a backend most minimál (csak health endpoint), Mongoose már be van kötve, így rögtön tudok sémákat és API-vázat építeni az egyszerűsített foglalási logikához. Következő lépésben létrehozom a modelleket és a fő foglalási endpointokat (`restaurant capacity slot`, `reservation with preferences`).
+**Planning data models and endpoints**
+
+
+Most elkezdem a tényleges implementálást: létrehozom a Mongoose sémákat az egyszerűsített kapacitásalapú foglaláshoz (idősávonként fogadható vendégszám), plusz a preferenciákat kezelő foglalásmodellt. Utána bekötöm ezeket API endpointokba az 
+-ben, hogy azonnal használható backend-vázad legyen.
+**Outlining API endpoint implementation**
+
+
+A modelfájlok elkészültek. Most az 
+-t bővítem valódi adatbázis-logikával: kapacitás idősáv kezelés (admin), foglalás létrehozás preferenciákkal, valamint lemondáskor kapacitás felszabadítás.
+
+```
+
+
+```
+
+**Creating updated database plan docs**
+
+
+Az API-váz már működőképesen be lett kötve: étterem létrehozás, admin kapacitás-idősáv feltöltés, foglalás létrehozás preferenciákkal, és lemondáskor kapacitás-visszaadás. Most készítek egy rövid, frissített adatbázis-tervet dokumentációba, majd lefuttatok hibavizsgálatot.
+
+```
+
+
+```
+
+**Testing error retrieval functionality**
+
+
+**Testing server start with timeout**
+
+
+Most egy gyors futási ellenőrzést végzek a backendre, hogy a módosított szerver elindul-e szintaktikai/runtime hibák nélkül. utána összefoglalom pontosan, mit kaptál készen.
+**Adjusting npm command invocation**
+
+
+**Adding debugging memories file**
+
+
+**Summarizing final changes and next steps**
+
+
+Az egyszerűsített tervet átállítottam kapacitásalapú foglalásra, és ezt már le is kódoltam a backendben.
+
+**Mi változott a tervben**
+- Az asztalszintű foglalást kivettük.
+- Admin oldalról idősávonként állítható, hány vendéget fogad az étterem.
+- A foglalás ezeket a slot-kapacitásokat fogyasztja.
+- A foglalásba bekerültek a preferenciák:
+  - 
+
+  - 
+
+  - 
+
+- Az étteremhez szolgáltatások tárolása (`services`) benne van.
+
+**Lekódolt adatbázis/modellek**
+- 
+
+- 
+
+- 
+
+- 
+
+- 
+
+- 
+
+- 
+
+
+**Bekötött API-k (
+)**
+- 
+
+- 
+
+- `POST /api/restaurants/:restaurantId/capacity-slots/bulk`
+- 
+
+- `POST /api/reservations`
+- `POST /api/reservations/:reservationId/cancel`
+
+**Foglalási logika (mostani implementáció)**
+- Csak egész órás kezdés/vég (`full-hour`) engedett.
+- Minden érintett órás sloton ellenőrzi a maradék férőhelyet.
+- Siker esetén növeli a 
+ értéket.
+- Ha bármelyik slot nem fér bele, rollbackeli a korábbi slotfoglalásokat.
+- Lemondáskor visszaadja a foglalt vendégszámot a slotokba.
+
+**Dokumentáció frissítve**
+- Új tervdokumentum: 
+
+- README kiegészítve az új endpointokkal és modellel: 
+
+
+**Ellenőrzés**
+- Statikus hibavizsgálat: nincs hiba.
+- Backend indulás ellenőrizve: sikeres.
+- Megjegyzés: PowerShell policy miatt `npm` helyett `npm.cmd` kellett.
+
+Ha szeretnéd, következő lépésként megcsinálom:
+1. egyszerű seed scriptet (étterem + slotok + minta foglalások),
+2. input validációt (`zod`/`joi`) az endpointokra,
+3. egy minimál admin endpoint-csomagot slotok listázásához/szerkesztéséhez napi nézetben.</pre></div>
+</body></html>

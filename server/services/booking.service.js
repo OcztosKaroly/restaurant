@@ -108,7 +108,20 @@ function createBookingService({ CapacitySlot, Reservation }) {
 
   async function listReservationsForUser({ userId }) {
     return Reservation.find({ userId })
-      .populate('restaurantId', 'name slug location')
+      .populate('restaurantId', 'name location')
+      .sort({ startAt: 1, createdAt: 1 })
+      .lean();
+  }
+
+  async function findGuestReservations({ lastName, firstName, email, phone }) {
+    return Reservation.find({
+      userId: null,
+      'contact.lastName': lastName,
+      'contact.firstName': firstName,
+      'contact.email': email,
+      'contact.phone': phone,
+    })
+      .populate('restaurantId', 'name location')
       .sort({ startAt: 1, createdAt: 1 })
       .lean();
   }
@@ -123,6 +136,7 @@ function createBookingService({ CapacitySlot, Reservation }) {
     releaseReservationSlot,
     saveReservation,
     listReservationsForUser,
+    findGuestReservations,
   };
 }
 

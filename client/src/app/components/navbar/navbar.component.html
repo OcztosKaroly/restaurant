@@ -10,25 +10,50 @@
     <button mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Főoldal
     </button>
-    <button mat-button routerLink="/restaurants" routerLinkActive="active">
-      Éttermek
-    </button>
-    <button mat-button routerLink="/dishes" routerLinkActive="active">
-      Ételek
-    </button>
-    <button mat-button routerLink="/booking" routerLinkActive="active">
-      Foglalás
-    </button>
+    @if (showPublicCatalogEntry()) {
+      <button mat-button routerLink="/restaurants" routerLinkActive="active">
+        Éttermek
+      </button>
+      <button mat-button routerLink="/dishes" routerLinkActive="active">
+        Ételek
+      </button>
+    }
+    @if (showBookingEntry()) {
+      <button mat-button routerLink="/booking" routerLinkActive="active">
+        Foglalás
+      </button>
+    }
+    @if (!isAuthenticated()) {
+      <button mat-button routerLink="/reservation-lookup" routerLinkActive="active">
+        Foglaláskereső
+      </button>
+    }
+    @if (isStaffRole()) {
+      <button mat-button routerLink="/admin/restaurant/settings" routerLinkActive="active">
+        Étterem beállítások
+      </button>
+      <button mat-button routerLink="/admin/restaurant/dishes" routerLinkActive="active">
+        Ételek
+      </button>
+      <button mat-button routerLink="/admin/reservations" routerLinkActive="active">
+        Foglalások
+      </button>
+    }
+    @if (isSuperadminRole()) {
+      <button mat-button routerLink="/superadmin/admin-settings" routerLinkActive="active">
+        Admin kezelés
+      </button>
+    }
   </div>
 
   <span class="navbar-spacer"></span>
 
   <div class="auth-buttons desktop-only">
     @if (!isAuthenticated()) {
-      <button mat-raised-button color="accent" routerLink="/login">
+      <button mat-raised-button type="button" class="btn-route" routerLink="/login">
         Bejelentkezés
       </button>
-      <button mat-raised-button color="accent" routerLink="/register">
+      <button mat-raised-button type="button" class="btn-route" routerLink="/register">
         Regisztráció
       </button>
     }
@@ -44,10 +69,16 @@
           <mat-icon>person</mat-icon>
           <span>Profil</span>
         </button>
-        <button mat-menu-item routerLink="/my-reservations">
-          <mat-icon>event</mat-icon>
-          <span>Saját foglalások</span>
-        </button>
+        @if (isUserRole()) {
+          <button mat-menu-item routerLink="/my-reservations">
+            <mat-icon>event</mat-icon>
+            <span>Saját foglalások</span>
+          </button>
+          <button mat-menu-item routerLink="/preferences">
+            <mat-icon>tune</mat-icon>
+            <span>Preferenciák</span>
+          </button>
+        }
         <mat-divider></mat-divider>
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
@@ -60,6 +91,7 @@
   <button
     mat-icon-button
     class="mobile-menu-button mobile-only"
+    #mobileMenuTrigger="matMenuTrigger"
     [matMenuTriggerFor]="mobileMenu"
     aria-label="Navigációs menü"
   >
@@ -71,18 +103,48 @@
       <mat-icon>home</mat-icon>
       <span>Főoldal</span>
     </button>
-    <button mat-menu-item routerLink="/restaurants">
-      <mat-icon>storefront</mat-icon>
-      <span>Éttermek</span>
-    </button>
-    <button mat-menu-item routerLink="/dishes">
-      <mat-icon>restaurant_menu</mat-icon>
-      <span>Ételek</span>
-    </button>
-    <button mat-menu-item routerLink="/booking">
-      <mat-icon>event</mat-icon>
-      <span>Foglalás</span>
-    </button>
+    @if (showPublicCatalogEntry()) {
+      <button mat-menu-item routerLink="/restaurants">
+        <mat-icon>storefront</mat-icon>
+        <span>Éttermek</span>
+      </button>
+      <button mat-menu-item routerLink="/dishes">
+        <mat-icon>restaurant_menu</mat-icon>
+        <span>Ételek</span>
+      </button>
+    }
+    @if (showBookingEntry()) {
+      <button mat-menu-item routerLink="/booking">
+        <mat-icon>event</mat-icon>
+        <span>Foglalás</span>
+      </button>
+    }
+    @if (!isAuthenticated()) {
+      <button mat-menu-item routerLink="/reservation-lookup">
+        <mat-icon>manage_search</mat-icon>
+        <span>Foglaláskereső</span>
+      </button>
+    }
+    @if (isStaffRole()) {
+      <button mat-menu-item routerLink="/admin/restaurant/settings">
+        <mat-icon>storefront</mat-icon>
+        <span>Étterem beállítások</span>
+      </button>
+      <button mat-menu-item routerLink="/admin/restaurant/dishes">
+        <mat-icon>restaurant_menu</mat-icon>
+        <span>Ételek</span>
+      </button>
+      <button mat-menu-item routerLink="/admin/reservations">
+        <mat-icon>event_note</mat-icon>
+        <span>Foglalások</span>
+      </button>
+    }
+    @if (isSuperadminRole()) {
+      <button mat-menu-item routerLink="/superadmin/admin-settings">
+        <mat-icon>supervisor_account</mat-icon>
+        <span>Admin kezelés</span>
+      </button>
+    }
 
     <mat-divider></mat-divider>
 
@@ -102,10 +164,16 @@
         <mat-icon>person</mat-icon>
         <span>Profil</span>
       </button>
-      <button mat-menu-item routerLink="/my-reservations">
-        <mat-icon>event</mat-icon>
-        <span>Saját foglalások</span>
-      </button>
+      @if (isUserRole()) {
+        <button mat-menu-item routerLink="/my-reservations">
+          <mat-icon>event</mat-icon>
+          <span>Saját foglalások</span>
+        </button>
+        <button mat-menu-item routerLink="/preferences">
+          <mat-icon>tune</mat-icon>
+          <span>Preferenciák</span>
+        </button>
+      }
       <button mat-menu-item (click)="logout()">
         <mat-icon>logout</mat-icon>
         <span>Kijelentkezés</span>

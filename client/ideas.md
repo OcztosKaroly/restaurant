@@ -1,0 +1,1 @@
+Foglalások rendszernél 30-60mp-ként lekérnbi, hogy van-e változás. Ha van (pl étterem törölt egy foglalásunkat), akkor nem tölti újra az oldalt, és nem is változtatja meg dinamikusan, hanem a frissítés gomb mellett jelzi, hogy változást történt az adatokban, a megtekintésükért frissíts!

@@ -1,13 +1,13 @@
 function createMenusController({
   menusService,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   mongoose,
   DEFAULT_MENU_ITEM_PAGE_SIZE,
 }) {
   async function listMenus(req, res) {
     try {
-      await ensureSeedDataIfCompletelyEmpty();
+      await ensureInitDataIfCompletelyEmpty();
       const data = await menusService.listMenus();
       return res.json(data);
     } catch (err) {

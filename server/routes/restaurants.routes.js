@@ -1,36 +1,39 @@
 const express = require('express');
 const { createRestaurantsService } = require('../services/restaurants.service');
 const { createRestaurantsController } = require('../controllers/restaurants.controller');
+const { requireAuth, requireRole } = require('../middlewares/auth.middleware');
 
 function createRestaurantsRouter({
   Restaurant,
-  ensureSeedDataIfCompletelyEmpty,
+  RestaurantMenu,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
   mapRestaurantToPublicDto,
-  findRestaurantByPublicIdentifier,
+  resolveRestaurantFromParam,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_RESTAURANT_PAGE_SIZE,
 }) {
   const router = express.Router();
   const restaurantsService = createRestaurantsService({
     Restaurant,
+    RestaurantMenu,
     mapRestaurantToPublicDto,
-    findRestaurantByPublicIdentifier,
+    resolveRestaurantFromParam,
     ACTIVE_OR_MISSING_QUERY,
   });
 
   const restaurantsController = createRestaurantsController({
     restaurantsService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     DEFAULT_RESTAURANT_PAGE_SIZE,
   });
 
-  router.post('/restaurants', restaurantsController.createRestaurant);
+  router.post('/restaurants', requireAuth, requireRole('superadmin'), restaurantsController.createRestaurant);
 
   router.get('/restaurants', restaurantsController.listRestaurants);
 
-  router.get('/restaurants/by-slug/:slug', restaurantsController.getRestaurantBySlug);
+  router.get('/restaurants/:id', restaurantsController.getRestaurantById);
 
   return router;
 }

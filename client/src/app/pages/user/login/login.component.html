@@ -1,0 +1,64 @@
+<div class="login-container">
+  <mat-card class="login-card themed-form-card stacked-form-card">
+    <mat-card-header>
+      <h2>Bejelentkezés</h2>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (submitError) {
+        <p class="form-notice error" role="alert" aria-live="assertive">{{ submitError }}</p>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" autocomplete="on">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" name="email" autocomplete="email" required />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (submitted) {
+            <mat-error>{{ getEmailErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Jelszó</mat-label>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            name="password"
+            autocomplete="current-password"
+            required
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            (click)="togglePasswordVisibility()"
+            tabindex="-1"
+            type="button"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (submitted) {
+            <mat-error>{{ getPasswordErrorMessage() }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="remember-row">
+          <mat-checkbox formControlName="rememberMe">Jelszó megjegyzése</mat-checkbox>
+        </div>
+
+        <button mat-raised-button type="submit" class="btn-route login-submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Bejelentkezés folyamatban...' : 'Belépés' }}
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer>
+      <p>
+        Nincs még fiók?
+        <a routerLink="/register">Regisztráció</a>
+      </p>
+    </mat-card-footer>
+  </mat-card>
+</div>

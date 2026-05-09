@@ -1,0 +1,114 @@
+<div class="restaurants-container">
+  <div class="layout">
+    <aside class="sidebar filter-section" color="primary">
+      <div class="filter-header">
+        <h1>Éttermek Böngészése</h1>
+        <button
+          mat-icon-button
+          type="button"
+          class="reset-button"
+          (click)="onResetFilters()"
+          aria-label="Szűrők visszaállítása"
+          title="Szűrők visszaállítása"
+        >
+          <mat-icon>restore</mat-icon>
+        </button>
+      </div>
+      <form [formGroup]="filterForm" class="filter-form">
+        @if (filterError) {
+          <p class="filter-error">{{ filterError }}</p>
+        }
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Étterem keresése</mat-label>
+          <input matInput formControlName="search" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Konyha típusa</mat-label>
+          <mat-select formControlName="cuisine">
+            <mat-option value="">Összes</mat-option>
+            @for (cuisine of getUniqueCuisines(); track cuisine) {
+              <mat-option [value]="cuisine">{{ cuisine }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="openOnly" class="open-filter">Csak nyitva lévő</mat-checkbox>
+      </form>
+    </aside>
+
+    <main class="results-section">
+      <header class="results-header">
+        <p class="results-count">
+          {{ filteredRestaurants.length }} étterem elérhető
+        </p>
+        @if (isLoadingMore) {
+          <span class="loading-inline">További éttermek betöltése...</span>
+        }
+      </header>
+
+      @if (loadError) {
+        <div class="load-error">{{ loadError }}</div>
+      }
+
+      @if (!isLoaded) {
+        <div class="loading">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>Éttermek betöltése...</span>
+        </div>
+      } @else {
+        @if (filteredRestaurants.length > 0) {
+          <div class="restaurant-grid">
+            @for (restaurant of filteredRestaurants; track restaurant.id) {
+              <mat-card class="restaurant-card" [routerLink]="['/restaurants', restaurant.id]">
+                <div class="restaurant-image">
+                  @if (restaurant.imageUrl) {
+                    <img [src]="restaurant.imageUrl" alt="{{ restaurant.name }}" loading="lazy" />
+                  } @else {
+                    <mat-icon>storefront</mat-icon>
+                  }
+                  <span class="status-badge" [class.open]="restaurant.isOpen">{{ restaurant.isOpen ? 'Nyitva' : 'Zárva' }}</span>
+                </div>
+
+                <mat-card-content>
+                  <div class="card-row">
+                    <h2>{{ restaurant.name }}</h2>
+                  </div>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">location_on</mat-icon>
+                    <p class="location">{{ restaurant.location }}</p>
+                  </div>
+
+                  <div class="info-row">
+                    <mat-icon class="small-icon">restaurant</mat-icon>
+                    <p class="cuisine">
+                      {{ restaurant.services.join(', ') }}
+                    </p>
+                  </div>
+
+                  <div class="actions">
+                    <button mat-raised-button class="btn-open" (click)="$event.stopPropagation(); viewRestaurant(restaurant.id)">Megtekintés & Foglalás</button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        } @else {
+          <ng-container *ngTemplateOutlet="noResults"></ng-container>
+        }
+      }
+
+      <ng-template #noResults>
+        <div class="no-results">
+          <mat-icon>search_off</mat-icon>
+          <h2>Nincs találat</h2>
+          <p>Sajnáljuk, a keresési kritériumodnak nem felel meg étterem.</p>
+          <button mat-raised-button class="btn-cancel" (click)="filterForm.reset({ search: '', cuisine: '', openOnly: false })">Szűrés törlése</button>
+        </div>
+      </ng-template>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,119 @@
+<div class="restaurant-detail-container">
+  @if (isRestaurantLoading()) {
+    <section class="page-loading">Étterem adatok betöltése...</section>
+  } @else if (restaurantError()) {
+    <section class="page-error">{{ restaurantError() }}</section>
+  } @else if (restaurant(); as rest) {
+    <ng-container>
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-image">
+          @if (rest.imageUrl) {
+            <img src="{{ rest.imageUrl }}" alt="{{ rest.name }}" />
+          } @else {
+            <mat-icon class="fallback-icon">storefront</mat-icon>
+          }
+        </div>
+      </section>
+
+      <!-- Restaurant Header -->
+      <section class="restaurant-header">
+        <div class="header-content">
+          <h1>{{ rest.name }}</h1>
+
+          <div class="basic-info">
+            <div class="info-item">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ rest.location.city }}</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>location_city</mat-icon>
+              <span>{{ rest.location.address }}</span>
+            </div>
+          </div>
+
+          <button
+            mat-raised-button
+            class="book-button btn-open"
+            (click)="bookTable()"
+          >
+            <mat-icon>event</mat-icon>
+            Asztal Foglalása
+          </button>
+        </div>
+      </section>
+
+      <!-- Status & Services -->
+      <section class="status-services">
+        <div class="status">
+          <span class="status-badge" [class.open]="isOpen(rest)" [class.closed]="!isOpen(rest)">
+            {{ isOpen(rest) ? 'Nyitva' : 'Zárva' }}
+          </span>
+        </div>
+
+        @if (rest.services?.length) {
+          <div class="services">
+            <h2>Szolgáltatások</h2>
+            <div class="services-list">
+              @for (service of rest.services; track service) {
+                <div class="service-chip" role="button" tabindex="0">
+                  <span class="service-text">{{ service }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Opening Hours -->
+      <section class="opening-hours">
+        <h2>Nyitvatartás</h2>
+        <div class="hours-table-wrap">
+          <table class="hours-table">
+            <tbody>
+              @for (hour of rest.openingHoursWeekly; track hour) {
+                <tr class="hours-row">
+                  <td class="day">{{ dayLabels[hour.day] }}</td>
+                  <td class="time">{{ hour.open }} - {{ hour.close }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Menu Tabs -->
+      <section class="menu-section">
+        <h2>Étlap</h2>
+
+        @if (menuError()) {
+          <div class="menu-error">{{ menuError() }}</div>
+        }
+
+        @if (isMenuInitialLoading() && menuItems().length === 0) {
+          <div class="menu-loading">Étlap betöltése...</div>
+        }
+
+        @if (menuItems().length > 0) {
+          <p class="menu-meta">{{ menuItems().length }} fogás / {{ menuTotal() }} összesen</p>
+        }
+
+        <div class="menu-grid">
+          @for (item of menuItems(); track item._id) {
+            <app-dish-card [dish]="convertMenuItemToDish(item)"></app-dish-card>
+          }
+        </div>
+
+        @if (isMenuLoadingMore()) {
+          <div class="menu-loading">További fogások betöltése...</div>
+        }
+
+        @if (!isMenuInitialLoading() && menuItems().length === 0 && !menuError()) {
+          <div class="menu-empty">Ehhez az étteremhez jelenleg nincs aktív étlap tétel.</div>
+        }
+      </section>
+    </ng-container>
+  }
+</div>

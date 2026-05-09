@@ -1,0 +1,71 @@
+<mat-card class="dish-card">
+  <div class="dish-image">
+    @if (dish.imageUrl) {
+      <img [src]="dish.imageUrl" alt="{{ dish.name }}" loading="lazy" />
+    } @else {
+      <mat-icon>restaurant_menu</mat-icon>
+    }
+  </div>
+
+  <mat-card-content>
+    <div class="top-row">
+      <h2>{{ dish.name }}</h2>
+      <span class="price"><strong>{{ formatPrice() }}</strong></span>
+    </div>
+
+    <p class="description">{{ dish.description }}</p>
+
+    <div class="info-row">
+      <mat-icon class="small-icon">schedule</mat-icon>
+      <span>{{ dish.prepTimeMinutes }} perc</span>
+    </div>
+
+    <div class="info-row">
+      <mat-icon class="small-icon">inventory_2</mat-icon>
+      <span>{{ dish.ingredients.length }} összetevő</span>
+    </div>
+
+    <div class="chips-wrap">
+      <h3>Összetevők</h3>
+      <div class="ingredient-pills" role="list" aria-label="Összetevők">
+        @for (ingredient of dish.ingredients; track ingredient.id) {
+          <span class="ingredient-pill" role="listitem">{{ ingredient.name }}</span>
+        }
+      </div>
+    </div>
+
+    @if (dish.dietaryFlags.length) {
+      <div class="chips-wrap">
+        <h3>Allergia / érzékenység jelzések</h3>
+        <div class="flag-list">
+          @for (flag of dish.dietaryFlags; track flag.id) {
+            <span class="flag-badge" [ngClass]="getFlagClass(flag.type)">
+              <mat-icon>{{ getFlagIcon(flag.type) }}</mat-icon>
+              {{ flag.label }}
+            </span>
+          }
+        </div>
+      </div>
+    }
+
+    @if (dish.restaurants.length) {
+      <div class="chips-wrap restaurants-wrap">
+        <h3>Hol kapható?</h3>
+        <div class="restaurant-links">
+          @for (restaurant of visibleRestaurants; track restaurant.id) {
+            <a class="restaurant-link" [routerLink]="['/restaurants', restaurant.id]">
+              <mat-icon>storefront</mat-icon>
+              <span>{{ restaurant.name }}</span>
+            </a>
+          }
+        </div>
+
+        @if (hasHiddenRestaurants) {
+          <button mat-stroked-button class="btn-open" (click)="toggleRestaurants()">
+            {{ expanded ? 'Kevesebb étterem mutatása' : 'További éttermek mutatása' }}
+          </button>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

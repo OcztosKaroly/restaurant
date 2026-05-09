@@ -1,7 +1,37 @@
+# Dependencies
 node_modules/
+client/node_modules/
+server/node_modules/
 
+# Environment files
 .env
-.vscode/
+.env.*
+!.env.example
+!.env.production.example
+client/.env
+client/.env.*
+server/.env
+server/.env.*
 
+# Editors / IDE
+.vscode/
+.idea/
+
+# Build / cache outputs
 client/.angular/
 client/dist/
+client/coverage/
+server/coverage/
+tmp/
+temp/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db

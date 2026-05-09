@@ -1,0 +1,150 @@
+.lookup-page {
+  min-height: calc(100vh - var(--navbar-height));
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at 10% 15%, rgb(var(--color-primary-light-rgb) / 20%), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgb(214 230 187 / 38%), transparent 28%),
+    linear-gradient(180deg, #f8fde9 0%, #f0f9d9 100%);
+}
+
+.lookup-card {
+  width: 100%;
+  max-width: 760px;
+
+  mat-card-header {
+    padding: 24px 24px 8px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+  }
+
+  mat-card-content {
+    padding: 20px 24px 24px;
+  }
+}
+
+.lead {
+  margin: 0 0 14px;
+  color: var(--text-dark);
+}
+
+.form-notice {
+  margin: 0 0 12px;
+
+  &.error,
+  &.info {
+    margin: 0;
+  }
+}
+
+.lookup-submit {
+  margin-top: 4px;
+}
+
+.submit-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.submit-spinner {
+  flex: 0 0 auto;
+}
+
+.reservation-results {
+  margin-top: 16px;
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--text-dark);
+  }
+}
+
+.reservation-group {
+  margin-top: 16px;
+}
+
+.reservation-result {
+  margin-top: 12px;
+  border: 1px solid rgb(var(--color-primary-light-rgb) / 35%);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  padding: 14px;
+
+  &.deleted {
+    background: rgb(255 152 0 / 8%);
+    border-color: rgb(255 152 0 / 28%);
+  }
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--text-dark);
+  }
+
+  p {
+    margin: 6px 0;
+    color: var(--text-dark);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .result-title {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .result-time {
+    margin: 0.15rem 0 0;
+    color: rgb(71 85 105);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgb(34 197 94 / 12%);
+    color: rgb(21 128 61);
+
+    &.deleted {
+      background: rgb(251 146 60 / 14%);
+      color: rgb(194 65 12);
+    }
+  }
+
+}
+
+@media (max-width: 760px) {
+  .lookup-page {
+    padding: 16px;
+  }
+
+  .lookup-card {
+    mat-card-header {
+      padding: 16px 16px 8px;
+
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+
+    mat-card-content {
+      padding: 12px 16px 16px;
+    }
+  }
+}

@@ -1,0 +1,105 @@
+<section class="detail-shell">
+  <div class="top-row">
+    <button mat-stroked-button class="btn-open" routerLink="/admin/reservations">
+      <mat-icon>arrow_back</mat-icon>
+      Vissza a listához
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="notice error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="notice success">{{ successMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Foglalás részletek betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading && reservation) {
+    <div class="detail-grid">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Foglalás adatai</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p><strong>Állapot:</strong> {{ getStatusLabel(reservation.status) }}</p>
+          <p><strong>Időpont:</strong> {{ formatDateTime(reservation.startAt) }} - {{ formatDateTime(reservation.endAt) }}</p>
+          <p><strong>Létszám:</strong> {{ reservation.partySize }} fő</p>
+          <p><strong>Létrehozva:</strong> {{ formatDateTime(reservation.createdAt) }}</p>
+
+          @if (reservation.cancelledAt) {
+            <p><strong>Törlés ideje:</strong> {{ formatDateTime(reservation.cancelledAt) }}</p>
+          }
+
+          @if (reservation.cancelReason) {
+            <p><strong>Törlési indok:</strong> {{ reservation.cancelReason }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Kapcsolati adatok</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p class="hint">A kapcsolati adatok csak célzott megnyitás után jelennek meg.</p>
+          <button mat-raised-button type="button" class="btn-open" (click)="toggleContact()">
+            {{ revealContact ? 'Kapcsolati adatok elrejtése' : 'Kapcsolati adatok megjelenítése' }}
+          </button>
+
+          @if (revealContact) {
+            <div class="contact-box">
+              <p><strong>Név:</strong> {{ reservation.contact?.lastName || '-' }} {{ reservation.contact?.firstName || '' }}</p>
+              <p><strong>Email:</strong> {{ reservation.contact?.email || '-' }}</p>
+              <p><strong>Telefon:</strong> {{ reservation.contact?.phone || '-' }}</p>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Preferenciák</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p><strong>Ülőhely:</strong> {{ getSeatingAreaLabel(reservation.preferences?.seatingArea) }}</p>
+          <p><strong>Alkalom:</strong> {{ reservation.preferences?.specialOccasion || 'Nincs megadva' }}</p>
+          <p><strong>Megjegyzés:</strong> {{ reservation.preferences?.notes || 'Nincs megadva' }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      @if (reservation.status === 'active') {
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Foglalás törlése</mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="cancelForm" (ngSubmit)="cancelReservation()">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Törlési indok</mat-label>
+                <textarea matInput rows="4" formControlName="reason"></textarea>
+                @if (cancelForm.controls.reason.touched && cancelForm.controls.reason.invalid) {
+                  <mat-error>Legalább 5 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <button mat-raised-button type="submit" class="btn-delete" [disabled]="isCancelling">
+                {{ isCancelling ? 'Törlés...' : 'Foglalás törlése' }}
+              </button>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

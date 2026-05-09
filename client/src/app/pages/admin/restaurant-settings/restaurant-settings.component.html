@@ -1,0 +1,377 @@
+<section class="settings-shell">
+  @if (isSuperadminRole()) {
+    <app-superadmin-restaurant-selector
+      [options]="restaurantOptions"
+      [selectedRestaurantId]="selectedRestaurantId"
+      [isLoading]="isSelectorLoading || isLoading"
+      selectorTitle="Szerkeszteni kívánt étterem kiválasztása"
+      loadButtonLabel="Étterem adatainak betöltése"
+      (selectedRestaurantIdChange)="selectedRestaurantId = $event"
+      (loadRequested)="onRestaurantLoadRequested($event)"
+    ></app-superadmin-restaurant-selector>
+  }
+
+  <header class="settings-header">
+    <h1>{{ getPageTitle() }}</h1>
+    <p>Alapadatok és nyitvatartás szerkesztése.</p>
+  </header>
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Étteremadatok betöltése...</span>
+    </div>
+  }
+
+  @if (!isLoading && loadError) {
+    <div class="load-error">{{ loadError }}</div>
+  }
+
+  @if (!isLoading && !loadError) {
+    <div class="settings-grid">
+      <mat-card class="panel card-with-spaced-header">
+        <mat-card-header>
+          <mat-card-title>Hozzárendelt adminok</mat-card-title>
+          <mat-card-subtitle>Csak az étteremhez hozzárendelt admin felhasználók listája.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (isAdminsLoading) {
+            <div class="assigned-admins-loading">
+              <mat-spinner diameter="22"></mat-spinner>
+              <span>Hozzárendelt adminok betöltése...</span>
+            </div>
+          }
+
+          @if (!isAdminsLoading && assignedAdmins.length === 0) {
+            <p class="assigned-admins-empty">Ehhez az étteremhez jelenleg nincs admin hozzárendelve.</p>
+          }
+
+          @if (!isAdminsLoading && assignedAdmins.length > 0) {
+            <div class="assigned-admins-list">
+              @for (admin of assignedAdmins; track admin.id) {
+                <article class="assigned-admin-row">
+                  <p class="assigned-admin-field">
+                    <span class="assigned-admin-label">Email:</span>
+                    <span class="assigned-admin-value">{{ getAssignedAdminFieldValue(admin.email) }}</span>
+                  </p>
+
+                  <p class="assigned-admin-field">
+                    <span class="assigned-admin-label">Név:</span>
+                    <span class="assigned-admin-value">{{ getAssignedAdminDisplayName(admin) }}</span>
+                  </p>
+
+                  <p class="assigned-admin-field">
+                    <span class="assigned-admin-label">Telefonszám:</span>
+                    <span class="assigned-admin-value">{{ getAssignedAdminFieldValue(admin.phone) }}</span>
+                  </p>
+                </article>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="panel card-with-spaced-header">
+        <mat-card-header>
+          <mat-card-title>Alapadatok</mat-card-title>
+          <mat-card-subtitle>Étterem alapadatok beállítása.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form
+            #basicFormDirective="ngForm"
+            class="block-form"
+            [formGroup]="basicForm"
+            (ngSubmit)="saveBasicSection()"
+            autocomplete="off"
+          >
+            <div class="form-grid two-col">
+              <mat-form-field appearance="outline" class="full-width two-col-span">
+                <mat-label>Étterem neve</mat-label>
+                <input matInput formControlName="name" required />
+                @if (basicForm.controls.name.touched && basicForm.controls.name.invalid) {
+                  <mat-error>Legalább 2 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Város</mat-label>
+                <input matInput formControlName="city" required />
+                @if (basicForm.controls.city.touched && basicForm.controls.city.invalid) {
+                  <mat-error>Legalább 2 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Cím</mat-label>
+                <input matInput formControlName="address" required />
+                @if (basicForm.controls.address.touched && basicForm.controls.address.invalid) {
+                  <mat-error>Legalább 5 karakter szükséges.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width two-col-span">
+                <mat-label>Szolgáltatások</mat-label>
+                <mat-select formControlName="services" multiple>
+                  @for (option of serviceOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Étteremkapacitás (fő / óra)</mat-label>
+                <input matInput type="number" formControlName="defaultCapacityPerSlot" min="0" max="1000" />
+                @if (
+                  basicForm.controls.defaultCapacityPerSlot.touched
+                  && basicForm.controls.defaultCapacityPerSlot.invalid
+                ) {
+                  <mat-error>0 és 1000 közötti egész szám adható meg.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="checkbox-wrap">
+                <mat-checkbox formControlName="isActive">
+                    Étterem üzemel
+                </mat-checkbox>
+              </div>
+            </div>
+
+            <div class="upload-actions" aria-label="Étterem kép feltöltés helye">
+              <div class="upload-copy">
+                <mat-icon>image</mat-icon>
+                <div>
+                  <p class="upload-title">Borítókép feltöltése</p>
+                  <p class="upload-subtitle">Tölts fel egy képet az étteremhez.</p>
+                </div>
+              </div>
+              <div class="upload-area">
+                <input type="file" accept="image/*" (change)="onRestaurantImageSelected($event)" />
+                @if (isUploadingImage) {
+                  <div class="upload-spinner"><mat-spinner diameter="24"></mat-spinner></div>
+                }
+                @if (imageUploadError) {
+                  <p class="upload-error">{{ imageUploadError }}</p>
+                }
+                @if (loadedRestaurant?.imageUrl) {
+                  <div class="upload-preview">
+                    <img [src]="loadedRestaurant?.imageUrl" alt="Restaurant image" loading="lazy" />
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (!isSuperadminCreateMode()) {
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Admin jelszó megerősítés</mat-label>
+                <input
+                  matInput
+                  [type]="showBasicPassword ? 'text' : 'password'"
+                  formControlName="adminPassword"
+                  required
+                  autocomplete="current-password"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleBasicPasswordVisibility()"
+                  [attr.aria-label]="showBasicPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                >
+                  <mat-icon>{{ showBasicPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                @if (basicForm.controls.adminPassword.touched && basicForm.controls.adminPassword.invalid) {
+                  <mat-error>A mentéshez admin jelszó szükséges.</mat-error>
+                }
+              </mat-form-field>
+            }
+
+            @if (basicStatusMessage) {
+              <p class="panel-feedback" [class.error]="basicStatusType === 'error'" [class.success]="basicStatusType === 'success'">
+                {{ basicStatusMessage }}
+              </p>
+            }
+
+            @if (!isSuperadminCreateMode()) {
+              <div class="action-row">
+                <button mat-stroked-button type="button" class="btn-cancel" (click)="resetBasicSection()" [disabled]="isSavingBasic">
+                  Visszaállítás
+                </button>
+                <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingBasic">
+                  Mentés
+                </button>
+              </div>
+            }
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="panel card-with-spaced-header">
+        <mat-card-header>
+          <mat-card-title>Nyitvatartás</mat-card-title>
+          <mat-card-subtitle>Az egész órás idősávok külön, soronként szerkeszthetők.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form
+            #openingHoursFormDirective="ngForm"
+            class="block-form"
+            [formGroup]="openingHoursForm"
+            (ngSubmit)="saveOpeningHoursSection()"
+            autocomplete="off"
+          >
+            <div class="opening-columns" aria-hidden="true">
+              <span>Nap</span>
+              <span>Nyitva</span>
+              <span>Nyitás</span>
+              <span>Zárás</span>
+            </div>
+
+            <div formArrayName="days" class="opening-rows">
+              @for (dayGroup of openingDayGroups; track $index) {
+                <div class="opening-row" [formGroupName]="$index" [class.row-disabled]="!dayGroup.controls.enabled.value">
+                  <div class="day-label">{{ dayLabels[$index] }}</div>
+
+                  <div class="open-toggle">
+                    <mat-checkbox formControlName="enabled" aria-label="{{ dayLabels[$index] }} nyitva"></mat-checkbox>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Nyitás</mat-label>
+                    <mat-select formControlName="open">
+                      @for (timeOption of openingTimeOptions; track timeOption) {
+                        <mat-option [value]="timeOption">{{ timeOption }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (hasOpenError($index)) {
+                      <mat-error>{{ getOpenErrorMessage($index) }}</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Zárás</mat-label>
+                    <mat-select formControlName="close">
+                      @for (timeOption of closingTimeOptions; track timeOption) {
+                        <mat-option [value]="timeOption">{{ timeOption }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (hasCloseError($index)) {
+                      <mat-error>{{ getCloseErrorMessage($index) }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              }
+            </div>
+
+            @if (!isSuperadminCreateMode()) {
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Admin jelszó megerősítés</mat-label>
+                <input
+                  matInput
+                  [type]="showOpeningPassword ? 'text' : 'password'"
+                  formControlName="adminPassword"
+                  required
+                  autocomplete="current-password"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleOpeningPasswordVisibility()"
+                  [attr.aria-label]="showOpeningPassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                >
+                  <mat-icon>{{ showOpeningPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                @if (openingHoursForm.controls.adminPassword.touched && openingHoursForm.controls.adminPassword.invalid) {
+                  <mat-error>A mentéshez admin jelszó szükséges.</mat-error>
+                }
+              </mat-form-field>
+            }
+
+            @if (openingStatusMessage) {
+              <p class="panel-feedback" [class.error]="openingStatusType === 'error'" [class.success]="openingStatusType === 'success'">
+                {{ openingStatusMessage }}
+              </p>
+            }
+
+            @if (!isSuperadminCreateMode()) {
+              <div class="action-row">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="btn-cancel"
+                  (click)="resetOpeningHoursSection()"
+                  [disabled]="isSavingOpeningHours"
+                >
+                  Visszaállítás
+                </button>
+                <button mat-raised-button type="submit" class="btn-save" [disabled]="isSavingOpeningHours">
+                  Mentés
+                </button>
+              </div>
+            }
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      @if (isSuperadminRole() && !isSuperadminCreateMode()) {
+        <app-restaurant-delete-panel
+          [restaurantId]="getLoadedRestaurantId()"
+          [restaurantName]="getLoadedRestaurantDisplayName()"
+          (deleted)="onRestaurantDeleted()"
+        ></app-restaurant-delete-panel>
+      }
+
+      @if (isSuperadminCreateMode()) {
+        <mat-card class="panel card-with-spaced-header">
+          <mat-card-header>
+            <mat-card-title>Létrehozás megerősítése</mat-card-title>
+            <mat-card-subtitle>Az új étterem létrehozását szuperadmin jelszóval kell megerősíteni.</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="createConfirmForm" class="block-form" (ngSubmit)="createRestaurant()" autocomplete="off">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Szuperadmin jelszó</mat-label>
+                <input
+                  matInput
+                  [type]="showCreatePassword ? 'text' : 'password'"
+                  formControlName="adminPassword"
+                  autocomplete="current-password"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="toggleCreatePasswordVisibility()"
+                  [attr.aria-label]="showCreatePassword ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                >
+                  <mat-icon>{{ showCreatePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                @if (createConfirmForm.controls.adminPassword.touched && createConfirmForm.controls.adminPassword.hasError('required')) {
+                  <mat-error>A létrehozáshoz szuperadmin jelszó szükséges.</mat-error>
+                }
+                @if (createConfirmForm.controls.adminPassword.touched && createConfirmForm.controls.adminPassword.hasError('server')) {
+                  <mat-error>Hibás admin jelszó.</mat-error>
+                }
+              </mat-form-field>
+
+              @if (createStatusMessage) {
+                <p class="panel-feedback" [class.error]="createStatusType === 'error'" [class.success]="createStatusType === 'success'">
+                  {{ createStatusMessage }}
+                </p>
+              }
+
+              <div class="action-row">
+                <button mat-raised-button type="submit" class="btn-save" [disabled]="isCreatingRestaurant">
+                  {{ isCreatingRestaurant ? 'Létrehozás...' : 'Étterem létrehozása' }}
+                </button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

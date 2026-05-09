@@ -5,11 +5,11 @@ const { createDishesController } = require('../controllers/dishes.controller');
 function createDishesRouter({
   Restaurant,
   RestaurantMenu,
+  Dish,
   Ingredient,
   DietaryFlag,
-  ensureSeedDataIfCompletelyEmpty,
+  ensureInitDataIfCompletelyEmpty,
   parsePaginationParam,
-  getRestaurantPublicSlug,
   ACTIVE_OR_MISSING_QUERY,
   DEFAULT_DISH_PAGE_SIZE,
 }) {
@@ -17,15 +17,15 @@ function createDishesRouter({
   const dishesService = createDishesService({
     Restaurant,
     RestaurantMenu,
+    Dish,
     Ingredient,
     DietaryFlag,
-    getRestaurantPublicSlug,
     ACTIVE_OR_MISSING_QUERY,
   });
 
   const dishesController = createDishesController({
     dishesService,
-    ensureSeedDataIfCompletelyEmpty,
+    ensureInitDataIfCompletelyEmpty,
     parsePaginationParam,
     DEFAULT_DISH_PAGE_SIZE,
   });

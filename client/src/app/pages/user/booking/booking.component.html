@@ -1,0 +1,232 @@
+<div class="booking-page">
+  <div class="booking-layout">
+    <aside class="booking-side-panel">
+      <h1>Asztalfoglalás</h1>
+      <p class="side-lead">
+        Válassz éttermet, időpontot és preferenciákat. A foglalás legfeljebb 1 hónappal előre lehetséges,
+        kizárólag nyitvatartási időben.
+      </p>
+
+      <div class="summary-card">
+        <h2>Kiválasztott étterem</h2>
+        <p class="name">{{ getSelectedRestaurantName() }}</p>
+        @if (getSelectedRestaurant(); as selected) {
+          <p class="address">{{ selected.location.address }}, {{ selected.location.city }}</p>
+          @if (getSelectedRestaurantOpeningRows(selected).length > 0) {
+            <div class="opening-hours-summary">
+              @for (hour of getSelectedRestaurantOpeningRows(selected); track hour.day) {
+                <div class="opening-row">
+                  {{ dayLabels[hour.day] || 'Nap' }}: {{ hour.open }} - {{ hour.close }}
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="opening">Nincs megadott nyitvatartás.</p>
+          }
+        } @else {
+          <p class="opening">Kérlek válassz éttermet a foglaláshoz.</p>
+        }
+      </div>
+
+      @if (submitSuccess()) {
+        <div class="notice success">{{ submitSuccess() }}</div>
+      }
+
+      @if (submitError()) {
+        <div class="notice error">{{ submitError() }}</div>
+      }
+
+      @if (restaurantsError()) {
+        <div class="notice error">{{ restaurantsError() }}</div>
+      }
+    </aside>
+
+    <section class="booking-form-panel">
+      <mat-card class="booking-card themed-form-card">
+        <mat-card-content>
+          <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" autocomplete="on">
+            <section class="form-section">
+              <h3>Foglalás részletei</h3>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Étterem</mat-label>
+                <mat-select formControlName="restaurantId" required>
+                  @for (rest of restaurants; track rest.id) {
+                    <mat-option [value]="rest.id">{{ rest.name }} - {{ rest.location.city }}</mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>storefront</mat-icon>
+                @if (submitted() && bookingForm.get('restaurantId')?.hasError('required')) {
+                  <mat-error>Az étterem kiválasztása kötelező.</mat-error>
+                }
+              </mat-form-field>
+
+              <div>
+                <div class="booking-row">
+                  <div class="btn-time-dialog-picker-wrap" [class.disabled]="!canOpenTimePickerDialog()">
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="btn-time-dialog-picker btn-open"
+                      (click)="openTimePickerDialog()"
+                      [disabled]="!canOpenTimePickerDialog()"
+                    >
+                      <mat-icon>schedule</mat-icon>
+                      Időpont kiválasztása
+                    </button>
+                  </div>
+
+                  <!--
+                  <mat-form-field appearance="outline">
+                    <mat-label>Létszám</mat-label>
+                    <mat-select formControlName="partySize" required>
+                      @for (count of guestCounts; track count) {
+                        <mat-option [value]="count">{{ count }} fő</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>groups</mat-icon>
+                  </mat-form-field>
+                  -->
+                </div>
+
+                <div>
+                  <p class="selected-time-summary">
+                    {{ selectedIntervalSummaryText() ? 'Kiválasztott intervallum: ' + selectedIntervalSummaryText() : 'Válassz éttermet, utána nyisd meg az időpont választót.' }}
+                  </p>
+                </div>
+              </div>
+
+              @if (submitted() && bookingForm.get('startAt')?.hasError('required')) {
+                <p class="inline-error">Először válassz éttermet, utána nyisd meg az időpont választót.</p>
+              }
+
+              @if (isAvailabilityLoading()) {
+                <div class="inline-loading">
+                  <mat-spinner diameter="22"></mat-spinner>
+                  <span>Elérhető időpontok betöltése...</span>
+                </div>
+              }
+
+              @if (availabilityError()) {
+                <p class="inline-error">{{ availabilityError() }}</p>
+              }
+
+              @if (timeCompatibilityWarning()) {
+                <p class="inline-error">{{ timeCompatibilityWarning() }}</p>
+              }
+            </section>
+
+            <section class="form-section">
+              <h3>Kapcsolatok</h3>
+
+              <div class="contact-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Vezetéknév</mat-label>
+                  <input matInput formControlName="lastName" name="lastName" autocomplete="family-name" required />
+                  <mat-icon matPrefix>person</mat-icon>
+                  @if (submitted()) {
+                    <mat-error>{{ getLastNameErrorMessage() }}</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Keresztnév</mat-label>
+                  <input matInput formControlName="firstName" name="firstName" autocomplete="given-name" required />
+                  @if (submitted()) {
+                    <mat-error>{{ getFirstNameErrorMessage() }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="contact-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Email cím</mat-label>
+                  <input matInput type="email" formControlName="email" name="email" autocomplete="email" required />
+                  <mat-icon matPrefix>email</mat-icon>
+                  @if (submitted()) {
+                    <mat-error>{{ getEmailErrorMessage() }}</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Telefonszám</mat-label>
+                  <input matInput formControlName="phone" name="phone" autocomplete="tel" required />
+                  <mat-icon matPrefix>phone</mat-icon>
+                  @if (submitted()) {
+                    <mat-error>{{ getPhoneErrorMessage() }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+            </section>
+
+            <section class="form-section">
+              <h3>Preferenciák</h3>
+
+              <div class="preferences-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Asztalhely preferencia</mat-label>
+                  <mat-select formControlName="seatingArea" required>
+                    @for (area of seatingAreas; track area.value) {
+                      <mat-option [value]="area.value">{{ area.label }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>chair</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Különleges alkalom</mat-label>
+                  <mat-select formControlName="specialOccasion">
+                    @for (occasion of specialOccasionOptions; track occasion.value) {
+                      <mat-option [value]="occasion.value">{{ occasion.label }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>celebration</mat-icon>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Megjegyzés</mat-label>
+                <textarea
+                  class="notes-field"
+                  matInput
+                  rows="4"
+                  formControlName="notes"
+                  placeholder="Például ültetéssel kapcsolatos kérés"
+                ></textarea>
+                <mat-icon matPrefix>notes</mat-icon>
+              </mat-form-field>
+
+              <mat-checkbox formControlName="agreeTerms" class="terms-check">
+                Elfogadom az
+                <button type="button" class="inline-link-button" (click)="openBookingDocument('privacy', $event)">
+                  adatkezelési tájékoztatót
+                </button>
+                és a
+                <button type="button" class="inline-link-button" (click)="openBookingDocument('booking', $event)">
+                  foglalási feltételeket
+                </button>.
+              </mat-checkbox>
+              @if (submitted() && bookingForm.get('agreeTerms')?.hasError('required')) {
+                <p class="inline-error">El kell fogadnod a feltételeket.</p>
+              }
+            </section>
+
+            <div class="actions">
+              <button mat-button type="button" class="btn-cancel" (click)="cancelBooking()">Mégsem</button>
+              <button
+                mat-raised-button
+                type="submit"
+                class="btn-create"
+                [disabled]="isSubmitting() || isRestaurantsLoading()"
+              >
+                <mat-icon>event_available</mat-icon>
+                {{ isSubmitting() ? 'Mentés...' : 'Foglalás megerősítése' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+</div>

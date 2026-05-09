@@ -1,0 +1,103 @@
+<div class="dishes-container">
+  <div class="layout">
+    <aside class="sidebar filter-section">
+      <div class="filter-header">
+        <h1>Ételek Böngészése</h1>
+        <button
+          mat-icon-button
+          type="button"
+          class="reset-button"
+          (click)="onResetFilters()"
+          aria-label="Szűrők visszaállítása"
+          title="Szűrők visszaállítása"
+        >
+          <mat-icon>restore</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="filterForm" class="filter-form">
+        @if (filterError) {
+          <p class="filter-error">{{ filterError }}</p>
+        }
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Étel keresése</mat-label>
+          <input matInput formControlName="search" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Összetevők</mat-label>
+          <mat-select formControlName="ingredientIds" multiple>
+            @for (ingredient of getAllIngredients(); track ingredient.id) {
+              <mat-option [value]="ingredient.id">{{ ingredient.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Étterem</mat-label>
+          <mat-select formControlName="restaurantId">
+            <mat-option value="">Összes étterem</mat-option>
+            @for (restaurant of getAllRestaurants(); track restaurant.id) {
+              <mat-option [value]="restaurant.id">{{ restaurant.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Allergiák/érzékenységek</mat-label>
+          <mat-select formControlName="excludedFlagIds" multiple>
+            @for (flag of getAllFlags(); track flag.id) {
+              <mat-option [value]="flag.id">{{ flag.label }} ({{ flag.type === 'allergy' ? 'allergia' : 'érzékenység' }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Max. elkészítési idő (perc)</mat-label>
+          <input matInput type="number" min="1" formControlName="maxPrepTime" />
+        </mat-form-field>
+      </form>
+    </aside>
+
+    <main class="results-section">
+      <header class="results-header">
+        <p class="results-count">
+          {{ filteredDishes.length }} étel elérhető
+        </p>
+        @if (isLoadingMore) {
+          <span class="loading-inline">További ételek betöltése...</span>
+        }
+      </header>
+
+      @if (loadError) {
+        <div class="load-error">{{ loadError }}</div>
+      }
+
+      @if (!isLoaded) {
+        <div class="loading">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>Ételek betöltése...</span>
+        </div>
+      } @else {
+        @if (filteredDishes.length > 0) {
+          <div class="dish-grid">
+            @for (dish of filteredDishes; track dish.id) {
+              <app-dish-card [dish]="dish"></app-dish-card>
+            }
+          </div>
+        } @else {
+          <div class="no-results">
+            <mat-icon>search_off</mat-icon>
+            <h2>Nincs találat</h2>
+            <p>Próbáld módosítani a szűrőket.</p>
+            <button mat-raised-button class="btn-cancel" (click)="filterForm.reset({ search: '', ingredientIds: [], restaurantId: '', excludedFlagIds: [], maxPrepTime: '' })">
+              Szűrők törlése
+            </button>
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>

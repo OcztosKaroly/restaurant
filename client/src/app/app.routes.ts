@@ -1,19 +1,40 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
-import { LoginComponent } from './pages/login/login.component';
-import { RegisterComponent } from './pages/register/register.component';
-import { RestaurantsComponent } from './pages/restaurants/restaurants.component';
-import { DishesComponent } from './pages/dishes/dishes.component';
-import { RestaurantDetailComponent } from './pages/restaurant-detail/restaurant-detail.component';
-import { BookingComponent } from './pages/booking/booking.component';
+import { LoginComponent } from './pages/user/login/login.component';
+import { RegisterComponent } from './pages/user/register/register.component';
+import { RestaurantsComponent } from './pages/user/restaurants/restaurants.component';
+import { DishesComponent } from './pages/user/dishes/dishes.component';
+import { RestaurantDetailComponent } from './pages/user/restaurant-detail/restaurant-detail.component';
+import { BookingComponent } from './pages/user/booking/booking.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { ProfileComponent } from './pages/profile/profile.component';
-import { MyReservationsComponent } from './pages/my-reservations/my-reservations.component';
+import { ProfileComponent } from './pages/user/profile/profile.component';
+import { MyReservationsComponent } from './pages/user/my-reservations/my-reservations.component';
+import { PreferencesComponent } from './pages/user/preferences/preferences.component';
+import { ReservationLookupComponent } from './pages/user/reservation-lookup/reservation-lookup.component';
+import { ReservationDetailComponent } from './pages/admin/reservation-detail/reservation-detail.component';
+import { ReservationsComponent } from './pages/admin/reservations/reservations.component';
+import { RestaurantDishesComponent } from './pages/admin/restaurant-dishes/restaurant-dishes.component';
+import { RestaurantSettingsComponent } from './pages/admin/restaurant-settings/restaurant-settings.component';
+import { AdminSettingsComponent } from './pages/superadmin/admin-settings/admin-settings.component';
 import { guestOnlyCanActivate, guestOnlyCanMatch } from './guards/guest-only.guard';
 import { authRequiredCanActivate, authRequiredCanMatch } from './guards/auth-required.guard';
+import {
+  userOnlyCanActivate,
+  userOnlyCanMatch,
+  staffOnlyCanActivate,
+  staffOnlyCanMatch,
+  superadminOnlyCanActivate,
+  superadminOnlyCanMatch,
+  nonStaffCanActivate,
+  nonStaffCanMatch,
+} from './guards/role.guard';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
+  {
+    path: '',
+    pathMatch: 'full',
+    component: HomeComponent,
+  },
   {
     path: 'login',
     component: LoginComponent,
@@ -26,11 +47,37 @@ export const routes: Routes = [
     canMatch: [guestOnlyCanMatch],
     canActivate: [guestOnlyCanActivate],
   },
-  { path: 'restaurants', component: RestaurantsComponent },
-  { path: 'dishes', component: DishesComponent },
+  {
+    path: 'restaurants',
+    component: RestaurantsComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  },
+  {
+    path: 'dishes',
+    component: DishesComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  },
   { path: 'foods', redirectTo: 'dishes' },
-  { path: 'restaurants/:slug', component: RestaurantDetailComponent },
-  { path: 'booking', component: BookingComponent },
+  {
+    path: 'restaurants/:id',
+    component: RestaurantDetailComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  },
+  {
+    path: 'booking',
+    component: BookingComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  },
+  {
+    path: 'reservation-lookup',
+    component: ReservationLookupComponent,
+    canMatch: [guestOnlyCanMatch],
+    canActivate: [guestOnlyCanActivate],
+  },
   {
     path: 'profile',
     component: ProfileComponent,
@@ -40,10 +87,44 @@ export const routes: Routes = [
   {
     path: 'my-reservations',
     component: MyReservationsComponent,
-    canMatch: [authRequiredCanMatch],
-    canActivate: [authRequiredCanActivate],
+    canMatch: [userOnlyCanMatch],
+    canActivate: [userOnlyCanActivate],
   },
-  { path: 'browse', component: RestaurantsComponent }, // Alias to restaurants
+  {
+    path: 'preferences',
+    component: PreferencesComponent,
+    canMatch: [userOnlyCanMatch],
+    canActivate: [userOnlyCanActivate],
+  },
+  {
+    path: 'admin',
+    canMatch: [staffOnlyCanMatch],
+    canActivate: [staffOnlyCanActivate],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'reservations' },
+      { path: 'dashboard', pathMatch: 'full', redirectTo: 'reservations' },
+      { path: 'restaurant/settings', component: RestaurantSettingsComponent },
+      { path: 'restaurant/dishes', component: RestaurantDishesComponent },
+      { path: 'reservations', component: ReservationsComponent },
+      { path: 'reservations/:id', component: ReservationDetailComponent },
+    ],
+  },
+  {
+    path: 'superadmin',
+    canMatch: [superadminOnlyCanMatch],
+    canActivate: [superadminOnlyCanActivate],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'admin-settings' },
+      { path: 'admin-settings', component: AdminSettingsComponent },
+      { path: 'admins', pathMatch: 'full', redirectTo: 'admin-settings' },
+    ],
+  },
+  {
+    path: 'browse',
+    component: RestaurantsComponent,
+    canMatch: [nonStaffCanMatch],
+    canActivate: [nonStaffCanActivate],
+  }, // Alias to restaurants
   { path: 'error', component: NotFoundComponent },
   { path: '**', redirectTo: 'error' }, // Wildcard route for error handling
 ];
