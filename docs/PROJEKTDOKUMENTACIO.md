@@ -1,6 +1,6 @@
 # Étterem Foglalási Rendszer - Projektdokumentáció
 
-## 1. Technológia Stack és Indoklása
+## 1. Technológia Stack
 
 ### 1.1 Szerver oldali technológiák
 
