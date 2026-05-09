@@ -68,7 +68,9 @@ export class DishesComponent {
   }
 
   ngOnInit() {
-    this.loadUserPreferences();
+    if (localStorage.getItem('authToken')) {
+      this.loadUserPreferences();
+    }
     this.loadDishesProgressively();
   }
 
@@ -86,8 +88,7 @@ export class DishesComponent {
         }
       }
     ).catch((err) => {
-      // If preferences fail to load, continue without auto-filtering
-      console.warn('Failed to load user preferences for dishes filtering:', err);
+      
     });
   }
 

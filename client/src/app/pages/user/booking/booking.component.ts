@@ -199,7 +199,9 @@ export class BookingComponent {
   }
 
   ngOnInit() {
-    this.loadUserPreferences();
+    if (localStorage.getItem('authToken')) {
+      this.loadUserPreferences();
+    }
     this.loadRestaurantsProgressively();
   }
 
@@ -214,8 +216,7 @@ export class BookingComponent {
         }
       }
     } catch (err) {
-      // If preferences fail to load, continue without auto-select
-      console.warn('Failed to load user preferences for booking auto-select:', err);
+
     }
   }
 
