@@ -13,7 +13,7 @@ Sőt, a végén még a dokumentáció megírásában is tudott segédkezni az as
 
 ---
 
-Az alábbi lista konkrét idézetpárokat tartalmaz a `docs/prompts/readable` HTML-lé konvertált beszélgetésekből. (Az exportált json beszélgetéseket egy python fájl alakítja HTML-lé.) Minden pontnál szerepel a fájl neve, a user-idézet, az asszisztens válasza és a kezdő sorszám nagyjából.
+Az alábbi lista konkrét idézetpárokat tartalmaz a `readable` HTML-lé konvertált beszélgetésekből. (Az exportált json beszélgetéseket egy python fájl alakítja HTML-lé.) Minden pontnál szerepel a fájl neve, a user-idézet, az asszisztens válasza és a kezdő sorszám nagyjából.
 
 Legjobbak:
 
@@ -156,4 +156,3 @@ Az étel kártyát szerettem volna külön komponensbe kiszervezni, és felhaszn
 ,,A nyitvatartást és az étlapot szándékosan nem csinálod meg rendesen?
 A nyitvatartással az a gondom, hogy olyan ,mint egy egyszerű felsorolás, amit teleszórtunk egy halom csillámmal: Valami értelmes táblázatszerűséget nem lehet összerakni neki?
 És az étlap... ezt nem is értem. Nem tudom hogyan fogalmazzam meg, hogy OLYANRA SZERETNÉM, MINT AMI A RESTAURANT-DISHES OLDALON VAN. MIÉRT NINCS EZ MÉG BEHELYEZVE?????? MÉGIS MIÉRT???? Végülis csak egy kérés volt, nem kell teljesíteni semmit. Nem ezért kérlek meg, hogy el is végezd.... Én csak annyit szerettem volna, hogy egy már meglévő elemet szervezz ki külön komponensbe, aztán azt a komponenst használd fel adott helyen, mondjuk úgy, hogy a for cikluson belül generálod ki a komponenst, aminek átadod a for ciklus aktuáális iterációjának az étterem adatait. És ugyanezt a logikát felhasználod az étterem részeltező oldalának étlap szekciójában. De nem. Ez nem egy olyan dolog, amit meg kell csinálni. Ezt csak úgy KÉRTÉK, de nem azért, hogy megcsinálják....."
-

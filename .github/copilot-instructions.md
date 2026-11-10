@@ -3,6 +3,8 @@
 Before responding, write down the agent model name.
 "agent-model-name"
 like "gpt-4" or "gpt-5.6-luna"
+The agent model name should reflect the specific version of the AI model being used to generate responses.
+If this is missing, no response should be generated! Instead of "unavailable model"
 
 # Restaurant project guidelines
 
@@ -14,16 +16,36 @@ These instructions apply to the entire repository. The project is a small, singl
   - Angular and SCSS frontend in `client/`
   - Node.js and Express backend in `server/`
   - MongoDB with Mongoose for persistent storage
-  - Docker Compose for the reproducible local environment
 - Users can browse restaurants, view menus, and create or cancel reservations based on opening hours and capacity.
 - Authentication and session handling use JWTs, with refresh-token support where the existing implementation requires it.
 - The backend is responsible for authoritative validation, authorization, persistence, and business rules. The frontend may perform early validation to improve UX and reduce invalid requests, but must never replace server-side validation.
+- The project is an evolving restaurant reservation system with guest,
+  authenticated-user, restaurant-operator, and higher-level administrator
+  experiences.
+- Users can browse restaurants and dishes, inspect restaurant details, create
+  or cancel reservations based on opening hours and capacity, manage their
+  profile and preferences, and retrieve their reservations.
+- Operator and administrator surfaces manage reservations, restaurant
+  settings, capacity, opening hours, dishes, and administrator access.
+- The project requirements and the implementation approach may change during
+  development. Do not treat a technology, deployment platform, or tool named
+  in an earlier document as permanent without checking the current
+  `UJ_PROJEKTKOVETELMENY.md` and repository state.
+- Keep user-interface responsibilities, server-side responsibilities, and
+  persistent-data responsibilities separate according to the current
+  repository structure.
+- The server-side boundary remains authoritative for validation,
+  authorization, persistence, and business rules. Client-side validation may
+  improve UX but must not replace server-side validation.
 
 ## Scope and workspace boundaries
 
 - Work only inside the project root and its descendants.
 - Do not create, modify, delete, or inspect files outside the project root unless the user explicitly authorizes it.
-- Preserve the existing repository structure, technologies, behavior, and naming conventions.
+- Preserve the existing repository structure, behavior, and naming conventions
+  unless the current project requirements explicitly call for a change.
+- Do not preserve an old technology decision merely because it appears in
+  historical documentation.
 - Keep generated artifacts, temporary files, and documentation inside the project.
 - Do not create a second project-wide instruction file. Keep this file as the single workspace-wide Copilot instruction file.
 - Avoid changing `README.md` for ordinary implementation details. Update it when a change affects setup, reproducibility, required configuration, or documented behavior.
@@ -38,9 +60,12 @@ These instructions apply to the entire repository. The project is a small, singl
 
 ## Architecture and implementation
 
-- Keep frontend and backend responsibilities separate:
-  - Angular components, pages, services, forms, and presentation styles belong in `client/`.
-  - Express routes, controllers, middleware, models, and backend services belong in `server/`.
+- Keep client-facing pages, reusable UI elements, forms, and presentation
+  styles separate from server-side routes, services, persistence models, and
+  business rules.
+- Follow the framework and project patterns already present in the part of the
+  repository being changed; do not introduce a new architectural style
+  without a concrete requirement.
 - Prefer small, cohesive components and services with single responsibilities and minimal coupling.
 - Reuse existing helpers, services, types, validators, and design tokens before adding new abstractions.
 - Extract shared UI elements and repeated business logic instead of duplicating them.
@@ -49,7 +74,11 @@ These instructions apply to the entire repository. The project is a small, singl
 - Do not introduce broad refactors, unrelated renames, formatting-only rewrites, or speculative abstractions.
 - Make the smallest complete change that addresses the request.
 
-## Angular and frontend conventions
+## Current frontend conventions
+
+The following conventions apply when working in the current Angular frontend.
+They are repository conventions, not a commitment that future project
+requirements must use Angular.
 
 - Use strict TypeScript settings and prefer type inference when the type is obvious.
 - Avoid `any`; use a precise type or `unknown` with appropriate narrowing.
@@ -82,18 +111,39 @@ These instructions apply to the entire repository. The project is a small, singl
 - Use `.env.example` files for configuration examples and keep actual environment files out of version control.
 - Preserve secure cookie, CORS, rate-limiting, upload, and proxy behavior when changing related backend code.
 
-## Documentation and DevOps requirements
+## Documentation and project requirements
 
-The project must remain suitable for the requirements documented in [UJ_PROJEKTKOVETELMENY.md](../UJ_PROJEKTKOVETELMENY.md):
+The project must remain suitable for the requirements documented in [PROJEKTKOVETELMENY.md](../PROJEKTKOVETELMENY.md):
 
-- The system must remain reproducible for a clean environment through Docker Compose.
-- Changes to services, ports, environment variables, volumes, health checks, or startup order must update the related deployment documentation and configuration.
+- Changes to services, interfaces, configuration, persistent data, health
+  checks, startup order, or deployment behavior must update the related
+  documentation and configuration.
 - Keep the repository organized and document important architecture and technology decisions.
 - Add or update automated checks for meaningful user flows, including at least one failure or recovery path where relevant.
 - Keep CI, artifact handling, security checks, SBOM generation, and secret handling reproducible and free of real secrets.
-- Preserve evidence for declarative deployment, environment separation, versioning, rollback, observability, reliability, and recovery.
+- Preserve evidence for the capabilities required by the current project
+  requirements, including deployment, environment separation, versioning,
+  rollback, observability, reliability, and recovery when applicable.
 - Document AI-assisted work briefly in Hungarian project documentation when it contributes to the submitted solution.
 - Do not claim that a requirement is fulfilled without verifiable repository or execution evidence.
+
+### Required use of the course material
+
+- The elements of the lesson material in [`docs/devops/`](../docs/devops/)
+  must be used and followed during the solution, not merely listed as
+  background reading.
+- Before implementing a DevOps-related change, identify the relevant lesson
+  and apply its terminology, workflow, security practices, and evidence
+  expectations.
+- Prefer the repository's machine-readable lesson extracts in
+  [`docs/devops/markdown/`](../docs/devops/markdown/) for precise references;
+  use the corresponding PDF in `docs/devops/` as the original source.
+- Record the connection between each substantive TODO item and its lesson in
+  [`TODO.md`](../TODO.md), and document deliberate deviations or technology
+  substitutions with their justification.
+- Do not assume that a named tool from the lesson material is mandatory.
+  Select and document the solution that satisfies the current project
+  requirement, and explain any deliberate technology substitution.
 
 ## Required workflow
 

@@ -1,3 +1,7 @@
+> **Archív dokumentum:** ez a projektdokumentáció a **Programrendszerek
+> fejlesztése** tárgy korábbi követelményrendszeréhez készült. A jelenlegi
+> DevOps projekt dokumentációjaként nem tekintendő aktuálisnak.
+
 # Étterem Foglalási Rendszer - Projektdokumentáció
 
 ## 1. Technológia Stack
@@ -561,7 +565,7 @@ D
 
 ## 11. Köszönetnyilvánítás és Megjegyzések
 
-Fejlesztés során az **AI (GitHub Copilot)** eszközökre erősen támaszkodtam. Így szeretném megköszönni a hozzájárulását a GPT 5.3 Codex-nek és Claude Haiku 4.5-nek, akik szinte bármikor a rendelkezésemre álltak. A kooperáció során készült írásos beszélgetést a `docs/prompts/` mappában lehet megtalálni. Olvasható formában pedig a `docs/prompts/readable/` mappában.
+Fejlesztés során az **AI (GitHub Copilot)** eszközökre erősen támaszkodtam. Így szeretném megköszönni a hozzájárulását a GPT 5.3 Codex-nek és Claude Haiku 4.5-nek, akik szinte bármikor a rendelkezésemre álltak. A kooperáció során készült írásos beszélgetést a `prompts/` mappában lehet megtalálni. Olvasható formában pedig a `prompts/readable/` mappában.
 
 ---
 

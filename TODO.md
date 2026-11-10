@@ -1,0 +1,236 @@
+# DevOps projekt – TODO
+
+Ez a lista az [UJ_PROJEKTKOVETELMENY.md](UJ_PROJEKTKOVETELMENY.md) teljesítéséhez
+szükséges munkát bontja végrehajtható részfeladatokra. A feladatoknál a
+`Tananyag` hivatkozás jelzi, hogy a szükséges fogalmak és eljárások melyik
+órai anyagban találhatók meg. A géppel olvasható kivonat a gyors kereséshez
+használható, a PDF az eredeti órai forrás.
+
+## 0. Kiindulási állapot és döntések
+
+- [ ] **A projekt hatókörének rögzítése**
+  - [ ] Az étteremfoglalási rendszer felhasználói, adminisztrátori és
+    hiba/helyreállítási folyamatait konkrét elfogadási feltételekkel leírni.
+  - [ ] Az alkalmazás jelenlegi szolgáltatásait, portjait, adatfolyamait és
+    külső függőségeit architektúraábrán rögzíteni.
+  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/markdown/01-git-es-ai-tamogatott-fejlesztes.md),
+    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/markdown/03-halzatok-devops-szemmel.md)
+- [ ] **Technológiai döntések indoklása**
+  - [ ] A Docker Compose helyi, a Kubernetes pedig beadási/üzemeltetési
+    telepítési célként való használatát dokumentálni.
+  - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
+    Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
+  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md),
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/markdown/07-kubernetes-kiadaskezeles.md),
+    [8. gyakorlat – IaC, Felhő alapok](docs/devops/markdown/08-iac-felho-alapok.md),
+    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/markdown/09-konfiguraciokezels-es-automatizalas.md)
+
+## 1. Helyi reprodukció és konténerizálás
+
+- [ ] **Docker image-ek ellenőrzése és karbantartása**
+  - [ ] A frontend- és backend-image-ek reprodukálható buildjét, verziózását és
+    nem root futását ellenőrizni.
+  - [ ] A build contextet, rétegeket, függőségeket és szükséges runtime
+    fájlokat dokumentálni.
+  - [ ] A titkokat és környezetspecifikus értékeket kizárni az image-ből.
+  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/markdown/02-docker-es-docker-compose.md),
+    [5. gyakorlat – DevSecOps](docs/devops/markdown/05-devsecops.md)
+- [ ] **Compose-alapú fejlesztői környezet**
+  - [ ] A frontend, backend és MongoDB indulási sorrendjét, healthcheckjeit,
+    hálózatát, volume-jait és portjait ellenőrizni.
+  - [ ] `.env.example` és titokmentes indítási dokumentáció készítése.
+  - [ ] Tiszta környezetből a build, indítás, healthcheck és leállítás
+    bizonyítékát megőrizni.
+  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/markdown/02-docker-es-docker-compose.md),
+    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/markdown/03-halzatok-devops-szemmel.md)
+
+## 2. CI és automatizált ellenőrzések
+
+- [ ] **Git-alapú munkafolyamat**
+  - [ ] Branch-, commit-, review- és változáskövetési szabályokat kialakítani.
+  - [ ] A jelentős változásokhoz kapcsolódó technikai bizonyítékokat a
+    repositoryban vagy a CI artifactjaiban megőrizni.
+  - [ ] Az AI-javaslatok elfogadását vagy elutasítását ellenőrzéssel
+    alátámasztani.
+  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/markdown/01-git-es-ai-tamogatott-fejlesztes.md)
+- [ ] **GitHub Actions CI workflow**
+  - [ ] Frontend- és backend-függőségek reprodukálható telepítése.
+  - [ ] Statikus ellenőrzés, build és automatizált tesztek futtatása.
+  - [ ] Legalább egy teljes felhasználói folyamat és egy hiba- vagy
+    helyreállítási útvonal automatizált ellenőrzése.
+  - [ ] A lépések függőségeit, readiness-várakozását és hibakódjait úgy
+    beállítani, hogy a hibás futás sikertelen legyen.
+  - [ ] Build- és tesztkimeneteket artifactként feltölteni, a logokat
+    diagnosztikára használhatóan megőrizni.
+  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/markdown/04-continuous-integration.md)
+
+## 3. DevSecOps, artifactok és titokkezelés
+
+- [ ] **Sérülékenységi és titokvizsgálat**
+  - [ ] Forrás-, függőség- és konténerimage-vizsgálatot beépíteni a CI-ba.
+  - [ ] A Trivy találatait reprodukálható formában, kilépési kóddal és
+    artifactként kezelni.
+  - [ ] A demonstrációs és valódi titkokat szétválasztani; valódi titok ne
+    kerüljön Gitbe, logba, image-be vagy AI-kérésbe.
+  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/markdown/05-devsecops.md)
+- [ ] **SBOM és artifact-életciklus**
+  - [ ] CycloneDX vagy SPDX formátumú SBOM-ot készíteni a kiadási artifactokhoz.
+  - [ ] Az image digestjét, verzióját, SBOM-ját és vizsgálati jelentését
+    összekapcsolhatóan megőrizni.
+  - [ ] A CI artifactok megőrzési idejét és felhasználási célját dokumentálni.
+  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/markdown/04-continuous-integration.md),
+    [5. gyakorlat – DevSecOps](docs/devops/markdown/05-devsecops.md)
+
+## 4. Hálózat és szolgáltatáselérés
+
+- [ ] **Alkalmazási útvonal dokumentálása**
+  - [ ] A kliens, reverse proxy, backend és MongoDB közötti névfeloldást,
+    portokat, protokollokat és forgalmi irányokat rögzíteni.
+  - [ ] A publikus és belső végpontokat, valamint a health/readiness útvonalakat
+    elkülöníteni.
+  - [ ] A hibás DNS-, port-, proxy- és TLS-helyzetekhez diagnosztikai eljárást
+    és bizonyítékot készíteni.
+  - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/markdown/03-halzatok-devops-szemmel.md)
+
+## 5. Kubernetes-alapú deklaratív telepítés
+
+- [ ] **Kubernetes erőforrások**
+  - [ ] Frontend-, backend- és adatbázis-komponensekhez a szükséges
+    Deployment/StatefulSet, Service és konfigurációs erőforrásokat létrehozni.
+  - [ ] ConfigMap és Secret használatával a konfigurációt és a titkokat
+    elkülöníteni.
+  - [ ] Readiness-, liveness- és szükség esetén startup-probe-okat megadni.
+  - [ ] Erőforrásigényeket, limiteket, security contextet és image policy-t
+    beállítani.
+  - [ ] A tartós MongoDB-adat kezelését és a volume-ok életciklusát
+    dokumentálni.
+  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md)
+- [ ] **Kubernetes működési bizonyíték**
+  - [ ] Tiszta klaszterben telepítést, szolgáltatáselérést, probe-okat és
+    példánypótlást bemutatni.
+  - [ ] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
+    hibás állapotban is.
+  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md)
+
+## 6. Helm, GitOps és kiadáskezelés
+
+- [ ] **Helm chart és környezetek**
+  - [ ] A Kubernetes-erőforrásokat Helm chartba szervezni.
+  - [ ] Fejlesztői és éles jellegű környezethez külön values- és konfigurációs
+    stratégiát készíteni, titkok megosztása nélkül.
+  - [ ] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
+    ellenőrizni.
+  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/markdown/07-kubernetes-kiadaskezeles.md)
+- [ ] **GitOps és Argo CD**
+  - [ ] A Gitben tárolt kívánt állapothoz Argo CD Application-konfigurációt
+    készíteni.
+  - [ ] Sync, self-heal, prune, health és drift-ellenőrzési viselkedést
+    tudatosan beállítani és dokumentálni.
+  - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
+    deployment-forrásba; a futtatást a GitOps folyamat végezze.
+  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/markdown/07-kubernetes-kiadaskezeles.md)
+- [ ] **Verzióváltás és rollback**
+  - [ ] Sikeres kiadást, hibás kiadást, visszaállítást és utólagos
+    működésellenőrzést végrehajtani.
+  - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
+    összekapcsolni.
+  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/markdown/07-kubernetes-kiadaskezeles.md)
+
+## 7. IaC és konfigurációautomatizálás
+
+- [ ] **OpenTofu infrastruktúra mint kód**
+  - [ ] A választott klaszter-, hálózati-, tárolási- és környezeti erőforrásokat
+    deklarálni.
+  - [ ] `plan`, változás-jóváhagyás, state-kezelés, locking és state-ben
+    megjelenő érzékeny adatok kezelésének folyamatát dokumentálni.
+  - [ ] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
+    ellenőrizni.
+  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/markdown/08-iac-felho-alapok.md)
+- [ ] **Ansible konfigurációkezelés**
+  - [ ] A vezérlőgép, célpontok, inventory, playbookok és változók szerkezetét
+    kialakítani.
+  - [ ] A szükséges konfigurációs lépéseket idempotens modulokkal leírni.
+  - [ ] Ansible Lintet, ellenőrző futást és második, változásmentes futást
+    bizonyítékként megőrizni.
+  - [ ] Érzékeny változókat Ansible Vaulttal vagy a választott biztonságos
+    titokkezelővel kezelni.
+  - **Tananyag:** [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/markdown/09-konfiguraciokezels-es-automatizalas.md)
+
+## 8. Megfigyelhetőség és szolgáltatási célok
+
+- [ ] **Metrikák és naplózás**
+  - [ ] A backend health, kérés, hibaarány, késleltetés és foglalási
+    üzleti eseményeihez mérhető jeleket kijelölni.
+  - [ ] Strukturált, titokmentes és diagnosztikára használható naplózást
+    kialakítani.
+  - [ ] A frontend, backend, Kubernetes és adatbázis releváns állapotát
+    összekapcsolhatóan megfigyelni.
+  - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/markdown/03-halzatok-devops-szemmel.md),
+    [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md)
+- [ ] **Dashboard, SLI és SLO**
+  - [ ] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
+    folyamatra vonatkozó SLI-t definiálni.
+  - [ ] Az SLO-k célértékét, mérési ablakát, hibaköltségét és riasztási
+    értelmezését dokumentálni.
+  - [ ] Dashboardot és reprodukálható lekérdezéseket készíteni, majd
+    működő és hibás állapotban is bizonyítékot gyűjteni.
+  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md),
+    [8. gyakorlat – IaC, Felhő alapok](docs/devops/markdown/08-iac-felho-alapok.md)
+
+## 9. Megbízhatóság és helyreállítás
+
+- [ ] **Hiba- és helyreállítási folyamat**
+  - [ ] Legalább egy felhasználói hibaútvonalat (például kapacitáshiányos
+    foglalást) automatizáltan ellenőrizni.
+  - [ ] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
+    új bizonyítékkal igazolni.
+  - [ ] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
+    ellenőrzését rögzíteni.
+  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/markdown/04-continuous-integration.md),
+    [6. gyakorlat – Kubernetes alapok](docs/devops/markdown/06-kubernetes-alapok.md),
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/markdown/07-kubernetes-kiadaskezeles.md)
+- [ ] **MongoDB mentés és visszaállítás**
+  - [ ] A mentési gyakoriságot, tárolási helyet, adatvédelmi szempontokat és
+    felelősségi határt meghatározni.
+  - [ ] Tesztadatot menteni, sérült vagy elveszett állapotot szimulálni,
+    visszaállítani, majd az adatok és az alkalmazás működését ellenőrizni.
+  - [ ] A helyreállítási idő- és adatvesztési célokat (RTO/RPO) dokumentálni.
+  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/markdown/08-iac-felho-alapok.md)
+
+## 10. Dokumentáció és beadási bizonyítékok
+
+- [ ] **Architektúra- és döntési dokumentáció**
+  - [ ] Az alkalmazás, CI, registry, Kubernetes, GitOps, IaC,
+    konfigurációkezelés és megfigyelhetőség kapcsolatát leírni.
+  - [ ] Minden technológiai választást a rendszer igényeivel, költségével és
+    fenntarthatóságával indokolni.
+  - [ ] A kész és a még hiányzó követelményeket bizonyíték alapján
+    megkülönböztetni.
+  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/markdown/01-git-es-ai-tamogatott-fejlesztes.md),
+    [8. gyakorlat – IaC, Felhő alapok](docs/devops/markdown/08-iac-felho-alapok.md)
+- [ ] **AI-használat szakmai dokumentációja**
+  - [ ] Az AI által támogatott feladatokat, ellenőrzési módszert és a
+    jóváhagyott/elutasított javaslatok indokait röviden rögzíteni.
+  - [ ] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
+    AI-eszközbe.
+  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/markdown/01-git-es-ai-tamogatott-fejlesztes.md)
+- [ ] **Beadási ellenőrző lista**
+  - [ ] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.
+  - [ ] A CI, security, SBOM, deployment, observability és recovery
+    bizonyítékai elérhetők és visszakereshetők.
+  - [ ] A repository nem tartalmaz valódi titkokat.
+  - [ ] Legalább 30 pontnyi követelmény teljesítése bizonyítható.
+  - [ ] A beadási határidő és a végső ellenőrzés megtörtént.
+  - **Tananyag:** valamennyi, a feladathoz kapcsolódó [DevOps órai anyag](docs/devops/)
+
+## Függőségi sorrend
+
+1. A hatókör, architektúra és technológiai döntések rögzítése.
+2. Docker/Compose és hálózati alapok stabilizálása.
+3. Automatizált tesztek és CI elkészítése.
+4. DevSecOps-vizsgálatok, artifactok és SBOM hozzáadása.
+5. Kubernetes-erőforrások és a tartós adatkezelés létrehozása.
+6. Helm, GitOps, környezetek és rollback kialakítása.
+7. OpenTofu- és Ansible-folyamatok bekötése.
+8. Megfigyelhetőség, SLI/SLO, mentés és helyreállítás bizonyítása.
+9. Dokumentáció, AI-használati összegzés és végső beadási ellenőrzés.
