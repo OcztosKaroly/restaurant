@@ -1,0 +1,11 @@
+services:
+  api:
+    image: ${IMAGE_TAG:-ci-demo:local}
+    pull_policy: never
+    environment:
+      STARTUP_DELAY: ${STARTUP_DELAY:-2}
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8081}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

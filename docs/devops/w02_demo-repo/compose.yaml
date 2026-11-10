@@ -1,0 +1,35 @@
+name: week02-demo
+services:
+  web:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    environment:
+      DATA_FILE: /data/hits.txt
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8080}:8080"
+    volumes:
+      - appdata:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/readyz', timeout=1)"]
+      interval: 2s
+      timeout: 1s
+      retries: 15
+      start_period: 2s
+
+  checker:
+    build: .
+    command: ["python", "check.py"]
+    environment:
+      TARGET_URL: ${TARGET_URL:-http://web:8080/readyz}
+    depends_on:
+      web:
+        condition: service_healthy
+    profiles: ["verify"]
+
+volumes:
+  appdata:

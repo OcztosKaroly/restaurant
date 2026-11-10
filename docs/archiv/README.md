@@ -6,7 +6,7 @@
 
 Az aktuális projekt dokumentációját és követelményeit a repository gyökerében
 található [README.md](../../README.md), valamint az
-[UJ_PROJEKTKOVETELMENY.md](../../UJ_PROJEKTKOVETELMENY.md) írja le.
+[PROJEKTKOVETELMENY.md](../../PROJEKTKOVETELMENY.md) írja le.
 
 ## Archivált tartalom
 

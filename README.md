@@ -71,14 +71,31 @@ ellenőrzésekről, a biztonságról, a kiadásokról, a megfigyelhetőségről 
 helyreállításról. A konkrét megvalósítási döntéseket az aktuális követelmények
 és a [TODO.md](TODO.md) feladatai határozzák meg.
 
+## A DevOps órai anyagok szerepe
+
+A [docs/devops/README.md](docs/devops/README.md) alatt található kilenc heti
+mappa a DevOps-tanórák géppel olvasható jegyzeteit, eredeti PDF-jeit és
+demonstrációs munkapéldányait tartalmazza. Ezek órai tananyagok és útmutató
+feladatok, nem a restaurant alkalmazás további megoldandó funkciói vagy
+futtatási komponensei.
+
+Az anyagok a fő projektben felhasználható technológiák és módszerek
+kiindulópontjai. A megfelelő tananyag fogalmait a projekt követelményeihez
+igazítva kell kiválasztani, indokolni, megvalósítani és ellenőrizni; a heti
+gyakorlóprojektek kódját nem szabad változtatás nélkül a rendszerbe
+beemelni. A dokumentációs és demonstrációs fájlok a `docs/devops/` alatt
+maradnak, nem kerülnek be az Angular- vagy Node.js-alkalmazás futtatási,
+build- vagy deploy-útvonalába, így önmagukban nem befolyásolják a program
+működését.
+
 ## Dokumentáció
 
 - [DevOps projektkövetelmények](PROJEKTKOVETELMENY.md) – az értékelési és
   beadási elvárások;
 - [TODO.md](TODO.md) – részfeladatok, függőségek, elfogadási feltételek és a
   kapcsolódó órai tananyag;
-- [DevOps órai anyagok](docs/devops/) – a feladatmegoldáshoz felhasználandó
-  tananyagok;
+- [DevOps órai anyagok](docs/devops/README.md) – a tananyagok szerepe, a heti
+  témák és a helyes felhasználási szabályok;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
   történeti dokumentációja.
 

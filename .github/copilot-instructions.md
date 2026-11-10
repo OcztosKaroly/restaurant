@@ -1,10 +1,10 @@
 # Preresponse
 
-Before responding, write down the agent model name.
+At the end of every response, write down the agent model name.
 "agent-model-name"
 like "gpt-4" or "gpt-5.6-luna"
 The agent model name should reflect the specific version of the AI model being used to generate responses.
-If this is missing, no response should be generated! Instead of "unavailable model"
+If model name is not available, use "unavailable model" instead.
 
 # Restaurant project guidelines
 
@@ -30,7 +30,7 @@ These instructions apply to the entire repository. The project is a small, singl
 - The project requirements and the implementation approach may change during
   development. Do not treat a technology, deployment platform, or tool named
   in an earlier document as permanent without checking the current
-  `UJ_PROJEKTKOVETELMENY.md` and repository state.
+  `PROJEKTKOVETELMENY.md` and repository state.
 - Keep user-interface responsibilities, server-side responsibilities, and
   persistent-data responsibilities separate according to the current
   repository structure.
@@ -129,21 +129,40 @@ The project must remain suitable for the requirements documented in [PROJEKTKOVE
 
 ### Required use of the course material
 
-- The elements of the lesson material in [`docs/devops/`](../docs/devops/)
-  must be used and followed during the solution, not merely listed as
-  background reading.
-- Before implementing a DevOps-related change, identify the relevant lesson
-  and apply its terminology, workflow, security practices, and evidence
-  expectations.
-- Prefer the repository's machine-readable lesson extracts in
-  [`docs/devops/markdown/`](../docs/devops/markdown/) for precise references;
-  use the corresponding PDF in `docs/devops/` as the original source.
+- The lesson material in [`docs/devops/`](../docs/devops/) is required
+  reference material for DevOps work. It must be used and followed during the
+  solution, not merely listed as background reading.
+- Before implementing a DevOps-related change, identify the relevant weekly
+  folder (`w01_demo-repo` through `w09_demo-repo`) and apply the lesson's
+  terminology, workflow, security practices, and evidence expectations.
+- Prefer the machine-readable lesson extract in the relevant weekly folder,
+  such as [`w06_demo-repo/06-kubernetes-alapok.md`](../docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
+  for precise references; use the PDF in that same folder as the original
+  source.
 - Record the connection between each substantive TODO item and its lesson in
   [`TODO.md`](../TODO.md), and document deliberate deviations or technology
   substitutions with their justification.
 - Do not assume that a named tool from the lesson material is mandatory.
   Select and document the solution that satisfies the current project
   requirement, and explain any deliberate technology substitution.
+
+### Course-material isolation
+
+- The files under `docs/devops/wxx_demo-repo/` (where `xx` is the week number) are course notes and guided laboratory
+  workspaces, not application source code or additional project features.
+- Do not import, copy unchanged, or execute the weekly laboratory projects as
+  part of the restaurant application's runtime, Angular build, Node.js build,
+  Docker image, CI workflow, or deployment. Their presence must not alter
+  application behavior.
+- Do not mark a weekly `FELADAT.md` or laboratory README as a completed
+  restaurant project requirement. Implement the applicable project work in
+  the repository's own application, CI, and deployment locations and record
+  the result in `TODO.md`.
+- Read the Markdown lesson first and consult the matching PDF when needed.
+  Adapt concepts and techniques to the restaurant system instead of treating
+  the demonstration code or its tools as mandatory.
+- Only modify files in the weekly folders when the user explicitly requests a
+  course-material or documentation change.
 
 ## Required workflow
 

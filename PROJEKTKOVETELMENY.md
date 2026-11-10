@@ -77,4 +77,6 @@ Az AI-eszközök használata engedélyezett és támogatott.
 
 ## 6. Kapcsolódó anyagok
 
-A gyakorlati prezentációk a [`docs/devops`](docs/devops) könyvtárban találhatók.
+A gyakorlati tananyagok, a géppel olvasható jegyzetek és az eredeti PDF-ek a
+[`docs/devops/README.md`](docs/devops/README.md) által leírt heti mappákban
+találhatók.

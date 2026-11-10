@@ -1,0 +1,25 @@
+- name: Verify the active service configuration
+  hosts: service
+  gather_facts: false
+  vars_files:
+    - vars/desired.json
+  tasks:
+    - name: Read the active configuration through HTTP
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/api/info
+        status_code: 200
+        return_content: true
+      register: response
+      retries: 10
+      delay: 1
+      until: >-
+        response.status == 200 and
+        response.json.message == service_message and
+        response.json.environment == service_environment and
+        response.json.log_level == service_log_level
+    - name: Assert the complete response contract
+      ansible.builtin.assert:
+        that:
+          - response.json.message == service_message
+          - response.json.environment == service_environment
+          - response.json.log_level == service_log_level
