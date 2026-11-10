@@ -1,0 +1,4 @@
+replicaCount: 2
+message: staging
+image:
+  tag: v2

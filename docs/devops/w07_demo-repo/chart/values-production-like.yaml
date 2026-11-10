@@ -1,0 +1,4 @@
+replicaCount: 3
+message: production-like
+image:
+  tag: v2

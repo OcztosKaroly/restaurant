@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: api-staging
+  namespace: argocd
+spec:
+  project: week08
+  source:
+    repoURL: git://git.gitops-system.svc.cluster.local/course.git
+    targetRevision: main
+    path: chart
+    helm:
+      releaseName: api
+      valueFiles:
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: api-production-like
+  namespace: argocd
+spec:
+  project: week08
+  source:
+    repoURL: git://git.gitops-system.svc.cluster.local/course.git
+    targetRevision: main
+    path: chart
+    helm:
+      releaseName: api
+      valueFiles:
+        - values-production-like.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production-like
