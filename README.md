@@ -73,11 +73,13 @@ helyreállításról. A konkrét megvalósítási döntéseket az aktuális köv
 
 ## A DevOps órai anyagok szerepe
 
-A [docs/devops/README.md](docs/devops/README.md) alatt található kilenc heti
-mappa a DevOps-tanórák géppel olvasható jegyzeteit, eredeti PDF-jeit és
-demonstrációs munkapéldányait tartalmazza. Ezek órai tananyagok és útmutató
-feladatok, nem a restaurant alkalmazás további megoldandó funkciói vagy
-futtatási komponensei.
+A [docs/devops/README.md](docs/devops/README.md) alatt jelenleg kilenc heti
+mappa található a DevOps-tanórák géppel olvasható jegyzeteivel, eredeti
+PDF-jeivel és demonstrációs munkapéldányaival. Ezek órai tananyagok és
+útmutató feladatok, nem a restaurant alkalmazás további megoldandó funkciói
+vagy futtatási komponensei. A teljes, 14 hetes kurzustematika és a 9. hét
+végi projektkészültségi mérföldkő a
+[PROJEKTKOVETELMENY.md](PROJEKTKOVETELMENY.md) fájlban található.
 
 Az anyagok a fő projektben felhasználható technológiák és módszerek
 kiindulópontjai. A megfelelő tananyag fogalmait a projekt követelményeihez

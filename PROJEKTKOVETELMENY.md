@@ -2,6 +2,39 @@
 
 **Időszak:** 2026. szeptember 1. – 2026. december 13.
 
+## 0. Kurzustematika és projektütemezés
+
+A projekt a DevOps-kurzus alábbi témáihoz kapcsolódik. A tematika a projekt
+technikai döntéseinek és ellenőrzési bizonyítékainak tanulási sorrendjét is
+meghatározza.
+
+| Hét | Téma |
+|---:|---|
+| 1. | DevOps-szemlélet, kurzuskövetelmények, Git-alapok és AI-támogatott mérnöki munkavégzés |
+| 2. | Docker és Docker Compose: konténerizáció és reprodukálható fejlesztői környezetek |
+| 3. | Hálózatok DevOps-szemszögből: DNS, portok, HTTP, reverse proxy, TLS és hálózati hibakeresés |
+| 4. | Folyamatos integráció (CI) GitHub Actions használatával: automatizált tesztek, buildfolyamatok és artifactkezelés |
+| 5. | DevSecOps és a szoftverellátási lánc biztonsága: sérülékenységvizsgálat, SBOM, titokkezelés és digitális aláírás |
+| 6. | Kubernetes-alapok: Pod, Deployment, Service, konfiguráció, állapotellenőrzés, skálázás és hibakeresés |
+| 7. | Regenerációs hét: nincs oktatás, új tananyag vagy rendes beadási határidő |
+| 8. | Kubernetes-kiadáskezelés, Helm és GitOps: deklaratív telepítés, környezetek, verzióváltás és visszaállítás |
+| 9. | Felhőszolgáltatási alapfogalmak és infrastruktúra mint kód (IaC) OpenTofu használatával |
+| 10. | Konfigurációkezelés és automatizálás Ansible használatával; idempotencia és infrastruktúrarétegek |
+| 11. | Megfigyelhetőség és SRE-alapok: metrikák, strukturált naplózás, Prometheus, Grafana, SLI/SLO és incidensdiagnózis |
+| 12. | Megbízhatóság, terhelésvizsgálat, helyreállítás és hibáztatásmentes incidenselemzés |
+| 13. | Projektzáró műhely, reprodukálhatósági és beadási ellenőrzés; végleges projektbeadás |
+| 14. | Challenge-védések helyszíni CooSpace-teszt formájában és külön engedélyezett javítások; új tananyag nincs |
+
+Az aktuális repositoryban a géppel olvasható heti tananyag jelenleg az 1–9.
+heti témákhoz áll rendelkezésre; a később érkező tananyag nem módosítja a
+projekt alapkövetelményeit. A TODO-listában szereplő összes pontozott
+technikai területnek legkésőbb a **9. oktatási hét végére** működő, első
+teljes változatban, ellenőrizhető bizonyítékokkal kell rendelkeznie. A
+10–13. hét feladata a később érkező tananyag beépítése, a terhelési,
+megfigyelhetőségi és helyreállítási bizonyítékok megerősítése, valamint a
+végleges dokumentáció és beadás ellenőrzése; ezek nem új, a 9. hét után
+megnyíló alapkövetelmények.
+
 ## 1. A projektmunka jellege
 
 > A projektmunka egyéni, egy fő által készített munka, legfeljebb 60 pontért. Csapatmunka nem fogadható el.
@@ -45,8 +78,12 @@ A beadásnak tartalmaznia kell:
 - a működést és reprodukciót bemutató README-t;
 - az architektúra és a fontos döntések dokumentációját;
 - az automatizált ellenőrzések bizonyítékait;
-- a megfigyelhetőségi eredményeket;
-- egy kipróbált helyreállítási eljárást;
+- a megfigyelhetőségi eredményeket, dashboardot és az SLI/SLO-k
+  értelmezését;
+- egy kipróbált helyreállítási és terhelésvizsgálati eljárást, valamint egy
+  hibáztatásmentes incidenselemzést;
+- a kiadási artifactok sértetlenségének ellenőrzését és – ahol a választott
+  megoldás indokolja – digitális aláírását;
 - az AI-használat rövid szakmai dokumentációját.
 
 ### Minimumkövetelmények
@@ -60,8 +97,13 @@ A beadásnak tartalmaznia kell:
 
 - **Beadási határidő:** 2026. december 13., vasárnap, 23:59.
 - Egyetlen formális projektbeadási határidő van.
-- Nincs kötelező részbeadás vagy köztes mérföldkő.
-- Projektbemutató nem lesz.
+- A 9. oktatási hét vége technikai készültségi mérföldkő: ekkorra a TODO
+  minden pontozott területének első teljes, futtatható és ellenőrizhető
+  változata elkészül.
+- A 13. hét projektzáró és beadási ellenőrzési szakasz; a végleges beadás a
+  fenti határidőig történik.
+- A 14. héten nincs új tananyag vagy rendes beadási határidő; ekkor a
+  challenge-védések és a külön engedélyezett javítások zajlanak.
 - Az értékelés a beadott repository és az ellenőrizhető technikai bizonyítékok alapján történik.
 
 ## 5. AI-használat

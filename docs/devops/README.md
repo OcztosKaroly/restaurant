@@ -55,6 +55,44 @@ munkapéldányához tartoznak; nem a restaurant alkalmazás forrásfájljai.
 9. **Konfigurációkezelés és automatizálás:** Ansible inventory, playbookok,
    modulok, idempotencia, handlerek, ellenőrzés és működési bizonyíték.
 
+## A teljes kurzustematika
+
+A kurzus teljes, projekt szempontjából irányadó tematikája a következő:
+
+1. DevOps-szemlélet, kurzuskövetelmények, Git-alapok és AI-támogatott
+   mérnöki munkavégzés.
+2. Docker és Docker Compose: konténerizáció és reprodukálható fejlesztői
+   környezetek.
+3. Hálózatok DevOps-szemszögből: DNS, portok, HTTP, reverse proxy, TLS és
+   hálózati hibakeresés.
+4. Folyamatos integráció GitHub Actions használatával: automatizált tesztek,
+   buildfolyamatok és artifactkezelés.
+5. DevSecOps és a szoftverellátási lánc biztonsága: sérülékenységvizsgálat,
+   SBOM, titokkezelés és digitális aláírás.
+6. Kubernetes-alapok: Pod, Deployment, Service, konfiguráció,
+   állapotellenőrzés, skálázás és hibakeresés.
+7. Regenerációs hét: nincs oktatás, új tananyag vagy rendes beadási határidő.
+8. Kubernetes-kiadáskezelés, Helm és GitOps: deklaratív telepítés,
+   környezetek, verzióváltás és visszaállítás.
+9. Felhőszolgáltatási alapfogalmak és infrastruktúra mint kód (IaC)
+   OpenTofu használatával.
+10. Konfigurációkezelés és automatizálás Ansible használatával; idempotencia
+    és infrastruktúrarétegek.
+11. Megfigyelhetőség és SRE-alapok: metrikák, strukturált naplózás,
+    Prometheus, Grafana, SLI/SLO és incidensdiagnózis.
+12. Megbízhatóság, terhelésvizsgálat, helyreállítás és hibáztatásmentes
+    incidenselemzés.
+13. Projektzáró műhely, reprodukálhatósági és beadási ellenőrzés; végleges
+    projektbeadás.
+14. Challenge-védések helyszíni CooSpace-teszt formájában és külön
+    engedélyezett javítások; új tananyag nincs.
+
+Az 1–9. témához jelenleg külön heti munkamappa és géppel olvasható jegyzet
+található ebben a könyvtárban. A 10–14. témához érkező későbbi anyagokat a
+megfelelő heti mappákban kell majd elhelyezni; addig a teljes tematika és a
+projekt készültségi szabálya a
+[PROJEKTKOVETELMENY.md](../../PROJEKTKOVETELMENY.md) fájlban irányadó.
+
 ## Helyes felhasználás a projektben
 
 - A kapcsolódó TODO-feladat megkezdése előtt olvasd el az adott heti

@@ -8,6 +8,17 @@ hozzátartozó heti mappában található; ezek tananyagok és útmutató felada
 nem külön megoldandó projektfeladatok. A használati szabályokat a
 [docs/devops/README.md](docs/devops/README.md) rögzíti.
 
+## Projektütemezési szabály
+
+A TODO minden pontozott területe a projekt része, nem csak az adott heti
+tananyag gyakorlata. Az összes feladatnak legkésőbb a **9. oktatási hét
+végére** működő első teljes változatban kell elkészülnie, és a működést
+ellenőrizhető bizonyítéknak kell alátámasztania. A 10–13. hét a később érkező
+tananyag beépítésére, a bizonyítékok megerősítésére, a terhelési és
+helyreállítási próbákra, valamint a végső dokumentációra szolgál. A 14. héten
+nincs új tananyag; ekkor challenge-védés és csak külön engedélyezett javítás
+lehetséges.
+
 ## 0. Kiindulási állapot és döntések
 
 - [ ] **A projekt hatókörének rögzítése**
@@ -82,6 +93,14 @@ nem külön megoldandó projektfeladatok. A használati szabályokat a
   - [ ] A CI artifactok megőrzési idejét és felhasználási célját dokumentálni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
+- [ ] **Artifact-integritás és digitális aláírás**
+  - [ ] A kiadási artifactok integritását ellenőrizhető digesttel és a
+    választott kiadási folyamatban digitális aláírással vagy aláírási
+    alternatívával biztosítani.
+  - [ ] Az aláírás- vagy integritás-ellenőrzést CI-ban reprodukálhatóan
+    lefuttatni, a bizonyítékot az artifact verziójához kötni, a privát
+    kulcsot pedig titokként kezelni.
+  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 
 ## 4. Hálózat és szolgáltatáselérés
 
@@ -167,6 +186,8 @@ nem külön megoldandó projektfeladatok. A használati szabályokat a
     kialakítani.
   - [ ] A frontend, backend, Kubernetes és adatbázis releváns állapotát
     összekapcsolhatóan megfigyelni.
+  - [ ] A választott Prometheus- és Grafana-alapú, vagy azzal egyenértékű
+    metrika- és dashboardmegoldást működő és hibás állapotban is ellenőrizni.
   - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [ ] **Dashboard, SLI és SLO**
@@ -198,6 +219,14 @@ nem külön megoldandó projektfeladatok. A használati szabályokat a
     visszaállítani, majd az adatok és az alkalmazás működését ellenőrizni.
   - [ ] A helyreállítási idő- és adatvesztési célokat (RTO/RPO) dokumentálni.
   - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
+- [ ] **Terhelésvizsgálat és incidenselemzés**
+  - [ ] A kritikus foglalási és szolgáltatáselérési útvonalakon reprodukálható
+    terhelésvizsgálatot futtatni, a terhelési célértékeket és eredményeket
+    rögzíteni.
+  - [ ] Egy incidensről hibáztatásmentes utóelemzést készíteni, amely a
+    tünetet, hatást, behatárolást, helyreállítást és megelőző intézkedéseket
+    is tartalmazza.
+  - **Tananyag:** [12. hét – Megbízhatóság, terhelésvizsgálat és helyreállítás](docs/devops/README.md)
 
 ## 10. Dokumentáció és beadási bizonyítékok
 
