@@ -70,6 +70,11 @@ A rendszernek rendelkeznie kell:
 
 Az értékelés nem a felhasznált eszközök számán alapul. A technológiai választásokat a rendszer igényeivel kell indokolni. Egy adott eszköz helyett alkalmazott alternatíva esetén dokumentálni kell, hogyan teljesül az elvárt képesség.
 
+A „Egy főre méretezett, érdemi rendszer és indokolt architektúra” értékelési
+terület részletes értelmezése és bizonyítéklistája a
+[kapcsolódó dokumentációban](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md)
+található.
+
 ## 3. Beadási követelmények
 
 A beadásnak tartalmaznia kell:

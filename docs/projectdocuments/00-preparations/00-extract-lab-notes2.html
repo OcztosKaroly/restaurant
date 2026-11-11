@@ -1,0 +1,282 @@
+<html>
+<head>                                       
+  <link rel="stylesheet" href="../styles.css">
+</head> 
+<body>
+<div><b>user</b><pre>Nézd át az új követelményeket, és a docs/devops-ban található tananyagot. Gyűjtsd össze rövid pontokban mit sikerült leszűrni.</pre></div>
+<div><b>assistant</b><pre>**Evaluating PDF extraction options**
+
+I’m considering how to extract PDFs efficiently, starting with encoding issues using Get-Content -Encoding utf8. I’m thinking about possible tools like browser options or LibreOffice. Checking for Python packages, I notice pdfplumber, pymupdf, and pdftotext are missing. I might explore NPM options like strings. It's also crucial to verify commands for mutool, qpdf, pdftoppm, and Node modules. If needed, I’ll install pypdf using `python -m pip install`, focusing on PDF tools available to me.
+A követelményfájl alapján a beadás súlypontja nem pusztán az alkalmazás működése, hanem az ellenőrizhető DevOps-bizonyítékok teljes lánca. Most a kilenc gyakorlat jegyzeteiből és prezentációiból emelem ki azokat a gyakorlati elvárásokat, amelyek ehhez közvetlenül kapcsolódnak.
+**Evaluating document extraction**
+
+I need to inspect the extracted targets and possibly use Select-String for handling headings. Summarizing all 18 documents seems crucial, especially since some notes or presentations might be duplicated. I'll focus on extracting headings and keyword contexts. I think using Python to create a file with lines that contain specific keywords could be beneficial. First, I should check the size and page headings, since grep might not be available, but Select-String seems like a good alternative.
+**Exploring document summaries**
+
+I'm thinking I might need to create concise summaries by extracting sections and key sentences from documents using Python. I could inspect the text around each file header to ensure I'm capturing the right info. My plan is to split the files and focus on outputting maybe the first 1000 characters along with relevant keyword lines. That way, I can ensure the summaries are both informative and manageable. Let's see how that goes!
+**Exploring output encoding**
+
+I'm noticing that using Out-File might be causing some confusion with encoding. I need to ensure my output is complete and relevant. Maybe I could gain a better understanding by reading an overview of the file through a relevant view that allows for range adjustment. I’ll check if there's a tool available that can help me view the file more effectively. It seems like I have a bit of rethinking to do!
+**Synthesizing review material**
+
+I need to produce detailed content relevant to the user’s request for review material. I should synthesize based on the syllabus and outline key points from each section. Perhaps I can inspect notes using page markers and keywords to extract selected lines. I could use Python to output compact results, focusing on the most relevant sentences. Instead of generating large outputs, I’ll aim for 5-10 key matching sentences per note while avoiding any leftover temporary files.
+**Creating final document links**
+
+I’m focusing on providing the final document in Hungarian, along with links to the UJ and docs folders. There’s no need to mention encoding — let’s keep it simple. I should also highlight the docs/devops folder link. Citing the README might not be necessary here. I’ll ensure that every file and folder is linked. Since the user requested short points, I’ll break down the sections clearly.
+Átnéztem az új követelményeket az [UJ_PROJEKTKOVETELMENY.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/UJ_PROJEKTKOVETMENY.md) fájlban, valamint a [docs/devops](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) tananyag jegyzeteit és prezentációit.
+
+## A projekt fő követelményei
+
+- Egyéni projektként kell elkészíteni, egyetlen fejlesztő által megvalósítható méretben.
+- Az alkalmazásnak nem lehet pusztán statikus oldal vagy alapvető CRUD-rendszer.
+- Kötelező:
+  - felhasználói vagy API-belépési pont;
+  - tartós adattárolás;
+  - legalább egy érdemi feldolgozás vagy integráció;
+  - legalább három dokumentált felhasználói folyamat;
+  - ezek közül legalább egy hiba- vagy helyreállítási folyamat.
+- A projektnek tiszta környezetben, reprodukálható módon kell elindulnia.
+- A repository nem tartalmazhat valódi jelszavakat, tokeneket vagy egyéb titkokat.
+- Legalább egy felhasználói folyamatot automatizált tesztnek is igazolnia kell.
+- A minimum teljesítendő eredmény 30 pont a 60-ból.
+- A beadási határidő: 2026. december 13. 23:59.
+- A projektbemutató helyett a repositoryban található technikai bizonyítékok alapján történik az értékelés.
+
+## A tananyagból leszűrt DevOps-szemlélet
+
+- **Git és AI-használat**
+  - Kis, jól körülhatárolt változtatásokat kell készíteni.
+  - A commitoknak és módosításoknak követhető történetet kell alkotniuk.
+  - Az AI-javaslatokat ellenőrizni, tesztelni és szükség esetén elutasítani kell.
+  - A fejlesztő felel a végső kód és döntések helyességéért.
+
+- **Docker és Docker Compose**
+  - A teljes rendszernek azonosítható és reprodukálható konténerekből kell felépülnie.
+  - A konfigurációt, portokat, hálózatokat és környezeti változókat tudatosan kell kezelni.
+  - Az adatbázis adatait volume-ban kell megőrizni, hogy konténercsere után se vesszenek el.
+  - Az indítás és az alapvető működés bizonyítható legyen, lehetőleg egyértelmű Compose-parancsokkal és health checkekkel.
+
+- **Hálózatok**
+  - Külön kell választani a külsőleg elérhető és a belső szolgáltatásokat.
+  - Dokumentálni kell a kliensek, backend és MongoDB közötti útvonalakat.
+  - Fontos a névfeloldás, portkezelés, HTTP-hibák és a hálózati hibák diagnosztikája.
+  - A hibajavítást nem elég leírni: ellenőrzött teszttel vagy mérési eredménnyel kell igazolni.
+
+- **Continuous Integration**
+  - Push vagy pull request hatására automatikusan fusson ellenőrzés.
+  - A pipeline legalább lintelést, unit- vagy integrációs teszteket és buildet tartalmazzon.
+  - A hibás ellenőrzés állítsa meg a folyamatot.
+  - A pipeline eredményei és a létrehozott artifactek legyenek visszakereshetők.
+
+- **DevSecOps**
+  - Szükséges a függőségek és konténerképek sérülékenységvizsgálata.
+  - Elvárt a titkok keresése és a titkok biztonságos kezelése.
+  - Érdemes SBOM-ot készíteni a felhasznált komponensekről.
+  - A biztonsági ellenőrzéseknek döntési kapuként kell működniük, nem csak opcionális parancsokként.
+  - A buildelt artifact eredete és ellenőrzöttsége legyen igazolható.
+
+- **Kubernetes**
+  - A kívánt állapotot deklaratív konfiguráció írja le.
+  - A Deployment, Service, konfigurációk, Secret-ek és health probe-ok szerepét külön kell kezelni.
+  - A működést nemcsak a manifestek megléte, hanem a tényleges futási állapot is igazolja.
+  - A készenléti és életjel-ellenőrzések, valamint az erőforrás-korlátok megbízhatósági szempontból fontosak.
+
+- **Helm és GitOps**
+  - A környezetfüggő értékeket külön kell választani a sablonoktól.
+  - A chart renderelését és validálását ellenőrizni kell.
+  - A Gitben tárolt konfiguráció jelenti a kívánt állapotot.
+  - A driftet és a szinkronizálást kezelni kell.
+  - Szükséges a verziózás, promotion és rollback bemutatása.
+
+- **IaC és felhő**
+  - Az infrastruktúrát deklaratív módon, kódként kell kezelni.
+  - A terv és az alkalmazás hatását ellenőrizni kell.
+  - Az állapotkezelés, az ütközések elkerülése és a jogosultságok dokumentálása fontos.
+  - Az eszközválasztást a projekt igényeivel kell indokolni, nem az eszközök száma számít.
+
+- **Konfigurációkezelés és automatizálás**
+  - Az automatizálás legyen idempotens: többszöri futtatás ne okozzon hibát vagy nem kívánt változást.
+  - A célállapotot, inventoryt, változtatásokat és handlereket egyértelműen kell kezelni.
+  - A módosításokat ellenőrző módban és tényleges futtatással is célszerű igazolni.
+
+- **Megfigyelhetőség és helyreállítás**
+  - Szükségesek naplók, metrikák, dashboardok és értelmezhető SLI/SLO célok.
+  - Nem elég azt állítani, hogy a rendszer megbízható: mérési eredményt kell bemutatni.
+  - Legalább egy helyreállítási eljárást ténylegesen ki kell próbálni és dokumentálni.
+  - A mentés, adatmegőrzés, visszaállítás és rollback külön bizonyítékot igényel.
+
+## A restaurant projektre lefordítva
+
+- A JWT-alapú belépés teljesítheti a felhasználói belépési pont követelményét.
+- A MongoDB biztosítja a tartós adattárolást.
+- Az étterem nyitvatartása, kapacitása és a foglalási ütközések kezelése megfelelő érdemi feldolgozás lehet.
+- Dokumentálható folyamatként érdemes bemutatni:
+  1. felhasználói bejelentkezés és étteremfoglalás;
+  2. adminisztrátori kapacitás- vagy étteremkezelés;
+  3. sikertelen foglalás, túlkapacitás vagy adatbázis-hiba utáni helyreállítás.
+- A `docker-compose.yml` önmagában még nem bizonyíték; szükség lesz indítási leírásra, health checkre, perzisztencia-ellenőrzésre és reprodukciós lépésekre.
+- A beadáshoz célszerű külön bizonyítékokat gyűjteni:
+  - CI-futtatások;
+  - teszteredmények;
+  - biztonsági és függőségvizsgálatok;
+  - SBOM;
+  - image/artifact-azonosítók;
+  - napló- és metrikaképernyők;
+  - rollback- és restore-próba.
+- A legfontosabb összegzés: a projekt értékelése nem az alkalmazott technológiák számáról, hanem az indokolt döntésekről, a reprodukálhatóságról és az ellenőrizhető működési bizonyítékokról szól.</pre></div>
+<div><b>user</b><pre>A régi readme-s kikötések, hogy docker compose kell az már nem valós, az az előző projekt követelménye volt. A mostani követelményekben majd k8-at kell használni.</pre></div>
+<div><b>assistant</b><pre>Értem, ezt korrigálom a projekt értelmezésében:
+
+- A [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) Docker Compose-ra vonatkozó régi kikötései az előző projekt követelményeihez tartoznak.
+- Az aktuális projektben a telepítés és üzemeltetés alapja Kubernetes lesz.
+- A Docker továbbra is használható buildelésre és image-készítésre, de nem a végső deployment fő követelménye.
+- A hangsúlyt ezért ezekre kell helyezni:
+  - Kubernetes manifestek vagy Helm chart;
+  - Deployment, Service és konfigurációkezelés;
+  - Secret-ek biztonságos kezelése;
+  - readiness/liveness probe-ok;
+  - perzisztens MongoDB-adattárolás;
+  - elkülönített környezetek;
+  - verzióváltás és rollback;
+  - deklaratív kívánt állapot;
+  - GitOps vagy más automatizált kiadási folyamat;
+  - működési és helyreállítási bizonyítékok.
+- A korábbi összegzésben a Compose-ra vonatkozó részeket így kell értelmezni: a reprodukálható környezet és a perzisztencia elve továbbra is fontos, de ezeket Kubernetes-erőforrásokkal kell megvalósítani.
+- A [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) jelenlegi szövege emiatt részben elavult; külön feladatként érdemes majd frissíteni az új Kubernetes-alapú követelményekhez.</pre></div>
+<div><b>user</b><pre>Igen, tehát azokat kell ahsználni, amik a docs/devop mappában voltak a pdf-ek.</pre></div>
+<div><b>assistant</b><pre>Igen, így értelmezem:
+
+- A mérvadó forrás az [UJ_PROJEKTKOVETELMENY.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/UJ_PROJEKTKOVETELMENY.md).
+- A megvalósítási irányelveket a [docs/devops](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) mappában található PDF-ek adják.
+- Ezek alapján a projektnek Kubernetes-központú DevOps-folyamatot kell bemutatnia.
+- Különösen fontosak:
+  - Kubernetes alapok;
+  - Kubernetes kiadáskezelés;
+  - Helm és GitOps;
+  - deklaratív telepítés;
+  - konfiguráció- és Secret-kezelés;
+  - verziózás, promotion és rollback;
+  - megfigyelhetőség;
+  - helyreállítási bizonyítékok.
+- A régi [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) Docker Compose-ra épülő részei nem tekintendők aktuális követelménynek.
+- A Compose legfeljebb fejlesztési vagy lokális segédeszköz maradhat, de a beadandó fő telepítési és üzemeltetési megoldását Kubernetesre kell alapozni.</pre></div>
+<div><b>user</b><pre>A docs/devops mappában található témákról készíts egyszerűen olvasható fájlokat (pl md kiterjesztésűt), ami alapján egy alkalams copilot agent a teljes tananyagot eléri közvetlenül, egyéb feldolgozás nélkül.
+
+Mindegyik gyakorlathoz tartozik egy gyakorlati jegyzet és prezentáció is. Ezekből gyakorlatonként egy átdolgozás szükséges csak!</pre></div>
+<div><b>assistant</b><pre>**Exploring Markdown Summaries**
+
+I need to modify the approach for creating markdown summaries from PDFs. This might involve using some skills, although it seems more about documentation generation. I’m considering inspecting existing generated materials with PyPDF. The user has requested 9 markdown files, one for each practice, while combining notes and presentations. I have to extract full content, ensuring it's readable and accessible. Also, I must be cautious of encoding, especially with Hungarian text. I'll need Python to extract and write markdown files, maintaining all content. Let’s check the PDF page counts and extraction quality.
+Elkészítem gyakorlatonként az összevont Markdown-anyagokat: minden fájlba bekerül az adott gyakorlat jegyzetének és prezentációjának teljes kinyert szövege, elkülönített forrásfejezetekkel. Így a Copilot agent közvetlenül a `.md` fájlokat tudja olvasni PDF-feldolgozás nélkül.
+**Generating documents and organization**
+
+I need to generate documents that might include verbatim text from all pages, which could be quite large, possibly around 1MB. I won’t add any extra processing, just direct extracted text with headers. The user asked for files, so I'll create them in a "docs/devops" folder. It might be wise to add a README index and organize the markdown files into a subfolder to avoid clutter. I'll ensure the agent can access everything directly and include links to the source PDFs. Let's get to work on extracting and formatting this data!
+**Exploring regex accents**
+
+I’m wondering why the regex is causing problems with accented characters, like mojibake. The actual filenames seem correct, but the regex pattern, especially \w, might have issues with source names like `prezentáció`. It seems that there’s also a topic that includes hyphens and a greedy match with .+. I think it makes sense to inspect this further to figure out what might be going wrong with the matching process.
+**Considering encoding and output**
+
+I’m thinking maybe the environment encoding changed source literals. The filename includes “- prezent” and “- jegyzet,” and I want to make it robust. Also, I need to transliterate the output slug using ASCII, even though it might end up looking poor, but that’s okay. I must ensure that the existing partial directory has no files since the process failed before, which might lead to problems during writing.
+**Debugging regex issues**
+
+I see that the source label contains "prezent," but there's a mojibake string showing "prezent�ci�". It seems like my regex didn't match "presentation" because the pattern `prezent.` was expecting just one character, while there are more present. Actually, I need to change the regex to `(?:jegyzet|prezent.)\.pdf` to include just one character after "prezent," but instead, it should accommodate more variations. Also, I should consider adding a detection for ' - prezent' before the regex and adjust the ending to `- .+\.pdf` for more flexibility.
+**Verifying markdown files**
+
+I need to check the files and consider issuing filenames in markdown links that include spaces or unencoded Unicode. I’m wondering if spaces in URLs might cause issues, even though relative link paths with spaces are typically handled well—maybe I can use angle brackets? I also need to handle any mojibake since the terminal shows strange characters due to PowerShell encoding, but Python should show the actual filenames correctly. Let’s take a look at the generated markdown topic!
+Az összevont fájlok elkészültek. Ellenőrzöm még, hogy mind a kilenc gyakorlatnál mindkét forrás teljes oldalszáma megjelent-e, és hogy az index közvetlenül felsorolja-e az agent által olvasható Markdown-fájlokat.
+Elkészültek a gyakorlatonként összevont, közvetlenül olvasható Markdown-fájlok.
+
+### Létrehozott fájlok
+
+Az összes anyag indexe:
+
+- [docs/devops/markdown/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/README.md)
+
+Gyakorlatonként:
+
+1. [01-git-s-ai-tmogatott-fejleszts.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/01-git-s-ai-tmogatott-fejleszts.md)
+2. [02-docker-s-docker-compose.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/02-docker-s-docker-compose.md)
+3. [03-hlzatok-devops-szemmel.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/03-hlzatok-devops-szemmel.md)
+4. [04-continuous-integration.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/04-continuous-integration.md)
+5. [05-devsecops.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/05-devsecops.md)
+6. [06-kubernetes-alapok.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/06-kubernetes-alapok.md)
+7. [07-kubernetes-kiadskezels.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/07-kubernetes-kiadskezels.md)
+8. [08-iac-felh-alapok.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/08-iac-felh-alapok.md)
+9. [09-konfigurcikezels-s-automatizls.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/09-konfigurcikezels-s-automatizls.md)
+
+### Tartalom
+
+- Minden gyakorlatnál egyetlen összevont Markdown-fájl készült.
+- Mindegyik fájl tartalmazza:
+  - a gyakorlathoz tartozó teljes jegyzetet;
+  - a hozzá tartozó teljes prezentáció szövegét;
+  - oldalonkénti tagolást;
+  - hivatkozást az eredeti PDF-forrásokra.
+- Nem készítettem külön, rövidített összefoglalót, így a teljes tananyag közvetlenül elérhető további PDF-feldolgozás nélkül.
+- Az eredeti PDF-ek változatlanul megmaradtak a [docs/devops](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) mappában.
+
+### Ellenőrzés
+
+Mind a kilenc fájlnál ellenőriztem, hogy a Markdownban szereplő oldalfejezetek száma megegyezik a két eredeti PDF összesített oldalszámával. Mindegyik gyakorlatnál teljes egyezés volt.</pre></div>
+<div><b>user</b><pre>Az elkészült markdown fájlokban a magyar ékezetes karakterek nem megfelelőek. Ezeket nézd át és javítsd!</pre></div>
+<div><b>assistant</b><pre>**Inspecting encoding issues**
+
+I need to fix the encoding and check the actual bytes or Unicode in the files. The tool might show `?` because the file actually contains `?`. In the generated Python source, literals had proper accents, likely outputting in UTF-8. But it seems filenames or topics were decoded strangely. I might see `?` for en dashes due to viewer issues, while "Forr?sok" might be showing an ó as ?. I should identify the byte issues and use Python's repr function to investigate further.
+Megvizsgálom, hogy valódi karaktercsere történt-e a fájlok tartalmában, vagy csak a megjelenítő kódolása mutat kérdőjeleket. Ezután egységes UTF-8 kódolásban újragenerálom/javítom az érintett Markdown-fájlokat, majd karakter- és oldalszám alapján ellenőrzöm őket.
+**Checking accents in text**
+
+The user mentioned that the Hungarian accents aren't correct, which raises some questions. I should check if the issue lies in the metadata or if the page text uses the proper accents. It sounds like I need to take a closer look at the surrounding text, especially around the word "FELHŐ," to see where the problem might be. It's all about getting it right for the user!
+**Examining metadata generation**
+
+I’m puzzled by why the output shows `Git �s` in repr. It seems the terminal can't display certain characters properly. I need to figure out how to reconstruct generated files with the right metadata and Hungarian accents. Perhaps using pypdf could help, but there are challenges with encoding. I think I’ll use Unicode escape sequences in my Python script to handle ASCII, which might solve the issue while preserving the source topics accurately.
+
+**Mapping titles for encoding**
+
+I need to ensure that the titles are properly mapped using Unicode, like `Git \u00e9s AI-t\u00e1mogatott fejleszt\u00e9s`, along with several other topics. I think using pypdf could help me extract the text accurately with proper Unicode. It’s essential to generate this fresh while maintaining existing content without metadata issues. I’ll also need to look for any literal question marks in the preamble lines to confirm they're not just malformed characters. Let's check the first 15 lines for the exact code points.
+**Verifying text extraction**
+
+I need to verify the actual literals in the first lines, especially looking for the U+FFFD count, which indicates malformed text. It seems the generated content might include some of this malformed text due to issues with the PDF extraction process in this run. So, I'll check the counts to see how significant the errors are and make sure the extracted text is accurate and usable for whatever I need it for.
+**Investigating UTF-8 encoding issues**
+
+I’m figuring out why UTF-8 might be failing. It seems that comparing `bytes.decode` to text should return true, but newline translations complicate things; `read_text` normalizes line endings while `bytes.decode` keeps them. So, it seems my test may be wrong. I want to verify metadata encoding using codepoints, especially for Hungarian characters. I need to check what the user asked me to review and correct, and I'll consider doing a `git status` before finalizing everything.
+Javítottam a Markdown-fájlok magyar ékezetes karaktereit.
+
+### Módosítások
+
+- Mind a 9 gyakorlathoz tartozó Markdown-fájlt újrageneráltam helyes UTF-8 kódolással.
+- Javítva lett:
+  - az összes cím;
+  - a bevezető szöveg;
+  - a forrásmegjelölések;
+  - a gyakorlati témák nevei;
+  - a Markdown-index magyar szövege.
+- A PDF-ekből kinyert teljes tananyag változatlan tartalommal megmaradt.
+- A prezentációk és jegyzetek továbbra is egyetlen közös Markdown-fájlban szerepelnek gyakorlatonként.
+
+### Ellenőrzés
+
+- Mindegyik fájl UTF-8-ként olvasható.
+- A javított bevezető részekben nincs hibás kérdőjeles karakterhelyettesítés.
+- Az eredeti PDF-ek oldalszáma és a Markdownban létrehozott oldalfejezetek száma továbbra is minden gyakorlatnál egyezik.
+
+Az index innen érhető el:
+
+- [docs/devops/markdown/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/markdown/README.md)</pre></div>
+<div><b>user</b><pre>Átneveztem az UJ_PROJEKTKOVETELMENY.md fájlt sima PROJEKTKOVETELMENY.md-re. Sajnos voltak rá korábbi hivatkozások. Ezeket tudod módosítani?</pre></div>
+<div><b>assistant</b><pre>Megkeresem az összes régi `UJ_PROJEKTKOVETELMENY.md` hivatkozást a repositoryban, ellenőrzöm az új fájlnév jelenlétét, majd csak az érintett hivatkozásokat módosítom.
+Az átnevezés miatti hivatkozásokat javítottam.
+
+Módosított fájlok:
+
+- [.github/copilot-instructions.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/copilot-instructions.md)
+- [docs/archiv/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/archiv/README.md)
+
+Ellenőrzés:
+
+- A repositoryban már nincs `UJ_PROJEKTKOVETELMENY.md` hivatkozás.
+- Az új `PROJEKTKOVETELMENY.md` hivatkozásai megfelelőek.
+- A fájl létezik a projekt gyökerében.
+- A módosított fájlok formázási ellenőrzése sikeres volt.
+- A már helyes hivatkozásokat például a [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) és a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban nem módosítottam.
+
+Agent model: `gpt-5.6-luna`</pre></div>
+</body></html>

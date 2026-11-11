@@ -21,11 +21,38 @@ lehetséges.
 
 ## 0. Kiindulási állapot és döntések
 
-- [ ] **A projekt hatókörének rögzítése**
-  - [ ] Az étteremfoglalási rendszer felhasználói, adminisztrátori és
-    hiba/helyreállítási folyamatait konkrét elfogadási feltételekkel leírni.
-  - [ ] Az alkalmazás jelenlegi szolgáltatásait, portjait, adatfolyamait és
-    külső függőségeit architektúraábrán rögzíteni.
+- [x] **A PRF-alapú alkalmazás hatókörének és architektúrájának igazolása**
+  - [x] A jelenlegi rendszer érdemi funkcionalitását és határait rögzíteni:
+    étterem- és ételkatalógus, felhasználói fiók, szerepkörök, foglalás,
+    nyitvatartás- és kapacitáskezelés, valamint adminisztráció.
+  - [x] A tényleges komponenseket és felelősségeiket architektúraábrán
+    bemutatni: Angular kliens, Express REST API, Mongoose/MongoDB
+    perzisztencia, hitelesítési és jogosultsági middleware, valamint a
+    képfeltöltési tárhely.
+  - [x] A kliens–API–adatbázis adatfolyamát és legalább három felhasználói
+    folyamatot dokumentálni: böngészés és étteremrészletek megtekintése,
+    foglalás létrehozása/lemondása, valamint adminisztrátori kapacitás- vagy
+    menükezelés.
+  - [x] Legalább egy érdemi hibafolyamatot dokumentálni, például a
+    kapacitáshiányos foglalás elutasítását és a kliens visszajelzését.
+  - [x] Az Angular, Node.js/Express és MongoDB választását a rendszer
+    funkcióival, az egy fő általi fejleszthetőséggel és a komponensek
+    felelősségi szétválasztásával indokolni; szükségtelen mikroszolgáltatások
+    bevezetése nem cél.
+  - [x] A leírást a jelenlegi forrással egyeztetni, különösen a három
+    szerepkörrel (`user`, `admin`, `superadmin`), a foglalási kapacitás
+    kezelésével és a tényleges route/controller/service/model felosztással.
+  - [x] Az ehhez tartozó részletes dokumentációt a
+    [projektkövetelmény-dokumentációban](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md)
+    elkészíteni és a forráskód-hivatkozásokat naprakészen tartani.
+  - **Elfogadási feltétel:** a dokumentációból megállapítható, hogy a PRF-ből
+    származó rendszer nem statikus oldal és nem kizárólagos CRUD-alkalmazás,
+    az architektúra indokolt egy fő számára, és a fő adat- és vezérlési
+    útvonalak visszakereshetők a forráskódban.
+  - **Forrásalap:** [PRF projektdokumentáció](docs/archiv/programrendszerek-fejlesztese/PROJEKTDOKUMENTACIO.md),
+    [részletes architektúra-dokumentáció](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md),
+    [Angular alkalmazás](client/src/app), [Express API](server) és
+    [Mongoose modellek](server/models)
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
     [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 - [ ] **Technológiai döntések indoklása**
