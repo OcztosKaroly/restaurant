@@ -148,15 +148,72 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 - [ ] **GitHub Actions CI workflow**
   - [ ] Frontend- és backend-függőségek reprodukálható telepítése.
   - [ ] Statikus ellenőrzés, build és automatizált tesztek futtatása.
-  - [ ] Legalább egy teljes felhasználói folyamat és egy hiba- vagy
-    helyreállítási útvonal automatizált ellenőrzése.
+  - [ ] A tesztstratégiát a rendszer kockázataihoz igazítva rögzíteni:
+    célként körülbelül 10–15 unit tesztet és körülbelül 10, teljes
+    felhasználói folyamatot végigjáró rendszertesztet kialakítani; nem cél
+    minden funkciót minden teszttípussal lefedni.
+  - [ ] A rendszertesztek konkrét céljait rögzíteni:
+    1. a publikus étteremlista, étteremrészlet és étlap lekérése;
+    2. új felhasználó regisztrációja, bejelentkezése és azonosított
+       profil-lekérése;
+    3. bejelentkezett felhasználó foglalása, a foglalás megjelenése a saját
+       foglalások között, majd lemondása;
+    4. vendégfoglalás létrehozása és az aktív foglalás lekérdezése;
+    5. foglalási időpontok és kapacitás lekérése nyitvatartási szabályok
+       mellett;
+    6. kapacitáshiányos foglalás elutasítása, változatlan kapacitással és
+       létre nem jött foglalással;
+    7. a foglalási korlát elérése után egy további foglalás szabályos
+       elutasítása;
+    8. jogosulatlan vagy nem megfelelő szerepkörű kérés elutasítása;
+    9. felhasználói preferenciák mentése, majd újbóli lekérése;
+    10. adminisztrátori kapacitáskezelés és az érintett étteremre korlátozott
+        hozzáférés ellenőrzése.
+  - [ ] A tíz rendszerfolyamat közül legalább egy teljes sikeres folyamatot
+    és legalább egy hibautat automatizáltan végrehajtani. A sikeres folyamat
+    több komponensen haladjon át, például regisztráció → bejelentkezés →
+    étterem kiválasztása → foglalás → saját foglalás ellenőrzése. A hibautat
+    például a kapacitáshiányos foglalás elutasítása jelentheti; ilyenkor a
+    HTTP-válasz mellett az adatbázis állapotát és a kliens számára adott
+    visszajelzést is ellenőrizni kell.
+  - [ ] A rendszertesztek között legalább egy teljes sikeres felhasználói
+    folyamatot és egy hiba- vagy helyreállítási útvonalat automatizáltan
+    ellenőrizni (például regisztráció/bejelentkezés/foglalás, illetve
+    kapacitáshiányos foglalás elutasítása).
   - [ ] A lépések függőségeit, readiness-várakozását és hibakódjait úgy
     beállítani, hogy a hibás futás sikertelen legyen.
-  - [ ] Build- és tesztkimeneteket artifactként feltölteni, a logokat
+  - [ ] A kiadási ellenőrzéshez a buildelt, azonosított artifactokat
+    felhasználni: az image-ek elkészítése után ugyanazokat az image-eket
+    indítani, majd azokon a rendszerteszteket és a szükséges smoke/
+    health-ellenőrzéseket futtatni; újrabuildelés ne történjen a teszt és a
+    későbbi deploy között.
+  - [ ] A rendszertesztek minden artifact-ellenőrzését reprodukálható,
+    kiinduló MongoDB seed/init tesztadatbázisból indítani; a tesztadatok
+    betöltését és szükség esetén a tiszta visszaállítást automatizálni, hogy
+    a tesztek ne függjenek korábbi futások sorrendjétől vagy maradványadataitól.
+  - [ ] A tesztjelentésben rögzíteni a használt seed/init adatkészlet
+    verzióját vagy forráscommitját, valamint az image-digesteket, amelyekkel
+    az adott kiadás ellenőrzése történt.
+  - [ ] A tesztjelentéseket, coverage-kimenetet, buildnaplókat és az
+    artifact-azonosítókat CI-artifactként feltölteni, a logokat
     diagnosztikára használhatóan megőrizni.
+  - [ ] A workflow-ban különválasztani a gyors, forrásból futó unit
+    visszajelzést és a kiadáskaput jelentő, artifactból futó rendszer-
+    ellenőrzést; sikertelen kiadási teszt esetén a deploy ne indulhasson.
+  - [ ] A 4. gyakorlati anyag módszerét követni: azonosított forrás,
+    reprodukálható függőségtelepítés, automatikus ellenőrzési lépések,
+    értelmezett hibakód és megőrzött artifact. Az ott bemutatott Python-,
+    Ruff- és `unittest`-példákat nem kell átvenni; a restaurant projektben
+    ezek megfelelői a meglévő npm-, Angular- és Node.js-eszközök.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md)
 
 ## 3. DevSecOps, artifactok és titokkezelés
+
+> Ez a következő fejlesztési blokk. A mostani automatizált tesztelési és CI
+> feladatban nem kell a titokkezelést, a secret scanninget, a registry-
+> hitelesítő adatok kialakítását vagy a digitális aláírást megvalósítani.
+> Ezeket a kapcsolódó artifact- és CI-interfészek fenntartása mellett a
+> DevSecOps-blokkban kell kidolgozni.
 
 - [ ] **Sérülékenységi és titokvizsgálat**
   - [ ] Forrás-, függőség- és konténerimage-vizsgálatot beépíteni a CI-ba.
@@ -166,12 +223,62 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     kerüljön Gitbe, logba, image-be vagy AI-kérésbe.
   - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 - [ ] **SBOM és artifact-életciklus**
-  - [ ] CycloneDX vagy SPDX formátumú SBOM-ot készíteni a kiadási artifactokhoz.
-  - [ ] Az image digestjét, verzióját, SBOM-ját és vizsgálati jelentését
-    összekapcsolhatóan megőrizni.
+  - [ ] A frontend- és backend-image-hez külön, CycloneDX vagy SPDX formátumú
+    SBOM-ot az elkészült image tényleges tartalmából előállítani; minden
+    SBOM-ot az általa leírt image pontos digestjéhez kötni, nem csak egy
+    változó image-taghez.
+  - [ ] Az image-ből előállított SBOM-mal ellenőrizni a futtatási image-ben
+    ténylegesen jelen lévő alkalmazás- és rendszerfüggőségeket; a
+    `package.json` és a lockfile csak kiegészítő forrás- és build-leltárként
+    szolgáljon, ne helyettesítse az image-SBOM-ot.
+  - [ ] Az egyes image-ek digestjét, verzióját, saját SBOM-ját és
+    vizsgálati jelentését összekapcsolhatóan megőrizni.
+  - [ ] A teljes, tranzitív függőségi gráfot minden kiadáshoz rögzíteni:
+    a forrás commitját, lockfile-ok tartalmát, közvetlen és tranzitív
+    alkalmazásfüggőségeket, Node.js/npm- és eszközverziókat, a GitHub
+    Actions által használt actionök commit-SHA-ját, a Docker base image-ek
+    digestjét, valamint a build- és scannerverziókat.
+  - [ ] Közös, gépi formátumú release manifestet készíteni, amely egy kiadási
+    azonosító alatt összekapcsolja legalább a forrás commitját, a frontend- és
+    backend-image teljes hivatkozását és digestjét, az ezekhez tartozó SBOM-ok
+    hivatkozását és digestjét, a buildfutást, a tesztfutást, a konfigurációs/
+    deploy-forrást, a tesztelt seed/init adatkészlet azonosítóját és szükség
+    esetén a használt MongoDB-image digestjét.
+  - [ ] A release manifestet a kiadási artifactokkal, a tesztfutással és a
+    deploy-azonosítóval együtt megőrizni; a változó tagek önmagukban nem
+    elfogadható kiadási azonosítók.
+  - [ ] A rendszerteszt-jelentés metaadataiban rögzíteni a tesztelt frontend-,
+    backend- és szükség esetén adatbázis-image digestjét, a release manifest
+    azonosítóját és a CI-futás azonosítóját; a teszt sikeressége csak ezekkel
+    együtt legyen kiadási bizonyíték.
   - [ ] A CI artifactok megőrzési idejét és felhasználási célját dokumentálni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
+
+- [ ] **Kiadási image-ek és GHCR-alapú artifacttár**
+  - [ ] A frontend- és backend-image-ekhez GHCR-alapú, Docker-kompatibilis
+    artifactstratégiát választani vagy elvetni, és a döntést a projekt
+    méretével, a Kubernetes-futtatással és a visszaállítási igénnyel
+    indokolni.
+  - [ ] Minden image-et egyszer buildelni, változtathatatlan commit- és
+    kiadásazonosítóval közzétenni, majd a tényleges digestet rögzíteni; a
+    Kubernetes-manifestekben és a deploy bizonyítékában digest alapján
+    hivatkozni, nem mozgó `latest` vagy egyedüli verziótag alapján.
+  - [ ] A sikeresen tesztelt digestet továbbadni a deploy/GitOps folyamatnak,
+    és biztosítani, hogy a tesztelt image és a telepített image bájtszinten
+    ugyanaz legyen.
+  - [ ] Több kiadási artifact egyidejű megőrzését, címkézését, hozzáférését,
+    retention-szabályát és visszaállítását dokumentálni; egy korábbi
+    működő digest maradjon visszatelepíthető.
+  - [ ] A registry-hozzáférés CI- és deploy-jogosultságokra bontását,
+    a hitelesítő adatok kezelését és a publikus/privát GHCR-beállítást a
+    következő DevSecOps-blokkban kidolgozni; a mostani blokkban csak az
+    artifact-azonosító és a tesztelt digest továbbadásának szerződését kell
+    rögzíteni.
+  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
+    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
+
 - [ ] **Artifact-integritás és digitális aláírás**
   - [ ] A kiadási artifactok integritását ellenőrizhető digesttel és a
     választott kiadási folyamatban digitális aláírással vagy aláírási
