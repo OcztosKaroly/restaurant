@@ -71,6 +71,38 @@ ellenőrzésekről, a biztonságról, a kiadásokról, a megfigyelhetőségről 
 helyreállításról. A konkrét megvalósítási döntéseket az aktuális követelmények
 és a [TODO.md](TODO.md) feladatai határozzák meg.
 
+## Helyi fejlesztői környezet
+
+A jelenlegi helyi futtatási útvonal Docker Compose-ra épül. A reprodukálható
+indításhoz Docker Desktop vagy Docker Engine és a Compose plugin szükséges.
+A projekt gyökerében készítsd el a lokális konfigurációt a mintából, majd
+ellenőrizd a Compose-konfigurációt:
+
+```powershell
+Copy-Item .env.example .env
+docker compose config --quiet
+```
+
+Ezután az alkalmazás és a MongoDB együtt indítható:
+
+```powershell
+docker compose up --build
+```
+
+Sikeres indulás után a frontend a
+`http://localhost:7400` címen, a backend állapotvégpontja pedig a
+`http://localhost:3000/api/health` címen érhető el. A környezet leállítása:
+
+```powershell
+docker compose down
+```
+
+A `docker compose down -v` parancs a MongoDB-hez tartozó volume-ot is törli,
+ezért ezt csak akkor használd, ha a lokális adatokat szándékosan el akarod
+távolítani. A `.env` fájl lokális konfiguráció, nem kerülhet a repositoryba.
+Ez a helyi Compose-futtatás a jelenlegi fejlesztési és ellenőrzési útvonal;
+a későbbi Kubernetes-alapú telepítés külön követelményterület.
+
 ## A DevOps órai anyagok szerepe
 
 A [docs/devops/README.md](docs/devops/README.md) alatt jelenleg kilenc heti
@@ -98,6 +130,9 @@ működését.
   kapcsolódó órai tananyag;
 - [DevOps órai anyagok](docs/devops/README.md) – a tananyagok szerepe, a heti
   témák és a helyes felhasználási szabályok;
+- [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
+  a jelenlegi Compose-alapú helyi futtatás, a repository-szerkezet és az
+  ellenőrzési bizonyítékok;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
   történeti dokumentációja.
 

@@ -56,8 +56,9 @@ lehetséges.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
     [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 - [ ] **Technológiai döntések indoklása**
-  - [ ] A Docker Compose helyi, a Kubernetes pedig beadási/üzemeltetési
-    telepítési célként való használatát dokumentálni.
+  - [ ] A helyi Docker Compose- és Docker-konfiguráció, valamint a későbbi
+    telepítési megoldás határát dokumentálni. A Compose a helyi fejlesztési
+    és ellenőrzési környezet része, nem a későbbi telepítési célplatform.
   - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
@@ -65,22 +66,73 @@ lehetséges.
     [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
     [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
-## 1. Helyi reprodukció és konténerizálás
+## 1. Reprodukálható helyi környezet és áttekinthető repository
 
-- [ ] **Docker image-ek ellenőrzése és karbantartása**
-  - [ ] A frontend- és backend-image-ek reprodukálható buildjét, verziózását és
-    nem root futását ellenőrizni.
-  - [ ] A build contextet, rétegeket, függőségeket és szükséges runtime
-    fájlokat dokumentálni.
-  - [ ] A titkokat és környezetspecifikus értékeket kizárni az image-ből.
+Ez a szakasz közvetlenül a
+**„Reprodukálható helyi környezet és áttekinthető repository – 5 pont”**
+értékelési területhez tartozik. A jelenlegi kiindulópont az alkalmazás,
+repository és helyi futtatási környezet. A `docker-compose.yml`,
+a Dockerfile-ok és a hozzájuk tartozó konfiguráció ebben a szakaszban
+felmérendő és ellenőrzendő helyi környezetet alkotnak. A Kubernetes, Helm,
+GitOps és a deklaratív telepítés nem ennek az 5 pontos területnek a feladata,
+hanem a későbbi telepítési és kiadáskezelési szakaszoké.
+
+- [x] **A helyi környezet felmérése**
+  - [x] A `docker-compose.yml`, a frontend- és backend-Dockerfile-ok, a
+    `.env.example` fájlok, a lockfile-ok, a volume-ok, a portok, a
+    healthcheckek és a szolgáltatási függőségek szerepét rögzíteni.
+  - [x] A helyi környezet reprodukciós útvonalát tiszta checkoutból
+    ellenőrizni, de nem állítani, hogy a Compose önmagában teljesíti a
+    későbbi DevOps-beadási célokat.
+  - [x] A helyi környezet esetleges hiányait és javítási igényeit
+    dokumentálni, különösen a konfigurációs minták és a tiszta indítás
+    szempontjából.
   - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md),
-    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
-- [ ] **Compose-alapú fejlesztői környezet**
-  - [ ] A frontend, backend és MongoDB indulási sorrendjét, healthcheckjeit,
-    hálózatát, volume-jait és portjait ellenőrizni.
-  - [ ] `.env.example` és titokmentes indítási dokumentáció készítése.
-  - [ ] Tiszta környezetből a build, indítás, healthcheck és leállítás
-    bizonyítékát megőrizni.
+    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
+
+- [x] **Áttekinthető repository-szerkezet és projektleírás**
+  - [x] A gyökérkönyvtár és a fő könyvtárak felelősségét dokumentálni:
+    `client/` Angular kliens, `server/` Express API és perzisztenciahatár,
+    `docs/` projekt- és tananyag-dokumentáció.
+  - [x] Egyértelműen elkülöníteni az alkalmazás forrását, a projekt saját
+    dokumentációját, az archivált anyagokat és a `docs/devops/` alatt
+    található gyakorlati tananyagokat.
+  - [x] A README-ben külön megjelölni a jelenlegi helyi Compose-futtatás és
+    a későbbi DevOps-célállapot határát.
+  - [x] A gyökérben és a részprojektekben lévő `package.json` és lockfile-ok
+    szerepét, valamint a szükséges Node.js és npm verzióját rögzíteni.
+  - **Elfogadási feltétel:** egy új közreműködő tiszta checkoutból meg tudja
+    állapítani, mely fájlok tartoznak az alkalmazáshoz, melyek a projekt saját
+    dokumentációjához, melyek tananyagok, és hol kell a módosításokat
+    elvégezni. **Állapot:** teljesített.
+
+- [x] **Környezet- és konfigurációkezelés**
+  - [x] Érvényes, futtatható `.env.example` készítése a helyi futtatáshoz
+    szükséges változókhoz; a mintafájlban ne maradjon hibás URI vagy
+    hiányzó érték.
+  - [x] A helyi konfiguráció létrehozásának és használatának módját
+    dokumentálni.
+  - [x] A fejlesztői seedadatok, a MongoDB-adat és a lokális feltöltések
+    életciklusát leírni, beleértve a tiszta újraindítás módját is.
+  - **Elfogadási feltétel:** a helyi környezet indításához nincs szükség
+    személyhez vagy géphez kötött, nem dokumentált konfigurációra vagy
+    kézi forráskód-módosításra. **Állapot:** teljesített.
+  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md)
+
+- [x] **Függőségek, image-ek és helyi reprodukció**
+  - [x] A frontend- és backend-függőségek lockfile-alapú telepítését, a
+    build contextet és a szükséges runtime-fájlokat dokumentálni.
+  - [x] A Dockerfile-ok és `.dockerignore` fájlok alapján ellenőrizni, hogy
+    a buildhez szükséges fájlok bekerülnek, a lokális cache-ek és a futás
+    közben keletkező feltöltések pedig nem kerülnek fölöslegesen az image-be.
+  - [x] A tiszta checkoutból végrehajtott függőségtelepítés, build, helyi
+    indítás, healthcheck és leállítás parancsait és eredményét rögzíteni.
+  - [x] A helyi reprodukcióhoz szükséges verziókat és környezeti
+    előfeltételeket összekapcsolhatóan megőrizni.
+  - **Elfogadási feltétel:** a helyi futtatás egy másik gépen is megismételhető
+    a dokumentált lépésekkel, és a sikertelen lépések diagnosztikai kimenete
+    értelmezhető. **Állapot:** teljesített a dokumentált tiszta checkoutos
+    próbával.
   - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md),
     [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 
@@ -284,10 +336,12 @@ lehetséges.
 ## Függőségi sorrend
 
 1. A hatókör, architektúra és technológiai döntések rögzítése.
-2. Docker/Compose és hálózati alapok stabilizálása.
+2. A helyi környezet felmérése, a repository áttekinthetőségének és a helyi
+   reprodukció dokumentációjának stabilizálása.
 3. Automatizált tesztek és CI elkészítése.
 4. DevSecOps-vizsgálatok, artifactok és SBOM hozzáadása.
-5. Kubernetes-erőforrások és a tartós adatkezelés létrehozása.
+5. Kubernetes-erőforrások és a tartós adatkezelés létrehozása, a helyi
+   reprodukcióra építve.
 6. Helm, GitOps, környezetek és rollback kialakítása.
 7. OpenTofu- és Ansible-folyamatok bekötése.
 8. Megfigyelhetőség, SLI/SLO, mentés és helyreállítás bizonyítása.
