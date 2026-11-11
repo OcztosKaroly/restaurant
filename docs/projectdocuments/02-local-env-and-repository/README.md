@@ -1,13 +1,15 @@
 # Reprodukálható helyi környezet és áttekinthető repository
 
-## Rövid összefoglalás
+## Rövid indoklás és összefoglalás
 
-Az alkalmazás helyi környezete Docker Compose-szal, rögzített image-alappal,
-lockfile-okkal, healthcheckekkel és dokumentált konfigurációval indítható. A
-repository elkülöníti az Angular klienst, az Express API-t, a perzisztenciát,
-a projekt dokumentációját és a tananyagokat. A dokumentum a jelenlegi helyi
-futtatási útvonalat, annak bizonyítékait és a még hiányzó tiszta checkoutos
-ellenőrzést rögzíti.
+Az alkalmazás reprodukálható helyi futtatását Docker Compose, a lockfile-ok és
+a dokumentált környezeti konfiguráció biztosítja. A MongoDB, az Express
+backend és az Angular frontend rögzített portokkal, függőségekkel, volume-okkal
+és healthcheckekkel indul. A repository elkülöníti az alkalmazás forrását, a
+projekt dokumentációját és a tananyagot, így az új közreműködő gyorsan
+megtalálja a szükséges fájlokat és parancsokat. A Compose-validálás,
+image-build, healthcheck, HTTP-ellenőrzés és tiszta Git checkoutos indítás
+bizonyítja a követelmény teljesítését.
 
 ## Kapcsolódó projektkövetelmény
 
