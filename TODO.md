@@ -153,6 +153,11 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [x] A frontendhez az auth állapot, a munkamenet-frissítés, az API-hiba,
     a backend-erőforrás URL-feloldás és az alkalmazási shell unit tesztjeit
     kialakítani; a teszteket Angular/Vitest környezetben futtathatóvá tenni.
+  - [x] Öt integrációs tesztet kialakítani a valódi Express alkalmazás,
+    middleware-ek, szolgáltatások és Mongoose perzisztencia együttműködésének
+    ellenőrzésére, elkülönített `restaurant_integration` adatbázissal.
+    Bizonyíték:
+    [backend.integration.test.js](server/test/integration/backend.integration.test.js).
   - [x] A unit tesztek számát tesztelt alkalmazási elem szerint összesíteni:
     ugyanazon metódus vagy függvény több bemeneti és hibás esete egy tesztelt
     elemnek számít, nem külön tesztnek.

@@ -13,8 +13,8 @@ A folyamatos integráció célja nem az, hogy minden funkciót minden
 teszttípussal lefedjünk. A cél az, hogy egy azonosított változtatásból
 reprodukálható ellenőrzési eredmény és később kiadható artifact jöjjön létre.
 Ebben a dokumentumban közös unit tesztblokkban, külön backend- és frontend-
-alfejezetben szerepelnek a unit tesztek. A rendszereszt-folyamatok és a
-GitHub Actions-alapú CI következő lépései külön vannak dokumentálva.
+alfejezetben szerepelnek a unit tesztek. Az integrációs és rendszereszt-
+folyamatok külön rétegként vannak dokumentálva.
 
 ## Kapcsolódó projektkövetelmény
 
@@ -163,6 +163,83 @@ A tesztfuttatók konkrét teszteseteinek száma ettől eltérhet. A projekt
 követésében az alkalmazási elem szerinti, **18 unit szinten ellenőrzött elem**
 a mérvadó összesítés.
 
+## Integrációs tesztek
+
+Az integrációs tesztek a unit és a rendszereszt közötti réteget ellenőrzik.
+Valódi Express alkalmazást, route-okat, middleware-eket, kontrollereket,
+service-eket és Mongoose modelleket kapcsolnak össze, de nem egy külső,
+hosszú ideig futó backend szolgáltatáson keresztül tesztelnek teljes
+felhasználói folyamatokat. Az alkalmazás a tesztfolyamatban in-process
+HTTP-szerverként indul el.
+
+A tesztek a
+[server/test-data/init](../../../server/test-data/init) adatkészletét a
+[server/services/init-data.service.js](../../../server/services/init-data.service.js)
+szolgáltatáson keresztül egy elkülönített `restaurant_integration` MongoDB-
+adatbázisba töltik. A tesztadatbázis inicializálása szándékosan destruktív,
+de a fejlesztői `restaurant` adatbázist nem érinti; a futás végén az
+integrációs adatbázis törlődik.
+
+### Integrációs tesztek leltára
+
+| # | Tesztelt integráció | Bizonyíték |
+|---:|---|---|
+| 1 | Express alkalmazás, API-router, seedelt étteremlista és Mongoose perzisztencia együttműködése | [backend.integration.test.js](../../../server/test/integration/backend.integration.test.js) |
+| 2 | Regisztráció, jelszó-perzisztencia és bejelentkezés közös `User` modellel és auth service-szel | [backend.integration.test.js](../../../server/test/integration/backend.integration.test.js) |
+| 3 | Preferencia route-ok, étterem- és étrendi jelölések, valamint felhasználói perzisztencia együttműködése | [backend.integration.test.js](../../../server/test/integration/backend.integration.test.js) |
+| 4 | Foglalási controller, kapacitáskezelés és foglalás-perzisztencia, beleértve a kapacitás felszabadítását | [backend.integration.test.js](../../../server/test/integration/backend.integration.test.js) |
+| 5 | Adminisztrátori kapacitáskezelés, szerepkör- és étteremhatókör-ellenőrzés, valamint `CapacitySlot` perzisztencia | [backend.integration.test.js](../../../server/test/integration/backend.integration.test.js) |
+
+### Integrációs tesztek kézi futtatása
+
+Az integrációs tesztek a MongoDB-t közvetlenül a host gépről érik el, ezért
+először a repository gyökeréből csak a MongoDB szolgáltatást kell elindítani:
+
+```powershell
+docker compose up -d mongo
+```
+
+Ezután a parancsot a `server/` mappából kell kiadni:
+
+```powershell
+Set-Location .\server
+npm.cmd run test:integration
+```
+
+A parancs a [server/package.json](../../../server/package.json) alapján fut:
+
+```json
+"test:integration": "node --test --test-concurrency=1 test/integration/backend.integration.test.js"
+```
+
+Az alapértelmezett MongoDB-kapcsolat:
+
+```text
+mongodb://root:example@localhost:27017/restaurant_integration?authSource=admin
+```
+
+Más, elkülönített MongoDB-adatbázis a repository gyökeréből kiadott
+PowerShell-változóval adható meg:
+
+```powershell
+$env:INTEGRATION_TEST_MONGO_URI = "mongodb://root:example@localhost:27017/restaurant_integration_custom?authSource=admin"
+Set-Location .\server
+npm.cmd run test:integration
+```
+
+Az `INTEGRATION_TEST_MONGO_URI` értéke csak olyan adatbázis lehet, amely
+tesztcélra használható, mert a `initializeDatabase()` induláskor üríti a
+tesztadatbázis releváns kollekcióit, a futás végén pedig a teszt teljes
+adatbázist törli.
+
+Rögzített futási eredmény:
+
+```text
+tests 5
+pass 5
+fail 0
+```
+
 ## Unit tesztek futási bizonyítéka
 
 ### Backend
@@ -300,6 +377,7 @@ foglalást a seedelt adminisztrátor takarító lemondása zárja le.
 - backend `npm test` parancs;
 - 11 backend alkalmazási elem unit tesztje;
 - 7 frontend alkalmazási elem unit tesztje;
+- 5 integrációs teszt;
 - lockfile-alapú frontend függőségtelepítés;
 - frontend production build;
 - angol JSDoc-dokumentáció a tesztekben;
