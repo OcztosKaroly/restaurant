@@ -161,7 +161,7 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     célként körülbelül 10–15 unit tesztet és körülbelül 10, teljes
     felhasználói folyamatot végigjáró rendszertesztet kialakítani; nem cél
     minden funkciót minden teszttípussal lefedni.
-  - [ ] A rendszertesztek konkrét céljait rögzíteni:
+  - [x] A rendszertesztek konkrét céljait rögzíteni:
     1. a publikus étteremlista, étteremrészlet és étlap lekérése;
     2. új felhasználó regisztrációja, bejelentkezése és azonosított
        profil-lekérése;
@@ -178,14 +178,19 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     9. felhasználói preferenciák mentése, majd újbóli lekérése;
     10. adminisztrátori kapacitáskezelés és az érintett étteremre korlátozott
         hozzáférés ellenőrzése.
-  - [ ] A tíz rendszerfolyamat közül legalább egy teljes sikeres folyamatot
+  - [x] A tíz rendszerfolyamat közül legalább egy teljes sikeres folyamatot
     és legalább egy hibautat automatizáltan végrehajtani. A sikeres folyamat
     több komponensen haladjon át, például regisztráció → bejelentkezés →
     étterem kiválasztása → foglalás → saját foglalás ellenőrzése. A hibautat
     például a kapacitáshiányos foglalás elutasítása jelentheti; ilyenkor a
     HTTP-válasz mellett az adatbázis állapotát és a kliens számára adott
     visszajelzést is ellenőrizni kell.
-  - [ ] A rendszertesztek között legalább egy teljes sikeres felhasználói
+  - [x] Az első teljes sikeres felhasználói folyamatot valódi HTTP API-n és
+    seedelt MongoDB-adatokon végrehajtani: regisztráció, bejelentkezés,
+    étterem- és szabad idősáv lekérése, foglalás, saját foglalás ellenőrzése
+    és lemondás. Bizonyíték:
+    [reservation-flow.system.test.js](server/test/system/reservation-flow.system.test.js).
+  - [x] A rendszertesztek között legalább egy teljes sikeres felhasználói
     folyamatot és egy hiba- vagy helyreállítási útvonalat automatizáltan
     ellenőrizni (például regisztráció/bejelentkezés/foglalás, illetve
     kapacitáshiányos foglalás elutasítása).

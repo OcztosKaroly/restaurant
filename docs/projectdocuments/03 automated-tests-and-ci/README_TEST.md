@@ -1,4 +1,4 @@
-# Automatizált tesztek és folyamatos integráció
+# Automatizált tesztek és folyamatos integráció – részletes tesztdokumentáció
 
 ## Rövid indoklás és összefoglalás
 
@@ -12,8 +12,9 @@ alkalmazási shellt vizsgálják.
 A folyamatos integráció célja nem az, hogy minden funkciót minden
 teszttípussal lefedjünk. A cél az, hogy egy azonosított változtatásból
 reprodukálható ellenőrzési eredmény és később kiadható artifact jöjjön létre.
-Ebben a dokumentumban különválasztjuk a már elkészült unit teszteket, a még
-hiányzó rendszerteszteket és a GitHub Actions-alapú CI következő lépéseit.
+Ebben a dokumentumban közös unit tesztblokkban, külön backend- és frontend-
+alfejezetben szerepelnek a unit tesztek. A rendszereszt-folyamatok és a
+GitHub Actions-alapú CI következő lépései külön vannak dokumentálva.
 
 ## Kapcsolódó projektkövetelmény
 
@@ -40,8 +41,9 @@ A követelmény három egymásra épülő képességet jelent:
    változatához, a függőségekhez és később a kiadási artifactokhoz.
 
 Az oktatói iránymutatás alapján nem cél minden alkalmazási elemet minden
-teszttípussal lefedni. A projektben a unit tesztek mellett körülbelül tíz,
-teljes folyamatot ellenőrző rendszertesztet tervezünk.
+teszttípussal lefedni. A projektben a unit tesztek mellett legalább tíz,
+teljes folyamatot ellenőrző rendszertesztet alakítunk ki; jelenleg 11 ilyen
+folyamat készült el.
 
 ## Tesztszámolási szabály
 
@@ -58,9 +60,38 @@ Például a jelszó-ellenőrzés egyetlen tesztelt elem, amelyen belül ellenőr
 Ez a számolási szabály elválasztja a tesztelt alkalmazási elemek számát a
 tesztfuttató által kiírt konkrét `test(...)` vagy `it(...)` blokkok számától.
 
-## Elkészült unit tesztek
+## Közös unit tesztblokk
 
-### Backend
+A backend- és frontend-unit tesztek külön futtatókörnyezetben, de egy közös
+unit tesztstratégia részeként szerepelnek. A unit tesztek külső szolgáltatás
+nélkül, mockolt vagy izolált függőségekkel futnak.
+
+### Unit tesztek kézi futtatása
+
+Backend unit tesztek futtatása a repository gyökeréből, a `server/` mappára
+váltva:
+
+```powershell
+Set-Location .\server
+npm.cmd test
+```
+
+Ez a [server/package.json](../../../server/package.json) alapján csak a
+`server/test/*.test.js` fájlokat futtatja, a rendszereszteket nem.
+
+Frontend unit tesztek futtatása a repository gyökeréből, a `client/` mappára
+váltva:
+
+```powershell
+Set-Location .\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+```
+
+A `npm.cmd` forma Windows PowerShell alatt használható az npm
+execution-policy problémáinak elkerülésére.
+
+### Backend unit tesztek
 
 A backend tesztek a Node.js beépített `node:test` futtatóját használják. A
 tesztek adatbázis nélkül, mockolt modell- és middleware-függőségekkel futnak.
@@ -92,7 +123,7 @@ előállítása tesztfixture-ként szolgál; a lényegi alkalmazási állítás 
 `verifyPassword` a helyes jelszót elfogadja, a helytelent és a hibás hash-t
 pedig elutasítja.
 
-### Frontend
+### Frontend unit tesztek
 
 A frontend tesztek Angular unit-test környezetben, Vitest futtatóval készültek.
 Az auth- és API-service tesztek közvetlenül példányosított service-ekkel,
@@ -132,20 +163,20 @@ A tesztfuttatók konkrét teszteseteinek száma ettől eltérhet. A projekt
 követésében az alkalmazási elem szerinti, **18 unit szinten ellenőrzött elem**
 a mérvadó összesítés.
 
-## Futtatási parancsok és ellenőrzési bizonyíték
+## Unit tesztek futási bizonyítéka
 
 ### Backend
 
 ```powershell
-Set-Location server
-npm test
+Set-Location .\server
+npm.cmd test
 ```
 
 A backend tesztparancsot a
 [server/package.json](../../../server/package.json) tartalmazza:
 
 ```json
-"test": "node --test"
+"test": "node --test test/*.test.js"
 ```
 
 A dokumentáció elkészítésekor rögzített futás eredménye:
@@ -162,9 +193,9 @@ fenti számolási szabály szerint.
 ### Frontend
 
 ```powershell
-Set-Location client
-npm ci
-npm test -- --watch=false
+Set-Location .\client
+npm.cmd ci
+npm.cmd test -- --watch=false
 ```
 
 A dokumentáció elkészítésekor rögzített futás eredménye:
@@ -182,24 +213,85 @@ A frontend függőségeinek reprodukálható telepítéséhez a
 szükséges. A Vitest futtatásához egy célzott npm `override` rögzíti a
 `tinyexec` kompatibilis `1.0.2` verzióját.
 
-## Unit teszt és rendszerteszt határa
+## Unit teszt és rendszereszt határa
 
-Az elkészült tesztek unit tesztek:
+Az unit tesztek egy service-t, middleware-t, segédfüggvényt vagy komponenst
+vizsgálnak. A külső függőségeket mockolják vagy tesztfixture-rel helyettesítik,
+nem indítanak teljes alkalmazási környezetet és nem használnak MongoDB
+seed/init adatbázist.
 
-- egy service-t, middleware-t, segédfüggvényt vagy komponenst vizsgálnak;
-- a külső függőségeket mockolják vagy tesztfixture-rel helyettesítik;
-- nem indítanak teljes alkalmazási környezetet;
-- nem használnak MongoDB seed/init adatbázist;
-- nem ellenőrzik végig a regisztráció → bejelentkezés → foglalás folyamatot.
+A rendszereszt ezzel szemben a valódi HTTP API-n, valódi Express
+middleware-ekkel és valódi MongoDB-perzisztenciával fut. A kiinduló állapotot
+a [server/test-data/init](../../../server/test-data/init) adatkészlete és a
+[server/services/init-data.service.js](../../../server/services/init-data.service.js)
+szolgáltatja a backend indulásakor. A tesztekhez nem kerülnek mockolt HTTP
+válaszok vagy mockolt adatbázisok felhasználásra.
 
-A következő réteg a rendszerteszt lesz. Annak már ugyanazon buildelt
-artifactokból kell futnia, reprodukálható seed/init MongoDB-adatbázissal, és
-legalább az alábbiakat kell ellenőriznie:
+## Megvalósított rendszertesztek
 
-- egy teljes sikeres felhasználói folyamat;
-- kapacitáshiányos foglalás elutasítása;
-- a válasz mellett az adatbázis állapota és a kliensnek adott hiba is;
-- később a tesztelt frontend- és backend-image digestje.
+A rendszereszt-csomag jelenleg **11 külön rendszerfolyamatot** tartalmaz. A
+tesztelt alkalmazási folyamat számít egy rendszeresztnek; egy folyamaton belül
+természetesen a sikeres és sikertelen válaszok, valamint a perzisztált állapot
+ellenőrzése is szerepelhet.
+
+| # | Rendszerfolyamat | Bizonyíték |
+|---:|---|---|
+| 1 | Regisztráció → bejelentkezés → étterem → foglalás → saját foglalás → lemondás | [reservation-flow.system.test.js](../../../server/test/system/reservation-flow.system.test.js) |
+| 2 | Seedelt étterem, részlet, étlap és étel katalógus böngészése | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 3 | Vendégfoglalás létrehozása, aktív foglalás lekérdezése és adminisztrátori takarítás | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 4 | Profiladatok és jelszó módosítása, majd új jelszavas bejelentkezés | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 5 | Felhasználói étterem- és étrendi preferenciák mentése és újbóli lekérése | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 6 | Hibás bejelentkezés elutasítása, majd sikeres helyreállító bejelentkezés | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 7 | Hibás foglalási dátum elutasítása és érvényes szabad idősáv lekérése | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 8 | Kapacitást túllépő foglalás elutasítása és a kapacitás változatlanságának ellenőrzése | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 9 | Három aktív foglalás létrehozása, majd a negyedik szabályos elutasítása | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 10 | Normál felhasználó adminisztrátori végponthoz való hozzáférésének elutasítása | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+| 11 | Adminisztrátori kapacitássávok létrehozása és visszaolvasása | [additional-flows.system.test.js](../../../server/test/system/additional-flows.system.test.js) |
+
+### Rendszertesztek kézi futtatása
+
+A rendszereszt előtt a repository gyökeréből kell elindítani a MongoDB-t és a
+backendet:
+
+```powershell
+docker compose up -d --build
+```
+
+Ezután a rendszereszt parancsot a `server/` mappából kell kiadni:
+
+```powershell
+Set-Location .\server
+npm.cmd run test:system
+```
+
+A parancs a [server/package.json](../../../server/package.json) alapján
+mindkét rendszereszt-fájlt, összesen 11 tesztet futtatja, egyidejűségi
+korlátozással:
+
+```json
+"test:system": "node --test --test-concurrency=1 test/system/reservation-flow.system.test.js test/system/additional-flows.system.test.js"
+```
+
+Alapértelmezésben a rendszereszt a `http://localhost:3000/api` címen futó
+backendet használja. Más tesztkörnyezethez:
+
+```powershell
+$env:SYSTEM_TEST_BASE_URL = "http://localhost:3000/api"
+Set-Location .\server
+npm.cmd run test:system
+```
+
+A seedelt adminisztrátori folyamatokhoz a teszt az alábbi változókkal
+felülírható adatokat használ:
+
+```powershell
+$env:SYSTEM_TEST_ADMIN_EMAIL = "admin@restauranthub.com"
+$env:SYSTEM_TEST_ADMIN_PASSWORD = "Admin123"
+```
+
+A rendszereszt-futtatás minden egyedi felhasználóhoz egyedi email címet
+generál. A létrehozott felhasználói foglalásokat a teszt lemondja; a vendég-
+foglalást a seedelt adminisztrátor takarító lemondása zárja le.
 
 ## Folyamatos integráció jelenlegi állapota
 
@@ -212,33 +304,8 @@ legalább az alábbiakat kell ellenőriznie:
 - frontend production build;
 - angol JSDoc-dokumentáció a tesztekben;
 - a Vitest telepítéséhez szükséges tranzitív függőségi override.
-
-### Még hiányzik
-
-- GitHub Actions workflow;
-- frontend- és backend-függőségek CI-ban történő telepítése;
-- statikus ellenőrzések CI-ba kötése;
-- rendszertesztek;
-- MongoDB seed/init tesztkörnyezet automatizálása;
-- buildelt image-ekből futtatott tesztkapu;
-- tesztjelentések és buildkimenetek CI-artifactként történő megőrzése;
-- a tesztelt image digest és a későbbi release manifest összekapcsolása.
-
-Az SBOM, a sérülékenységvizsgálat, a secret scanning, a registry-
-hitelesítő adatok és a digitális aláírás nem ennek az első CI-lépésnek a
-része. Ezeket a következő DevSecOps-blokkban kell kidolgozni.
-
-## Következő megvalósítási lépések
-
-1. A rendszerteszt-keretrendszer és a tesztadatbázis indításának kialakítása.
-2. A sikeres regisztráció–bejelentkezés–foglalás folyamat automatizálása.
-3. A kapacitáshiányos foglalás hibafolyamatának automatizálása.
-4. GitHub Actions workflow létrehozása unit tesztekkel és builddel.
-5. Frontend- és backend-artifactok előállítása, majd ugyanazon artifactok
-   rendszertesztelése újrabuildelés nélkül.
-6. A tesztjelentések és a kiadási azonosítók megőrzése.
-7. Később a komponensenkénti image-eket, SBOM-okat, teszteredményeket és
-   deploy-forrást összekapcsoló közös release manifest bevezetése.
+- 11 valódi HTTP API-n futó, seedelt MongoDB-adatokkal végrehajtott
+  rendszereszt.
 
 ## Kapcsolódó források
 

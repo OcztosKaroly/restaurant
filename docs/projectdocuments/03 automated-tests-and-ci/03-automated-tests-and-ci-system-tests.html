@@ -1,0 +1,1996 @@
+<html>
+<head>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<h1>Folytatása a <i>03-automated-tests-and-ci-unit-tests</i>-nek</h1>
+
+<div><b>user</b><pre>Helló! Nézd át a projektet jelenlegi formájában. Még nem kódolunk.
+
+A következő pont, amit el fogunk végezni a következő lesz:
+
+| Automatizált tesztek és folyamatos integráció | 9 |
+
+Keresd meg a todo-ban a megfelelő feladatokat, alpontokat. Amennyiben pontatlan, javítsd!
+
+
+
+Ezt követően elemezd írásban, hogy áll a projekt ennek a teljesítésével.
+
+
+
+Oktatói elmondás szerint nem kell minden egyes elemre minden féle tesztet elvégezni. Elegendő lehet az alábbi felosztás is:
+
+- kb 10-15 unit teszt
+
+- kb 10 rendszerteszt (ami egy teljes folyamatot ellenőriz végig, például user léterhozása.)
+
+
+
+Folyamatos integrációhoz szükséges lesz minden verzió rögzítése, tehát a TELJES függőségi gráfot rögzíteni kell minden verziót, ci gyakorlathoz hasonlóan. (Digestek, hashek, verziók rögzítése.) Készíteni kell majd artifactokat is buildből. Erre terv kell. A teszteket majd az artifactokon kell futtatni, hogy fixen ugyanazon a verziókon teszteljünk, és a deploy is egy tesztelt verzión menjen. Az artifactok úgy legyen majd létrehozva, hogy egymás mellett több artifact is helyet fog foglalni. (Így lehet verziók között lépkedni, visszaállni szükség esetén korábbi működő verzióra stb.)
+
+Én az artifactokhoz olyat néztem, hogy GHCR + Docker image + digest alapú megközelítés. Ez szerinted működhet? És működhet akkor is, ha már K8-at fogunk használni?
+
+Továbbá a github projekt felületén az actions engedélyezve lett. Ez az automatizált tesztek miatt lesz  majd lényeges.
+
+
+
+Egyelőre csak az alábbi feladatok lettek elvégezve:
+
+| Egy főre méretezett, érdemi rendszer és indokolt architektúra | 5 |
+
+| Reprodukálható helyi környezet és áttekinthető repository | 5 |</pre></div>
+<div><b>assistant</b><pre>**Assessing project TODOs**
+
+I need to read through the TODOs in different ranges. The user might want an analysis of the current project and TODOs, so I'll check related documents, workflows, package manifests, and test files. I plan to use searches to find specific headings, artifact, and Kubernetes-related status. 
+
+I might also look into course materials for relevant weeks focused on CI testing, and inspect docs from previous lessons that are DevOps-related. My first step will be to use searches effectively!
+Átnézem a pontozott területhez tartozó TODO-részeket, a meglévő teszt- és CI-nyomokat, valamint a 4–6. heti tananyagot; ez alapján különválasztom a már bizonyítható állapotot a még csak terv szintű elemektől.
+**Inspecting course docs**
+
+I need to examine the course documents since it looks like the current GitHub actions are missing; there seems to be no workflow. The user mentioned they want analysis only, but validation might not be necessary. I could run existing tests to evaluate the current setup. I'll check the package locks and the git log for implementation details. The TODO section seems broad, so I’ll refine it to clarify tasks related to CI and artifacts.
+
+**Inspecting TODO tasks**
+
+The user is asking me to find the right tasks and sub-items in the TODO list. I need to review the entire TODO to check for any incomplete current tasks. It's possible that I should add a dedicated "Test strategy and minimum inventory" under CI, plus maybe a "build and immutable artifact" section. The references for the Kubernetes release seem off, as the TODO indicates week 7, but the requirements point to week 8. I should verify and correct these inaccuracies.
+
+**Correcting the TODO**
+
+It seems the current TODO is likely outdated since it references w07. I should correct the related sections, but I’m wondering if I might inadvertently affect other references in sections 2, 3, and 6. To proceed carefully, I need to inspect the exact paths to ensure any updates are accurate and don’t disrupt the other sections. Keeping everything aligned is key, so I’ll take a closer look at the specifics before making any changes.
+**Assessing Angular tests**
+
+I'm considering running the client test command with `npm test -- --watch=false`, which fits Angular v21. But I also need to consider the build command and whether the backend requires testing. The user mentioned only previous tasks were done, so it's probably just about documentation right now. I’m thinking about running tests in Powershell in parallel; however, the `ng test` command often has various flags. I need to check the configurations in `angular.json` and `tsconfig`. I should refer to the documentation for more details!
+**Planning artifact approach**
+
+I need to note that the user is mentioning using an artifact approach with GHCR plus Docker images and digests. The answer works, and there’s nuance here since images from GHCR can act as immutable release artifacts. We should use digests in Kubernetes manifests instead of tags to build once and test the same digest. I might also plan details for this process, modifying the TODO list to include necessary tasks. Plus, I could use a memory vote, as we’ve verified that PROJEKT has Kubernetes.
+**Reviewing TODOs for edits**
+
+I need to inspect the TODO section, focusing on about 2-3 lines to decide on necessary edits. The current TODO mentions issues with the CI GitHub Actions only indicating build and test outputs, but the user also wants a full dependency graph. Additionally, the existing SBOM section doesn't fully include the dependency graph. I should add a task for "build provenance" and define a test strategy, including separate counts for unit and system tests, along with acceptance criteria.
+
+**Updating TODOs for clarity**
+
+The user has pointed out that we should revise the TODO list based on specific requirements. For example, the mention of "artifacts" needs clarity. I should change this to "CI outputs" and include "release artifact." I also want to add the note, "Build once, test the same release artifact" under the SBOM section. Additionally, I’ll need to create a "GHCR image lifecycle" subtask, ensuring that it uses pinned images while maintaining flexibility not to lock in technology prematurely.
+
+**Refining CI workflow plans**
+
+I think we should phrase this task as evaluating and recording decisions for the selected candidate rather than marking it complete. It seems that for the CI workflow, I need to pin Actions to a specific commit SHA. The user didn’t explicitly ask for a full dependency graph, but it would be helpful to mention “CI itself and base images versioning”. This includes pinning action SHAs, Node version, npm, and base image digests, while considering the full dependency graph from source commits to lockfiles and Dockerfile elements.
+
+**Evaluating CI/CD Pipeline Steps**
+
+I think I should refine the pipeline by focusing on sections two and three. It might be a good idea to update the order of dependencies, ensuring tests run on artifacts after their creation. The new pipeline could start with linting and unit tests before building images for both frontend and backend. I'll record the necessary manifests, launch test environments, run system tests, and make sure that deployments are only approved upon success. So, I might want to clarify test targets with the user, too!
+
+**Refining Test Strategy**
+
+I need to clarify how to handle release acceptance and system tests on artifacts. The user highlighted that tests should run on artifacts specifically, so I should add that release validation system tests will run from images. While unit tests can run from source for quick feedback, I’ll clearly distinguish that the release gate tests need to act on the artifacts. I’ll also focus on keeping things minimal, avoiding unnecessary status marks, and including a current state summary before applying any patches.
+A jelenlegi TODO-ban a CI-rész jó irányú, de még nem elég pontos a kért mérési és kiadási lánchoz: hiányzik a tesztarány explicit célja, az artifactból futtatott rendszerellenőrzés, valamint a teljes bemeneti függőségi leltár és az immutable GHCR-image életciklusa. Ezeket a TODO-ban külön, ellenőrizhető alpontokra bontom; a megvalósítást nem kezdem el.
+**Evaluating tool usage**
+
+I’m considering the best approach for launching tools, possibly using async or a simple synchronous method with an initial wait. It looks like `multi_tool_use.parallel` works well for developer tools, so I can run two PowerShell commands in parallel. I want to avoid npm tests running continuously, so I'll run them with a flag to prevent that. Finally, I can include a commentary preamble before making the tool call.
+A TODO frissítése elkészült: a 9 pontos terület most külön kezeli a tesztstratégiát, a forrásból futó gyors ellenőrzést, az artifactból futó release-gate-et, a teljes függőségi leltárt és a GHCR/digest-alapú kiadási tervet. Most a meglévő frontend ellenőrzéseket futtatom, hogy a készültségi értékelés ne csak fájlszerkezetből származzon.
+**Considering npm issues**
+
+I need to find an alternative to npm.cmd in PowerShell without installing anything new. I think I should try running the client using npm.cmd. However, I wonder if running "npm test" could fail based on any existing tests. It’s a bit tricky trying to navigate these options, but I'll aim to resolve the issue efficiently without making unnecessary installations. Let's see if this approach works!
+A két frontend-ellenőrzés első indítása nem a projekt miatt állt meg, hanem a Windows PowerShell `npm.ps1` futtatási házirendje miatt. Ugyanezt a lokális, változtatásmentes ellenőrzést a `npm.cmd` belépési ponttal ismétlem meg.
+**Addressing work directory issues**
+
+I need to remember that we've forgotten to set the work directory. When using PowerShell, it starts at the repo root, so I'll need to use `Set-Location client; npm.cmd ...`. I wonder if I should execute these commands sequentially or if they can run independently. There's a bit of uncertainty there, but it's crucial to make sure everything is properly set up before moving forward!
+A második próbánál kiderült, hogy a repository gyökerében nincs gyökérszintű `package.json`; a JavaScript-projektek külön `client/` és `server/` alprojektben vannak. A frontend parancsokat most a megfelelő `client/` munkakönyvtárból futtatom.
+**Evaluating test strategy and requirements**
+
+I'm assessing the tasks ahead, including testing a strategy with around 10-15 units and system failures/recovery. My current status shows that requirements aren't met; we need at least one automated user flow. The frontend only has a basic app specification with blocked tests due to missing vitest, while the backend lacks any test scripts or files. Additionally, there are no GitHub Actions workflows found, and client production builds succeed but don’t demonstrate CI/tests/artifacts. Lockfiles exist, which provides a useful baseline.
+
+**Reviewing K8 directories and pipeline plan**
+
+It looks like glob didn’t search properly, and the TODO notes show none found. I might need to check if the current repository has any K8 directories since we didn’t verify that. We can search for `.yaml` and `.yml` files, but I'd prefer to inspect only the root directories. The user’s inquiry indicates that K8 manifests aren’t necessary right now. I'll also note that there's no workflow or manifests present for GHCR. 
+
+For the pipeline plan: I'll set up a PR/push on branches, configure Node 24, build Docker images, and generate reports afterward.
+
+**Deploying test environment strategy**
+
+I’m planning to deploy an ephemeral test environment from a digest and wait for readiness. The tests will involve running around 10 systems, including registration, login, reservation/cancellation, capacity failure, and administrative flows. I think it might be better not to invent the exact 10 at this stage; I can suggest examples instead. For now, there’s no need for implementation details, just focusing on getting the testing environment set up first.
+
+**Explaining deployment strategies**
+
+I’m considering how to successfully publish and release metadata for deployments. Kubernetes uses `image@sha256:...` to preserve older images and allows for rollbacks by previous digests. I need to clarify for the user that recording a complete dependency graph for all versions involves more than just the Software Bill of Materials (SBOM); including build tools and base images is crucial. 
+
+It's important to note that using GHCR with Docker is recommended and to ensure artifact retention in GitHub based on permissions.
+
+**Considering deployment strategies**
+
+I’m trying to decide whether to run the same image in ephemeral Kubernetes (K8) or with Docker Compose. Since the user eventually wants K8, testing in CI using Docker Compose seems feasible for exact images, but deploying in K8 with the same digest could be more effective for integration testing, although expensive. For a one-person project, Docker Compose could simplify CI integration tests along with K8 smoke tests. However, I need to ensure that all artifact tests align with the K8 goal while mentioning necessary configurations in the workflow.
+
+**Summarizing TODO changes**
+
+I’m focusing on the changes made in the TODO list rather than app code details. I'll note that the `git diff --check` passed successfully. It's essential to include current validation results, such as the client build command `npm.cmd run build`, which passed, and the test command `npm.cmd test -- --watch=false` that failed due to the Vitest package not being found. Also, I should mention there are no backend test scripts in the server package and avoid dwelling too much on execution policy issues.
+Szia! Átnéztem a projekt jelenlegi állapotát és a kapcsolódó tananyagot. Kódot nem módosítottam; a kért pontosítást a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban végeztem el.
+
+## TODO-pontosítások
+
+A **„CI és automatizált ellenőrzések”**, valamint a **„DevSecOps, artifactok és titokkezelés”** részeket kiegészítettem az alábbiakkal:
+
+- körülbelül **10–15 unit teszt** célként;
+- körülbelül **10 rendszerteszt** célként;
+- legalább egy teljes sikeres felhasználói folyamat;
+- legalább egy hiba- vagy helyreállítási útvonal;
+- a gyors unit tesztek és az artifactból futó release-ellenőrzések szétválasztása;
+- egyszeri image-build, majd ugyanazon image-ek tesztelése;
+- sikertelen artifactteszt esetén deploy tiltása;
+- a teljes tranzitív függőségi gráf rögzítése;
+- forrás commit, lockfile, Node/npm, GitHub Actions SHA-k, Docker base image digestek, build- és scannerverziók rögzítése;
+- GHCR-alapú artifacttár értékelése;
+- több kiadás egyidejű megőrzése;
+- Kubernetesben digest alapján történő deploy;
+- korábbi működő digestből történő rollback;
+- az artifact, a tesztfutás és a deploy-azonosító összekapcsolása.
+
+A TODO-ban ezt külön **„Kiadási image-ek és GHCR-alapú artifacttár”** alpontként rögzítettem, mert ez már nem pusztán CI-kérdés, hanem a DevSecOps-, Kubernetes- és rollback-folyamatot is érinti.
+
+## A jelenlegi állapot
+
+A projekt a 9 pontos területtel jelenleg még nincs teljesített állapotban.
+
+### Ami már megtalálható
+
+- A frontendnek van tesztparancsa a [client/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/package.json) fájlban.
+- A frontendnek és backendnek is van lockfile-ja.
+- A frontend production buildje jelenleg sikeresen lefut.
+- Létezik egy Angular tesztfájl, az [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/src/app/app.spec.ts).
+- A helyi Docker Compose-környezet már dokumentált és használható kiindulási pontként.
+- A követelménydokumentum helyesen külön kezeli a Compose-alapú helyi környezetet és a későbbi Kubernetes-célállapotot a [PROJEKTKOVETELMENY.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/PROJEKTKOVETELMENY.md) fájlban.
+
+### Ami jelenleg hiányzik
+
+- Nincs GitHub Actions workflow a [`.github/`](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github) könyvtárban.
+- A GitHub Actions engedélyezése önmagában még nem jelent CI-t. Ehhez workflow YAML-fájl, megfelelő trigger, hibás futásnál sikertelen pipeline és megőrzött bizonyítékok is szükségesek.
+- A frontendteszt jelenleg nem futott le ténylegesen, mert a helyi telepített környezetben a `vitest` csomagot nem találta az Angular tesztfuttató.
+- A meglévő frontendteszt csak egy alapértelmezett alkalmazás-létrehozási és cím-megjelenítési teszt. Ez nem üzleti folyamatot ellenőriz.
+- A backend [package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) fájljában nincs teszt script.
+- Backend unit tesztek és rendszertesztek jelenleg nem láthatók.
+- Nincs regisztrációt, bejelentkezést, foglalást, lemondást vagy kapacitáshiányt végigellenőrző automatizált folyamat.
+- Nincs buildelt kiadási image-eket előállító workflow.
+- Nincs GHCR-be történő publikálás.
+- Nincs image digesthez kötött tesztelés.
+- Nincs teljes függőségi/provenance manifest.
+- Nincs CI-artifact retention- és verziómegőrzési folyamat.
+- Nincs még olyan deploy-folyamat, amely bizonyítottan ugyanazt az artifactot telepíti, amelyen a tesztek lefutottak.
+
+## Ellenőrzési eredmények
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Frontend production build | Sikeres |
+| Frontend unit tesztparancs | Nem futott végig, a telepített Vitest hiányzik |
+| Backend tesztek | Nincs teszt script |
+| GitHub Actions workflow | Nem található |
+| Rendszertesztek | Nem találhatók |
+| GHCR artifact-folyamat | Nincs még |
+| Digest-alapú deploy | Nincs még |
+
+A build sikeressége tehát csak azt bizonyítja, hogy a frontend fordítható. Nem bizonyítja a foglalási folyamat, a backend, a MongoDB-integráció, az autorizáció vagy a teljes felhasználói folyamat helyes működését.
+
+## Javasolt CI-folyamat
+
+A projekt méretéhez egy ilyen folyamat illik:
+
+1. **Forrás azonosítása**
+   - commit SHA;
+   - branch vagy pull request;
+   - lockfile-ok;
+   - rögzített Node.js/npm-verzió.
+
+2. **Gyors ellenőrzések**
+   - frontend és backend függőségek telepítése `npm ci` segítségével;
+   - statikus ellenőrzések;
+   - unit tesztek;
+   - frontend build.
+
+3. **Kiadási artifact készítése**
+   - frontend Docker image build;
+   - backend Docker image build;
+   - MongoDB image és base image-ek azonosítása;
+   - commit-alapú image-tag;
+   - GHCR-be publikálás;
+   - tényleges `sha256` digest mentése.
+
+4. **Artifact-leltár készítése**
+   - alkalmazásfüggőségek és tranzitív függőségek;
+   - lockfile-ok;
+   - Docker base image-ek digestje;
+   - Node.js/npm és build toolok;
+   - GitHub Actions actionök commit-SHA-ja;
+   - SBOM;
+   - scannerverziók és vizsgálati eredmények.
+
+5. **Artifactból történő tesztelés**
+   - a már elkészített image-ek indítása;
+   - readiness- és healthcheckek kivárása;
+   - rendszertesztek futtatása ugyanazon image-ekből;
+   - teszteredmények és coverage mentése.
+
+6. **Kiadási kapu**
+   - csak sikeres teszt, security scan és artifact-ellenőrzés után legyen kiadható az image;
+   - deploy csak a tesztelt digestre hivatkozhasson.
+
+7. **Kubernetes deploy**
+   - a manifest ne csak tagre, hanem például erre hivatkozzon:
+
+   ```text
+   ghcr.io/<owner>/restaurant-backend@sha256:<digest>
+   ```
+
+   - a frontend és backend digestjét egy kiadási manifestben kell összekapcsolni;
+   - a korábbi kiadások image-ei megmaradnak rollbackhez.
+
+## Működhet-e a GHCR + Docker image + digest Kubernetes mellett?
+
+Igen, ez a projekthez megfelelő és jól indokolható megközelítés.
+
+A GHCR Docker/OCI-kompatibilis image-eket tárol, amelyeket a Kubernetes közvetlenül fel tud húzni. A tag például használható ember által olvasható azonosítóként:
+
+```text
+restaurant-backend:commit-e8e55dd
+```
+
+A tényleges telepítési azonosító azonban a digest legyen:
+
+```text
+restaurant-backend@sha256:...
+```
+
+Fontos különbség:
+
+- a tag módosítható vagy újra felhasználható;
+- a digest egy konkrét image-tartalomhoz kötődik;
+- ezért a tesztelt és a deployolt image bájtszinten azonos lehet;
+- rollback esetén egy korábbi digest újra telepíthető;
+- több verzió tárolható egymás mellett.
+
+A GHCR-megközelítés akkor lesz megfelelő, ha:
+
+- nem használjátok a `latest` taget deploy-azonosítóként;
+- a Kubernetes-manifest digestre hivatkozik;
+- minden kiadáshoz elmentitek a frontend- és backend-digestet;
+- a teszt, az SBOM, a security scan és a deploy ugyanahhoz az azonosítóhoz kötődik;
+- be van állítva a registry-artifactok megőrzési szabálya;
+- a CI push-jogosultság és a deploy pull-jogosultság külön kezelhető;
+- egy régebbi működő image nem kerül automatikusan törlésre.
+
+A teljes függőségi gráfhoz önmagában az image digest nem elég. A digest az image-tartalmat azonosítja, de külön kell rögzíteni például a lockfile-okat, a base image digestet, az Actions verzióját, a build toolokat és az SBOM-ot is. Ezt a TODO-ban külön feladatként rögzítettem.
+
+## Összegzés
+
+A projekt jelenleg a helyi reprodukálhatóság és az architektúra dokumentálása után áll. A következő logikus fejlesztési blokk valóban az automatizált tesztelés és a CI.
+
+A 9 pont teljesítéséhez nem kell minden funkciót minden teszttípussal lefedni. A megadott körülbelül 10–15 unit teszt és körülbelül 10 rendszerteszt megfelelő, ha:
+
+- a kritikus üzleti folyamatokat választja ki;
+- tartalmaz sikeres és hibás útvonalat;
+- a rendszertesztek valós, buildelt artifactból futnak;
+- a tesztelt artifact pontosan az, amely később Kubernetesbe kerül;
+- minden kiadás függősége és digestje visszakereshető;
+- a korábbi működő kiadások visszaállíthatók.
+
+A jelenlegi bizonyítékok alapján ez a pontozási terület még inkább **előkészített**, mint teljesített állapotban van. A TODO most már megfelelően rögzíti a megvalósítási irányt.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>A titokkezelés az majd csak a következő fejlesztési blokkban lesz, most még nem kell vele úgy foglalkoznunk!
+
+
+
+- legalább egy teljes sikeres felhasználói folyamat;
+
+- legalább egy hiba- vagy helyreállítási útvonal;
+
+Ezek alatt pontosan mit értesz? Írtál konkrét célt is a rendszertesztekből? Mert ezek rendszertesztekhez kapcsolódnak, nem?
+
+
+
+Valamint a fejlesztés során a gyakorlati anyagot kövessük, ha van olyan módszer, ami az órán lett bemutatva, elég azt használni!</pre></div>
+<div><b>assistant</b><pre>**Inspecting system routes**
+
+I need to take a closer look at the routes to ensure they’re precise. I'll also need to make some patches, which means inspecting the route files alongside the booking controller or service. The goal is to craft 10 system test objectives. It would be helpful to parallel view the route files for different areas such as auth, booking, catalog, and admin to make sure everything aligns correctly. Let's dive into this together!
+**Clarifying process goals**
+
+I want to explicitly outline the successful process as a full chain and for failure, a structured response to business rejection or service recovery is needed. I should choose one failure scenario, like capacity being full, and decide on one operational recovery. This should map to the requirements. Since the user asked about specific goals, I'll add those explicitly. For secret handling, I’ll ensure that section 2 has no secret mentions, and I’ll keep section 3’s title focused on the future.
+A kérdésed alapján pontosítom a TODO-t két irányban: külön, konkrét rendszer-tesztcélokat írok bele, és egyértelműen jelzem, hogy a titokkezelés a következő DevSecOps-blokk része, nem a mostani CI-blokk feladata. A 4. gyakorlati anyag módszertanát követjük, de a projekt Node/Angular eszközeire adaptálva.
+**Checking logic contradictions**
+
+I'm looking at a potential contradiction in the statement about recovery routes. The phrase suggests at least one error or recovery path, which seems fine. However, line 6 brings up capacity rejection and database state, so it's possible I need to clarify that recovery routes aren't concrete requirements.
+
+I might want to run a `git diff` check, but I wonder if I should do any tests due to a document change. I think I can validate the patch directly without further tools. That's my plan!
+**Clarifying test objectives**
+
+I don’t want to just mention rerunning tests because the documentation matters. I think it’s more helpful to explain the current state based on the user’s query for clarification. I should be concise but thorough in providing context. I'll reference each file clearly with absolute links in markdown format. Additionally, I'll structure the goals clearly: public catalog, user registration and authentication, booking features, and so on. It’s important to note that the 10 goals might not correspond to exactly 10 separate tests.
+
+**Defining testing goals**
+
+I’m thinking that combining some tests might be okay, but I need to clarify that "unit tests 10-15" isn't goal-specific enough. Unit tests should focus on pure business logic, like dates, capacity validation, and other service helpers. The user is asking for concrete goals regarding system tests specifically. I could mention that unit tests aren’t listed yet and update the TODO to reflect just the 10 system tests for clarity.
+Igen, pontosítottam a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlt. Most már konkrét célként szerepel benne körülbelül **10 rendszerteszt**, nem csak általános megfogalmazás.
+
+## Mit jelent a teljes sikeres felhasználói folyamat?
+
+Ez nem egyetlen végpont vagy függvény tesztje, hanem egy olyan rendszerteszt, amely több komponensen halad át.
+
+Például:
+
+1. új felhasználó regisztrál;
+2. bejelentkezik;
+3. lekéri az éttermeket;
+4. kiválaszt egy éttermet;
+5. lekéri az elérhető időpontokat;
+6. létrehoz egy foglalást;
+7. lekéri a saját foglalásait;
+8. ellenőrizzük, hogy a létrehozott foglalás ténylegesen megjelent.
+
+Ez azért rendszerteszt, mert a folyamat érinti:
+
+- az API-t;
+- a hitelesítést;
+- az adatbázist;
+- a foglalási logikát;
+- a válaszok és az adatállapot ellenőrzését.
+
+A kapcsolódó útvonalak jelenleg megtalálhatók például az [auth.routes.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/routes/auth.routes.js) és a [booking.routes.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/routes/booking.routes.js) fájlokban.
+
+## Mit jelent a hiba- vagy helyreállítási útvonal?
+
+A követelmény megfogalmazása alapján nem kötelező egyszerre külön hiba- és külön helyreállítási folyamatot is készíteni. Legalább az egyik szükséges.
+
+A mostani projekthez jó, konkrét hibaútvonal lehet:
+
+1. a teszt előkészíti az étterem kapacitását;
+2. egy foglalás lefoglalja az utolsó szabad helyet;
+3. egy második foglalás ugyanarra az időpontra érkezik;
+4. az API elutasítja a foglalást;
+5. ellenőrizzük a megfelelő HTTP-hibakódot;
+6. ellenőrizzük a hibaüzenetet;
+7. ellenőrizzük, hogy nem keletkezett hibás vagy túlfoglalt adatbázisállapot;
+8. ellenőrizzük, hogy a kliens megfelelő visszajelzést kap.
+
+Ez már több, mint annak ellenőrzése, hogy „400-as válasz érkezett”. A rendszer viselkedését és az adatállapotot is vizsgálni kell.
+
+Helyreállítási példa lehetne később egy szolgáltatás újraindítása után:
+
+- a readiness állapot ismét megfelelő lesz;
+- az API újra elérhető;
+- egy alapvető felhasználói művelet ismét sikeresen végrehajtható.
+
+A jelenlegi CI-blokkhoz a kapacitáshiányos foglalás elutasítását választottam konkrét hibateszt-célnak, mert ez már létező üzleti szabályhoz kapcsolódik.
+
+## A most rögzített rendszerteszt-célok
+
+A TODO-ban most ezek szerepelnek:
+
+1. publikus étteremlista, étteremrészlet és étlap lekérése;
+2. regisztráció, bejelentkezés és profil-lekérés;
+3. bejelentkezett felhasználó foglalása, lekérdezése és lemondása;
+4. vendégfoglalás és aktív foglalás lekérdezése;
+5. foglalási időpontok és kapacitás lekérése;
+6. kapacitáshiányos foglalás elutasítása;
+7. a foglalási korlát túllépésének elutasítása;
+8. jogosulatlan vagy hibás szerepkörű kérés elutasítása;
+9. felhasználói preferenciák mentése és újbóli lekérése;
+10. adminisztrátori kapacitáskezelés és étteremhez kötött jogosultság ellenőrzése.
+
+Ez célkitűzés, nem azt jelenti, hogy ezek a tesztek már elkészültek. A tényleges tesztimplementáció a következő lépés lesz.
+
+## Titokkezelés
+
+Ezt is pontosítottam a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban:
+
+- a titokkezelés;
+- secret scanning;
+- registry-hitelesítő adatok;
+- GHCR-hozzáférések;
+- digitális aláírás;
+
+a következő **DevSecOps-blokk** részei lesznek, nem a mostani automatizált tesztelési és CI-blokk feladatai.
+
+A mostani blokkban csak annyi fontos, hogy a CI szerkezete később képes legyen az artifact-azonosító és a digest továbbadására. A tényleges titokkezelési megoldást most nem kell kidolgozni.
+
+## A gyakorlati anyag követése
+
+Igen, a [4. gyakorlat – Continuous Integration](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/04-continuous-integration.md) módszertanát fogjuk követni:
+
+- azonosított forrás;
+- reprodukálható függőségtelepítés;
+- automatizált ellenőrzések;
+- értelmezett hibakódok;
+- artifactok megőrzése;
+- hibás workflow esetén sikertelen CI-futás.
+
+A tananyagban szereplő Python, Ruff és `unittest` konkrét eszközöket nem kell átvenni, mert ez a projekt Angular/Node.js alapú. Ezek megfelelői a meglévő npm-, Angular- és Node.js-eszközök lesznek. Tehát a módszert követjük, de nem másoljuk át a demonstrációs projekt technológiáit.
+
+A TODO módosítása után a formázási ellenőrzés sikeres volt, és jelenleg csak a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájl változott.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Mivel az alkalmazás nem egyetlen artifact-ból épül össze, szerintem szükséges lehet egy közös release manifest is, amely összekapcsolja az adott kiadás összes komponensét.
+
+
+
+Továbbá az SBOM ne csak egy általános fájl legyen
+
+Az SBOM (Software Bill of Materials) az adott artifact összetevőinek leltára.
+
+Érdemes mindkét image-hez külön SBOM-ot készíteni, például SPDX vagy CycloneDX formátumban.
+
+Így később meg lehet vizsgálni, hogy egy adott kiadás milyen függőségeket tartalmazott.
+
+
+
+Valamint a tesztelés eredménye is kapcsolódjon a digesthez, így egy későbbi tagmódosítás sem teszi bizonytalanná, hogy pontosan melyik image-et ellenőriztük.</pre></div>
+<div><b>assistant</b><pre>**Evaluating release manifest structure**
+
+I need to refine the release manifest structure and include an SBOM for each image along with test results. I should specify separate SBOMs for frontend and backend images, clearly named with their digest. A common release manifest should contain details like release ID and image refs. Also, the test results should link to the image digest, verifying via CI gates. I have to ensure this integrates with DevSecOps and the entire artifact lifecycle is considered!
+
+**Clarifying SBOM and CI workflow**
+
+I think I should add a bullet point under the SBOM to improve clarity. Also, I could include artifact IDs and a manifest under the CI workflow, but maybe one location is sufficient. "All components" should cover frontend, backend, and possibly the MongoDB image, plus configuration. I need to ensure that test results are tied to all component digests and that reports include specific references for each. Using a checksum for the report sounds useful too!
+Ezt beépítem a TODO-ba külön kiadási-szintű követelményként: a komponensenkénti image- és SBOM-azonosítókat egy közös release manifest kapcsolja össze, a tesztjelentés pedig az összes tesztelt digestet tartalmazza. Így a tag csak kényelmi hivatkozás marad, a bizonyíték mindig konkrét tartalomhoz kötődik.
+Egyetértek, ez szükséges pontosítás. Az alkalmazás legalább frontend- és backend-image-ből áll, ezért önmagában egyik image digestje sem azonosítja a teljes kiadást.
+
+A [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban ezt most külön rögzítettem.
+
+## Közös release manifest
+
+Minden kiadáshoz szükséges lesz egy közös, géppel olvasható release manifest, amely például az alábbiakat kapcsolja össze:
+
+```text
+releaseId
+sourceCommit
+buildWorkflowRun
+components:
+  frontend:
+    image
+    digest
+    sbom
+    sbomDigest
+  backend:
+    image
+    digest
+    sbom
+    sbomDigest
+  mongodb:
+    image
+    digest
+tests:
+  workflowRun
+  reportArtifact
+  testedDigests
+deployment:
+  configurationCommit
+  helmRevision
+```
+
+A MongoDB-image csak akkor kerül bele, ha a kiadási környezetben azt is mi rögzítjük és kezeljük. Ettől függetlenül a felhasznált MongoDB-verziót és digestet célszerű dokumentálni.
+
+A release manifest lesz az a közös kapcsoló, amely alapján vissza lehet keresni:
+
+- melyik forrás commitból készült a kiadás;
+- melyik frontend- és backend-image került bele;
+- ezeknek mi volt a digestje;
+- melyik SBOM tartozik az egyes image-ekhez;
+- melyik tesztfutás ellenőrizte a kiadást;
+- melyik deploy-konfiguráció telepítette;
+- melyik korábbi release állítható vissza.
+
+## Külön SBOM image-enként
+
+Ezt is pontosítottam:
+
+- a frontend-image külön SBOM-ot kap;
+- a backend-image külön SBOM-ot kap;
+- az SBOM CycloneDX vagy SPDX formátumú lesz;
+- az SBOM saját digestje is rögzítve lesz;
+- az SBOM nem csak taghez, hanem a leírt image pontos digestjéhez kötődik.
+
+Így például egy későbbi `backend:latest` tagmódosítás nem változtatja meg utólag azt, hogy egy korábbi kiadásban pontosan milyen függőségek voltak.
+
+## Teszteredmény és digest kapcsolata
+
+A rendszerteszt jelentéseiben kötelezően szerepelnie kell majd:
+
+- a tesztelt frontend-image digestjének;
+- a tesztelt backend-image digestjének;
+- szükség esetén a tesztelt MongoDB-image digestjének;
+- a release manifest azonosítójának;
+- a GitHub Actions futás azonosítójának.
+
+Így a teszteredmény nem csak azt fogja mondani, hogy:
+
+> „A `release-1.0.0` tesztje sikeres.”
+
+Hanem azt, hogy:
+
+> „A konkrét frontend- és backend-image digestekből összeállított release manifest rendszertesztje sikeres volt.”
+
+Ez fontos, mert a tag csak egy mozgó hivatkozás. A digest kapcsolja a tesztet a ténylegesen ellenőrzött image-tartalomhoz.
+
+## A működési modell
+
+A tervezett folyamat így néz ki:
+
+1. A forrás commit alapján elkészülnek az image-ek.
+2. Az image-ek GHCR-be kerülnek.
+3. A tényleges digestek rögzítésre kerülnek.
+4. Image-enként létrejön az SBOM.
+5. Elkészül a közös release manifest.
+6. A rendszertesztek pontosan ezekből a digestekből futnak.
+7. A tesztjelentés visszahivatkozik a release manifestre és az image digestekre.
+8. Csak sikeres teszt után válik a release deployolhatóvá.
+9. Kubernetesbe ugyanazok a digestek kerülnek.
+10. Rollbackkor egy korábbi, már tesztelt release manifest és annak digestje használható.
+
+Ez a megközelítés jól illeszkedik a GHCR + Docker + Kubernetes modellhez, és megakadályozza, hogy egy későbbi tagmódosítás bizonytalanná tegye a korábbi teszt- vagy deploy-bizonyítékot.
+
+A TODO módosítása után a formázási ellenőrzés sikeres volt; alkalmazáskódot továbbra sem módosítottam.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Az SBOM-ot célszerű lehet az elkészült image-ből előállítani, nem pusztán a package.json fájlokból. Így a konténerben ténylegesen jelen lévő függőségeket használja.
+
+
+
+A MongoDB-ben pedig minden artifactban (a tesztekhez) a kiinduló seed/init tesztadatbázist használjuk majd.</pre></div>
+<div><b>assistant</b><pre>**Updating TODO items**
+
+I need to update the TODO list accordingly and inspect the relevant lines in the current implementation. It seems we can directly patch based on the known range without needing to ask further questions. I’ll add precise SBOM from the built image along with a Mongo seed reset. I should note to include in the release manifest the seed/init version or commit. I must ensure I'm clear on what "every artifact" means—does it really apply to all artifacts?
+
+**Interpreting testing guidelines**
+
+I need to interpret the instruction to use a baseline seed/init database for tests across every artifact. I can add a note that "artifact validation starts with a deterministic initial DB" and specify that before each test run, I should reset or load the seed with its version/hash included in the report. This sounds good. I should also mention that the image-based SBOM is the next item in the DevSecOps block, but no code changes are needed right now.
+Ezt is pontosítom a tervben: az SBOM forrása a ténylegesen elkészült image lesz, a lockfile-alapú adatok pedig legfeljebb kiegészítő build-leltárként maradnak meg. A tesztkörnyezethez külön rögzítem a determinisztikus MongoDB seed/init alapállapotot és annak verzióazonosítását is.
+**Finalizing Hungarian report**
+
+I need to finalize a concise version of the Hungarian report, mentioning exact changes and the rationale behind them. I should include relevant links without making it too extensive. I also need to clarify that the SBOM from the image is correct and that the package files are supplementary. It's important to reset and record the identifier for the Mongo seed baseline regarding every artifact test. I'll only mention the TODO changes and perform a diff check, using the file link where needed.
+Egyetértek, mindkét pontosítást beépítettem a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlba.
+
+## SBOM
+
+Most már egyértelműen szerepel, hogy:
+
+- a frontend- és backend-image-hez külön SBOM készül;
+- az SBOM az elkészült image tényleges tartalmából készül;
+- az SBOM az image pontos digestjéhez kapcsolódik;
+- a `package.json` és a lockfile csak kiegészítő build- és forrásleltár;
+- ezek nem helyettesítik az image-ből előállított SBOM-ot.
+
+Ez azért fontos, mert a tényleges konténerimage tartalmazhat:
+
+- alkalmazásfüggőségeket;
+- tranzitív npm-függőségeket;
+- operációs rendszerhez tartozó csomagokat;
+- base image-ből örökölt komponenseket;
+- build során bekerült további fájlokat vagy eszközöket.
+
+Ezért a kiadási biztonsági és összetevő-leltár szempontjából az image-alapú SBOM a mérvadó.
+
+## Determinisztikus MongoDB-tesztadatok
+
+A CI-rendszertesztekhez most már külön követelményként szerepel, hogy:
+
+- minden artifact ellenőrzése azonos kiinduló seed/init MongoDB-adatbázisból induljon;
+- a seed/init adatok betöltése automatizált legyen;
+- a tesztkörnyezet szükség esetén tisztán visszaállítható legyen;
+- a tesztek ne függjenek korábbi futások maradványadataitól vagy sorrendjétől;
+- a tesztjelentés tartalmazza a használt seed/init adatkészlet verzióját vagy forráscommitját.
+
+A közös release manifestbe is bekerült a tesztelt seed/init adatkészlet azonosítója. Így egy későbbi vizsgálatnál nemcsak az image-ek, hanem a tesztadatbázis állapota is visszakereshető lesz:
+
+```text
+release manifest
+├── source commit
+├── frontend image digest
+├── frontend SBOM
+├── backend image digest
+├── backend SBOM
+├── MongoDB image digest
+├── seed/init dataset azonosító
+└── test report és CI-futás
+```
+
+Így a teszteredmény jelentése pontosan meghatározza:
+
+- melyik kiadást;
+- melyik image-ekből;
+- melyik MongoDB-verzióval;
+- melyik kezdő tesztadatbázisból;
+- melyik CI-futás során
+
+ellenőriztük.
+
+A módosításon kívül alkalmazáskódot nem változtattam; a `git diff --check` ellenőrzés sikeres.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Akkor kezdjük el a kódolást, a todo feladatok elvégzését!
+
+Először egy egyszerűb feladattal kezdjünk, utána ha meg fog felelni, akkor mehet több is.</pre></div>
+<div><b>assistant</b><pre>**Inspecting unit tests**
+
+I'm thinking about how to inspect current server app exports and services to choose a unit test. Maybe I could set up a simple unit testing framework using Node's built-in test runner, which avoids additional package installs. The existing server package lacks a test script, so I could add one for the auth service. Also, I should probably create a test for password hashing and verification without modifying the package-lock file. Let's avoid complicating things for now!
+Első, kicsi és önálló lépésként a backend unit-tesztelési alapját készítem el: hozzáadok egy `npm test` parancsot, és egyetlen, külső adatbázist nem igénylő tesztet az autentikációs szolgáltatás jelszókezeléséhez. Ez jól illeszkedik a CI-előkészítéshez, és könnyen ellenőrizhető; a rendszerteszteket és a workflow-t még nem kezdem el ebben a körben.
+**Examining testing procedures**
+
+I'm thinking about how the module only gets its environment set during creation, like when I write `const service = createAuthService({User:{}})`. Should I do this in the `before` function for isolated testing? I’m considering avoiding leaving any process environment variables as much as possible. Maybe using fixed dummy strings would help since this test file won’t have any real secrets. Oh, and I’ll need to test the plain password too—let’s patch that to ensure everything works!
+**Fixing test file location**
+
+I realized that the file was mistakenly added to the root test instead of the server test because the patch path was specified incorrectly as `restaurant\test`. It's possible that this is okay, but the script runs the node with the default test recursively in the server context, so it can't find the test outside. I need to fix this by moving the file; I'll delete the root test and add it to the server/test instead.
+Az első szerkesztésnél a tesztfájl útvonala a repository gyökerébe került, miközben a `server` saját `npm test` parancsának a backend könyvtárán belül kell megtalálnia. Ezt most korrigálom, majd a backend saját munkakönyvtárából futtatom a tesztet és a szintaktikai ellenőrzést.
+Az első kis feladat sikeres: a backendben két unit teszt fut, adatbázis nélkül, és mindkettő zöld. Ezt külön, teljesített részfeladatként rögzítem a TODO-ban, de a teljes CI- és rendszerteszt-blokkot természetesen még nem jelölöm késznek.
+**Organizing test notes**
+
+I need to note that tests should use Node version 24 or higher with the built-in `node:test`, avoiding any package dependencies. I plan to create two tests instead of one and explain how safe dummy environment values will only be used for testing. I’ve got a TODO checkbox for this. Also, there’s currently no CI workflow or systems tests. I will ensure that root untracked docs and chats remain untouched, likely due to their dirty status. Everything seems good!
+Az első egyszerű feladat elkészült.
+
+### Elkészült
+
+- A backend [package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) fájljába bekerült:
+
+```json
+"test": "node --test"
+```
+
+- Létrejött az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/auth.service.test.js) tesztfájl.
+- Két unit teszt ellenőrzi:
+  - a jelszó hash-elése után a helyes jelszó elfogadását;
+  - hibás jelszó és hibás hash elutasítását.
+- A tesztek nem igényelnek MongoDB-t vagy más külső szolgáltatást.
+- A használt tesztkeretrendszer a Node.js beépített `node:test` modulja, így nem kellett új függőséget telepíteni.
+- A teljesített részfeladat bekerült a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlba.
+
+### Ellenőrzés
+
+A következő parancs sikeresen lefutott:
+
+```text
+Set-Location server
+npm.cmd test
+```
+
+Eredmény:
+
+```text
+tests 2
+pass 2
+fail 0
+```
+
+A JavaScript-szintaktikai ellenőrzés és a `git diff --check` is sikeres.
+
+A teljes CI-workflow-t, a frontendteszteket és a rendszerteszteket még nem jelöltem teljesítettnek. Ezek lesznek a következő lépések, ha ez a kis tesztelési alap megfelel.
+
+A korábban meglévő, nem ehhez a módosításhoz tartozó [docs/chats/03-automated-tests-and-ci-preparation.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/chats/03-automated-tests-and-ci-preparation.json) fájlhoz nem nyúltam.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Okés. Akkor szerintem megírhatod a további unit teszteket!</pre></div>
+<div><b>assistant</b><pre>**Continuing unit test implementation**
+
+I need to keep going with the implementation. The goal is to write about 10 to 15 unit tests, but we currently only have 2. I should possibly focus on the auth service, including its additional functions and middleware/utilities. The user has approved for more unit tests, so I’ll dive directly into that. I should look closely at the codebase and identify functions to test, especially for the auth and booking services. There’s a lot to inspect!
+A jóváhagyás alapján most a unit tesztcsomagot bővítem, továbbra is külső adatbázis nélkül. Először a már meglévő, injektálható service- és middleware-felületeket használom, hogy a tesztek a rendszer tényleges üzleti szabályait vizsgálják, ne csak triviális segédfüggvényeket.
+**Planning test cases**
+
+I need to decide on 10-15 total tests, with 2 already existing. I’m considering adding tests for various components, such as the auth service for JWT creation and cookie clear options, capacity management in the booking service, and catalog mapping. 
+
+I also want to test the login rate limiter and ensure that reservation limits work as intended. It looks like I will aim for a total of 14 tests, which should be robust. I'll use node:test and assert, ensuring the environment for the auth middleware is correctly loaded.
+
+**Organizing test files**
+
+I’m considering how each node test file processes separately. It seems node --test likely loads files in the same process, meaning environment assignments in one file might not be ready for another since they run concurrently. 
+
+I need to ensure each file sets the environment before requiring any modules. I’m also thinking about organizing my test files under the server directory. 
+
+I’ll design tests for functions in the booking service, like listing capacity slots and reserving slots, making use of stubs to capture arguments and asserting results effectively.
+
+**Detailing catalog mapping and rate limiting**
+
+For catalog mapping, I’m thinking about the `buildFlagById` function, which seems straightforward and filters out any unknown flags. I’ll probably write two tests for that. 
+
+Next, for rate limiting, I want to create a `createLoginRateLimitMiddleware` with specific options, such as setting max attempts to 2 and a block duration of 1,000 milliseconds, along with a cleanup process. 
+
+I need to ensure these processes are well-tested and reliable!
+
+**Updating test strategy**
+
+I’m considering adding a checkbox for "kb 10–15 backend unit tests." It seems like it's been achieved, but maybe it isn't necessary because of the frontend and future test strategy. I might also think about updating the checked subtask to say 15. It's worth noting that the existing checkbox only mentions basic unit test behavior, not all aspects. Okay, I’ll go ahead and patch it up.
+A cél most összesen körülbelül 15 backend unit teszt lesz. A lefedés az autentikációs service-re, a kapacitásfoglalási service-re, a katalógus-adatleképezésre, a rate limitre és a foglalási limitre terjed ki; ezek mind izoláltan, MongoDB nélkül tesztelhetők.
+A tesztfuttatás 14/15 sikeres eredményt adott; az egyetlen hiba a tesztben volt, nem az alkalmazáskódban: a kapacitásfeltétel tömbjének rossz elemét ellenőriztem. Javítom az elvárást a tényleges `$add` kifejezésre, és közben a refresh-token hash ellenőrzését is konkrét elvárt HMAC-értékre pontosítom.
+**Updating task count**
+
+I’m considering whether to update the TODO item regarding the count of unit tests. The existing goal was set at 10-15, but I see there are now 15 backend tests. However, not all user paths are covered yet. The user mentioned wanting more unit tests, so I could report the 15 tests without modifying the TODO since it already indicates this target. But since it’s tagged, I might want to clarify that we're still missing frontend tests. I think I should check off the backend tests, but we’re not quite done yet!
+
+**Detailing test nuances**
+
+I’m noting that there are no package dependencies. The tests leverage Node's built-in capabilities without any database. It’s interesting to highlight that they use dummy values from `process.env`, but I don't need to take further action on that. There are exactly 15 tests, so we're hitting the goal, but system tests are still needed. Should I suggest the next step, maybe frontend unit tests or CI? I also need to mention that the tests helped correct the implementation. Lastly, I should include untracked documentation and ensure all links are up to date, using absolute paths in markdown format.
+Elkészültek a további unit tesztek. A backend unit tesztcsomag most összesen **15 tesztet** tartalmaz, ami megfelel az előzetesen kijelölt körülbelül 10–15 tesztes célnak.
+
+## Újonnan lefedett területek
+
+### Autentikációs service
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/auth.service.test.js) most ellenőrzi:
+
+- access token létrehozását és a felhasználói DTO leképezését;
+- refresh cookie törlését HTTPS proxy mögött;
+- refresh token hash-elését és lejárati feltételét;
+- üres refresh token adatbázis-lekérdezés nélküli elutasítását;
+- a korábbi jelszóhash-elési és jelszó-ellenőrzési eseteket.
+
+### Foglalási service
+
+A [booking.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/booking.service.test.js) ellenőrzi:
+
+- a szabad kapacitás kiszámítását;
+- a negatív szabad kapacitás nullára korlátozását;
+- a kapacitásfoglalás MongoDB-lekérdezési feltételeit;
+- csak nyitott és elegendő kapacitású idősáv foglalását;
+- az óránkénti kapacitássávok tömeges létrehozását;
+- az upsert műveletek helyes felépítését.
+
+### Katalógus-leképezés
+
+A [catalog-mapping.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/catalog-mapping.service.test.js) ellenőrzi:
+
+- étrendi/allergén jelölések indexelését azonosító alapján;
+- ismert és hiányzó allergénhivatkozások kezelését;
+- a nem létező jelölések kiszűrését.
+
+### Middleware-ek
+
+A [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/middleware.test.js) ellenőrzi:
+
+- a login rate limit működését;
+- a limit túllépésekor kapott `429` választ;
+- a `Retry-After` fejlécet;
+- a klienshez tartozó rate-limit számláló törlését;
+- az aktív foglalási limit túllépését;
+- az e-mail normalizálását;
+- az e-mail nélküli kérés továbbengedését adatbázis-lekérdezés nélkül.
+
+## Ellenőrzés
+
+A [server/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) alapján futtatott parancs:
+
+```text
+Set-Location server
+npm.cmd test
+```
+
+Eredmény:
+
+```text
+tests 15
+pass 15
+fail 0
+```
+
+A `git diff --check` ellenőrzés is sikeres.
+
+A tesztek továbbra is izolált unit tesztek: nem használnak MongoDB-t, seedadatbázist vagy futó HTTP-szolgáltatást. A rendszertesztek kidolgozása és a GitHub Actions workflow továbbra is külön következő lépés.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Rangsorold tényleges hasznosságuk szerint az elkészült teszteket. 
+
+---
+
+Miért nem készültek frontendes unit tesztek? (csak kérdés.)</pre></div>
+<div><b>assistant</b><pre>**Explaining test utility ranking**
+
+I need to provide an explanation of the actual usefulness of tests without using any code. The user asked for an analysis that covers how backend tests reflect business rules more authoritatively than frontend tests. Frontend tests are still valuable for presentation and client-side validation but aren't the focus now. I'll rank 15 tests, possibly grouped by tiers. I want to ensure I avoid making exact claims and focus on utility, production risk, and regression value instead of code complexity.
+
+**Listing and explaining tests**
+
+I need to create a list of 15 elements for ranking, such as capacity reservation filters, availability clamping, and access tokens. The user asked for a ranked list, so I'll number them 1 to 15. I should explain that the initial focus was on backend tests because they're more authoritative, while the frontend only has one existing scaffold test. I noticed we didn’t install Vitest because of a missing package, which would help create effective frontend unit tests for various components.
+## A jelenlegi 15 unit teszt rangsora hasznosság szerint
+
+A rangsor alapja:
+
+1. mekkora üzleti vagy biztonsági kockázatot fed le;
+2. mennyire valószínű, hogy regresszió történik benne;
+3. mennyire nehéz lenne a hibát manuálisan észrevenni;
+4. okozhat-e hibás adatállapotot vagy jogosulatlan működést.
+
+### 1. Kapacitásfoglalás feltételei
+
+A [booking.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/booking.service.test.js) tesztje ellenőrzi, hogy csak nyitott és elegendő szabad kapacitással rendelkező idősáv foglalható.
+
+Ez a legfontosabb tesztek egyike, mert hibája túlfoglaláshoz vagy hibás üzleti működéshez vezethet.
+
+### 2. Foglalható kapacitás kiszámítása
+
+Ugyanebben a [booking.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/booking.service.test.js) fájlban található a szabad kapacitás és a nullára korlátozás tesztje.
+
+Ez közvetlenül hat arra, hogy a felhasználó milyen időpontokat lát foglalhatónak. Különösen hasznos a negatív szabad kapacitás kezelése miatt.
+
+### 3. Kapacitássávok tömeges létrehozása
+
+A kapacitássávok upsertelését ellenőrző teszt szintén fontos a [booking.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/booking.service.test.js) fájlban.
+
+Az adminisztrátori kapacitáskezelés több adatbázis-műveletet épít fel. Egy hibás filter vagy hibás időintervallum több idősávot is rosszul állíthat be.
+
+### 4. Jelszó ellenőrzése
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) tesztje ellenőrzi:
+
+- a helyes jelszó elfogadását;
+- a hibás jelszó elutasítását;
+- az érvénytelen hash elutasítását.
+
+Ez biztonsági szempontból kritikus. A teszt nem teljes autentikációs rendszer- vagy behatolási teszt, de jól véd egy alapvető regresszió ellen.
+
+### 5. Aktív foglalási limit
+
+A [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/middleware.test.js) teszteli, hogy a limitet elérő e-mail cím további aktív foglalása `429` válasszal elutasításra kerül.
+
+Ez erősen üzleti szabályfüggő és fontos a rendszer visszaélésszerű használatának korlátozásához.
+
+### 6. Access token létrehozása
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) ellenőrzi, hogy a token tartalmazza-e:
+
+- a felhasználó azonosítóját;
+- szerepkörét;
+- e-mail címét.
+
+Ez fontos, mert hibás token payload esetén a jogosultság-ellenőrzés és a teljes bejelentkezett felhasználói működés hibás lehet.
+
+### 7. Login rate limit blokkolása
+
+A [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/middleware.test.js) teszteli a limit túllépése utáni blokkolást és a `Retry-After` fejlécet.
+
+Ez biztonsági szempontból hasznos, de a teljes értékét majd egy rendszerteszt adja meg, amely tényleges login kéréseken keresztül ellenőrzi.
+
+### 8. Refresh token hash-elése és lejárati feltétele
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) tesztje ellenőrzi, hogy a keresés hash alapján és lejárati feltétellel történik.
+
+Ez fontos a munkamenet-kezelés miatt, de a refresh-token teljes életciklusát külön rendszertesztben is ellenőrizni kell majd.
+
+### 9. Üres refresh token kezelése
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) ellenőrzi, hogy üres token esetén nem történik adatbázis-lekérdezés.
+
+Ez kisebb terjedelmű teszt, de jó védelmet ad hibás vagy hiányzó input ellen, és megelőzi a felesleges adatbázis-műveletet.
+
+### 10. Rate-limit számláló törlése
+
+A [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/middleware.test.js) teszteli, hogy a klienshez tartozó próbálkozásszámláló törölhető.
+
+Ez önmagában kevésbé kritikus, de a sikeres login vagy más helyreállítási folyamat részeként fontos lehet.
+
+### 11. Allergén- és étrendi jelölések összekapcsolása
+
+A [catalog-mapping.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/catalog-mapping.service.test.js) tesztje ellenőrzi az ismert jelölések megtartását és a hiányzó hivatkozások kiszűrését.
+
+Ez a menü és az ételadatok helyes megjelenítéséhez hasznos, de kisebb kockázatú, mint a foglalási és autentikációs tesztek.
+
+### 12. Jelölések indexelése azonosító alapján
+
+Szintén a [catalog-mapping.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/catalog-mapping.service.test.js) fájlban található.
+
+Ez technikailag hasznos leképezési teszt, de viszonylag egyszerű és kevésbé kritikus üzleti folyamatot véd.
+
+### 13. Jelszó hash-elése
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) ellenőrzi, hogy a jelszó nem változatlanul kerül vissza, és az eredmény ellenőrizhető hash.
+
+Fontos biztonsági alapteszt, de önmagában nem ellenőrzi a regisztráció teljes folyamatát vagy az adatbázisba mentést.
+
+### 14. HTTPS proxy mögötti cookie-beállítás
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) teszteli a `secure` cookie-flag helyes beállítását.
+
+Hasznos infrastruktúra- és biztonsági regresszióteszt, de csak bizonyos proxy- és deployment-helyzetekben kritikus.
+
+### 15. Aktív foglalás nélküli kérés továbbengedése
+
+A [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/middleware.test.js) ellenőrzi, hogy e-mail nélküli kérésnél nem történik foglalásszámolás, és a kérés továbbhalad.
+
+Ez a legalacsonyabb prioritású a jelenlegi csomagban, mert inkább egy validációs ág hatékony kezelését ellenőrzi, nem pedig egy kritikus üzleti folyamatot.
+
+## Összesített értékelés
+
+A tesztek legértékesebb része jelenleg:
+
+1. foglalási kapacitás;
+2. autentikációs és tokenkezelési alapok;
+3. rate limiting és aktív foglalási limit.
+
+A katalógus-leképezési és cookie-beállítási tesztek hasznosak, de a következő bővítésnél ezeknél fontosabb lesz:
+
+- további foglalási szabályok;
+- jogosultságkezelés;
+- lemondás és kapacitás felszabadítása;
+- hibás bemenetek;
+- token nélküli és hibás szerepkörű kérések.
+
+## Miért nem készültek még frontend unit tesztek?
+
+Ez nem azért történt, mert a frontendtesztek nem hasznosak.
+
+Az első körben szándékosan a backenddel kezdtünk, mert:
+
+- a backend a hitelesítés, jogosultság, foglalási kapacitás és adatállapot végső felelőse;
+- a legfontosabb üzleti szabályok jelenleg a backendben vannak;
+- a backend service-ek és middleware-ek jól izolálhatók adatbázis nélkül;
+- így gyorsan elértük a körülbelül 10–15 unit tesztes célt;
+- a frontend unit tesztek egy része csak a backend működését ismételné meg.
+
+Frontend oldalon inkább az alábbiaknak lenne valódi értelme:
+
+- regisztrációs és bejelentkezési form validáció;
+- foglalási időpontválasztó állapotai;
+- API-hibák felhasználói visszajelzése;
+- route guardok;
+- auth state és tokenállapot kezelése;
+- preferenciák megjelenítésének és mentésének kezelése.
+
+A projektben már van egy kezdeti frontend teszt az [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/app.spec.ts) fájlban, de a korábbi futtatáskor a lokális Angular tesztkörnyezet a Vitest csomagot nem találta. Ez külön technikai akadály volt, amit a frontendtesztek bővítése előtt rendezni kell.
+
+A helyes irány tehát nem az, hogy minden backendtesztnek legyen frontend-másolata. Inkább néhány, frontend-specifikus viselkedést kell tesztelni, míg a foglalási, jogosultsági és adatvédelmi szabályokat a backend unit- és rendszertesztjei ellenőrizzék.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Megjegyzésként hozzáteszem, hogy pl a jelsző hashelő működésének ellenőrzésénél egy helyes és egy helytelen hash ellenőrzése egyetlen tesztnek minősül. 
+
+
+
+A hashelő algoritmus egy beépített jelszó hashelő által készült, nem? Így a tesztelésének a hasznossága megkérdőjelezhető lehe.
+
+
+
+A teszteket is kommentezd/dokumentáld, JSDoc-cal (angolul). Mit tesztelünk, mi célt szolgál/mit lát el a tesztelt elem, mit fed le a teszt.
+
+
+
+Készíts 10 frontend tesztet is.</pre></div>
+<div><b>assistant</b><pre>A megjegyzésed helyes: a helyes és helytelen jelszó-ellenőrzést egyetlen tesztesetként fogom kezelni, és a beépített bcrypt működésének újratesztelése helyett az alkalmazás saját szerződésére helyezem a hangsúlyt. Most az összes meglévő tesztet angol JSDoc-kommentekkel dokumentálom, majd 10 frontend unit tesztet készítek a tényleges Angular service- és guard-viselkedésekre.
+**Planning unit tests**
+
+I'm considering the structure for the frontend unit tests. The user noted they’re okay with this approach, aiming for 10 tests. I’m thinking of creating a separate `api-auth.service.spec.ts` for the API requests. 
+
+I’ll cover scenarios like resolving backend asset URLs in various ways, testing for errors, authentication sessions, and response handling. Including meaningful comments and documentation like JSDoc for each test is crucial. I realize I might swap some tests out for more valuable ones.
+
+**Documenting tests**
+
+I need to ensure that all tests, both backend and frontend, are thoroughly documented with JSDoc comments in English. I'll start by adding JSDoc before each test and also consider file-level documentation. 
+
+Currently, there are 15 backend tests, but since the user mentioned merging cases, we’ll simplify that to 14. Then, I want to look into adding JSDoc to the existing `app.spec.ts` tests as well. For the frontend, I will have to document the new tests, bringing the total to 12. It's time to inspect `client/src/app/app.spec.ts` for this update.
+
+**Setting up test storage**
+
+I realize the importance of having clear storage in each test. I’m thinking of defining functions like `createAuthUser` and `clearStorage` to help manage this. It might be a good idea to run all tests within the same file, ensuring that the local and session storage is cleared before each test using `beforeEach` from Vitest globals or by importing it from Vitest. This way, I can keep everything tidy and organized for reliable test execution.
+
+**Testing Service Documentation**
+
+I need to ensure that frontend services aren't injected and that direct instantiation is acceptable. It's also crucial to include JSDoc comments for all tests, like specifying what each test verifies, what the AuthService stores, and which scenarios it covers. I might consider adding comments at the file level too to give more context. Additionally, backend JSDoc is necessary to maintain consistency across the project. It’s all about keeping everything clear!
+A frontendteszteket Angular-specifikus, alkalmazási viselkedésekre építem: auth állapot és perzisztencia, token fejléc, session-frissítés, logout-hibatűrés, API URL-feloldás és API-hibák. Ezek nem a backend üzleti szabályait másolják. Előbb egységesítem a backend tesztesetszámolást és JSDoc-dokumentációt, majd hozzáadom a frontend tesztfájlokat.
+**Running tests and builds**
+
+I need to run backend and frontend tests. First, I should check if any package installations are missing. Maybe I can use a multi-parallel approach for backend (`npm test`) and frontend (`npm test/build`), since they can run independently.
+
+It seems that the frontend test might be missing Vitest, so I should use `npm.cmd test -- --watch=false` in the client. I might also want to compile with `npm.cmd run build` and run the backend tests too.
+**Installing dependencies**
+
+I need to install some dependencies since there's a missing one. The package manifest already includes vitest, so that’s good. I’ll run `npm ci` in the client to make sure everything is set up correctly. Once that’s done, I can proceed to test it. It seems like a straightforward process, and I just want to make sure everything works out smoothly!
+A backend 14/14 zöld. A frontend tesztfájlok lefordulnak, de a futtatás a korábban azonosított környezeti hiány miatt megállt: a `client/node_modules` alatt nincs telepítve a lockfile-ban és a `package.json`-ban szereplő Vitest. Mivel ez most tényleges validációs akadály, helyreállítom a meglévő frontend függőségeket `npm ci`-vel, majd újrafuttatom a teszteket.
+**Exploring npm installation options**
+
+I’m thinking maybe I should explore alternatives to my current npm install process. I wonder if a command like `npm.cmd install` could add vitest without needing to unlink anything. To confirm if it's installed, I could check the vitest path in node_modules using PowerShell's `Test-Path` command. This feels like a good troubleshooting step to ensure everything works without taking unnecessary risks. Let’s take this approach and see where it leads!
+**Figuring out processes**
+
+I think there’s a chance that the Angular test process might still be running. We ended the sync, but it's possible that it hasn't exited completely. I can't just kill it by name, so I'll need to use the specific PIDs with Stop-Process -Id. I’ll check to ensure it's safe first—maybe inspecting the process command lines using Get-CimInstance Win32_Process to find the exact IDs. That sounds like the best way to go about it!
+Az `npm ci` most azért nem tudta helyreállítani a függőségeket, mert egy futó `esbuild` folyamat zárolja a binárisát. Az érintett folyamatokat azonosítottam; csak ezeket a konkrét, a frontend eszközlánc által indított PID-eket állítom le, majd újraindítom a lockfile-alapú telepítést.
+**Executing process commands**
+
+I need to stop specific process IDs using the Stop-Process command with -Id, which should work for that. Afterward, I'll run `npm ci` for a clean install of the Node packages. It's straightforward, but I just want to make sure I do everything correctly the first time. These steps seem necessary to keep things running smoothly. Let’s get this done efficiently!
+**Considering npm vulnerabilities**
+
+I’m noticing there are important vulnerabilities in the npm ci output that I need to address. However, I realize I shouldn’t make changes right now. My focus has to be on running the frontend tests. It’s a bit challenging because I want to ensure everything is secure, but I also need to prioritize getting the tests done. I’ll keep this in mind while moving forward with the testing process.
+**Troubleshooting vitest installation**
+
+I’m trying to figure out why Vitest isn't found after running `npm ci`. It looks like `package.json` does include Vitest, but I wonder if it didn't get installed due to some npm install scripts issue. The message shows 475 packages, so maybe Vitest was omitted because of a mismatch in the lock package. I think I should check the `node_modules/vitest` directory and run `npm ls vitest` to see if it’s there.
+A frontend build sikeres, és a tesztek fordítási része is sikeres, de a Vitest továbbra sincs jelen a frissen telepített `node_modules` alatt sem. Ezt most célzottan ellenőrzöm a lockfile és az npm feloldása alapján; csak akkor módosítok függőséget, ha kiderül, hogy a jelenlegi manifest–lockfile állapot ténylegesen hiányos.
+**Investigating tinyexec installation**
+
+I'm checking into the tinyexec issue — I think it might be related to the installation process. Maybe running `npm ci` could help, but I'll also look at `npm ls tinyexec` to see if there's anything out of the ordinary. If tinyexec is installed, I want to ensure all files are in place, especially since the install script might have missed something. I'll need to inspect the package further to get to the bottom of this!
+A célzott ellenőrzés megmutatta a valódi okot: a Vitest csomag telepítve van, de a Vitest egyik tranzitív függőségének (`tinyexec`) futtatási fájlja hiányzik, ezért az Angular ezt félrevezetően „Vitest not found” hibaként jelzi. A package manifest nem hiányos; most a lockolt telepítést a hiányzó tranzitív csomag ellenőrzésével javítom, nem módosítok verziókat találomra.
+**Evaluating npm file visibility**
+
+I’m grappling with the idea that the npm view files could be blank, possibly due to package metadata. Maybe I can inspect the tarball using npm pack in a temp directory outside the repo, but tools in this environment could complicate things. I need to ensure that the test code compiles properly. To test the frontend, I could create a copy of `main.mjs` in `node_modules/tinyexec/dist/main.js`. After running the tests, I should probably clean up and remove that file, even though node_modules is generally ignored.
+
+**Addressing frontend test issues**
+
+In the end, if the frontend tests only pass after an environment workaround, I should report that issue. I need to make sure the test code runs correctly. There might be potential test failures due to localStorage not being available. I plan to run a copy using a PowerShell command: `Copy-Item ...; try { npm.cmd test ... } finally { Remove-Item ... }`. If the npm process spawns a child and leaves, I want to ensure that everything syncs up and finishes properly. I might need to run the build first.
+A telepített `tinyexec@1.0.3` csomagban a Vitest által elvárt `dist/main.js` hiányzik, miközben csak `main.mjs` található; ez külső csomagolási/telepítési probléma, nem a tesztkód hibája. A tesztkód tényleges futtatásához ideiglenesen a csomag saját ESM-belépési pontját teszem elérhetővé ugyanazon a lokális, ignorált `node_modules`-on belül, a futás után eltávolítom ezt a változtatást.
+**Fixing app tests**
+
+I’m facing an issue where 10 new tests have passed, but some existing app tests are failing due to a missing router provider. The user has requested these tests, so I need to adjust the existing app specifications to include the router. I’ll check the imports in app.ts, as it might import RouterLink. I’m considering whether to use `provideRouter([])` or `provideRouter(routes)` since it’s essential for the frontend to pass all tests. I'll need to inspect the routes used in the app.
+A frontendteszt-futtatás most már elindult: az új 10 tesztből mind a 10 sikeres. A két meglévő gyökérkomponens-teszt viszont egy tesztbeállítási hiányosság miatt bukik (`ActivatedRoute` provider nincs a TestBedben), ezért ezt a közvetlenül kapcsolódó tesztkonfigurációt javítom; az alkalmazáskódhoz nem nyúlok.
+**Addressing app issues**
+
+I need to check if there's a mismatch with the HTML title in the app. It seems that the existing app tests are likely failing after a recent provider fix, probably because the title doesn’t say “Hello.” I think it's essential to inspect the title and make sure everything aligns correctly, so the tests can run smoothly. I want to get it right! Let's figure this out.
+**Rerunning frontend tests**
+
+I’m thinking I need to rerun the frontend with a temporary workaround. I might also need to use `npm test` since it looks like tinyexec is missing. I can copy the command, run it, and then remove it afterward. I should check if the previous process left esbuild running, and I'll use the same command sync. I also want to remember to check the backend tests and do a git diff while I’m at it.
+**Updating test documentation**
+
+I’m thinking I need to update the TODO list to reflect the frontend tests that have been completed and to adjust the target accordingly. Right now, the TODO checkbox is only for backend tasks. I should add a checkbox for the 10 frontend unit tests. The user also asked about the tests and TODO tasks, so I'll clarify that.
+
+I need to include the total test count, which combines backend and frontend tests. I’ll make sure everything is documented correctly in both English and Hungarian.
+Mindkét tesztsuite végül zöld: backend 14/14, frontend 12/12, ebből 10 új frontend unit teszt. A frontendhez kapcsolódó régi, elavult root-komponens tesztet is helyreállítottam: router providert kapott, és a tényleges alkalmazási shellt ellenőrzi a már nem létező `h1` helyett. Ezt a teljesített frontend-részfeladatot most rögzítem a TODO-ban.
+**Considering package validation issues**
+
+I need to mention that there's a temporary workaround for validation, but it was cleaned up. The local `node_modules` package issue may affect future CI, and a fresh `npm ci` could reproduce the missing `main.js`. I wonder if the package issue stems from a weird `npm 11` install script or the package itself, which might fail in CI. It's essential to ensure tests are runnable in a normal environment, and we can’t settle for a manual workaround. Addressing the root cause seems crucial!
+
+**Investigating tinyexec package issues**
+
+I need to understand the situation better. It seems like the `tinyexec@1.0.3` package might have a main mismatch due to its file being generated with mjs. Is it possible that the `tinyexec 1.0.3` version is broken on Windows? I could search the web for npm metadata, and maybe I can change the Vitest version to `^4.0.18`. The current package-lock is at `4.1.0`, requiring `tinyexec ^1.0.2`, which likely has a functioning `main.js`. I should explore these options further!
+A tesztkód minden elvárt ellenőrzése sikeres, de maradt egy reprodukálhatósági kérdés: a normál `npm test` jelenleg csak a lokális, ideiglenes `tinyexec`-belépési pont javításával fut. Mivel a CI-ben ezt nem szabad kézi workaroundra bízni, még ellenőrzöm, hogy a Vitesthez kompatibilis korábbi `tinyexec` csomagverzió megoldja-e ezt manifestmódosítás nélkül; ha igen, csak a szükséges lockolt függőségi javítást alkalmazom.
+**Fixing dependency issues**
+
+I need to address the dependency issue with tinyexec by pinning it to version 1.0.2, possibly as a direct devDependency. I’m considering adding an `overrides` section to the client’s package.json and updating with `npm install --package-lock-only`. This could be a workaround for a package bug. Also, I may want to set `vitest` to a compatible version, but npm's resolution keeps defaulting to the latest version. I’ll need to carefully decide how to manage these overrides to ensure everything works smoothly.
+
+**Addressing dependency installation**
+
+To resolve the issue, I’ll use `npm ci` to install tinyexec at version 1.0.2, but the existing node_modules is at 1.0.3. I might need to update the package-lock and run `npm ci`, but this could lock esbuild and cause issues if processes are running. I should check for those. Since the user doesn't want new dependencies, I’ll patch the package.json to add the override. After modifying it, I can run `npm install --package-lock-only`. This should help prevent CI test failures.
+Az ellenőrzés igazolta a gyökérokot: a `tinyexec@1.0.3` kiadott csomagja valóban csak `main.mjs`-t tartalmaz, miközben a Vitest ezt a verziót `main.js`-ként próbálja betölteni; a `1.0.2` csomagban a várt `main.js` megvan. Ezt egy célzott npm `overrides`-szal rögzítem, hogy a friss CI-telepítés is reprodukálhatóan működjön.
+**Updating package lock**
+
+I need to update the lock file. My plan is to run `npm install --package-lock-only`, which should work even if I have the current node_modules in place. That sounds straightforward, but I want to make sure I'm doing it correctly. It's a good idea not to create issues with dependencies, so I hope this approach will help with keeping everything tidy without any problems. Let's see how it goes!
+**Verifying npm setup**
+
+I need to verify the lock override and check on `npm ci` since the current node_modules is at 1.0.3. It seems like there might be a binary issue with the lock file if there are processes involved. I should check if there's any node process running before I attempt to run `npm ci` again. This step might help resolve any issues I'm encountering!
+**Addressing version control issues**
+
+I realize I have a situation with the lock file that includes a nested node_modules folder for vitest and tinyexec version 1.0.2. It seems like I might need to override something there. To fix this, I should run `npm ci`, which will clean the installation and install everything fresh. After that, I can proceed to test normally. Hopefully, that will resolve any discrepancies I’m encountering. Let’s get started!
+**Summarizing installation notes**
+
+I need to highlight the new files, especially `client/package.json`, which overrides tinyexec to avoid clean install failures due to a package mismatch—also, the package-lock was updated. I want to mention recent security vulnerabilities discovered by `npm ci`, which reported 59 issues. I won't do an `npm audit fix` now since the security aspect is in future tasks. Moreover, I'll outline the tests: 14 backend tests, 12 frontend tests (10 new), totaling 26 automated unit tests. The test runner worked normally with `npm test`.
+
+**Organizing and linking files**
+
+I should link both the `package-lock.json` and `package.json` together. For the files, I’ll mention them using Markdown links for easy access: [package-lock.json](...client/package-lock.json), [TODO.md], [app.spec.ts], [auth.service.spec.ts], and [api-auth.service.spec.ts], which are all part of the backend tests. It's essential to present these clearly. Also, I need to ensure that I include the final piece with the agent model. That should wrap things up nicely!
+Elkészült a módosítás.
+
+## Backend unit tesztek
+
+A jelszó-ellenőrzés most **egyetlen tesztesetként** szerepel az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/auth.service.test.js) fájlban:
+
+- helyes jelszó elfogadása;
+- helytelen jelszó elutasítása;
+- hibás hash-formátum elutasítása.
+
+Ez valóban nem a bcrypt algoritmusának újratesztelése. A teszt azt ellenőrzi, hogy az alkalmazás helyesen használja-e az algoritmust, és megfelelően kezeli-e a hibás inputot. A teszteset JSDoc-ja ezt külön dokumentálja.
+
+A backend tesztcsomag jelenlegi eredménye:
+
+```text
+tests 14
+pass 14
+fail 0
+```
+
+A korábbi 15 tesztből kettőt egyetlen, összetartozó jelszó-ellenőrzési tesztté vontam össze.
+
+## Frontend unit tesztek
+
+Létrehoztam 10 új frontend unit tesztet.
+
+### AuthService
+
+Az [auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/src/app/services/auth.service.spec.ts) ellenőrzi:
+
+1. tartós munkamenet mentését `localStorage`-ba;
+2. nem tartós munkamenet mentését `sessionStorage`-ba;
+3. a `Bearer` authorization header létrehozását;
+4. a header hiányát token nélküli állapotban;
+5. a lokális auth állapot törlését sikertelen logout-kérés után;
+6. sikeres session-refresh után a felhasználó és token visszaállítását;
+7. hibás session-refresh válasz esetén a régi auth állapot törlését.
+
+A header hiánya és megléte egy tesztesetben szerepel, ezért az új frontend tesztek száma ebben a fájlban 6.
+
+### ApiAuthService
+
+Az [api-auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/src/app/services/api-auth.service.spec.ts) ellenőrzi:
+
+1. relatív backend asset URL feloldását;
+2. abszolút URL változatlanul hagyását;
+3. hiányzó vagy üres asset URL biztonságos kezelését;
+4. sikertelen API-válasz `ApiRequestError` példánnyá alakítását, az üzenettel, státusszal és részletekkel együtt.
+
+Ez összesen **10 új frontend unit teszt**.
+
+A meglévő gyökérkomponens-teszteket is dokumentáltam az [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/app.spec.ts) fájlban. Ott javítottam egy tesztkonfigurációs hibát is:
+
+- bekerült a router provider;
+- a régi, már nem létező `h1` címet ellenőrző teszt helyett az alkalmazás tényleges shelljét, a navbar-t és a fő tartalmi területet ellenőrzi.
+
+A teljes frontend suite eredménye:
+
+```text
+Test Files  3 passed
+Tests       12 passed
+```
+
+Ebből:
+
+- 10 új frontend unit teszt;
+- 2 meglévő root-komponens teszt.
+
+## JSDoc dokumentáció
+
+A backend összes tesztje angol JSDoc-dokumentációt kapott:
+
+- mit tesztel;
+- milyen alkalmazási felelősséget fed le;
+- milyen regresszió ellen véd.
+
+Ez megtörtént az alábbi fájlokban:
+
+- [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js)
+- [booking.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/booking.service.test.js)
+- [catalog-mapping.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/catalog-mapping.service.test.js)
+- [middleware.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/middleware.test.js)
+
+A frontend tesztek szintén angol JSDoc-blokkokkal dokumentáltak.
+
+## Vitest telepítési probléma javítása
+
+A frontend tiszta telepítésénél kiderült, hogy a `tinyexec@1.0.3` csomag kiadott tartalma csak `main.mjs`-t tartalmaz, miközben a Vitest `main.js`-t próbál betölteni.
+
+Ezért a [client/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/package.json) fájlban célzott npm override került be:
+
+```json
+"overrides": {
+  "tinyexec": "1.0.2"
+}
+```
+
+A lockfile frissült a [client/package-lock.json](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/package-lock.json) fájlban is.
+
+Ezután a következő folyamat már workaround nélkül sikeres volt:
+
+```text
+npm ci
+npm test -- --watch=false
+```
+
+## TODO
+
+A frontend unit tesztek teljesített részfeladatként bekerültek a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/TODO.md) fájlba.
+
+A jelenlegi unit tesztállapot:
+
+- backend: **14 teszt**;
+- frontend: **12 teszt**, ebből 10 új;
+- összesen: **26 unit teszt**.
+
+A `git diff --check` ellenőrzés sikeres.
+
+A `npm ci` futása 59 ismert dependency vulnerability-t is jelzett. Ezeket most nem javítottam automatikusan, mert a sérülékenységvizsgálat és a DevSecOps-kezelés a következő fejlesztési blokk része; az automatikus `npm audit fix` a függőségek nem kontrollált módosítását okozhatná.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Nézd át a teszteket! Ha egy adott elemet tesztelsz, akkor az a teszt egynek minősül.
+
+Ez volt a jó hash és rossz hash esetében is. Ezek egyetlen elem tesztelésének minősülnek! Ez alapján számold meg mennyi unit tesztünk van.
+
+
+
+A frontendnél pedig remélem ténylegesen unit teszteket készítettél!</pre></div>
+<div><b>assistant</b><pre>Átszámolom a teszteket a kért „tesztelt alkalmazási elem” szemléletben, nem a `test(...)` blokkok puszta darabszáma alapján. Külön ellenőrzöm azt is, hogy a frontend tesztek izolált service/API-segéd és komponens-szintű unit tesztek-e, vagy véletlenül rendszerteszt jellegűek.
+**Counting tested elements**
+
+I need to determine the precise count of tested elements across different services. First, it seems there was some weird output with redaction on the auth.service.spec, possibly to mask the Authorization token. Moving on to the tests: the backend has 11 tested elements which break down as follows: Auth service has 4, the booking service has 3, catalog mapping has 2, and middleware contributes 2. In the frontend, the AuthService has 6 test blocks, but I think the ones covering "stores persistent" and "nonpersistent" refer to the same setSession method, so that's one application element there.
+
+**Clarifying testing counts**
+
+I’m breaking down the tests for the AuthService components next. For the AuthService, I've identified four elements: setSession, getAuthorizationHeader, logout, and refreshSession. The currentUser and isAuthenticated signals might be counted with setSession rather than separately. For the ApiAuthService, there are three cases for resolveBackendAssetUrl and one for requestJson, totaling 7 elements in the frontend. This means my total for unit tested elements across everything is 18. I need to make sure I explain how I'm counting these elements clearly and verify that the frontend tests are indeed unit tests.
+
+**Defining test types**
+
+Since the App includes real components like the Navbar and Material, I realize this is a component test rather than a system test. I need to be careful in my analysis here. For the AuthService, I see there are 6 tests, but my counting method defines one element per tested class or function. So, I should clarify this approach and ensure I'm accurately representing the elements involved in the tests. Each element should reflect distinct functionality.
+
+**Updating test details**
+
+I need to avoid doing a full diff review since I've already looked it over. Instead, I should patch the relevant TODO. The current line says "10-15 unit tests," but I think it should change to "körülbelül 10-15 külön tesztelt alkalmazási elem." Maybe I should also acknowledge that there are currently 18 total elements, which exceeds the target of 10-15 unit tests. It seems like a good idea to clarify that in the update!
+A jelenlegi kód alapján a helyes szám nem 26, mert az a `test/it` blokkokat számolja. Az alkalmazási elem szerinti számolást rögzítem a TODO-ban is: ugyanazon metódus több bemeneti esete egy unit tesztnek számít, így a jelenlegi készültség 11 backend- és 7 frontend-elem, összesen 18 unit-tesztelt elem.
+**Evaluating unit tests in Angular**
+
+I’m analyzing unit tests for the application's root component and its child components. While these tests are done with Angular TestBed, I’m not sure if they are fully isolated. The user asked if they are actual unit tests in Hungarian. I'd clarify that six tests are isolated service/helper units, and the app's component is tested too, totaling seven unit-level tests—though it’s somewhat ambiguous. There are also eleven detailed backend elements I should mention for completeness.
+
+**Clarifying password hashing tests**
+
+I’m realizing that `hashPassword` isn’t being tested as a separate element. The only assertion involves checking if the hash is not equal to the password. Actually, asserting `notEqual(passwordHash, password)` does test `hashPassword` to some degree. The user suggests that hash correctness should be classified as one element, linking password hashing and verification as a single application element. So, I think we can consider it a "password verification contract" where hash generation acts as a fixture.
+
+**Considering testing improvements**
+
+I'm thinking about how the test still invokes `hashPassword` and asserts not equal. It doesn't delve into the algorithm's internals — I should probably mention that in my notes. It might be helpful to count the password verification element too. I need to mention a TODO for any changes. The "unit tests actual" aspect seems clear. Also, I should ensure the file links use absolute targets, while considering whether to include line numbers. I'll aim for clarity overall!
+Átnéztem a teszteket a kért számítási szabály szerint.
+
+## Helyes összesítés
+
+Nem a `test(...)` vagy `it(...)` blokkok számát kell alapul venni, hanem azt, hogy hány különálló alkalmazási elemet tesztelünk.
+
+### Backend: 11 tesztelt alkalmazási elem
+
+| Terület | Tesztelt elem | Darab |
+|---|---|---:|
+| Auth service | Jelszó-ellenőrzési szerződés | 1 |
+| Auth service | Access session létrehozása és user DTO | 1 |
+| Auth service | Refresh cookie törlése | 1 |
+| Auth service | Refresh token alapján felhasználó keresése | 1 |
+| Booking service | Kapacitás lekérdezése és szabad helyek számítása | 1 |
+| Booking service | Kapacitás atomikus lefoglalása | 1 |
+| Booking service | Kapacitássávok tömeges upsertelése | 1 |
+| Catalog mapping | Dietetikai jelölések indexelése | 1 |
+| Catalog mapping | Ingredient–flag kapcsolatok leképezése | 1 |
+| Middleware | Login rate limit | 1 |
+| Middleware | Aktív foglalási limit | 1 |
+| **Összesen** |  | **11** |
+
+Ez a [server/test/](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/) könyvtár tesztjeire vonatkozik.
+
+### A jelszóteszt értelmezése
+
+Az [auth.service.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/server/test/auth.service.test.js) első tesztje egyetlen alkalmazási elemet tesztel:
+
+- helyes jelszó elfogadása;
+- rossz jelszó elutasítása;
+- hibás hash-formátum elutasítása.
+
+Ez nem három teszt, hanem **egy tesztelt jelszó-ellenőrzési elem**.
+
+A `hashPassword()` meghívása ebben a tesztben csak érvényes bcrypt hash előállítására szolgáló előkészítés. Nem a bcrypt algoritmust próbáljuk újratesztelni. A lényeg az, hogy az alkalmazás `verifyPassword()` funkciója megfelelően kezeli a helyes, helytelen és hibás bemenetet.
+
+### Frontend: 7 tesztelt alkalmazási elem
+
+| Terület | Tesztelt elem | Darab |
+|---|---|---:|
+| `AuthService` | Session mentése és storage-perzisztencia | 1 |
+| `AuthService` | Authorization header előállítása | 1 |
+| `AuthService` | Logout és lokális állapot törlése | 1 |
+| `AuthService` | Session refresh | 1 |
+| `ApiAuthService` | Backend asset URL feloldása | 1 |
+| `ApiAuthService` | Sikertelen API-válasz `ApiRequestError`-rá alakítása | 1 |
+| `App` komponens | Alkalmazási shell renderelése | 1 |
+| **Összesen** |  | **7** |
+
+Ezek a következő fájlokban vannak:
+
+- [auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/services/auth.service.spec.ts)
+- [api-auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/services/api-auth.service.spec.ts)
+- [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/app.spec.ts)
+
+### Összesen
+
+```text
+Backend:  11 tesztelt alkalmazási elem
+Frontend:  7 tesztelt alkalmazási elem
+---------------------------------------
+Összesen: 18 unit szinten tesztelt elem
+```
+
+A korábbi `14 backend + 12 frontend = 26` szám a konkrét tesztesetek száma volt, nem a tesztelt alkalmazási elemeké.
+
+## Frontend tesztek ténylegesen unit tesztek?
+
+Igen, a frontendtesztek unit szintű tesztek.
+
+### Miért unit tesztek?
+
+Az [auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/services/auth.service.spec.ts) tesztjei:
+
+- közvetlenül példányosítják az `AuthService` osztályt;
+- valódi backend nélkül futnak;
+- a `fetch` globális függvény mockolva van;
+- a `localStorage` és `sessionStorage` tesztkörnyezetben használatos;
+- nincs MongoDB;
+- nincs Docker Compose;
+- nincs teljes frontend–backend folyamat.
+
+Az [api-auth.service.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/services/api-auth.service.spec.ts) tesztjei:
+
+- közvetlenül tesztelik az URL-feloldó függvényt és az API service-t;
+- mockolt HTTP-választ használnak;
+- nem küldenek kérést futó backendhez;
+- az API-hiba átalakítását vizsgálják.
+
+Ezek egyértelműen unit tesztek.
+
+Az [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/client/src/app/app.spec.ts) Angular komponens-unit teszt. A `TestBed` és a router provider szükséges az Angular komponens létrehozásához. Ez nem rendszerteszt, mert:
+
+- nem indítja el az alkalmazást böngészőben valódi felhasználói folyamatként;
+- nem kommunikál backenddel;
+- nem használ adatbázist;
+- csak a root komponens és az alkalmazási shell renderelését ellenőrzi.
+
+Egy fontos szakmai megjegyzés: az `App` teszt a valódi `NavbarComponent`-et is betölti, ezért ez nem teljesen „shallow” komponens-teszt, hanem Angular komponensszintű unit/integrációs határteszt. Ettől még nem rendszerteszt.
+
+## TODO pontosítása
+
+A [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/restaurant/TODO.md) fájlban pontosítottam a megfogalmazást:
+
+- már nem azt állítja, hogy 10 frontend teszt készült;
+- a jelszótesztet jelszó-ellenőrzési szerződésként nevezi meg;
+- rögzíti, hogy a teszteket tesztelt alkalmazási elem szerint kell számolni.
+
+A jelenlegi 18 tesztelt elem már meghaladja a korábban célként megadott körülbelül 10–15 unit tesztet. Emiatt most nem további unit teszteket kell hozzáadni, hanem a következő lépés a rendszertesztek kialakítása lehet.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Rendben. Készíts erről dokumentációt a docs/projectdocuments-ben egy 03 automated-tests-and-ci mappában. Tehát kezdd el a dokumentációját a feladatnak hasonlóan a 02 és 01-hez képest.</pre></div>
+<div><b>assistant</b><pre>**Organizing project documentation**
+
+I need to create a folder named "03 automated-tests-and-ci" and maybe follow the Hungarian naming convention. The user specifically mentioned that name, and I wonder if there should be spaces in it. I'll need to check the existing folders "01" and "02" for consistency. It’s not code but rather documentation. I should read the directories and files using glob or similar tools to ensure everything is in order. Plus, I must confirm the correct path!
+Elkezdem a dokumentációt a meglévő 01-es és 02-es projekt-dokumentáció mintájára. Először feltérképezem azok szerkezetét, nyelvezetét és hivatkozási szokásait, majd ugyanabban a formában létrehozom a `docs/projectdocuments/03 automated-tests-and-ci` dokumentációs egységet.
+**Creating Hungarian README**
+
+I need to create a README in Hungarian for a project, following the user's exact request in a folder named "03 automated-tests-and-ci." The existing naming is in English, but I’ll keep it consistent. The content should reflect the current implementation and status, including test counts, commands, limitations, and mentioning any dependency overrides. I might also need to update the root README to link to this new document, and HTML format could work since similar earlier docs used it.
+
+**Structuring README Document**
+
+I need to create a README that includes several sections like a title, summary, and connected requirements, consisting of nine points. The scope will cover CI and automated tests but exclude DevSecOps secrets and SBOM. I’ll detail the test strategy, current test inventory, boundaries for backend and frontend tests, commands used, and evidence with dates. I should note that system tests are planned, link to relevant test files, and include JSDoc documentation. Lastly, I need to mention that there are 18 tested application elements, with 14 backend and 12 frontend cases, then update the root README to include this new document.
+
+**Deciding README Format**
+
+I’m considering that I might not need an HTML artifact and can just create a comprehensive README instead. Given the request for something similar to documents 02 and 01, it's clear that I should make this README thorough. I’ll start by composing it in Hungarian, mentioning English source names. I need to ensure I create a directory that includes spaces, and it looks like I need to update the root README and possibly the TODO link to include documentation. Adding this under the CI section sounds like a good idea too!
+A meglévő dokumentációk alapján a 03-as egységnek a követelmény értelmezését, a jelenlegi bizonyítékokat, a tesztstratégiát és a hiányzó CI-lépéseket kell elválasztania. A dokumentum magyar nyelvű lesz, a forrásfájlok és parancsok angol technikai elnevezéseit megtartva, és világosan jelzi, hogy az automatizált unit tesztek elkészültek, a rendszertesztek és GitHub Actions workflow még következő lépések.
+**Considering README updates**
+
+I’m thinking about adding links with spaces in Markdown for the README. I know relative links might need encoding, but folder links should be okay. I wonder if I should update the TODO with a doc link since the user brought up something similar earlier. I could also run a git diff check to verify things and check if the documentation mentions current run results. I want to be careful about avoiding any notes on "doc time" or dates.
+Elkészítettem a dokumentáció első változatát:
+
+- [03 automated-tests-and-ci/README.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03 automated-tests-and-ci/README.md>)
+
+A dokumentáció a 01-es és 02-es egységek szerkezetét követi, és tartalmazza:
+
+- a 9 pontos projektkövetelmény értelmezését;
+- a tesztelt alkalmazási elem szerinti számolási szabályt;
+- a jelenlegi backend unit tesztek részletes leltárát;
+- a jelenlegi frontend unit tesztek részletes leltárát;
+- a helyes összesítést:
+  - 11 backend tesztelt alkalmazási elem;
+  - 7 frontend tesztelt alkalmazási elem;
+  - összesen 18 unit szinten ellenőrzött elem;
+- a konkrét futtatási parancsokat és eredményeket;
+- annak magyarázatát, hogy a frontend tesztek miért unit tesztek;
+- a unit teszt és a későbbi rendszerteszt határát;
+- a MongoDB seed/init adatokhoz kapcsolódó későbbi tervet;
+- a CI jelenlegi állapotát;
+- a hiányzó GitHub Actions, rendszerteszt- és artifactfeladatokat;
+- a következő megvalósítási lépéseket;
+- kapcsolódást a 4. és 5. heti DevOps-tananyaghoz.
+
+A gyökérszintű [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) dokumentációs listájába is bekerült az új 03-as dokumentáció.
+
+A dokumentációs változtatás után a `git diff --check` sikeres volt. Új teszteket ezen a lépésen nem futtattam, mert most dokumentációs módosítás készült.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Továbbiakban folytassuk rendszertesztekkel, amik már teljes folyamatokat tesztelnek, és nem mockolt adatokkal dolgoznak.
+
+
+
+A darabszám továbbra is úgy számítódik, tehát valami sikerének és sikertelenségének ellenőrzése egynek számít. Ettől még szükséges lehet az elemek helyes és helytelen működésének ellenőrzése is!</pre></div>
+<div><b>assistant</b><pre>A rendszerteszteknél most már valódi folyamatot fogunk végigjárni: valódi Express API, valódi MongoDB és a repository seed/init adatai lesznek a teszt tárgyai. Először feltérképezem az indítási/seedelési útvonalat és a regisztráció–bejelentkezés–foglalás API tényleges szerződését, hogy ne mockolt service-tesztet építsünk rendszertesztnek álcázva.
+**Inspecting API setup**
+
+I need to check the initialization manager and routes/controllers for the API payload. It seems I might need a `.env` file at the root already. I'll want to look specifically at `initializeDatabase` in the routes/api. While doing this, I want to make sure everything is correctly configured to avoid any issues down the line. It feels like there are quite a few moving parts that need to be inspected closely!
+**Creating an actual plan**
+
+I realize I need a clear plan here. It’s essential to examine the init-data service to ensure it automatically seeds when it’s empty. I mean, it’s one of those key steps that can make things flow smoothly, right? I’m thinking I need to dive into the details of how that service works to ensure it’s set up correctly. Let’s focus on making that happen so it doesn’t create any hurdles down the line!
+**Testing reservation system**
+
+I want to test a complete user flow: registering a unique user, logging in, listing restaurants, choosing a restaurant, checking availability, finding an open slot, creating a reservation, listing reservations, and canceling. That feels like a thorough system test! I need to make sure to handle cleanup and possibly choose a restaurant with defined opening hours. I also want to inspect the initial restaurant data and verify that the seed data has the necessary capacity slots. I need to dig into the mapping for availability.
+**Verifying test database setup**
+
+The user's request involves checking the Mongo seed for the test database. I should verify that the seed for the restaurant is present in the current Compose setup. It seems like a good idea to use the actual seed during this process. I can start by querying `restaurants.find` and then see if I need to list the endpoint's response shape. I'll also inspect the restaurants controller to gather more details.
+**Exploring date formats**
+
+I need to consider the API serialize format, which might be `YYYY-MM-DD HH:mm`. It’s essential to inspect how formatLocalDateTime works to ensure I get this right. Understanding the exact specifications is important, as it could affect how the data is presented or parsed later. It's always better to double-check specifics like these to avoid potential issues down the line. I'm curious about whether there's anything else I should consider in this context!
+**Working with emails and authorization**
+
+I see there's no issue with the new email, which is great! I need to use the `fetch` helper so I can include authorization. It looks like the response is setting a cookie without any problems, which is helpful for maintaining sessions. I’ll also need to remember to implement error handling with `assert` to catch any errors that might pop up. Staying organized here is key!
+
+**Organizing reservations and cancellations**
+
+I need to gather the user's preferences and compile a list of their reservations, expecting around 200. I also need to find their ID associated with these reservations. Additionally, I'll look into the cancellations, possibly anticipating around 200 as well. It’s important to inspect the process for canceling returns, to make sure everything is accurate and meets the user’s needs. Let’s ensure we cover all bases while doing this!
+**Clarifying next steps**
+
+I’ve handled the views, but now I need to focus on editing. I’ll start with some preamble commentary before making the tool call. I'm also considering if I need to update any memory, but it doesn't seem necessary. It may be beneficial to inspect the exact route paths for booking and authentication. I want to ensure everything's in order for the next phases. Let's keep going!
+A rendszereszt első, teljes felhasználói folyamatát készítem el: valódi Express API-n, a seed/init adatbázisból kiválasztott étteremmel, regisztrációtól a foglalás létrehozásán és lekérdezésén át a lemondásig. A teszt külön futtatóparancsot kap, hogy a normál unit teszteket ne indítsa el véletlenül.
+**Preparing for updates**
+
+I need to apply a patch and create a file that includes the package and documents. It's important to check the remaining documentation, especially the pending section — maybe that needs an update. Once I patch it up, I won't have to do a full reread after the successful edit, according to the instructions. Alright, let’s get to work on that patch!
+**Testing approach**
+
+I need to run a test, starting with unit tests and system tests in parallel. The system relies on running services. I realize that running `npm test` might include system tests, and that's something I want to avoid. The default command, `node --test`, will discover those system tests, so I should explicitly specify which tests to include using a glob pattern—like `node --test test/*.test.js`. I need to adjust the package script accordingly to make sure it only runs the intended files.
+**Exploring test strategies**
+
+I'm thinking about running tests, possibly both system and unit tests, in parallel using a multi-tool approach. It seems like that could improve efficiency. I wonder how well they would handle simultaneous execution, but I also need to consider if it complicates reporting results. Balancing the speed of testing with the clarity of outcomes is critical. I’ll need to dive into the details to ensure everything runs smoothly, aiming for thoroughness in each test case.
+Az első rendszereszt elkészült, és a unit futtatást explicit módon a gyökérben lévő unit tesztfájlokra korlátoztam, hogy a valódi API-t igénylő rendszereszt ne induljon el véletlenül minden `npm test` futásnál. Most külön ellenőrzöm a unit és a rendszereszt futását, majd csak az esetleges releváns hibákat javítom.
+**Handling pagination issues**
+
+I need to think about pagination and how it returns objects. I notice there's a `?limit` we used, but maybe we shouldn’t set a limit at all or need to handle it differently. I wonder if using no query would get me all 10 results. I should also consider adjusting the endpoint from `/restaurants` to see if that helps streamline things. This will take a bit of tinkering!
+**Considering updates and checks**
+
+I think I might need to run a `git diff` check to see what’s changed. Plus, I should inspect the pending documentation to make sure there aren't any contradictions, especially in the current CI section. Oh, and I probably need to update the TODO list since I've completed one of the system tests out of ten. It would be good to see the relevant items in the TODO, just to stay organized!
+A rendszereszt sikeresen lefutott a futó Compose-környezet valódi backendjén és seedelt MongoDB-ján. Az első próbafutások két szerződéskülönbséget tártak fel (a login mezőneve `token`, a nem lapozott étteremlista tömböt ad), ezeket a teszt a tényleges API-szerződéshez igazítva most már stabilan teljesít. Következőként a feladatlistát és az ellenőrzési nyomot igazítom az elkészült első rendszereszt állapotához.
+**Updating test layer**
+
+I see that in the documentation, it mentions, "The next layer will be the system test," but right now, none exists. I need to change it to "The system test layer..." or "The additional..." Update doesn't need to be extensive. I should probably run a git status to check if there are any differences to reread, but a full diff might not be necessary since I know the changes already. I’ll just add a TODO patch for this.
+**Verifying documentation and changes**
+
+I need to check that I'm using the right commands—like using `npm` instead of `npm.cmd`—and that everything is documented correctly. It's crucial to validate the unit and system after final changes, focusing on the documentation section and the TODO list, without altering any code besides the package, which I've already tested. I've run `git diff --check` before the TODO patch, but I might want to run `git status` to summarize everything again.
+Elkészült az első valódi rendszereszt.
+
+### Megvalósított folyamat
+
+Az új [reservation-flow.system.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/system/reservation-flow.system.test.js) mockolt backend és MongoDB nélkül, valódi HTTP API-n futtatja végig:
+
+1. backend health ellenőrzése;
+2. új felhasználó regisztrációja;
+3. bejelentkezés;
+4. seedelt éttermek lekérése;
+5. szabad idősáv keresése;
+6. foglalás létrehozása;
+7. saját foglalások lekérése;
+8. foglalás hitelesített lemondása;
+9. lemondott állapot újbóli ellenőrzése.
+
+A teszt minden futáskor egyedi felhasználót hoz létre, a létrehozott foglalást pedig a folyamat végén lemondja.
+
+### Futtatási parancs
+
+A [server/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) új parancsot kapott:
+
+```powershell
+Set-Location server
+npm run test:system
+```
+
+A normál unit teszt parancsot explicit módon a gyökérben lévő unit tesztfájlokra korlátoztam:
+
+```json
+"test": "node --test test/*.test.js"
+```
+
+Így a rendszereszt nem indul el véletlenül a normál unit tesztekkel együtt.
+
+### Ellenőrzési eredmények
+
+Backend unit tesztek:
+
+```text
+tests 14
+pass 14
+fail 0
+```
+
+Rendszereszt:
+
+```text
+tests 1
+pass 1
+fail 0
+```
+
+A `git diff --check` szintén hibamentesen lefutott.
+
+### Dokumentáció és TODO
+
+Frissült:
+
+- [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md)
+- [03 automated-tests-and-ci/README.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03 automated-tests-and-ci/README.md>)
+
+A TODO most már külön jelzi, hogy az első teljes sikeres felhasználói folyamat elkészült.
+
+### Jelenlegi állapot
+
+Elkészült:
+
+- 18 unit szinten tesztelt alkalmazási elem;
+- 1 teljes, valódi API-n futó rendszereszt;
+- seedelt MongoDB-adatok használata;
+- regisztrációtól lemondásig tartó sikeres folyamat.
+
+Még hátravan:
+
+- kapacitáshiányos foglalás hibafolyamata;
+- további rendszerfolyamatok;
+- MongoDB tesztadatbázis automatikus, izolált indítása;
+- GitHub Actions workflow;
+- buildelt image-ekből történő rendszereszt;
+- digesthez kötött tesztjelentés;
+- release manifest és SBOM-folyamat.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>A MongoDB kiinduló állapotát a server/test-data szolgáltatja, és a services/init-data.service.js szoljáltatja.
+
+
+
+A kérdésem az, hogy hogyan lehet futtatni a backend unit testeket, és a system teszteket? Nem találom a megfelelő terminal parancsokat.</pre></div>
+<div><b>assistant</b><pre>**Considering server scripts and commands**
+
+I need to answer the question and maybe inspect some files to ensure I have the right context. It's important to verify the exact file paths and scripts. The user mentioned `init-data.service.js`, so I should explain the server package directory and any issues with npm.ps1 in this environment. I should distinguish unit tests and system tests: unit tests can run without MongoDB, while system tests require the backend and MongoDB initialized. Running `docker compose up -d --build` might help reset things, but I need to be cautious since the existing service initializes the database at startup.
+
+**Addressing terminal commands**
+
+It seems there might be an issue with the Windows PowerShell command. If the execution policy blocks `npm`, I could suggest using `npm.cmd`. Since the user is asking about terminal commands, I'll mention both standard and Windows workarounds. I need to highlight using `Set-Location .\server` relative to the current root. Then they can run `npm.cmd test` and `npm.cmd run test:system`. For system tests, the default base URL is http://localhost:3000/api. Lastly, I might need to check the mapped port in the docker-compose to ensure everything is set correctly.
+**Clarifying file usage**
+
+The user's question seems to show some confusion, so I should explain how the tagged file works. It’s not a direct command; it’s used by the backend startup process. I might mention that it's invoked through server/index.js or some route. This means it's part of the service that initializes when the backend starts. I think it would be best to inspect index.js closely to ensure I'm providing accurate details.
+A tesztek futtatásához a [server](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server) mappában kell lenned.
+
+## 1. Backend unit tesztek
+
+A unit tesztek nem igényelnek MongoDB-t vagy futó backendet. Ezek mockolt függőségekkel, önállóan futnak.
+
+A repository gyökeréből:
+
+```powershell
+Set-Location .\server
+npm.cmd test
+```
+
+Vagy ha már a `server` mappában vagy:
+
+```powershell
+npm.cmd test
+```
+
+Sikeres futáskor ehhez hasonló eredményt kell látni:
+
+```text
+tests 14
+pass 14
+fail 0
+```
+
+A [server/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) alapján ez a parancs csak a közvetlen unit teszteket futtatja:
+
+```json
+"test": "node --test test/*.test.js"
+```
+
+A `npm.cmd` használata Windows alatt azért javasolt, mert egyes PowerShell-konfigurációk blokkolják az `npm.ps1` futtatását. Ha nálad az `npm test` működik, akkor a `.cmd` végződés elhagyható.
+
+---
+
+## 2. System teszt futtatása
+
+A system teszt már valódi:
+
+- Express backenddel;
+- MongoDB-adatbázissal;
+- seed/init adatokkal;
+- HTTP API-kérésekkel.
+
+Ezért először a Compose-környezetet kell elindítani.
+
+### 2.1. Compose szolgáltatások indítása
+
+A repository gyökerében:
+
+```powershell
+docker compose up -d --build
+```
+
+Ellenőrizd az állapotot:
+
+```powershell
+docker compose ps
+```
+
+A backend health endpoint ellenőrzése:
+
+```powershell
+curl http://localhost:3000/api/health
+```
+
+Sikeres válasz például:
+
+```json
+{"status":"ok","env":"development"}
+```
+
+Ha a Compose-környezet már fut, akkor az indítási lépést nem kell megismételni. Elég a rendszeresztet futtatni.
+
+### 2.2. System teszt indítása
+
+A repository gyökeréből:
+
+```powershell
+Set-Location .\server
+npm.cmd run test:system
+```
+
+Vagy már a `server` mappából:
+
+```powershell
+npm.cmd run test:system
+```
+
+A [server/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) ezt a konkrét fájlt futtatja:
+
+```json
+"test:system": "node --test test/system/reservation-flow.system.test.js"
+```
+
+Sikeres futás:
+
+```text
+tests 1
+pass 1
+fail 0
+```
+
+A teszt alapértelmezett backend címe:
+
+```text
+http://localhost:3000/api
+```
+
+Ez a [reservation-flow.system.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/system/reservation-flow.system.test.js) fájlban van beállítva. Ha más címen fut a backend:
+
+```powershell
+$env:SYSTEM_TEST_BASE_URL = "http://localhost:3000/api"
+npm.cmd run test:system
+```
+
+---
+
+## 3. Mit csinál az init adatbetöltés?
+
+A [server/index.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/index.js) induláskor meghívja az `initializeDatabase()` függvényt:
+
+```js
+const { initializeDatabase } = require('./routes/api');
+```
+
+Ez a [server/services/init-data.service.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/services/init-data.service.js) szolgáltatáson keresztül betölti a [server/test-data/init](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test-data/init) mappában lévő kiinduló adatokat.
+
+Fontos: a jelenlegi init folyamat destruktív seedelést végez. A backend újraindításakor a kiinduló adatokat újból betöltheti, ezért a system tesztet ne olyan adatbázison futtasd, amelyben fontos, kézi fejlesztői adatok vannak.
+
+A system teszt maga nem közvetlenül hívja meg az init szolgáltatást. A folyamat a következő:
+
+```text
+docker compose up
+        ↓
+MongoDB elindul
+        ↓
+backend elindul
+        ↓
+initializeDatabase()
+        ↓
+server/test-data/init adatok betöltődnek
+        ↓
+npm.cmd run test:system
+        ↓
+valódi HTTP API tesztelése
+```
+
+## Röviden
+
+Unit tesztek:
+
+```powershell
+Set-Location .\server
+npm.cmd test
+```
+
+System teszt, futó Compose-környezettel:
+
+```powershell
+docker compose up -d --build
+Set-Location .\server
+npm.cmd run test:system
+```
+
+A frontend unit tesztek ettől külön futnak a [client](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client) mappából:
+
+```powershell
+Set-Location .\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+```
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Valóban működőképes lett, a parancsok is megfelelőek.
+
+
+
+Készítsd el a további rendszerteszteket is, ebből is kell legalább 10.
+
+
+
+Ha ezek megvannak, akkor vidd fel a 03-as mappába a Rendszerteszteket is. (Tehát ahol a front unit és back unit tesztek vannak.)
+
+Az a README lehetne README_TEST, hogy ne legyen túl hosszú a fájl.
+
+A back és front unit teszteket vond be egy közös nagy unit test blokkba, és ott részletezd külön-külön a fron és back teszteket.
+
+A tesztek manuális lefuttatásához szükséges parancsokat (a kiadott parancs scope-jával/mappájával együtt) tüntesd fel!</pre></div>
+<div><b>assistant</b><pre>**Planning system tests**
+
+I need to implement at least 10 system tests and split the documentation for README_TEST. There’s a lot to inspect regarding routes and data. I wonder if delegating could help, but the user has asked for implementation, so I might have to tackle this myself. I need to consider whether to create 10 separate test files or just one file containing all the tests. Each test should represent a distinct application process to ensure thorough coverage. Reusing the HTTP helper could help avoid duplication.
+
+**Designing test cases**
+
+I'm looking at the existing test file, which includes a helper. I plan to extract shared functions into `server/test/system/system-test-helpers.js`, but I notice the unit script excludes the system subdirectory, which is okay. I'll focus on designing the endpoints for testing. This includes checking the reservation lifecycle, public catalog browsing, user registration and login, guest reservations, and verifying availability against capacity. I need to ensure that I accurately simulate these cases, testing for situations like overbooking and confirming unchanged guest availability.
+
+**Clarifying reservation handling**
+
+I think there can only be one reservation slot available. Before moving on, I need to clean up the first reservation through guest active lookup. It seems the guest reservation doesn't have a cancellation endpoint, which is a bit concerning. I might need to investigate the booking routes more closely to understand better how cancellations are managed and if there's a way to implement that effectively. I want to ensure every aspect is covered for a smooth user experience.
+**Considering reservation system limits**
+
+It looks like the user can't cancel, so I might need to authenticate them for a capacity test. I need to create a user and login using a test helper. The limit is five reservations, but they should have three active bookings max before the fourth is rejected. I'm realizing the middleware counts active emails across reservations. Perhaps I can set up three dynamic bookings in available slots, then check if the fourth attempt results in a 429 error.
+**Planning reservation slots**
+
+I need to generate four slots for reservations. I could use an availability helper that iterates over dates and restaurants, but I worry about potential conflicts with reservations. It’s important to plan each test independently as a unique user and to cancel any created reservations. I’m considering writing a helper function, like `createRegisteredUser` or `findAvailableSlot(s)`, and I’ll need to inspect the catalog endpoints' responses and route definitions for clarity.
+**Developing test cases**
+
+I’m thinking that the auth profile update route might not have a GET method, so I’ll need to use an update method instead. To cover the features, I should create about ten named tests in one file with a helper function. The tests could include scenarios like auth reservation lifecycle, profile updates, invalid logins, and checking for capacity shortages, among others. I want to make sure each test represents a complete system flow, and I will also ensure I have proper seed data for testing.
+
+**Examining test runner behavior**
+
+I'm considering whether the Node test runner executes top-level tests sequentially by default. It seems like concurrency might be false when using `node --test`, which typically runs files according to the number of CPUs, but maybe tests within a file run sequentially. To streamline things, I could create one file with ten tests, ensuring each uses a unique user or email for guest tests. For cleanup, I might consider using a `try/finally` approach, although I should be careful not to catch broad errors during the cancellation process.
+
+**Rethinking cleanup strategy**
+
+I'm considering whether it's better not to rely on cleanup since the system runs against a seeded database, allowing unique users to accumulate. However, we should definitely implement some cleanup. I could create a helper function called `cancelReservations(token, reservations)` to loop through requests. If a test fails before a reservation exists, I guess that won’t be a problem. Using a `created` array with a `finally` statement for cleanup seems like a solid plan. If the cleanup fails, it might make sense for the test to fail as well.
+
+**Organizing reservation functions**
+
+I'm focusing on managing reservations, starting with a limit call and keeping track of used slots. I need to utilize various functions like `createReservation`, `cancelReservation`, and `findRestaurant` while ensuring I consider user preferences. It looks like I have to get all restaurant details and menus to understand their structure better. I might need to check the service outputs to ensure they match my expectations. This is a lot, but I’m getting there!
+**Planning code changes**
+
+I’m considering whether to inspect more or just proceed. It seems I could start by creating helpers from an existing file that has 197 lines. Replacing it with shared helpers plus ten tests might work well. Since editing doesn’t automatically reread, I should ensure the syntax is correct. Maybe it'll be easier to create a helper file and use a new test file, keeping the existing one as the first. However, I want to avoid unnecessary duplication. So, modifying the existing file and creating an additional helper seems like a better approach, though I have to keep in mind the user's focus on documentation rather than code architecture.
+
+**Refactoring to reduce duplication**
+
+I realize code duplication isn't ideal, so I need to refactor. I want to implement a helper with functions like `requestJson`, `registerAndLogin`, `getRestaurants`, and more. I'll make sure there's no test-specific weirdness involved. However, I wonder if my test path runs all `*.system.test.js` files together? I need to update the script accordingly. The tests should run without conflicts due to unique users and capacity. Even though two tests might select the same slot, having enough capacity should prevent issues. It's all about managing the tests effectively!
+
+**Managing parallel test execution**
+
+I'm considering using unique combinations of `restaurant + slot` for searches since dynamic tests might all grab the first available option. However, I'm aware that Node test files likely run in parallel by default, which could lead to collisions. I might want to set the test command to `--test-concurrency=1` to run tests sequentially instead. I could update the script to use `node --test --test-concurrency=1 test/system/*.system.test.js`, ensuring everything is deterministic while also making sure it supports Node 24.
+**Identifying implementation goals**
+
+The original target list includes 10 specific goals, which I’m aiming to implement. They consist of: a successful reservation lifecycle, catalog, guest reservation, profile update, preferences, login failure recovery, availability invalid input, capacity shortage, reservation limit, and authorization role rejection. However, there's a noted difference since goal 10 involves admin management. I’m considering whether to implement admin capacity tests instead of the invalid availability goal, which could make it 11 concrete goals. I need to focus on admin credentials and testing admin capacity.
+**Considering task management**
+
+I might need to start by creating a list of todos, since that could help, even though it feels nontrivial. It’s not strictly necessary unless a session database is needed. I could use SQL for tracking, but a developer suggests using the built-in todo tracking feature, which seems expected. However, I could skip that if it’s not essential. I should just focus on implementing the plan and including some commentary with the tool call.
+A jelenlegi egyetlen rendszeresztet közös HTTP/seed-adat segédre bontom, majd további, egymástól elkülönített valódi API-folyamatokat adok hozzá. A cél legalább 10 külön rendszerfolyamat, köztük sikeres, hibás/helyreállítási, vendég-, felhasználói-, jogosultsági és adminisztrátori folyamat. A dokumentációt külön `README_TEST` fájlba bontom, és a gyökér README-hivatkozását is frissítem.
+**Considering system test setup**
+
+I realize we shouldn't use the same range for system tests without concurrency. Maybe we can add a unique date based on the current time for a start date plus ten. Capacity slot records might overwrite if the test reruns, but that's fine. We could inspect the default capacity from `myRestaurant` and use `defaultCapacityPerSlot`. The POST body omits defaultCapacity, leading to using the current one. I'm exploring ways to ensure all system files are included in testing robustly without glob issues.
+
+**Organizing unit testing documentation**
+
+I need to add a section for unit testing commands and scope before the backend part. I could also create a detailed system section after the unit test section. It might be better to make a new README_TEST since the current document is quite lengthy, but the user wants it concise. So I might keep the existing content and make the README shorter. I’ll ensure the unit commands are clear and include 11 system tests and commands as needed.
+**Troubleshooting response configurations**
+
+I need to conduct a test, but there's a potential issue with the `lastName` field having a space—like in `Guest Tester`. Also, I should confirm the `adminPassword` for canceling configurations, which seems to be set to default. It might be important to check the exact response capacity item, possibly related to `restaurantId`. I need to take a closer look at `mapCapacitySlotForAdmin` to inspect this further.
+**Inspecting restaurant naming**
+
+I'm thinking about why restaurant names might actually be based on seed names. It seems like there could be a connection worth exploring, maybe looking at the data used when designing the restaurants or even how they’re named. I should inspect the initial restaurant data to figure this out and see if there's a trend or reasoning behind it. It could be interesting to uncover what inspired these names!
+**Investigating API issues**
+
+I’m wondering why the restaurant names from the API might be showing up as undefined. Could it be that the `getRestaurants` function outputs a list of objects, and that the system passed the catalog incorrectly? Another possibility is that the endpoint for `/restaurants` returns a paginated result. We changed our query from `?limit=50` to no query, which might be affecting this.
+
+I also think about whether the runtime server was restarted properly or if there's an issue with the Docker backend using an old image or code. Maybe running tests affected things? I could use curl to inspect the endpoint for further insights.
+**Clarifying the API issue**
+
+I’m trying to understand why the selected find operation failed. It seems the API might not have any entries for "Belvárosi." I want to streamline the output names using PowerShell, specifically with a simpler command like `($response | % name)`. It should help me extract just the names I need without any complications. I just need to figure out why it’s not working as expected and confirm the right syntax!
+**Troubleshooting data capacity**
+
+Alright, I'm looking at why there are only 9 items instead of 10. It could be related to the `defaultCapacity` or maybe the API sorted it down to 9. I should check the initialization file starting from line 13 to see if it gives more insight. Something feels off since there should definitely be 10. I wonder if there's a misconfiguration with the previous admin capacity? Let’s inspect it further!
+**Considering filters for restaurant search**
+
+I need to check the `restaurantByName` function, as it seems like I might have overlooked a filter, possibly due to a missing image. I wonder if the absence of that image could be affecting the search results. It's important to ensure that all necessary filters are applied to get the right results. Let me take another look at it and see if I can figure it out!
+**Adjusting test processes**
+
+I think the current database might not reset since the image has old data or comes from a previous branch. It seems I shouldn't assume Belvarosi specifically; instead, I'll choose any admin-managed restaurant. I can call `/admin/restaurant-options` to get this info before creating the guest. So, first, I'll log in as the admin, retrieve the options, pick the first one, create the guest, and then clean up afterward. I also need to modify some assertions and update the documentation accordingly.
+**Evaluating admin options**
+
+I need to consider the admin route for options. It seems the default admin may be managing restaurant IDs, but the current API database might not have the relevant data for Bel—though it does have others. That’s a good sign! I’ll need to rerun the system to see what options are available and if I can pull the right information.  Let's see where this takes me!
+**Considering restaurant options**
+
+I’m wondering why the admin options might not match the restaurant options. It could be that the response ID for restaurant options uses `_id` instead. I think I should inspect how the restaurant options are mapped. There may be some discrepancy in how the IDs are structured, and understanding this could help ensure everything aligns properly. I'll definitely look into this further to clear up any confusion.
+**Investigating API response**
+
+I'm thinking that maybe the admin options are set up to only return items within `items`, which makes the response okay. But then, why the mismatch? It seems like the API for retrieving restaurant `id`s is behaving oddly since the `id` appears to be 24 characters long. I could take a closer look at both responses through a script to understand what's happening here. Let's see what's going on!
+**Assessing testing needs**
+
+I realize I need to focus on testing, specifically unit tests, after making changes to the package. This step is crucial to ensure everything works correctly and that I haven't introduced any new issues. I want to double-check the functionality and catch any potential bugs early. Making sure to implement these tests will give me confidence in the reliability of the updates! So, focusing on unit tests it is!
+A rendszereszt-csomag most 11 külön folyamatot tartalmaz, és mind a 11 sikeresen lefutott valódi HTTP API-n, a futó seedelt MongoDB-adatokkal. A folyamatok között külön szerepel katalógusböngészés, vendégfoglalás, profil- és preferenciakezelés, hibás bejelentkezés utáni helyreállítás, kapacitáshiány, foglalási limit, jogosultság-ellenőrzés és adminisztrátori kapacitáskezelés. Most a dokumentációt bontom rövid áttekintő README-re és részletes `README_TEST` fájlra.
+**Considering patch application**
+
+I need to apply a patch that requires a change. I might think about adding some context. I'm considering using "Move" without making any changes, but that’s not accepted. Instead, I’ll use “update” with the format `*** Move to` and include a line change. I should also think about providing some context in the first line, maybe even a header replacement to clarify things. Let’s see how that turns out!
+**Updating README content**
+
+I need to work on the README file, especially the existing TEST content. It’s clear I should add a section for common unit commands and another for the system section. I think it makes sense to append this information to the README, making sure I'm patching the relevant sections properly. I'll take my time to ensure everything is clear and structured well for anyone who might refer to it later.
+**Inspecting patch requirements**
+
+I need to update the README_TEST for the patch. It's important to check the current ranges after the move, but I’m not sure if there’s an automatic reread functionality. I think I can manually view the relevant information since I need to ensure everything is correctly documented. It's a crucial step, and I want to make sure I don't overlook anything important in this process.
+**Updating intro details**
+
+I need to revise the introduction to reflect that there are now 11 planned items instead of just 10. It’s a small change, but it’s important to keep the information accurate. I want to make sure everything aligns properly, so the user has the clearest understanding. Let’s adjust that intro to make it current and correct! It's just a matter of ensuring that every detail is up-to-date.
+**Updating README links**
+
+I need to update the root README link to point to README_TEST and possibly include a link to the shorter README as well. It sounds like a straightforward task, but I want to make sure I'm doing it correctly. I'm considering how the new links will appear and ensuring they work properly. I’ll double-check everything to avoid any mistakes. Let's get this done efficiently!
+**Updating system goals**
+
+I need to update the TODO list for the system goals since there are now 11 instead of just 10. I've implemented all specific goals except for one potentially. I'll check the progress of my test cases and mark the necessary ones appropriately. The "steps readiness" and "reproducible seed" goals still need attention due to the lack of automation. I should also consider whether to mark the "system test target" for completion or leave it as is. Let's ensure everything is current!
+
+**Applying patch updates**
+
+I’m working on patching a few tasks. I plan to mark the goal of documenting system tests as complete since I've tackled both success and error scenarios, which includes all 10 items. I see some redundancy in the bullets, so I might mark both. I need to note that there are now 11 items implemented. I'll assess the guest cleanup code for any issues that arise from reservation creation versus lookup failures—especially concerning admin cancellation. Finally, I’ll run tests and check for any relevant documentation and any code changes.
+
+**Finalizing system checks**
+
+I think I need to run the entire system after updating the documentation, but there might not be a need for that. I should confirm that I counted 11 items successfully. The output from `node --test` has been verified, so I’m feeling good about that. I’ll also inspect the documentation to ensure there are no issues and use `rg TODO` alongside the package to check for any outstanding tasks. Let's keep this moving!
+**Checking for file changes**
+
+I need to look for a potential untracked new file in the package. It might be helpful to run a diff check to see the differences and then check the status. This way, I can confirm if there really is a new file or if everything is as it should be. It’s important to keep everything organized, and I want to make sure I’m on top of it!
+A dokumentáció szétválasztása elkészült: a rövid [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README.md) csak az állapotot és a parancsokat foglalja össze, a részletes [README_TEST.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README_TEST.md) pedig közös unit blokkban részletezi a backendet és a frontendet, valamint felsorolja mind a 11 rendszerfolyamatot. A végső ellenőrzés most a változások konzisztenciájára és whitespace hibákra irányul.
+Elkészültek a további rendszeresztek. Jelenleg **11 külön rendszerfolyamat** fut valódi HTTP API-n, valódi Express backenden és seedelt MongoDB-adatokon keresztül.
+
+## Elkészült rendszeresztek
+
+Az első folyamat a [reservation-flow.system.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/system/reservation-flow.system.test.js) fájlban maradt.
+
+A további 10 folyamat a [additional-flows.system.test.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/system/additional-flows.system.test.js) fájlban található:
+
+1. étteremlista, étteremrészlet, étlap és ételek böngészése;
+2. vendégfoglalás és aktív foglalás lekérdezése;
+3. profiladatok és jelszó módosítása;
+4. felhasználói preferenciák mentése és visszaolvasása;
+5. hibás bejelentkezés utáni sikeres helyreállítás;
+6. hibás foglalási dátum elutasítása;
+7. kapacitást túllépő foglalás elutasítása;
+8. három aktív foglalás után a negyedik elutasítása;
+9. normál felhasználó adminisztrátori végponthoz való hozzáférésének elutasítása;
+10. adminisztrátori kapacitássávok létrehozása és visszaolvasása.
+
+A közös HTTP- és tesztadat-kezelő segéd a [system-test-helpers.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/test/system/system-test-helpers.js) fájlban található.
+
+## Futtatási parancsok
+
+### Backend unit tesztek
+
+A repository gyökeréből:
+
+```powershell
+Set-Location .\server
+npm.cmd test
+```
+
+Ez csak a backend unit teszteket futtatja a [server/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) alapján:
+
+```json
+"test": "node --test test/*.test.js"
+```
+
+### Frontend unit tesztek
+
+A repository gyökeréből:
+
+```powershell
+Set-Location .\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+```
+
+### System tesztek
+
+Először a repository gyökerében indítsd el a MongoDB-t és a backendet:
+
+```powershell
+docker compose up -d --build
+```
+
+Ezután a `server/` mappából futtasd a rendszereszteket:
+
+```powershell
+Set-Location .\server
+npm.cmd run test:system
+```
+
+A parancs most mindkét rendszereszt-fájlt futtatja, összesen 11 tesztet:
+
+```json
+"test:system": "node --test --test-concurrency=1 test/system/reservation-flow.system.test.js test/system/additional-flows.system.test.js"
+```
+
+A `--test-concurrency=1` biztosítja, hogy a MongoDB-adatbázist módosító folyamatok egymás után fussanak.
+
+## Ellenőrzési eredmény
+
+System tesztek:
+
+```text
+tests 11
+pass 11
+fail 0
+```
+
+Backend unit tesztek:
+
+```text
+tests 14
+pass 14
+fail 0
+```
+
+A `git diff --check` szintén hibamentesen lefutott.
+
+## Dokumentáció
+
+A dokumentációt szétválasztottam:
+
+- Rövid áttekintő: [03 automated-tests-and-ci/README.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README.md>)
+- Részletes tesztdokumentáció: [README_TEST.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README_TEST.md>)
+
+A részletes dokumentáció tartalmazza:
+
+- a backend és frontend unit teszteket egy közös unit tesztblokkban;
+- a backend és frontend külön alfejezeteit;
+- a 11 rendszereszt teljes listáját;
+- a seed/init adatforrás leírását;
+- a kézi futtatási parancsokat a szükséges mappákkal együtt;
+- a tesztfuttatási eredményeket;
+- a következő CI, artifact, digest, release manifest és SBOM feladatokat.
+
+Frissült továbbá:
+
+- [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md)
+- [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md)
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>A sima README-re (03-as mappában) nincs szükségünk.
+
+A "Még hiányzik" részre sincs. És a következő megvalósítási tervekre sem.</pre></div>
+<div><b>assistant</b><pre>**Updating documentation**
+
+I need to modify the documentation by deleting the short README and sections from README_TEST. It's important to update the root README link to remove the short content while keeping the detailed version, perhaps labeling it clearly. I'll also consider if there are any references to docs that need adjustment. I should inspect the exact sections, and luckily, I have line numbers from the summary to help with that. I'll use the necessary tools to make these changes.
+Eltávolítom a 03-as mappából a rövid README-t, a részletes dokumentációból pedig a „Még hiányzik” és „Következő megvalósítási lépések” részeket. A gyökér README-ben csak a részletes `README_TEST` hivatkozását hagyom meg, hogy ne maradjon törött dokumentációs link.
+**Revising documentation language**
+
+I see the root link still mentions "következő GitHub actions/CI tasks," even though the user removed some future sections. That could be misleading, so maybe I should update it to say "részletes tesztleltár és futtatási dokumentáció" instead. It seems like the README_TEST could also have "CI jelenlegi állapota" and "Már elkészült." The phrase "Még hiányzik" shouldn’t be included since the user doesn’t want it. I need to patch this up and double-check everything against the rg and diff checks!
+**Finalizing documentation changes**
+
+I’m going to mention that no tests are needed and that it’s all about the docs — just a diff check will do. But there's something odd with the README_TEST, which is untracked due to a renaming issue I need to consider until I handle it with Git. The user asked for changes, so I'll include links, ensuring to use absolute paths. I have to keep everything organized for smooth referencing!
+Elvégeztem a kért dokumentációs egyszerűsítést.
+
+### Módosítások
+
+- Töröltem a 03-as mappából a rövid [README.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README.md>) fájlt.
+- A részletes [README_TEST.md](<C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03%20automated-tests-and-ci/README_TEST.md>) dokumentációból töröltem:
+  - a **„Még hiányzik”** részt;
+  - a **„Következő megvalósítási lépések”** részt.
+- A gyökérszintű [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) dokumentációs listájából eltávolítottam a törölt rövid README hivatkozását.
+- A részletes dokumentáció hivatkozását pontosítottam, hogy már csak a tesztleltárra és a kézi futtatási parancsokra utaljon.
+
+A dokumentációs változtatások után a `git diff --check` hibamentesen lefutott.
+
+agent-model-name: unavailable model</pre></div>
+</body></html>
