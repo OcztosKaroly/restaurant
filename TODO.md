@@ -147,6 +147,15 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [ ] **GitHub Actions CI workflow**
   - [ ] Frontend- és backend-függőségek reprodukálható telepítése.
+  - [x] A backendhez Node.js beépített tesztfuttatóval `npm test` parancsot
+    kialakítani, és külső adatbázist nem igénylő autentikációs unit tesztekkel
+    ellenőrizni a jelszóellenőrzés alkalmazási szerződését.
+  - [x] A frontendhez az auth állapot, a munkamenet-frissítés, az API-hiba,
+    a backend-erőforrás URL-feloldás és az alkalmazási shell unit tesztjeit
+    kialakítani; a teszteket Angular/Vitest környezetben futtathatóvá tenni.
+  - [x] A unit tesztek számát tesztelt alkalmazási elem szerint összesíteni:
+    ugyanazon metódus vagy függvény több bemeneti és hibás esete egy tesztelt
+    elemnek számít, nem külön tesztnek.
   - [ ] Statikus ellenőrzés, build és automatizált tesztek futtatása.
   - [ ] A tesztstratégiát a rendszer kockázataihoz igazítva rögzíteni:
     célként körülbelül 10–15 unit tesztet és körülbelül 10, teljes

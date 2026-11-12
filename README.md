@@ -133,6 +133,9 @@ működését.
 - [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
   a jelenlegi Compose-alapú helyi futtatás, a repository-szerkezet és az
   ellenőrzési bizonyítékok;
+- [Automatizált tesztek és CI dokumentációja](docs/projectdocuments/03%20automated-tests-and-ci/README.md) –
+  a jelenlegi unit tesztek, a tesztelési számolási szabály és a következő
+  GitHub Actions/CI feladatok;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
   történeti dokumentációja.
 
