@@ -384,6 +384,84 @@ foglalást a seedelt adminisztrátor takarító lemondása zárja le.
 - a Vitest telepítéséhez szükséges tranzitív függőségi override.
 - 11 valódi HTTP API-n futó, seedelt MongoDB-adatokkal végrehajtott
   rendszereszt.
+- a [GitHub Actions CI workflow](../../../.github/workflows/ci.yml) első
+  forrásból futó szelete;
+- backend unit-, backend integrációs-, frontend unit- és frontend build jobok;
+- Node.js beépített JavaScript-szintaxis-ellenőrzés a backend forrásaira és
+  tesztjeire;
+- a Node.js `24.14.0` és az npm `11.9.0` workflow-szintű rögzítése;
+- lockfile-alapú `npm ci` telepítés mindkét alkalmazási részhez;
+- MongoDB `8.0.17` service az integrációs tesztekhez readiness healthcheckkel;
+- futási azonosítót és forráscommitot tartalmazó CI-metaadat;
+- tesztlogok, buildlogok és a frontend production build
+  GitHub Actions-artifactként való megőrzése.
+
+### A CI-workflow felépítése
+
+A workflow `push`, célágra irányuló `pull_request` és kézi
+`workflow_dispatch` eseményekre indul a `main` és `dev` ágakon. A workflow
+csak olvasási jogosultságot kap a repository tartalmához, és azonos ágra
+érkező új futáskor megszakítja az elavult, még futó ellenőrzést.
+
+Az ellenőrzések külön jobokban futnak:
+
+| Job | Ellenőrzés | Átadott bizonyíték |
+|---|---|---|
+| `backend-unit` | Backend JavaScript-szintaxis és `npm test` | szintaxislog, unit tesztlog és CI-metaadat |
+| `backend-integration` | 5 integrációs teszt elkülönített MongoDB-adatbázissal | integrációs tesztlog és CI-metaadat |
+| `frontend-unit` | Frontend `npm test -- --watch=false` | unit tesztlog és CI-metaadat |
+| `frontend-build` | Frontend `npm run build` | buildlog, CI-metaadat és production build |
+
+Az integrációs job MongoDB service-e csak a CI-futtatáshoz szükséges
+tesztadatbázist használja. A `JWT_SECRET` és
+`REFRESH_TOKEN_PEPPER` értékei nem valódi titkok, hanem a tesztkód által
+használt, repositoryban is nem érzékeny tesztértékek. A valódi titokkezelés,
+registry-hitelesítés és secret scanning a következő DevSecOps-blokk feladata.
+
+Minden job a ténylegesen ellenőrzött `$GITHUB_SHA`, a workflow futási
+azonosítója, valamint a Node.js- és npm-verzió rögzítésével kezdi a
+bizonylatolást. A `set -o pipefail` és a `tee` együtt biztosítja, hogy a
+teszt vagy build eredeti hibakódja megmaradjon, miközben a kimenet letölthető
+CI-artifactként is.
+
+Ez a workflow még nem a GHCR-ben tárolt, digesttel azonosított image-ek
+artifact-alapú kiadási kapuja. Az image-ek egyszeri buildje, a digestekhez
+kapcsolt rendszereszt, az image-alapú SBOM és a közös release manifest a
+következő DevSecOps/artifact-szelet része.
+
+### A CI-szelet helyi reprodukciója
+
+A GitHub Actions ugyanazokat a projektparancsokat használja, amelyek
+manuálisan is futtathatók. A repository gyökeréből:
+
+```powershell
+Set-Location .\server
+npm.cmd ci
+npm.cmd test
+```
+
+Az integrációs teszthez MongoDB szükséges:
+
+```powershell
+Set-Location ..
+docker compose up -d mongo
+Set-Location .\server
+npm.cmd ci
+npm.cmd run test:integration
+```
+
+A frontend unit teszt és production build:
+
+```powershell
+Set-Location ..\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+npm.cmd run build
+```
+
+A GitHub Actions futásának első, repositoryban visszakereshető eredménye
+külön CI-bizonyíték lesz. A workflow-fájl létrehozása önmagában nem
+helyettesíti a tényleges futás ellenőrzését.
 
 ## Kapcsolódó források
 

@@ -1,0 +1,265 @@
+name: Continuous integration
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24.14.0'
+  NPM_VERSION: '11.9.0'
+
+jobs:
+  backend-unit:
+    name: Backend unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: server
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Check backend JavaScript syntax
+        working-directory: server
+        run: |
+          set -o pipefail
+          find . -path './node_modules' -prune -o -name '*.js' -type f -print0 \
+            | xargs -0 -n1 node --check 2>&1 | tee ci-artifacts/backend-syntax.log
+
+      - name: Run backend unit tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee ci-artifacts/backend-unit.log
+
+      - name: Upload backend unit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-unit-evidence-${{ github.run_id }}
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  backend-integration:
+    name: Backend integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: example
+          MONGO_INITDB_DATABASE: restaurant
+        options: >-
+          --health-cmd "mongosh --quiet --username root --password example
+          --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-integration-test-jwt-secret
+      REFRESH_TOKEN_PEPPER: ci-integration-test-refresh-pepper
+      INTEGRATION_TEST_MONGO_URI: mongodb://root:example@localhost:27017/restaurant_integration?authSource=admin
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: server
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+            printf 'mongo_uri_database=restaurant_integration\n'
+            printf 'mongo_image=mongo:8.0.17\n'
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Run backend integration tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          npm run test:integration 2>&1 | tee ci-artifacts/backend-integration.log
+
+      - name: Upload backend integration evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-integration-evidence-${{ github.run_id }}
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend-unit:
+    name: Frontend unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: client
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Run frontend unit tests
+        working-directory: client
+        run: |
+          set -o pipefail
+          npm test -- --watch=false 2>&1 | tee ci-artifacts/frontend-unit.log
+
+      - name: Upload frontend unit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-unit-evidence-${{ github.run_id }}
+          path: client/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend-build:
+    name: Frontend production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: client
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Build frontend
+        working-directory: client
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee ci-artifacts/frontend-build.log
+
+      - name: Upload frontend build artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-production-build-${{ github.run_id }}
+          path: client/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload frontend build evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-build-evidence-${{ github.run_id }}
+          path: client/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

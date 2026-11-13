@@ -146,7 +146,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     alátámasztani.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [ ] **GitHub Actions CI workflow**
-  - [ ] Frontend- és backend-függőségek reprodukálható telepítése.
+  - [x] Frontend- és backend-függőségek reprodukálható telepítése a
+    workflow-ban rögzített Node.js/npm-verzióval és a két lockfile alapján
+    futó `npm ci` paranccsal.
   - [x] A backendhez Node.js beépített tesztfuttatóval `npm test` parancsot
     kialakítani, és külső adatbázist nem igénylő autentikációs unit tesztekkel
     ellenőrizni a jelszóellenőrzés alkalmazási szerződését.
@@ -161,8 +163,10 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [x] A unit tesztek számát tesztelt alkalmazási elem szerint összesíteni:
     ugyanazon metódus vagy függvény több bemeneti és hibás esete egy tesztelt
     elemnek számít, nem külön tesztnek.
-  - [ ] Statikus ellenőrzés, build és automatizált tesztek futtatása.
-  - [ ] A tesztstratégiát a rendszer kockázataihoz igazítva rögzíteni:
+  - [x] Statikus ellenőrzés, build és automatizált tesztek futtatása a
+    workflow-ban: backend JavaScript-szintaxis-ellenőrzés, backend unit- és
+    integrációs tesztek, frontend unit tesztek és frontend production build.
+  - [x] A tesztstratégiát a rendszer kockázataihoz igazítva rögzíteni:
     célként körülbelül 10–15 unit tesztet és körülbelül 10, teljes
     felhasználói folyamatot végigjáró rendszertesztet kialakítani; nem cél
     minden funkciót minden teszttípussal lefedni.
@@ -199,7 +203,7 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     folyamatot és egy hiba- vagy helyreállítási útvonalat automatizáltan
     ellenőrizni (például regisztráció/bejelentkezés/foglalás, illetve
     kapacitáshiányos foglalás elutasítása).
-  - [ ] A lépések függőségeit, readiness-várakozását és hibakódjait úgy
+  - [x] A lépések függőségeit, readiness-várakozását és hibakódjait úgy
     beállítani, hogy a hibás futás sikertelen legyen.
   - [ ] A kiadási ellenőrzéshez a buildelt, azonosított artifactokat
     felhasználni: az image-ek elkészítése után ugyanazokat az image-eket
@@ -270,7 +274,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     backend- és szükség esetén adatbázis-image digestjét, a release manifest
     azonosítóját és a CI-futás azonosítóját; a teszt sikeressége csak ezekkel
     együtt legyen kiadási bizonyíték.
-  - [ ] A CI artifactok megőrzési idejét és felhasználási célját dokumentálni.
+  - [x] A CI artifactok megőrzési idejét és felhasználási célját
+    dokumentálni: a teszt- és buildbizonyítékok 14 napig, futásonként
+    egyedi néven maradnak letölthetők diagnosztikai és reprodukciós célra.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 
