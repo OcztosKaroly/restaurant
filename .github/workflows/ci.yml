@@ -377,6 +377,7 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: system-test-evidence-${{ github.run_id }}
+          overwrite: true
           path: server/ci-artifacts/
           if-no-files-found: warn
           retention-days: 14
