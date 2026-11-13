@@ -349,7 +349,7 @@ jobs:
 
           ready=false
           for attempt in $(seq 1 60); do
-            if curl --fail --silent "$SYSTEM_TEST_BASE_URL/restaurants" | grep -q '"id"'; then
+            if grep -Fq 'Initialized reservations (' ci-artifacts/backend.log && curl --fail --silent "$SYSTEM_TEST_BASE_URL/restaurants" | grep -q '"id"'; then
               ready=true
               break
             fi
