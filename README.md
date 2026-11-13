@@ -136,6 +136,12 @@ működését.
 - [Automatizált tesztek részletes dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST.md) –
   a unit, integrációs és rendszereszt tesztek leltára, a tesztelési számolási
   szabály és a kézi futtatási dokumentáció;
+- [Folyamatos integráció dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md) –
+  a GitHub Actions workflow, a rögzített CI-verziók, a reprodukálható
+  függőségtelepítés és a CI-bizonyítékok leírása;
+- [Branch-szabályok és fejlesztési folyamat](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md) –
+  a `main` és `dev` ág védelmi szabályai, a commit-, review- és
+  változáskövetési példák;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
   történeti dokumentációja.
 

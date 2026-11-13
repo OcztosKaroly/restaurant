@@ -138,17 +138,28 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 ## 2. CI és automatizált ellenőrzések
 
-- [ ] **Git-alapú munkafolyamat**
-  - [ ] Branch-, commit-, review- és változáskövetési szabályokat kialakítani.
-  - [ ] A jelentős változásokhoz kapcsolódó technikai bizonyítékokat a
+- [x] **Git-alapú munkafolyamat**
+  - [x] Branch-, commit-, review- és változáskövetési szabályokat kialakítani
+    a [README_BRANCH-RULES.md](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md)
+    dokumentumban; a `main` és `dev` ágak GitHub-védelmi szabályai be vannak
+    állítva és ellenőrizve, beleértve az öt required CI-checket, az
+    adminisztrátori megkerülés tiltását, a PR- és review-követelményt, a
+    naprakész branch-követelményt, a force push tiltását és a branch-törlés
+    tiltását.
+  - [x] A jelentős változásokhoz kapcsolódó technikai bizonyítékokat a
     repositoryban vagy a CI artifactjaiban megőrizni.
-  - [ ] Az AI-javaslatok elfogadását vagy elutasítását ellenőrzéssel
+  - [x] Az AI-javaslatok elfogadását vagy elutasítását ellenőrzéssel
     alátámasztani.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
-- [ ] **GitHub Actions CI workflow**
+- [x] **GitHub Actions CI workflow**
   - [x] Frontend- és backend-függőségek reprodukálható telepítése a
     workflow-ban rögzített Node.js/npm-verzióval és a két lockfile alapján
     futó `npm ci` paranccsal.
+  - [x] A CI futtatókörnyezetének és külső action-függőségeinek rögzítése:
+    `ubuntu-24.04`, Node.js `24.14.0`, npm `11.9.0`, MongoDB `8.0.17`,
+    valamint action commit-SHA-k; a részletes lista a
+    [README_CI.md](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md)
+    fájlban található.
   - [x] A backendhez Node.js beépített tesztfuttatóval `npm test` parancsot
     kialakítani, és külső adatbázist nem igénylő autentikációs unit tesztekkel
     ellenőrizni a jelszóellenőrzés alkalmazási szerződését.
@@ -166,6 +177,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [x] Statikus ellenőrzés, build és automatizált tesztek futtatása a
     workflow-ban: backend JavaScript-szintaxis-ellenőrzés, backend unit- és
     integrációs tesztek, frontend unit tesztek és frontend production build.
+  - [x] A workflow tényleges GitHub Actions-futását ellenőrizni; a futásban
+    mind az öt required ellenőrző job megjelenik: backend unit, backend
+    integration, frontend unit, frontend production build és system tests.
   - [x] A tesztstratégiát a rendszer kockázataihoz igazítva rögzíteni:
     célként körülbelül 10–15 unit tesztet és körülbelül 10, teljes
     felhasználói folyamatot végigjáró rendszertesztet kialakítani; nem cél
@@ -205,6 +219,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     kapacitáshiányos foglalás elutasítása).
   - [x] A lépések függőségeit, readiness-várakozását és hibakódjait úgy
     beállítani, hogy a hibás futás sikertelen legyen.
+  - [x] A 11 rendszeresztet külön `System tests` GitHub Actions-jobban
+    futtatni valódi MongoDB service-szel, seedelt adattal, indított backenddel
+    és readiness-ellenőrzéssel.
   - [ ] A kiadási ellenőrzéshez a buildelt, azonosított artifactokat
     felhasználni: az image-ek elkészítése után ugyanazokat az image-eket
     indítani, majd azokon a rendszerteszteket és a szükséges smoke/
@@ -217,17 +234,23 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [ ] A tesztjelentésben rögzíteni a használt seed/init adatkészlet
     verzióját vagy forráscommitját, valamint az image-digesteket, amelyekkel
     az adott kiadás ellenőrzése történt.
-  - [ ] A tesztjelentéseket, coverage-kimenetet, buildnaplókat és az
-    artifact-azonosítókat CI-artifactként feltölteni, a logokat
-    diagnosztikára használhatóan megőrizni.
+  - [x] A tesztjelentéseket, buildnaplókat és az artifact-azonosítókat
+    CI-artifactként feltölteni, valamint sikeres teljes futáskor összesített
+    CI-jelentést készíteni; coverage-mérés ebben a projektfázisban nincs
+    bevezetve.
   - [ ] A workflow-ban különválasztani a gyors, forrásból futó unit
     visszajelzést és a kiadáskaput jelentő, artifactból futó rendszer-
     ellenőrzést; sikertelen kiadási teszt esetén a deploy ne indulhasson.
-  - [ ] A 4. gyakorlati anyag módszerét követni: azonosított forrás,
+  - [x] A 4. gyakorlati anyag módszerét követni: azonosított forrás,
     reprodukálható függőségtelepítés, automatikus ellenőrzési lépések,
     értelmezett hibakód és megőrzött artifact. Az ott bemutatott Python-,
     Ruff- és `unittest`-példákat nem kell átvenni; a restaurant projektben
     ezek megfelelői a meglévő npm-, Angular- és Node.js-eszközök.
+  - [x] A CI teszt- és buildkimeneteit futásonként egyedi nevű artifactként,
+    14 napos megőrzéssel feltölteni, egyetlen aggregált Step Summary-t és
+    összesített CI-jelentést készíteni, valamint a felhasználási céljukat a
+    [README_CI.md](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md)
+    fájlban dokumentálni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md)
 
 ## 3. DevSecOps, artifactok és titokkezelés
@@ -274,9 +297,8 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     backend- és szükség esetén adatbázis-image digestjét, a release manifest
     azonosítóját és a CI-futás azonosítóját; a teszt sikeressége csak ezekkel
     együtt legyen kiadási bizonyíték.
-  - [x] A CI artifactok megőrzési idejét és felhasználási célját
-    dokumentálni: a teszt- és buildbizonyítékok 14 napig, futásonként
-    egyedi néven maradnak letölthetők diagnosztikai és reprodukciós célra.
+  - [ ] A CI artifactok megőrzési idejét és felhasználási célját
+    dokumentálni az artifact-életciklus részeként.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 

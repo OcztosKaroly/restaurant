@@ -1,0 +1,227 @@
+# Folyamatos integráció
+
+## Kapcsolódó projektkövetelmény
+
+Ez a dokumentum a
+[PROJEKTKOVETELMENY.md](../../../PROJEKTKOVETELMENY.md) értékelési
+táblázatának alábbi területét dokumentálja:
+
+> **Automatizált tesztek és folyamatos integráció – 9 pont**
+
+A CI célja, hogy az azonosított forrásváltozást rögzített futtatókörnyezetben,
+reprodukálható függőségtelepítéssel, automatikus ellenőrzésekkel és
+letölthető futási bizonyítékkal vizsgálja.
+
+## Workflow
+
+A workflow forrása:
+[.github/workflows/ci.yml](../../../.github/workflows/ci.yml).
+
+Indítási események:
+
+- `push` a `main` vagy `dev` ágra;
+- `pull_request` a `main` vagy `dev` ág ellen;
+- kézi `workflow_dispatch` indítás.
+
+Azonos ághoz tartozó új futás megszakítja az elavult, még futó CI-futást.
+A workflow csak `contents: read` jogosultságot használ.
+
+## Rögzített CI-verziók
+
+| Összetevő | Rögzítés |
+|---|---|
+| GitHub-hosted runner | `ubuntu-24.04` |
+| Node.js | `24.14.0` |
+| npm | `11.9.0` |
+| MongoDB CI service | `mongo:8.0.17` |
+| `actions/checkout` | v6, commit: `d23441a48e516b6c34aea4fa41551a30e30af803` |
+| `actions/setup-node` | v6, commit: `249970729cb0ef3589644e2896645e5dc5ba9c38` |
+| `actions/upload-artifact` | v6, commit: `b7c566a772e6b6bfb58ed0dc250532a479d7789f` |
+
+Az actionök használata commit-SHA-ra hivatkozik, a megjegyzésben szereplő
+főverzió pedig az ember számára olvasható karbantartási információ. Ez
+megakadályozza, hogy egy mozgó action-tag észrevétlenül más kódot jelentsen.
+
+## Függőségek reprodukálható telepítése
+
+A frontend és a backend külön npm-projekt. Mindkettőhöz verziókezelt
+`package.json` és `package-lock.json` tartozik:
+
+- [server/package.json](../../../server/package.json)
+  és [server/package-lock.json](../../../server/package-lock.json);
+- [client/package.json](../../../client/package.json)
+  és [client/package-lock.json](../../../client/package-lock.json).
+
+A `package-lock.json` fájlok a teljes, tranzitív npm-függőségi feloldást
+rögzítik. Az egyes csomagoknál a konkrét verzió, a letöltési `resolved` URL
+és az `integrity` hash is szerepel. A `package.json` közvetlen függőségeknél
+használt `^` vagy `~` jelölése deklaratív kompatibilitási tartomány; a CI-ben
+nem ez választ új verziót, mert az `npm ci` a lockfile feloldását használja,
+és eltérés esetén hibával leáll.
+
+A workflow minden jobban:
+
+1. rögzített Node.js-verziót állít be;
+2. rögzített npm-verziót telepít;
+3. az adott alkalmazási mappában `npm ci` paranccsal telepít;
+4. a lockfile alapján futtatja az ellenőrzést.
+
+## Jobok és ellenőrzések
+
+| Job | Ellenőrzés | Megőrzött bizonyíték |
+|---|---|---|
+| `backend-unit` | Node.js JavaScript-szintaxis-ellenőrzés és `npm test` | szintaxislog, unit tesztlog, CI-metaadat |
+| `backend-integration` | 5 integrációs teszt valódi Express- és Mongoose-rétegekkel | integrációs tesztlog, CI-metaadat |
+| `frontend-unit` | `npm test -- --watch=false` | frontend unit tesztlog, CI-metaadat |
+| `frontend-build` | `npm run build` production konfigurációval | buildlog, CI-metaadat, production build |
+| `system-tests` | 11 valódi HTTP-rendszerfolyamat futó backenddel és seedelt MongoDB-vel | backend-log, rendszereszt-log, CI-metaadat |
+
+Az integrációs és rendszereszt-job külön MongoDB service-t indít
+`mongo:8.0.17` verzióval. Az integrációs teszt a külön
+`restaurant_integration`, a rendszereszt pedig a
+`restaurant_system` adatbázist használja. Mindkét job service healthcheckje a
+`mongosh` segítségével várja meg, hogy a MongoDB kapcsolatra kész legyen.
+
+A `system-tests` job ezen felül elindítja a valódi Node.js backendet, majd
+addig vár, amíg a `/api/restaurants` végpont seedelt étteremadatot ad vissza.
+Csak ezután futtatja a 11 rendszerfolyamatot a
+`npm run test:system` paranccsal. A rendszereszt tehát nem mockolt HTTP-
+válaszokon vagy in-process Express-alkalmazáson fut, hanem a valódi, külön
+processzként indított backend HTTP-határán.
+
+## Jobfüggőségek és hibakezelés
+
+A jobok szándékosan soros függőségi láncot alkotnak:
+
+```text
+backend-unit
+    ↓
+backend-integration
+    ↓
+frontend-unit
+    ↓
+frontend-build
+    ↓
+system-tests
+    ↓
+ci-summary
+```
+
+Egy job sikertelensége miatt a következő ellenőrző jobok nem indulnak el.
+Ez azt jelenti például, hogy hibás backend unit teszt esetén nem indul el az
+integrációs teszt, a frontend ellenőrzése és a rendszereszt sem. A hibás job
+diagnosztikai artifact-feltöltési lépése `if: always()` feltétellel még
+lefut; ez nem új ellenőrzés, hanem a hiba megőrzését szolgálja.
+
+A `ci-summary` jelentéskészítő job, nem további teszt. Az `always()` feltétel
+miatt akkor is lefut, ha egy ellenőrző job hibázott vagy a soros függőségi lánc
+miatt kimaradt. Ez nem indítja újra és nem pótolja a kimaradt ellenőrzéseket:
+a job kizárólag a már elérhető eredményeket összesíti.
+
+## Összesített CI-jelentés
+
+A workflow egy `ci-aggregate-report-<run-id>` nevű artifactet és egyetlen
+aggregált GitHub Step Summary-t készít. A `ci-report.md` a következőket
+tartalmazza:
+
+- az ellenőrzött commit SHA-ját;
+- a GitHub Actions eseményt és futási azonosítót;
+- a runner, Node.js, npm és MongoDB verzióját;
+- a `server/test-data/init` seedforrás commitját;
+- mind az öt ellenőrző job eredményét, beleértve a `failure` és `skipped`
+  állapotokat is;
+- hivatkozást arra, hogy a részletes logok és az elérhető frontend build
+  job-specifikus artifactokban találhatók.
+
+Ez az összesítés nem helyettesíti a részletes logokat. A célja, hogy egy
+letölthető fájlban egyértelműen összekapcsolja a forrást, a futtatókörnyezetet,
+a seedelt tesztadat-forrást és az ellenőrzések eredményét. Ugyanez a jelentés
+a `ci-summary` job GitHub-oldali Summary nézetében is megjelenik.
+
+Minden job a tesztelt commitot (`GITHUB_SHA`), az eseményt, a futási
+azonosítót, valamint a tényleges Node.js- és npm-verziót CI-metaadatként
+megőrzi. A teszt- és buildparancsok `set -o pipefail` és `tee` használatával
+írják ki és mentik a kimenetet úgy, hogy a parancs eredeti hibakódja
+megmaradjon. Hibás szintaxis, teszt vagy build ezért sikertelen jobot
+eredményez.
+
+## CI-artifactok
+
+A workflow futásonként egyedi nevű GitHub Actions-artifactokat tölt fel:
+
+- backend unit bizonyíték;
+- backend integrációs bizonyíték;
+- frontend unit bizonyíték;
+- frontend build bizonyíték;
+- sikeres frontend production build.
+
+Az artifactok megőrzési ideje 14 nap. Céljuk a CI-futás eredményének,
+tesztlogjainak és buildkimenetének utólagos vizsgálata; a cache-től eltérően
+ezek a konkrét futás megőrzött kimenetei.
+
+A részletes job-artifactok megmaradnak diagnosztikai célra, de a workflow nem
+készít külön Step Summary-t minden ellenőrző jobhoz. Az egyetlen aggregált
+Summary a sikeres, hibás és kimaradt ellenőrzések állapotát egy helyen mutatja.
+
+## Helyi reprodukció
+
+A parancsokat a repository gyökeréből kiindulva, az adott mappában kell
+kiadni.
+
+### Backend unit és szintaxis-ellenőrzés
+
+```powershell
+Set-Location .\server
+npm.cmd ci
+npm.cmd test
+```
+
+A szintaxis-ellenőrzés manuálisan a workflow-val azonos Node.js-képességgel:
+
+```powershell
+Get-ChildItem -Recurse -Filter *.js |
+  Where-Object { $_.FullName -notmatch '\\node_modules\\' } |
+  ForEach-Object { node --check $_.FullName }
+```
+
+### Backend integrációs tesztek
+
+```powershell
+Set-Location ..
+docker compose up -d mongo
+Set-Location .\server
+npm.cmd ci
+npm.cmd run test:integration
+```
+
+### Frontend unit teszt és production build
+
+```powershell
+Set-Location ..\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+npm.cmd run build
+```
+
+### Teljes rendszereszt
+
+A rendszereszt a CI-hoz hasonlóan valódi backendet és seedelt MongoDB-t
+használ. Helyben a Compose környezet indítja el ezeket:
+
+```powershell
+Set-Location ..
+docker compose up -d --build
+Set-Location .\server
+npm.cmd run test:system
+```
+
+A GitHub Actions ettől eltérően a `system-tests` jobban külön MongoDB
+service-t és külön Node.js backend-processzt indít, majd readiness után futtatja
+ugyanezt a tesztparancsot.
+
+## Kapcsolódó dokumentumok
+
+- [Tesztelési dokumentáció](./README_TEST.md)
+- [Branch-szabályok és fejlesztési folyamat](./README_BRANCH-RULES.md)
+- [Projekt TODO](../../../TODO.md)
+- [4. gyakorlat – Continuous Integration](../../devops/w04_demo-repo/04-continuous-integration.md)
