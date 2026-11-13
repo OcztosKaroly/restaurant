@@ -82,7 +82,9 @@ jobs:
 
   backend-integration:
     name: Backend integration tests
-    needs: backend-unit
+    needs:
+      - backend-unit
+      - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -158,7 +160,6 @@ jobs:
 
   frontend-unit:
     name: Frontend unit tests
-    needs: backend-integration
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -209,7 +210,9 @@ jobs:
 
   frontend-build:
     name: Frontend production build
-    needs: frontend-unit
+    needs:
+      - backend-unit
+      - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -269,7 +272,9 @@ jobs:
 
   system-tests:
     name: System tests
-    needs: frontend-build
+    needs:
+      - backend-integration
+      - frontend-build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
