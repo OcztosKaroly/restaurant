@@ -177,6 +177,8 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [x] Statikus ellenőrzés, build és automatizált tesztek futtatása a
     workflow-ban: backend JavaScript-szintaxis-ellenőrzés, backend unit- és
     integrációs tesztek, frontend unit tesztek és frontend production build.
+    A backend- és frontend-unit job párhuzamosan indul; sikerük után a backend
+    integration és a frontend build közös kapuról, párhuzamosan fut.
   - [x] A workflow tényleges GitHub Actions-futását ellenőrizni; a futásban
     mind az öt required ellenőrző job megjelenik: backend unit, backend
     integration, frontend unit, frontend production build és system tests.

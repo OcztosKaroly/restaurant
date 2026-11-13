@@ -158,27 +158,36 @@ Ezekhez legalább a következő bizonyíték tartozzon:
 
 ## AI-javaslatok ellenőrzése
 
+Az aktuális workflow-függőségi grafban a backend- és frontend-unit job
+egymástól függetlenül indul. Sikerük után a backend integration és a
+frontend production build közös unit-kapuról, párhuzamosan fut; ezek sikerétől
+függ a system tests. Külön frontend integration job jelenleg nincs, mert a
+repositoryban nincs hozzá külön tesztbelépési pont.
+
 Az AI-javaslat nem automatikusan elfogadott megoldás. A fejlesztőnek
 ellenőriznie kell, hogy a javaslat megfelel-e a projekt követelményeinek és
 nem rontja-e a meglévő működést.
 
 Rövid példa a jelenlegi CI-változtatásra:
 
-1. Az AI javasolta a jobok `needs` függőségi láncba rendezését.
-2. A diff ellenőrzése igazolta, hogy a lánc:
-   `backend-unit → backend-integration → frontend-unit → frontend-build →
-   system-tests`.
-3. A workflow-szintaxist actionlinttel, a YAML-formázást Prettierrel
-   ellenőriztük.
-4. A helyi backend, frontend és integrációs teszteket újra lefuttattuk.
-5. A GitHub Actions tényleges futása bizonyítja, hogy a workflow a távoli
+1. Az AI javasolta a unit jobok párhuzamosítását és a későbbi kapuk közös
+   függőségi grafba rendezését.
+2. A diff ellenőrzése igazolta, hogy a két unit job közös előfeltétel nélkül
+   indul, majd a backend integration és a frontend build közös unit-kapu után
+   párhuzamosan fut.
+3. A workflow YAML-szerkezetét, a diff whitespace-hibáit és a függőségi
+   állításokat helyben ellenőriztük.
+4. A módosításhoz kapcsolódó helyi backend- és frontend-unit tesztek
+   sikeresen lefutottak.
+5. A GitHub Actions következő futása bizonyítja, hogy a workflow a távoli
    runneren is végrehajtható.
 
 Ha egy AI-javaslatot elutasítunk, annak rövid oka lehet például:
 
 ```text
-Az új párhuzamos jobstruktúrát elutasítottuk, mert a követelmény szerint
-egy hibás ellenőrzés után a további ellenőrző jobok ne induljanak el.
+Külön frontend integration jobot nem vezettünk be, mert jelenleg nincs hozzá
+külön frontend integration tesztbelépési pont; egy második azonos npm test
+futtatás félrevezető és nem adna új ellenőrzést.
 ```
 
 ## Kapcsolódó dokumentumok

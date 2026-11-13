@@ -91,32 +91,30 @@ processzként indított backend HTTP-határán.
 
 ## Jobfüggőségek és hibakezelés
 
-A jobok szándékosan soros függőségi láncot alkotnak:
+A unit jobok egymástól függetlenül indulnak, ezért párhuzamosan futnak.
+Mindkettő sikeres befejezése után a backend integrációs teszt és a frontend
+production build egymástól függetlenül, szintén párhuzamosan indul:
 
 ```text
-backend-unit
+backend-unit és frontend-unit
     ↓
-backend-integration
-    ↓
-frontend-unit
-    ↓
-frontend-build
+backend-integration és frontend-build
     ↓
 system-tests
     ↓
 ci-summary
 ```
 
-Egy job sikertelensége miatt a következő ellenőrző jobok nem indulnak el.
-Ez azt jelenti például, hogy hibás backend unit teszt esetén nem indul el az
-integrációs teszt, a frontend ellenőrzése és a rendszereszt sem. A hibás job
+Egy unit job sikertelensége miatt a backend integration, a frontend build és
+ezeken keresztül a system tests nem indulnak el. A backend integration vagy a
+frontend build sikertelensége miatt a system tests sem indul el. A hibás job
 diagnosztikai artifact-feltöltési lépése `if: always()` feltétellel még
 lefut; ez nem új ellenőrzés, hanem a hiba megőrzését szolgálja.
 
 A `ci-summary` jelentéskészítő job, nem további teszt. Az `always()` feltétel
-miatt akkor is lefut, ha egy ellenőrző job hibázott vagy a soros függőségi lánc
-miatt kimaradt. Ez nem indítja újra és nem pótolja a kimaradt ellenőrzéseket:
-a job kizárólag a már elérhető eredményeket összesíti.
+miatt akkor is lefut, ha egy ellenőrző job hibázott vagy a függőségi graf miatt
+kimaradt. Ez nem indítja újra és nem pótolja a kimaradt ellenőrzéseket: a job
+kizárólag a már elérhető eredményeket összesíti.
 
 ## Összesített CI-jelentés
 
