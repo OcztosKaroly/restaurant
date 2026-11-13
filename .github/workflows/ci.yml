@@ -82,6 +82,9 @@ jobs:
 
   backend-integration:
     name: Backend integration tests
+    needs:
+      - backend-unit
+      - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -207,6 +210,9 @@ jobs:
 
   frontend-build:
     name: Frontend production build
+    needs:
+      - backend-unit
+      - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -257,9 +263,186 @@ jobs:
 
       - name: Upload frontend build evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: frontend-build-evidence-${{ github.run_id }}
           path: client/ci-artifacts/
           if-no-files-found: warn
+          retention-days: 14
+
+  system-tests:
+    name: System tests
+    needs:
+      - backend-integration
+      - frontend-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: example
+          MONGO_INITDB_DATABASE: restaurant
+        options: >-
+          --health-cmd "mongosh --quiet --username root --password example
+          --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      MONGO_URI: mongodb://root:example@localhost:27017/restaurant_system?authSource=admin
+      CLIENT_ORIGIN: http://localhost:7400
+      JWT_SECRET: ci-system-test-jwt-secret
+      REFRESH_TOKEN_PEPPER: ci-system-test-refresh-pepper
+      SYSTEM_TEST_BASE_URL: http://127.0.0.1:3000/api
+      SYSTEM_TEST_ADMIN_EMAIL: admin@restauranthub.com
+      SYSTEM_TEST_ADMIN_PASSWORD: Admin123
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run backend and system tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+            printf 'mongo_image=mongo:8.0.17\n'
+            printf 'mongo_uri_database=restaurant_system\n'
+            printf 'seed_source=server/test-data/init@%s\n' "$GITHUB_SHA"
+            printf 'system_test_base_url=%s\n' "$SYSTEM_TEST_BASE_URL"
+          } > ci-artifacts/ci-metadata.txt
+
+          node index.js > ci-artifacts/backend.log 2>&1 &
+          backend_pid=$!
+
+          cleanup() {
+            test_status=$?
+            kill "$backend_pid" 2>/dev/null || true
+            wait "$backend_pid" 2>/dev/null || true
+            exit "$test_status"
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in $(seq 1 60); do
+            if grep -Fq 'Initialized reservations (' ci-artifacts/backend.log && curl --fail --silent --connect-timeout 2 --max-time 5 "$SYSTEM_TEST_BASE_URL/restaurants" | grep -q '"id"'; then
+              ready=true
+              break
+            fi
+
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              echo 'Backend exited before system-test readiness.' >&2
+              cat ci-artifacts/backend.log >&2
+              exit 1
+            fi
+
+            printf 'Waiting for backend readiness (attempt %s/60)...\n' "$attempt"
+            sleep 2
+          done
+
+          if [ "$ready" != true ]; then
+            echo 'Backend did not become ready with initialized restaurant data.' >&2
+            cat ci-artifacts/backend.log >&2
+            exit 1
+          fi
+
+          npm run test:system 2>&1 | tee ci-artifacts/system-tests.log
+
+      - name: Upload system-test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: system-test-evidence-${{ github.run_id }}
+          overwrite: true
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ci-summary:
+    name: CI aggregate report
+    needs:
+      - backend-unit
+      - backend-integration
+      - frontend-unit
+      - frontend-build
+      - system-tests
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Create aggregate CI report
+        env:
+          BACKEND_UNIT_RESULT: ${{ needs.backend-unit.result }}
+          BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
+          FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
+          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
+          SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
+        run: |
+          mkdir -p ci-artifacts
+          cat > ci-artifacts/ci-report.md <<EOF
+          # Continuous integration report
+
+          - Commit: \`${GITHUB_SHA}\`
+          - Event: \`${GITHUB_EVENT_NAME}\`
+          - Workflow run: \`${GITHUB_RUN_ID}\`
+          - Runner: \`ubuntu-24.04\`
+          - Node.js: \`${NODE_VERSION}\`
+          - npm: \`${NPM_VERSION}\`
+          - MongoDB service: \`mongo:8.0.17\`
+          - System-test seed source: \`server/test-data/init@${GITHUB_SHA}\`
+
+          | Job | Result |
+          | --- | --- |
+          | Backend unit tests | ${BACKEND_UNIT_RESULT} |
+          | Backend integration tests | ${BACKEND_INTEGRATION_RESULT} |
+          | Frontend unit tests | ${FRONTEND_UNIT_RESULT} |
+          | Frontend production build | ${FRONTEND_BUILD_RESULT} |
+          | System tests | ${SYSTEM_TEST_RESULT} |
+
+          The report covers the source commit, CI runtime versions, MongoDB
+          service version, seed-data source and the result of every required
+          verification job.           Detailed logs and the frontend build, when available, are stored in
+          the job-specific artifacts.
+          EOF
+
+      - name: Publish aggregate CI summary
+        run: |
+          cat ci-artifacts/ci-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate CI report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ci-aggregate-report-${{ github.run_id }}
+          path: ci-artifacts/ci-report.md
+          if-no-files-found: error
           retention-days: 14
