@@ -1,0 +1,1016 @@
+name: Continuous integration
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24.14.0"
+  NPM_VERSION: "11.9.0"
+  TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
+  TRIVY_VERSION: "0.76.2"
+
+jobs:
+  backend-unit:
+    name: Backend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: server
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Check backend JavaScript syntax
+        working-directory: server
+        run: |
+          set -o pipefail
+          find . -path './node_modules' -prune -o -name '*.js' -type f -print0 \
+            | xargs -0 -n1 node --check 2>&1 | tee ci-artifacts/backend-syntax.log
+
+      - name: Run backend unit tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee ci-artifacts/backend-unit.log
+
+      - name: Upload backend unit evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backend-unit-evidence-${{ github.run_id }}
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  backend-integration:
+    name: Backend integration tests
+    needs:
+      - backend-unit
+      - frontend-unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: example
+          MONGO_INITDB_DATABASE: restaurant
+        options: >-
+          --health-cmd "mongosh --quiet --username root --password example
+          --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-integration-test-jwt-secret
+      REFRESH_TOKEN_PEPPER: ci-integration-test-refresh-pepper
+      INTEGRATION_TEST_MONGO_URI: mongodb://root:example@localhost:27017/restaurant_integration?authSource=admin
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: server
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+            printf 'mongo_uri_database=restaurant_integration\n'
+            printf 'mongo_image=mongo:8.0.17\n'
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Run backend integration tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          npm run test:integration 2>&1 | tee ci-artifacts/backend-integration.log
+
+      - name: Upload backend integration evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backend-integration-evidence-${{ github.run_id }}
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend-unit:
+    name: Frontend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: client
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Run frontend unit tests
+        working-directory: client
+        run: |
+          set -o pipefail
+          npm test -- --watch=false 2>&1 | tee ci-artifacts/frontend-unit.log
+
+      - name: Upload frontend unit evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend-unit-evidence-${{ github.run_id }}
+          path: client/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend-build:
+    name: Frontend production build
+    needs:
+      - backend-unit
+      - frontend-unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Prepare CI metadata
+        working-directory: client
+        run: |
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+          } > ci-artifacts/ci-metadata.txt
+
+      - name: Build frontend
+        working-directory: client
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee ci-artifacts/frontend-build.log
+
+      - name: Upload frontend build artifact
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend-production-build-${{ github.run_id }}
+          path: client/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload frontend build evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend-build-evidence-${{ github.run_id }}
+          path: client/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  system-tests:
+    name: System tests
+    needs:
+      - backend-integration
+      - frontend-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: example
+          MONGO_INITDB_DATABASE: restaurant
+        options: >-
+          --health-cmd "mongosh --quiet --username root --password example
+          --authenticationDatabase admin --eval \"db.adminCommand('ping').ok\" | grep 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      MONGO_URI: mongodb://root:example@localhost:27017/restaurant_system?authSource=admin
+      CLIENT_ORIGIN: http://localhost:7400
+      JWT_SECRET: ci-system-test-jwt-secret
+      REFRESH_TOKEN_PEPPER: ci-system-test-refresh-pepper
+      SYSTEM_TEST_BASE_URL: http://127.0.0.1:3000/api
+      SYSTEM_TEST_ADMIN_EMAIL: admin@restauranthub.com
+      SYSTEM_TEST_ADMIN_PASSWORD: Admin123
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run backend and system tests
+        working-directory: server
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'event=%s\n' "$GITHUB_EVENT_NAME"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'node=%s\n' "$(node --version)"
+            printf 'npm=%s\n' "$(npm --version)"
+            printf 'mongo_image=mongo:8.0.17\n'
+            printf 'mongo_uri_database=restaurant_system\n'
+            printf 'seed_source=server/test-data/init@%s\n' "$GITHUB_SHA"
+            printf 'system_test_base_url=%s\n' "$SYSTEM_TEST_BASE_URL"
+          } > ci-artifacts/ci-metadata.txt
+
+          node index.js > ci-artifacts/backend.log 2>&1 &
+          backend_pid=$!
+
+          cleanup() {
+            test_status=$?
+            kill "$backend_pid" 2>/dev/null || true
+            wait "$backend_pid" 2>/dev/null || true
+            exit "$test_status"
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in $(seq 1 60); do
+            if grep -Fq 'Initialized reservations (' ci-artifacts/backend.log && curl --fail --silent --connect-timeout 2 --max-time 5 "$SYSTEM_TEST_BASE_URL/restaurants" | grep -q '"id"'; then
+              ready=true
+              break
+            fi
+
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              echo 'Backend exited before system-test readiness.' >&2
+              cat ci-artifacts/backend.log >&2
+              exit 1
+            fi
+
+            printf 'Waiting for backend readiness (attempt %s/60)...\n' "$attempt"
+            sleep 2
+          done
+
+          if [ "$ready" != true ]; then
+            echo 'Backend did not become ready with initialized restaurant data.' >&2
+            cat ci-artifacts/backend.log >&2
+            exit 1
+          fi
+
+          npm run test:system 2>&1 | tee ci-artifacts/system-tests.log
+
+      - name: Upload system-test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: system-test-evidence-${{ github.run_id }}
+          overwrite: true
+          path: server/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ci-summary:
+    name: CI aggregate report
+    needs:
+      - backend-unit
+      - backend-integration
+      - frontend-unit
+      - frontend-build
+      - system-tests
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Create aggregate CI report
+        env:
+          BACKEND_UNIT_RESULT: ${{ needs.backend-unit.result }}
+          BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
+          FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
+          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
+          SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
+        run: |
+          mkdir -p ci-artifacts
+          cat > ci-artifacts/ci-report.md <<EOF
+          # Continuous integration report
+
+          - Commit: \`${GITHUB_SHA}\`
+          - Event: \`${GITHUB_EVENT_NAME}\`
+          - Workflow run: \`${GITHUB_RUN_ID}\`
+          - Runner: \`ubuntu-24.04\`
+          - Node.js: \`${NODE_VERSION}\`
+          - npm: \`${NPM_VERSION}\`
+          - MongoDB service: \`mongo:8.0.17\`
+          - System-test seed source: \`server/test-data/init@${GITHUB_SHA}\`
+
+          | Job | Result |
+          | --- | --- |
+          | Backend unit tests | ${BACKEND_UNIT_RESULT} |
+          | Backend integration tests | ${BACKEND_INTEGRATION_RESULT} |
+          | Frontend unit tests | ${FRONTEND_UNIT_RESULT} |
+          | Frontend production build | ${FRONTEND_BUILD_RESULT} |
+          | System tests | ${SYSTEM_TEST_RESULT} |
+
+          The report covers the source commit, CI runtime versions, MongoDB
+          service version, seed-data source and the result of every required
+          verification job.           Detailed logs and the frontend build, when available, are stored in
+          the job-specific artifacts.
+          EOF
+
+      - name: Publish aggregate CI summary
+        run: |
+          cat ci-artifacts/ci-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate CI report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ci-aggregate-report-${{ github.run_id }}
+          path: ci-artifacts/ci-report.md
+          if-no-files-found: error
+          retention-days: 14
+
+  release-candidates:
+    name: Build shared release candidates
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs:
+      - system-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Read and validate release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          if git ls-remote --exit-code origin "refs/tags/$release_tag" >/dev/null 2>&1; then
+            echo "Release tag $release_tag already exists. Increase VERSION before releasing." >&2
+            exit 1
+          fi
+          {
+            printf 'RELEASE_ID=%s\n' "$release_tag"
+            printf 'RELEASE_TAG=%s\n' "$release_tag"
+            printf 'FRONTEND_IMAGE=restaurant-frontend:%s\n' "$release_tag"
+            printf 'BACKEND_IMAGE=restaurant-backend:%s\n' "$release_tag"
+          } >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Build frontend release candidate
+        run: docker build --file client/Dockerfile --tag "$FRONTEND_IMAGE" client
+
+      - name: Build backend release candidate
+        run: docker build --file server/Dockerfile.production --tag "$BACKEND_IMAGE" server
+
+      - name: Save images and record identifiers
+        env:
+          OUTPUT_DIR: release-artifacts
+        run: |
+          set -eu
+          mkdir -p "$OUTPUT_DIR"
+          docker image save --output "$OUTPUT_DIR/frontend-image.tar" "$FRONTEND_IMAGE"
+          docker image save --output "$OUTPUT_DIR/backend-image.tar" "$BACKEND_IMAGE"
+          printf 'sha256:%s\n' "$(docker image inspect --format '{{.Id}}' "$FRONTEND_IMAGE" | cut -d: -f2)" > "$OUTPUT_DIR/frontend-image-id.txt"
+          printf 'sha256:%s\n' "$(docker image inspect --format '{{.Id}}' "$BACKEND_IMAGE" | cut -d: -f2)" > "$OUTPUT_DIR/backend-image-id.txt"
+          sha256sum "$OUTPUT_DIR/frontend-image.tar" | cut -d' ' -f1 > "$OUTPUT_DIR/frontend-image.tar.sha256"
+          sha256sum "$OUTPUT_DIR/backend-image.tar" | cut -d' ' -f1 > "$OUTPUT_DIR/backend-image.tar.sha256"
+
+      - name: Create shared release manifest
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          OUTPUT_PATH: release-artifacts/release-manifest.json
+        run: |
+          set -eu
+          export FRONTEND_IMAGE_ID="$(cat release-artifacts/frontend-image-id.txt)"
+          export BACKEND_IMAGE_ID="$(cat release-artifacts/backend-image-id.txt)"
+          export FRONTEND_ARCHIVE_SHA256="$(cat release-artifacts/frontend-image.tar.sha256)"
+          export BACKEND_ARCHIVE_SHA256="$(cat release-artifacts/backend-image.tar.sha256)"
+          node scripts/create-release-manifest.mjs
+
+      - name: Verify release artifact checksums
+        working-directory: release-artifacts
+        run: |
+          set -eu
+          test "$(sha256sum frontend-image.tar | cut -d' ' -f1)" = "$(cat frontend-image.tar.sha256)"
+          test "$(sha256sum backend-image.tar | cut -d' ' -f1)" = "$(cat backend-image.tar.sha256)"
+
+      - name: Upload shared release candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-candidates-${{ github.run_id }}
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+  security-source:
+    name: Security scan for source and dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js for security gate
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Run Trivy source scan
+        run: |
+          set -eu
+          mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
+          docker run --rm \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
+            --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+            --workdir /src \
+            "$TRIVY_IMAGE" fs \
+            --scanners vuln,secret \
+            --format json \
+            --output /reports/source-scan.raw.json \
+            --exit-code 0 \
+            --skip-dirs .git,docs/archiv,docs/chats,docs/devops \
+            .
+
+      - name: Apply source security gate
+        env:
+          GATE_OUTPUT: security-reports/source-gate.json
+          BLOCKING_SEVERITIES: HIGH,CRITICAL
+        run: node scripts/security-gate.mjs security-reports/source-scan.raw.json
+
+      - name: Write source scan metadata
+        if: always()
+        run: |
+          set -eu
+          mkdir -p security-reports
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'trivy_version=%s\n' "$TRIVY_VERSION"
+            printf 'scope=source-and-dependencies\n'
+          } > security-reports/metadata.txt
+
+      - name: Sanitize source security report
+        if: always()
+        run: |
+          set -eu
+          if [ -f security-reports/source-scan.raw.json ]; then
+            node scripts/sanitize-security-report.mjs \
+              security-reports/source-scan.raw.json \
+              security-reports/source-scan.json
+          fi
+
+      - name: Upload source security evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-source-${{ github.run_id }}
+          path: |
+            security-reports/source-scan.json
+            security-reports/source-gate.json
+            security-reports/metadata.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  security-gate-regression:
+    name: Security gate regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Run blocking and passing gate tests
+        run: |
+          set -o pipefail
+          mkdir -p security-gate-test
+          node --test scripts/security-gate.test.mjs scripts/sanitize-security-report.test.mjs 2>&1 |
+            tee security-gate-test/security-gate-test.log
+
+      - name: Upload security gate regression evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-gate-regression-${{ github.run_id }}
+          path: security-gate-test/
+          if-no-files-found: error
+          retention-days: 14
+
+  security-release:
+    name: Security scan for release images
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs:
+      - release-candidates
+      - security-source
+      - security-gate-regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js for security gate
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download shared release candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidates-${{ github.run_id }}
+          path: release-artifacts
+
+      - name: Run Trivy image scans and create SBOMs
+        run: |
+          set -eu
+          mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
+          for image in frontend backend; do
+            docker run --rm \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/release-artifacts,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-image.tar" \
+              --scanners vuln,secret \
+              --format json \
+              --output "/reports/${image}-image-scan.raw.json" \
+              --exit-code 0
+
+            docker run --rm \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/release-artifacts,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-image.tar" \
+              --format cyclonedx \
+              --output "/reports/${image}-sbom.cdx.json"
+          done
+
+      - name: Annotate candidate security evidence
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          for image in frontend backend; do
+            export INPUT_PATH="security-reports/${image}-image-scan.raw.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export IMAGE_REFERENCE="$(node -p "JSON.parse(require('fs').readFileSync('release-artifacts/release-manifest.json', 'utf8')).artifacts.${image}.imageReference")"
+            export IMAGE_DIGEST="$(cat "release-artifacts/${image}-image-id.txt")"
+            export REPORT_TYPE=scan
+            node scripts/annotate-security-evidence.mjs
+
+            export INPUT_PATH="security-reports/${image}-sbom.cdx.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export REPORT_TYPE=sbom
+            node scripts/annotate-security-evidence.mjs
+          done
+
+      - name: Apply release image security gate
+        env:
+          GATE_OUTPUT: security-reports/release-gate.json
+          BLOCKING_SEVERITIES: HIGH,CRITICAL
+        run: |
+          node scripts/security-gate.mjs \
+            security-reports/frontend-image-scan.raw.json \
+            security-reports/backend-image-scan.raw.json
+
+      - name: Write release scan metadata
+        if: always()
+        run: |
+          set -eu
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'trivy_version=%s\n' "$TRIVY_VERSION"
+            printf 'scope=frontend-and-backend-release-images\n'
+            printf 'release_manifest=%s\n' "$(node -p "JSON.parse(require('fs').readFileSync('release-artifacts/release-manifest.json', 'utf8')).release.id")"
+          } > security-reports/metadata.txt
+
+      - name: Sanitize release security reports
+        if: always()
+        run: |
+          set -eu
+          for image in frontend backend; do
+            if [ -f "security-reports/${image}-image-scan.raw.json" ]; then
+              node scripts/sanitize-security-report.mjs \
+                "security-reports/${image}-image-scan.raw.json" \
+                "security-reports/${image}-image-scan.json"
+            fi
+          done
+
+      - name: Upload release security evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-release-${{ github.run_id }}
+          path: |
+            security-reports/frontend-image-scan.json
+            security-reports/backend-image-scan.json
+            security-reports/frontend-sbom.cdx.json
+            security-reports/backend-sbom.cdx.json
+            security-reports/release-gate.json
+            security-reports/metadata.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish-release:
+    name: Publish verified release
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs:
+      - release-candidates
+      - security-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Read release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          printf 'RELEASE_TAG=%s\n' "$release_tag" >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Download shared release candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidates-${{ github.run_id }}
+          path: release-artifacts
+
+      - name: Download release security evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security-release-${{ github.run_id }}
+          path: security-artifacts
+
+      - name: Verify the security gate result
+        run: |
+          set -eu
+          test "$(node -p "JSON.parse(require('fs').readFileSync('security-artifacts/release-gate.json', 'utf8')).status")" = "pass"
+
+      - name: Verify downloaded release checksums
+        working-directory: release-artifacts
+        run: |
+          set -eu
+          test "$(sha256sum frontend-image.tar | cut -d' ' -f1)" = "$(cat frontend-image.tar.sha256)"
+          test "$(sha256sum backend-image.tar | cut -d' ' -f1)" = "$(cat backend-image.tar.sha256)"
+          test "$(node -p "JSON.parse(require('fs').readFileSync('release-manifest.json', 'utf8')).release.id")" = "$RELEASE_TAG"
+
+      - name: Log in to GHCR
+        run: |
+          set -eu
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Publish the unchanged release images
+        id: publish-images
+        run: |
+          set -eu
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          frontend_source="restaurant-frontend:$RELEASE_TAG"
+          backend_source="restaurant-backend:$RELEASE_TAG"
+          frontend_repository="ghcr.io/$owner/restaurant-frontend"
+          backend_repository="ghcr.io/$owner/restaurant-backend"
+          frontend_reference="$frontend_repository:$RELEASE_TAG"
+          backend_reference="$backend_repository:$RELEASE_TAG"
+
+          docker load --input release-artifacts/frontend-image.tar
+          docker load --input release-artifacts/backend-image.tar
+          docker tag "$frontend_source" "$frontend_reference"
+          docker tag "$backend_source" "$backend_reference"
+          docker push "$frontend_reference"
+          docker push "$backend_reference"
+
+          read_registry_digest() {
+            repository="$1"
+            image_reference="$2"
+            docker image inspect "$image_reference" \
+              --format '{{range .RepoDigests}}{{println .}}{{end}}' |
+              while IFS= read -r repo_digest; do
+                case "$repo_digest" in
+                  "$repository"@sha256:*)
+                    printf '%s\n' "${repo_digest#*@}"
+                    return 0
+                    ;;
+                esac
+              done
+          }
+
+          frontend_digest="$(read_registry_digest "$frontend_repository" "$frontend_reference")"
+          backend_digest="$(read_registry_digest "$backend_repository" "$backend_reference")"
+          case "$frontend_digest" in sha256:*) ;; *) echo "Invalid frontend registry digest" >&2; exit 1 ;; esac
+          case "$backend_digest" in sha256:*) ;; *) echo "Invalid backend registry digest" >&2; exit 1 ;; esac
+
+          {
+            printf 'FRONTEND_REGISTRY_REFERENCE=%s\n' "$frontend_reference"
+            printf 'FRONTEND_REGISTRY_DIGEST=%s\n' "$frontend_digest"
+            printf 'BACKEND_REGISTRY_REFERENCE=%s\n' "$backend_reference"
+            printf 'BACKEND_REGISTRY_DIGEST=%s\n' "$backend_digest"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Scan the exact published image digests
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          mkdir -p published-security "$RUNNER_TEMP/trivy-cache"
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          for image in frontend backend; do
+            if [ "$image" = frontend ]; then
+              repository="ghcr.io/$owner/restaurant-frontend"
+              digest="${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}"
+            else
+              repository="ghcr.io/$owner/restaurant-backend"
+              digest="${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}"
+            fi
+
+            docker pull "$repository@$digest"
+            docker image save --output "$RUNNER_TEMP/${image}-published-image.tar" "$repository@$digest"
+            archive_sha256="$(sha256sum "$RUNNER_TEMP/${image}-published-image.tar" | cut -d' ' -f1)"
+            printf 'image_reference=%s@%s\nimage_digest=%s\narchive_sha256=%s\n' \
+              "$repository" "$digest" "$digest" "$archive_sha256" \
+              > "published-security/${image}-metadata.txt"
+
+            docker run --rm \
+              --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-published-image.tar" \
+              --scanners vuln,secret \
+              --format json \
+              --output "/reports/${image}-image-scan.raw.json" \
+              --exit-code 0
+
+            docker run --rm \
+              --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-published-image.tar" \
+              --format cyclonedx \
+              --output "/reports/${image}-sbom.cdx.json"
+
+            export INPUT_PATH="published-security/${image}-image-scan.raw.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export IMAGE_REFERENCE="$repository@$digest"
+            export IMAGE_DIGEST="$digest"
+            export REPORT_TYPE=scan
+            node scripts/annotate-security-evidence.mjs
+
+            export INPUT_PATH="published-security/${image}-sbom.cdx.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export REPORT_TYPE=sbom
+            node scripts/annotate-security-evidence.mjs
+          done
+
+      - name: Apply exact published digest security gate
+        env:
+          GATE_OUTPUT: published-security/release-gate.json
+          BLOCKING_SEVERITIES: HIGH,CRITICAL
+          ARTIFACTS_JSON: >-
+            [{"reference":"${{ steps.publish-images.outputs.FRONTEND_REGISTRY_REFERENCE }}@${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}","digest":"${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}"},
+             {"reference":"${{ steps.publish-images.outputs.BACKEND_REGISTRY_REFERENCE }}@${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}","digest":"${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}"}]
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          node scripts/security-gate.mjs \
+            published-security/frontend-image-scan.raw.json \
+            published-security/backend-image-scan.raw.json
+          test "$(node -p "JSON.parse(require('fs').readFileSync('published-security/release-gate.json', 'utf8')).status")" = "pass"
+
+      - name: Sanitize published security reports
+        if: always()
+        run: |
+          set -eu
+          for image in frontend backend; do
+            if [ -f "published-security/${image}-image-scan.raw.json" ]; then
+              node scripts/sanitize-security-report.mjs \
+                "published-security/${image}-image-scan.raw.json" \
+                "published-security/${image}-image-scan.json"
+            fi
+          done
+
+      - name: Upload exact published digest security evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-published-${{ github.run_id }}
+          path: |
+            published-security/frontend-image-scan.json
+            published-security/backend-image-scan.json
+            published-security/frontend-sbom.cdx.json
+            published-security/backend-sbom.cdx.json
+            published-security/frontend-metadata.txt
+            published-security/backend-metadata.txt
+            published-security/release-gate.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Create the published release manifest
+        env:
+          INPUT_PATH: release-artifacts/release-manifest.json
+          OUTPUT_PATH: release-artifacts/release-manifest.json
+          FRONTEND_REGISTRY_REFERENCE: ${{ steps.publish-images.outputs.FRONTEND_REGISTRY_REFERENCE }}
+          FRONTEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}
+          BACKEND_REGISTRY_REFERENCE: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_REFERENCE }}
+          BACKEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}
+          GITHUB_RELEASE_TAG: ${{ steps.release-version.outputs.release_tag }}
+          SECURITY_EVIDENCE_ARTIFACT: security-published-${{ github.run_id }}
+        run: node scripts/create-published-release-manifest.mjs
+
+      - name: Prepare durable release evidence
+        run: |
+          set -eu
+          cp published-security/release-gate.json release-artifacts/release-gate.json
+          cp published-security/frontend-sbom.cdx.json release-artifacts/frontend-sbom.cdx.json
+          cp published-security/backend-sbom.cdx.json release-artifacts/backend-sbom.cdx.json
+          sha256sum \
+            release-artifacts/release-manifest.json \
+            release-artifacts/release-gate.json \
+            release-artifacts/frontend-sbom.cdx.json \
+            release-artifacts/backend-sbom.cdx.json \
+            > release-artifacts/SHA256SUMS
+
+      - name: Create or update the durable GitHub Release
+        run: |
+          set -eu
+          assets=(
+            release-artifacts/release-manifest.json
+            release-artifacts/release-gate.json
+            release-artifacts/frontend-sbom.cdx.json
+            release-artifacts/backend-sbom.cdx.json
+            release-artifacts/SHA256SUMS
+          )
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${assets[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "RestaurantHub $RELEASE_TAG" \
+              --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
+              "${assets[@]}"
+          fi

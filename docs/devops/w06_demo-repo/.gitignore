@@ -1,0 +1,4 @@
+.local/
+.tools/
+reports/
+__pycache__/

@@ -1,155 +1,156 @@
-# Étterem foglalási rendszer
+# Étteremfoglalási rendszer – DevOps projekt
 
-Ez a repository egy egyetemi projektként készített, teljes web-rendszert mutat be. A rendszer egy étteremfoglaló alkalmazás, ahol a vendégek éttermeket böngészhetnek és foglalhatnak, az adminok pedig a kapacitást és a foglalásokat kezelhetik.
+Ez a repository egy étteremfoglalási rendszer továbbfejlesztését és az ahhoz
+kapcsolódó DevOps-projektmunkát tartalmazza. A rendszer célja, hogy a vendégek
+éttermeket és ételeket fedezhessenek fel, majd a nyitvatartás és a szabad
+kapacitás figyelembevételével foglalást adhassanak le. Az éttermek
+üzemeltetői és a kiemelt adminisztrátori szerepkörök a kapcsolódó adatokat és
+foglalásokat kezelhetik.
 
-## Rövid áttekintés
+## A jelenlegi projekt részei
 
-Az alkalmazás MEAN stackben készült, három fő rétegből áll:
+### Vendég- és felhasználói felületek
 
-- adatbázis: MongoDB
-- szerver oldal: Node.js + Express REST API
-- webalkalmazás: Angular kliens
+- **Kezdőoldal:** áttekintés a rendszer fő lehetőségeiről, valamint gyors
+  elérés új foglaláshoz, saját foglalásokhoz és a kezelői felületekhez.
+- **Étteremlista:** az elérhető éttermek áttekintése és kiválasztása.
+- **Étterem részletei:** egy étterem adatainak, nyitvatartásának és kínálatának
+  megtekintése.
+- **Ételek oldala:** az ételek és azok jellemzőinek böngészése.
+- **Foglalás:** étterem, időpont és létszám kiválasztása, majd foglalás
+  létrehozása a rendelkezésre álló kapacitás alapján.
+- **Foglalás lekérdezése:** vendégként leadott foglalás adatainak
+  megtekintése.
+- **Saját foglalások:** bejelentkezett felhasználó foglalásainak áttekintése
+  és kezelése.
+- **Profil:** a felhasználói fiók adatainak megtekintése és módosítása,
+  valamint a fiók törlésének kezdeményezése.
+- **Beállítások:** a felhasználói preferenciák kezelése.
+- **Bejelentkezés és regisztráció:** új fiók létrehozása, belépés és a
+  felhasználói jogosultságokhoz kötött hozzáférés.
+- **Hibás oldal:** ismeretlen vagy nem elérhető útvonalak kezelése.
 
-A projekt emellett tartalmaz:
+### Éttermi kezelői felületek
 
-- konténerizált futtatási környezetet Docker Compose-szal
-- szoftveres dokumentációt a [docs](docs) mappában
-- AI prompt-elemzéshez gyűjtött anyagokat a [docs/prompts](docs/prompts) mappában
+- **Foglalások kezelése:** az étteremhez tartozó foglalások listázása,
+  szűrése és áttekintése.
+- **Foglalás részletei:** egy kiválasztott foglalás részletes adatainak
+  megtekintése és kezelése.
+- **Étterem beállításai:** az étterem működéséhez kapcsolódó adatok,
+  nyitvatartás és kapacitás beállítása.
+- **Ételek kezelése:** az étterem kínálatának összeállítása, az ételek
+  kiválasztása és adatainak kezelése.
 
-## Mit tud az alkalmazás
+### Kiemelt adminisztrátori felületek
 
-- éttermek listázása és részleteinek megjelenítése
-- menük és ételek böngészése
-- foglalási felület időpont- és kapacitáskezeléssel
-- regisztráció és bejelentkezés JWT-alapú azonosítással
-- szerepkör-alapú működés vendég és admin felhasználóknak
-- kapacitás-alapú foglalási logika, visszavonással együtt
-- konténerből futtatható fejlesztői környezet
+- **Adminisztrátori beállítások:** a rendszerhez tartozó adminisztrátori
+  hozzáférések és szerepkörök kezelése.
+- **Étteremválasztás:** több étterem kezelésekor az aktuálisan kiválasztott
+  étterem adatainak és foglalásainak megnyitása.
 
-## Technológiai stack - MEAN stack
+## Megvalósított működések
 
-- Frontend: Angular, TypeScript, SCSS
-- Backend: Node.js, Express
-- Adatbázis: MongoDB, Mongoose
-- Hitelesítés: JWT, bcryptjs, cookie-parser
-- Futási környezet: Docker, Docker Compose, Nginx
+- éttermek, éttermi részletek, menük és ételek böngészése;
+- felhasználói regisztráció és bejelentkezés;
+- szerepkörhöz kötött felületek és műveletek;
+- időpont- és kapacitásalapú foglalás;
+- foglalások lekérdezése, megtekintése és visszavonása;
+- éttermi nyitvatartás és kapacitás kezelése;
+- éttermi kínálat és ételadatok kezelése;
+- felhasználói profil és preferenciák kezelése;
+- adminisztrátori hozzáférések kezelése;
+- hibás útvonalak és érvénytelen műveletek visszajelzése.
 
-## A projekt szerkezete
+## A DevOps-projekt célja
 
-```text
-restaurant/
-├── client/      # Angular webalkalmazás
-├── server/      # Express REST API és adatkezelés
-├── docs/        # Projektdokumentáció és promptok
-├── docker-compose.yml
-└── README.md
+Az aktuális projekt az elkészült alkalmazás köré reprodukálható fejlesztési,
+ellenőrzési és üzemeltetési folyamatot épít. Az
+[PROJEKTKOVETELMENY.md](PROJEKTKOVETELMENY.md) alapján a megoldásnak
+ellenőrizhető bizonyítékokat kell adnia többek között az automatizált
+ellenőrzésekről, a biztonságról, a kiadásokról, a megfigyelhetőségről és a
+helyreállításról. A konkrét megvalósítási döntéseket az aktuális követelmények
+és a [TODO.md](TODO.md) feladatai határozzák meg.
+
+## Helyi fejlesztői környezet
+
+A jelenlegi helyi futtatási útvonal Docker Compose-ra épül. A reprodukálható
+indításhoz Docker Desktop vagy Docker Engine és a Compose plugin szükséges.
+A projekt gyökerében készítsd el a lokális konfigurációt a mintából, majd
+ellenőrizd a Compose-konfigurációt:
+
+```powershell
+Copy-Item .env.example .env
+docker compose config --quiet
 ```
 
-## Előfeltételek
+Ezután az alkalmazás és a MongoDB együtt indítható:
 
-Ha Dockerrel futtatod az egészet, elegendő a következő:
-
-- Docker
-- Docker Compose
-
-Ha külön akarod futtatni a részeket, akkor még szükséges:
-
-- Node.js 24 vagy újabb
-- npm
-- MongoDB példány
-
-## Környezeti változók
-
-A gyökérkönyvtárban található [`.env.example`](.env.example) fájlból másold ki a saját `.env` fájlt.
-
-```bash
-cp .env.example .env
-```
-
-Ha production-szerű beállítást szeretnél, a [`.env.production.example`](.env.production.example) fájl is használható mintaként.
-
-Legalább ezeket érdemes helyesen kitölteni:
-
-- `JWT_SECRET`
-- `REFRESH_TOKEN_PEPPER`
-- `CLIENT_ORIGIN`
-- `MONGO_URI`
-
-Időalapú értékeknél, amelyek `_MS` végződésűek, egész millimásodperc értéket kell megadni.
-
-## Futtatás Dockerrel
-
-Ez az ajánlott futtatási mód.
-
-```bash
-cp .env.example .env
+```powershell
 docker compose up --build
 ```
 
-### Elérhetőségek
+Sikeres indulás után a frontend a
+`http://localhost:7400` címen, a backend állapotvégpontja pedig a
+`http://localhost:3000/api/health` címen érhető el. A környezet leállítása:
 
-- Frontend: http://localhost:7400
-- Backend health check: http://localhost:3000/api/health
-- MongoDB: localhost:27017
-
-## Helyi fejlesztés Docker nélkül
-
-### Backend
-
-```bash
-cd server
-npm ci
-npm run dev
+```powershell
+docker compose down
 ```
 
-### Frontend
+A `docker compose down -v` parancs a MongoDB-hez tartozó volume-ot is törli,
+ezért ezt csak akkor használd, ha a lokális adatokat szándékosan el akarod
+távolítani. A `.env` fájl lokális konfiguráció, nem kerülhet a repositoryba.
+Ez a helyi Compose-futtatás a jelenlegi fejlesztési és ellenőrzési útvonal;
+a későbbi Kubernetes-alapú telepítés külön követelményterület.
 
-```bash
-cd client
-npm ci
-npm run start
-```
+## A DevOps órai anyagok szerepe
 
-## Hasznos parancsok
+A [docs/devops/README.md](docs/devops/README.md) alatt jelenleg kilenc heti
+mappa található a DevOps-tanórák géppel olvasható jegyzeteivel, eredeti
+PDF-jeivel és demonstrációs munkapéldányaival. Ezek órai tananyagok és
+útmutató feladatok, nem a restaurant alkalmazás további megoldandó funkciói
+vagy futtatási komponensei. A teljes, 14 hetes kurzustematika és a 9. hét
+végi projektkészültségi mérföldkő a
+[PROJEKTKOVETELMENY.md](PROJEKTKOVETELMENY.md) fájlban található.
 
-### Frontend build
+Az anyagok a fő projektben felhasználható technológiák és módszerek
+kiindulópontjai. A megfelelő tananyag fogalmait a projekt követelményeihez
+igazítva kell kiválasztani, indokolni, megvalósítani és ellenőrizni; a heti
+gyakorlóprojektek kódját nem szabad változtatás nélkül a rendszerbe
+beemelni. A dokumentációs és demonstrációs fájlok a `docs/devops/` alatt
+maradnak, nem kerülnek be az Angular- vagy Node.js-alkalmazás futtatási,
+build- vagy deploy-útvonalába, így önmagukban nem befolyásolják a program
+működését.
 
-```bash
-cd client
-npm run build
-```
+## Dokumentáció
 
-### Frontend teszt
+- [DevOps projektkövetelmények](PROJEKTKOVETELMENY.md) – az értékelési és
+  beadási elvárások;
+- [TODO.md](TODO.md) – részfeladatok, függőségek, elfogadási feltételek és a
+  kapcsolódó órai tananyag;
+- [DevOps órai anyagok](docs/devops/README.md) – a tananyagok szerepe, a heti
+  témák és a helyes felhasználási szabályok;
+- [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
+  a jelenlegi Compose-alapú helyi futtatás, a repository-szerkezet és az
+  ellenőrzési bizonyítékok;
+- [Automatizált tesztek részletes dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST.md) –
+  a unit, integrációs és rendszereszt tesztek leltára, a tesztelési számolási
+  szabály és a kézi futtatási dokumentáció;
+- [Unit tesztek kódlefedettségi riportja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST-COVERAGES.md) –
+  a backend és frontend unit tesztfuttatások mérési eredményei és azok
+  értelmezési korlátai;
+- [Függőségi sérülékenységek vizsgálata és javítása](docs/projectdocuments/03-automated-tests-and-ci/README_VULNERABILITY-FIX.md) –
+  az npm-audit eredmények, a javított súlyos jelzések és a fennmaradó
+  fejlesztői függőségi jelzések;
+- [Folyamatos integráció dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md) –
+  a GitHub Actions workflow, a rögzített CI-verziók, a reprodukálható
+  függőségtelepítés és a CI-bizonyítékok leírása;
+- [Branch-szabályok és fejlesztési folyamat](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md) –
+  a `main` és `dev` ág védelmi szabályai, a commit-, PR- és
+  változáskövetési példák;
+- [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
+  történeti dokumentációja.
 
-```bash
-cd client
-npm test
-```
-
-### Backend normál indítás
-
-```bash
-cd server
-npm start
-```
-
-## API és dokumentáció
-
-- A részletes adatmodell leírása: [docs/database-plan.md](docs/database-plan.md)
-- A jelenlegi implementációs állapot: [docs/application-status.md](docs/application-status.md)
-- További fejlesztési jegyzetek: [docs/ideas.md](docs/ideas.md)
-- AI prompt anyagok: [docs/prompts](docs/prompts)
-
-## Megjegyzés a beadási követelményhez
-
-A repository tartalmaz külön dokumentációt és futtatási útmutatót is. Ez a README kifejezetten azt a célt szolgálja, hogy a rendszer elemei telepíthetők és futtathatók legyenek, illetve gyorsan áttekinthető legyen a projekt szerkezete.
-
-## Kiegészítő információ
-
-- MongoDB image: `mongo:8.0.17`
-- Backend Node image: `node:24`
-- Frontend: Angular fejlesztői szerver a 7400-as porton
-
-## Fejlesztési státusz
-
-A projekt dokumentált, konténerből futtatható, és a főbb rendszerkomponensek elkülönítve vannak kezelve. A részletes funkcionális státusz a [docs/application-status.md](docs/application-status.md) fájlban található.
+Az archivált anyagok a korábbi tárgy követelményeihez készültek. Az aktuális
+projekt szempontjából az új projektkövetelmény, a jelenlegi alkalmazás és a
+gyökérben található TODO az irányadó.

@@ -1,0 +1,7 @@
+- name: Render and validate the service configuration
+  ansible.builtin.template:
+    src: service.json.j2
+    dest: /runtime/config/service.json
+    mode: "0644"
+    validate: /usr/local/bin/python /workspace/app/server.py --validate %s
+  notify: Reload service

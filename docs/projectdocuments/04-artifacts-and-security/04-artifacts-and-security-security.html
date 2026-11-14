@@ -1,0 +1,1818 @@
+<html>
+<head>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div><h1>Folytatása a <i>04-artifacts-and-security-artifacts</i>-nak</h1></div>
+
+<div><b>user</b><pre>Okés. Akkor hogyan tovább? Folytasd a kódolást!</pre></div>
+<div><b>assistant</b><pre>**Evaluating npm cleanup**
+
+I think the `undici` package from npm might have been removed. I need to verify the npm path in Node base, which is `/usr/local/lib/node_modules/npm`. It seems I could use the `node:24-alpine` runtime and execute a command to remove npm and npx in the same layer. But I wonder, is this really recommended? Removing these could reduce the image size and vulnerabilities, but I need to consider the implications carefully.
+
+
+**Inspecting project files**
+
+I need to inspect files like the package lock and tests. Perhaps I can use a task to guide this. The user asked for code, so I’ll need a brief preamble along with any tools. Maybe I thought about a TODO state via SQL, but that doesn’t seem necessary right now. First, I’ll check the git status, server contents, current Dockerfile, and compose, while ensuring the release workflow is fresh. I'll use parallel views and search tools.
+A következő fejlesztési blokkot a kiadási image-ek production-optimalizálására állítom: a fejlesztői Compose-folyamat változatlan marad, a `main` release viszont külön production backend image-et használ majd. Ehhez először ellenőrzöm a jelenlegi Docker-, csomag- és CI-kapcsolatokat, majd a legkisebb különválasztott módosítást készítem el és Trivyvel újra ellenőrzöm.
+**Creating Production Dockerfile**
+
+I'm working on implementing a production Dockerfile and I have a few concerns. For instance, `server/package-lock` has `nodemon`, which uses brace expansion, and I'm worried that running `npm ci --omit=dev` might lead to missing some vulnerabilities. I need to factor in Alpine OS vulnerabilities too. So, I’m thinking about creating a multi-stage Dockerfile and copying only essential package files and source code—like `app.js`, index files, controllers, routes, and models. I want to avoid including tests and test data.
+
+**Finalizing Dockerfile Instructions**
+
+I'm setting up the Dockerfile to copy necessary files. I'll use the `COPY --chown=node:node` command for files like `node_modules`, `package.json`, `app.js`, and the controllers. I should confirm that the Node image has a user called "node" and consider permissions, as files are initially copied as root.
+
+I need to install `tzdata` as root but switch to the "node" user afterward. I’m also weighing whether to include `package-lock.json`, but it’s not required at runtime. I'll ensure the backend has permission to write to the uploads folder by creating it and changing its ownership.
+
+
+**Considering image file requirements**
+
+I’m trying to figure out if image files need to be included. There are directories like "dishes" and "restaurants," so maybe uploaded images are necessary as demo assets? I should compose and mount host uploads, and in a Kubernetes release, there’s probably a volume that needs to be considered. However, excluding uploads from the production image could lead to issues if static assets are expected. I need to inspect the references to clarify things.
+**Considering test data requirements**
+
+I'm thinking about the importance of test data for important services and how it relates to the production runtime. It seems like the initialization process on app startup might need to use test data and even copy images. I wonder if we should include this test data in the production image, though not in the actual tests themselves. I should also check out the `init-data.service` to figure out what test data is necessary.
+**Reviewing the build process**
+
+I'm considering if I need to build and test the start. It looks like I need to build a production image and run `node --check`, maybe alongside CI backend tests. Since the production image doesn't include tests, I can’t run those inside it. I also need to ensure Mongo is running for health checks. I should run a security scan for the new backend image. Lastly, I wonder if we need to add a TODO for later edits.
+A backend production image különválasztása biztonságosabb, mint a fejlesztői `server/Dockerfile` átírása, mert a Compose jelenleg ugyanazt a fájlt fejlesztői `npm run dev` folyamattal használja. A release ezért új `Dockerfile.production`-t kap: csak production függőségek, `npm start`, futás közben nem szükséges npm/npx és a fejlesztői tesztfájlok nélkül; a seed adatok viszont megmaradnak, mert az alkalmazás induláskor használja őket.
+**Addressing Dockerfile Concerns**
+
+I’m noticing a potential issue with the Dockerfile regarding the use of `chown -R node:node /usr/src/app`. I think it's better to place the `COPY --chown` command after it to ensure proper permissions. I also want to check if `RUN rm /usr/local/bin/npm` is creating a symlink that’s okay. It’s crucial to handle the Docker build context, especially making sure the existing server and node_modules are excluded before the build process.
+**Evaluating backend scans**
+
+I'm thinking about scanning both the frontend and production backend with Trivy. For that, it seems like I only need to download the database once, which should take around 2-3 minutes. I guess I should consider starting with the initial runtime and tests to ensure everything is functioning properly. It's important to be thorough, so I want to make sure I'm getting this right without skipping any steps.
+**Figuring out image scanning**
+
+I really need to run an actual Trivy scan on the production image. The previous build didn’t have npm vulnerabilities, but the base image might have some. I’m thinking of running Trivy on both the frontend and backend. The current frontend is from earlier `security-validation`, which was built before code changes, but those changes weren’t relevant. I should probably check if a current frontend image exists. Let’s get this done.
+A production backend image sikeresen elkészült: a fejlesztői tesztfájlok és npm/npx nélkül fut, a production dependency-install auditja 0 npm sérülékenységet jelzett, és a helyi image mérete kb. 309 MB-ról 281 MB-ra csökkent. Most ugyanazt a Trivy release-kapuval ellenőrzöm a friss frontend és backend release image-eket, hogy a karcsúsítás valóban javítja-e a kiadási állapotot.
+**Assessing Alpine vulnerabilities**
+
+I see we've improved from 9 to 3 vulnerabilities, likely related to Alpine. I'm considering looking into the exact 3, possibly starting with the base package, but maybe that isn’t necessary. Since the report suggests zero issues in the frontend, we might just focus on the backend findings. Using Trivy for another scan could help, but it does require some time for the database to download. The date on the vulnerability findings indicates they might be outdated. The user wants to keep progressing, maybe I should address these vulnerabilities in the next coding block.
+
+**Reviewing Docker base vulnerabilities**
+
+I’m considering using the `node:24-alpine` base that's currently in the Docker cache since it should have the latest metadata. Trivy indicates there are 3 high vulnerabilities, likely from `libcrypto3` or `busybox`, but I need to confirm the specifics. It might be best to run another scan with a fresh command while using the previously cleaned temporary files. There's no need for a full frontend scan; just focusing on the backend should suffice. I'll save the Docker image and then parse the list of findings.
+**Investigating gate results**
+
+I'm wondering why gate 3 is producing unexpected results. It could be that its count includes undefined values due to a bug in the aggregator. I really need to inspect the security-gate code to figure this out. It's crucial to ensure that everything operates smoothly, especially if there's a potential bug. Let’s dig into that code and see what's going on!
+**Inspecting secrets parsing**
+
+I’m contemplating a few points about the `Secrets` array. It seems I’m not seeing the expected output because of missing `RuleID`. If the array includes null or invalid entries, I wonder if the code needs to handle that better. I really should check the count and JSON keys, run the scan again, or analyze the temporary report to sort this out. It might be that the JSON parser handles empty arrays differently, so I need to investigate further.
+
+**Testing synthetic secrets**
+
+I'm thinking about adding a test for synthetic secrets since empty objects shouldn't really count. The requirement is that "every secret finding blocks," so malformed entries ought to block or maybe the scanner needs adjustment. Right now, the existing code pushes unknown for any object. If Trivy returns a structure with `RuleID`, it might indicate hidden fields due to the PowerShell commands. I should run Trivy again, outputting to `tmp`, and inspect it with `rg`, but I won't get broad output. Let’s see if I can use `ConvertTo-Json` for better clarity!
+**Analyzing security vulnerabilities**
+
+I'm noticing that PowerShell `@($result.Secrets)` returns null for absent properties, which makes me think about the JSON possibly having no Secrets or being null. Node `Array.isArray(value.Secrets)` is false if that's the case. I wonder why gate 3 is involved—could it stem from vulnerabilities in the frontend or backend? The backend's lack of output suggests no high or critical issues. I might need to inspect the `security-gate` result from the production scan and focus on frontend vulnerabilities.
+**Inspecting nginx dependencies**
+
+I'm considering whether I should remove the line `RUN apk del libxslt` in the Dockerfile's final stage. However, I'm curious if nginx might depend on it. It feels important to inspect this carefully before making any changes—I definitely wouldn’t want to inadvertently break something. Let’s take a closer look at the dependencies to ensure that everything runs smoothly after the potential removal.
+**Looking up dependencies**
+
+I need to find out the reverse dependencies for libxslt using the APK (Alpine Package Keeper) tool. It seems like `apk info -R libxslt` provides regular dependencies instead. So, I think I should try `apk info --rdepends libxslt` to get the reverse dependencies instead. This should give me the information I need about which packages depend on libxslt. Let's see if that works!
+**Testing Nginx module removal**
+
+I'm considering whether we really need the Nginx module for XSLT. It seems we might not, so I’m thinking we could remove both `nginx-module-xslt` and `libxslt`. But what if the `nginx` package depends on that module? I’ll run a test with a Dockerfile to see if I can delete them without affecting Nginx. I’ll do a temporary run to check if everything works fine after the removal.
+A Trivy részletezés megmutatta, hogy a friss frontend image három blokkoló `libxslt` CVE-t tartalmazott, miközben az nginx működéséhez szükséges konfiguráció ezek nélkül is érvényes. A csomagokat az nginx XSLT moduljával együtt eltávolítom a runtime stage-ből; ez célzott image-hardening, nem a scanner megkerülése.
+**Planning security updates**
+
+I need to rebuild the front-end security validation and maybe remove an image. After that, I'll run scans on both components again. If the backend doesn't have vulnerabilities, I might implement a gate pass. All of this requires me to execute a `docker build` to ensure everything stays up to date and secure. It's a bit task-heavy, but I'll take it step by step to keep everything running smoothly!
+**Considering Dockerfile warnings**
+
+I'm thinking about whether I need to fix the casing warning now. It seems simple and relates to a Dockerfile change during the build. The rule says not to fix unrelated issues, but this warning is in the same file and seems trivial. I could change `as builder` to `AS builder` for a cleaner look since it's directly connected to the build. However, I might just do it later. Plus, I need to run a Trivy scan again.
+**Evaluating documentation updates**
+
+I’m considering updating the README.md to clarify that the local compose is for development while the release uses the production Dockerfile. The existing line about the backend using `server/Dockerfile` is good, but I wonder if I should add additional clarification. I also need to check the status of the `TODO.md`. It might make sense to mark production image optimization as a bullet point, but since the user asked to continue coding, I’ll focus on that instead. I might also need to test the release workflow with the production Dockerfile.
+
+**Considering Docker updates**
+
+The developer mentioned that the smallest command covering the change includes Docker build, runtime checks, and Trivy, emphasizing that backend tests aren't necessary. I think running the docker build should be fine since there are no syntax issues. I might need to update the client Dockerfile to address a casing warning but keep it minimal. Also, I should apply the patch for the builder stage to use `node:24-alpine`, and then update the README for security.
+A hardening után a friss production frontend- és backend-image-ek Trivy security gate-je már `pass` állapotú, és mindkét SBOM elkészült. A dokumentációban most átvezetem ezt az új, tényleges állapotot, valamint megszüntetem a frontend Dockerfile ártalmatlan casing-figyelmeztetését; ezután csak a végső ellenőrzéseket futtatom.
+**Considering image cleanup**
+
+I need to ensure that current release images are in the workflow after the production backend and frontend removal. We did a local check, but I might need to run a `git diff check` and check Node. Maybe we can skip `docker build` if it only changed casing since it doesn't affect actual builds. We might want to run a quick `docker build` for validation. The user asked about cleaning up temporary files, but images are artifacts we should keep track of to avoid clutter.
+
+**Reviewing image removal process**
+
+I need to use `docker rmi` with specific tags, and I think it's allowed. Using `docker image rm` should be safe since it targets specific tags, like `restaurant-frontend:security-validation` and `restaurant-backend:production-validation`. My goal is to ensure no temporary images remain after validation, but I shouldn't touch the old `restaurant-frontend:latest` or backend latest if they're not ours. I should conduct a final check, run `docker image rm`, and verify there are no temporary directories before cleanup. Let's make sure everything is in order!
+**Cleaning up untracked files**
+
+I’ve noticed that using `git diff --stat` doesn’t display untracked files like docs/script/server, which is a bit frustrating. It makes me realize I need to focus on organizing those untracked files. Cleanup would help maintain order in my project. I think I should look through my images too and ensure everything's neat. It’s all about keeping my workspace tidy, right? Let’s get to it!
+**Finalizing Release Details**
+
+I need to finalize my answer now, ensuring I mention specific changes and validations. The user asked me to continue coding, but it seems there's nothing more to do. I should clarify that the final release image scan passed on freshly built images, and earlier exclusions had no impact. The old and new backend image sizes show approximately a 27.6 MB reduction. The production release job is using a new Dockerfile, while development remains unchanged. I've also adjusted the frontend accordingly.
+
+**Updating Documentation and Next Steps**
+
+I need to mention that the documentation has been updated, including the README_ARTIFACT and README_SECURITY. I should link all existing files with absolute paths. The TODO section hasn't changed. For "Next steps," GitHub Actions will run on the main branch, and we still need to configure GHCR. The next implementation likely involves publishing on GHCR after the gate. Lastly, I should note that `git status` shows untracked files, and the source scan will exclude the specified directories. Let's draft this!
+Elkészült a következő fejlesztési blokk.
+
+### Megvalósított változások
+
+- Létrejött a production backend image:
+  - csak production dependency-k (`npm ci --omit=dev`);
+  - `npm start` helyett közvetlen `node index.js`;
+  - npm/npx és tesztfájlok nélkül;
+  - nem root felhasználóval fut.
+  - [server/Dockerfile.production](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/Dockerfile.production)
+
+- A `main` release workflow most ezt a production Dockerfile-t használja:
+  - [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml)
+
+- A frontend runtime image-ből eltávolítottam a nem szükséges nginx XSLT modult és `libxslt` csomagot:
+  - [client/Dockerfile](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/Dockerfile)
+
+- A source scanből kizárt könyvtárak:
+  - `docs/archiv`
+  - `docs/chats`
+  - `docs/devops`
+
+- Dokumentáció frissítve:
+  - [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md)
+  - [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md)
+
+### Ellenőrzés
+
+- Production backend image build sikeres.
+- Production dependency audit: 0 npm sérülékenység.
+- Backend image mérete helyben kb. **309 MB-ról 281 MB-ra** csökkent.
+- Frontend és backend image Trivy vizsgálata: **pass**.
+- Mindkét CycloneDX SBOM elkészült.
+- Runtime- és JavaScript-szintaxis-ellenőrzések sikeresek.
+- Ideiglenes image-ek és fájlok törölve.
+
+A következő logikus blokk a sikeres security gate utáni publikus GHCR-publikálás lehet.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Okés. A prod dockerfile mindenképp szükséges volt?
+
+
+
+---
+
+Haladhatunk tovább a következő lépéssel.
+
+A végén tart egy összefoglalót, ahol kilistázod, hogy miket kell telejsíteni, és abból mi van már meg.</pre></div>
+<div><b>assistant</b><pre>**Considering GitHub Actions setup**
+
+I’m diving into GitHub Container Registry naming conventions; GHCR names should be lowercase. The example in the docs implies that the owner might be case-sensitive. I need to use shell commands to ensure lowercasing for variables.
+
+Next, I’ll ensure we have the correct permissions for packages, actions, and content reading. I’m thinking about setting up the job dependencies carefully, making sure that if one fails, others are skipped appropriately while considering how to tag images with GHCR naming standards. It seems I have a solid base to work with here!
+
+**Evaluating release tagging**
+
+I'm considering whether to push only the tag `release-${GITHUB_SHA}-${GITHUB_RUN_ID}` and skip using the "latest" tag since the user mentioned focusing on main releases. I suppose I need to clarify if a `main` tag is necessary alongside the release versions. The idea is to have one tag per run, ensuring things stay organized. It seems like a sensible approach to keep the tagging straightforward!
+
+
+**Ensuring secure release publishing**
+
+I need to make sure we don’t publish any raw secret scan reports, as they could contain sensitive values. The README mentions that the report shouldn't have actual secrets, but the Trivy JSON might include those in the `Match` field. Our current workflow uploads security reports as Actions artifacts, so I should ensure that for public GH releases, we only include sanitized files like `release-gate.json`, SBOMs, manifests, and checksums. This is looking good so far!
+
+
+**Considering GitHub Container Registry**
+
+When working with the GitHub Container Registry, I notice that the first published package is private by default and needs a manual change to become public. There’s a question about whether we should automate this visibility change, but it seems like the API requires specific permissions that might complicate things. I'll also need to document the package names and how to format them properly. It's a little tricky, especially with permissions and environment variables!
+
+
+**Optimizing release process**
+
+I'm looking at using the release manifest asset name `release-manifest.json`. I could copy the output to `release-artifacts/release-manifest.json`, which would overwrite the existing candidate. It seems sensible to have the output file named `release-artifacts/release-manifest-published.json` and then move it using `mv`. I think having a consistent output path as `release-artifacts/release-manifest.json` would work well since it reads the whole file before writing. This is a solid plan!
+
+
+**Explaining asset retention**
+
+I need to create a manifest script for testing synthetic assets, and maybe consider unit tests since there aren't any existing ones. Running a node check in a synthetic environment could help with this. There might be issues with the CLI on Ubuntu 24.04 since GitHub-hosted runners use that, but it seems manageable. I should also think about whether we publish checksums for archives like `frontend-image.tar.sha256`. Including them in the durable release makes sense but might not be necessary for non-published tar files. Let’s proceed with implementing the script and workflow!
+
+**Patching the workflow**
+
+I need to carefully patch the workflow after the security release ends. My plan is to use `apply_patch` for this. It’s also important to add the necessary documentation to ensure clarity and usability later on. I want to make sure that everything is well-documented, so anyone looking at this in the future can easily understand what I did and why. It feels like a simple step, but I know how vital good documentation can be!
+A következő lépés a security gate után történő tartós kiadás: a változatlan candidate image-eket GHCR-be publikáljuk, a registry digesteket visszaírjuk a közös manifestbe, majd a manifestet, SBOM-okat és sanitizált gate-eredményt GitHub Release assetként tartósítjuk. A `dev` ág továbbra sem publikál és nem készít release-t.
+**Evaluating GitHub Processes**
+
+I'm looking at potential bugs involving GitHub expressions, particularly around `steps.publish-images.outputs` and ensuring values are named in uppercase. I need to check `GITHUB_OUTPUT` lines and verify whether `RepoDigests` includes necessary references. It’s key to add the `gh release` command in the publish job if no GitHub release exists for the tag. I'll also need to update the README sections regarding package visibility and GitHub Release information to keep everything accurate.
+**Updating documentation**
+
+I need to update the documentation accurately. The README_SECURITY suggests changes related to GHCR; I'll adjust it to reflect the current situation. I should remove GHCR publication mentions and include manual package visibility instead. A new section for durable GitHub Releases needs to be added, outlining the GHCR strategy of immediate publication after security success, with details about retention and evidence storage. I'll ensure to highlight the significance of branch protection and digital signing too. These changes will clarify our process.
+
+**Improving the publishing process**
+
+I think I should mention in the documentation that publishing uses no raw Trivy reports publicly due to security concerns. There might be a potential workflow bug with `gh release upload`—it uses the assets array in Bash, which seems fine. I need to ensure `gh release create` has the right arguments and that it supports positional tags and asset files. 
+
+I also should consider how to dynamically handle `release.publishedAt` based on runner time. Additionally, I need to enforce naming conventions for security artifacts and ensure that image tags from the manifest match the release and run IDs. Lastly, adding a verification step for SHA checksums before publication could be beneficial.
+
+**Running checksum verification**
+
+I should definitely re-run the `sha256sum -c` command during the publish stage, before loading the image. This step is critical for ensuring the integrity of the files being published. Verifying checksums helps catch any potential issues before they arise, which is an important aspect of maintaining security and reliability. So yes, making this part of the process feels like a smart move on my end!
+**Testing workflow syntax**
+
+I'm working on a test for the published manifest script, focusing on a YAML syntax issue in the workflow. I need to check the `publish-images` step and ensure that output lines are in uppercase, while also keeping in mind that GitHub might trim them. There could be a potential failure in `create-published-release-manifest.mjs` due to a missing `dirname` import, so I’ll run `node --check` for verification. 
+
+Next, I'll write a candidate JSON with environment variables and parse to verify the registry digest. Also, I can explore using PowerShell for checks, but I’m unsure if `npx` is the right approach. I'll also run `git diff --check` and address any temporary files afterward.
+A tartós publikálásnál beépítettem az átadás ellenőrzését is: a publish job újra ellenőrzi a letöltött image-tarok SHA-256 értékét és a release-azonosítót, csak ezután tölt GHCR-be. Most a manifest-frissítő scriptet szintetikus candidate-del, majd a teljes változtatás szintaxisát és formázását ellenőrzöm.
+**Examining potential issues**
+
+I need to conduct final checks on the process. I'm considering if the `publish-release` command properly uses the `security-release` artifact, which is only generated upon job success. There’s an `upload` step that runs with `if: always()`, but if there's a failure with `security-release`, it can prevent the publishing due to dependencies. The `publish-release` step doesn't need to download the security artifact, as it relies on the release-tar file’s `.sha256` and manifest. For `gh release view`, I need to ensure the GitHub CLI is available on the Ubuntu runner.
+
+**Reviewing CI process**
+
+I could consider using an unpinned version of `gh` in CI, which seems acceptable. The current workflow likely treats `assets=(` in multiline correctly within a pipe, which is good to know. I must remember that the `create-published-release-manifest.mjs` script manages malformed manifests well, surfacing failures effectively.
+
+Regarding `process.env.GITHUB_RELEASE_TAG`, I believe the job environment supports expressions from `env`. To ensure clarity, I might directly set `GITHUB_RELEASE_TAG: release-${{ github.sha }}-${{ github.run_id }}`. Also, I note that `FRONTEND_REGISTRY_REFERENCE` outputs are fine, and there may be an empty `RepoDigests` after a Docker push, which is something to watch for.
+
+**Finalizing release tasks**
+
+Everything seems fine with the GitHub Release process. The `gh release create` command appropriately uses the assets array with correct Bash array expansion, which is good news. I'm aware that public package visibility needs to be set manually.
+
+I might need to use the `GITHUB_TOKEN` environment variable for Docker login since we've already set `GH_TOKEN`. The release can include a Software Bill of Materials (SBOM) with package paths, ensuring no secrets are exposed. I'm considering whether to include security release scan reports in the GitHub Release, but it might be better not to. I think it’s time to update the TODO list since the publication tasks are partially completed. The user may want a final summary or an overview document at the end, so I should prepare that too.
+**Investigating unexpected changes**
+
+Whoa, when I ran `git status`, it showed that the `server/Dockerfile` has been modified, which is surprising since we didn't change it this time! Initially, it only listed the workflow and untracked files, not the `server/Dockerfile`. This could mean something unexpected happened, possibly due to user changes happening concurrently. I really need to inspect the differences using `git diff` to figure out what's going on. It's essential to check carefully before deciding on any next steps!
+A végső ellenőrzés közben észleltem egy, ebben a blokkban nem módosított változást a [server/Dockerfile](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/Dockerfile) fájlban. Nem írom felül és nem állítom vissza; csak a releváns diffet ellenőrzöm, hogy a production workflow ne ütközzön vele.
+**Assessing platform integrity**
+
+I'm verifying that the secrets platform isn't finished yet. I see I've completed SHA checksums, but the digital signature hasn't been done. There are also tasks related to Kubernetes and observability that are still pending. It looks like I need to inspect the TODO headings to get a precise enumeration of what's left. I'll use "rg" to check the headings in the TODO list. This approach should help clarify what needs to be addressed!
+Nem volt **feltétlenül kötelező**, de a production release-hez indokolt volt.
+
+A fejlesztői [server/Dockerfile](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/Dockerfile) továbbra is változatlanul használható Compose alatt. A külön [server/Dockerfile.production](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/Dockerfile.production) azért kellett, hogy:
+
+- ne kerüljenek be a dev dependency-k;
+- ne kelljen `nodemon`;
+- `npm start` helyett közvetlenül a production Node-folyamat induljon;
+- ne legyen npm/npx a runtime image-ben;
+- ne kerüljenek be a tesztfájlok;
+- a fejlesztői környezet ne törjön el.
+
+### Elkészült új lépés
+
+A [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) most:
+
+1. csak `main` push után készít release candidate-et;
+2. lefuttatja a security gate-et;
+3. ellenőrzi a letöltött image-ek SHA-256 értékét;
+4. ugyanazokat az image-eket publikálja GHCR-be, újrabuildelés nélkül;
+5. digesttel frissíti a release-manifestet;
+6. GitHub Release-t hoz létre tartós assetekkel:
+   - manifest;
+   - security gate eredmény;
+   - frontend/backend SBOM;
+   - `SHA256SUMS`.
+
+A manifest-frissítő script: [create-published-release-manifest.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/create-published-release-manifest.mjs).
+
+A `dev` ág továbbra sem publikál release-t.
+
+### Ellenőrzés
+
+- Production image build: sikeres.
+- Trivy image scan: `pass`.
+- Két CycloneDX SBOM: elkészült.
+- Published manifest szintetikus tesztje: sikeres.
+- JavaScript syntax check és `git diff --check`: sikeres.
+- Valódi `main` GitHub Actions futás és GHCR-publikálás még nincs ellenőrizve.
+- A GHCR package első publikálás után manuálisan `Public` láthatóságra állítandó.
+
+### Projektállapot
+
+| Terület | Állapot |
+|---|---|
+| Egy főre méretezett architektúra | Kész |
+| Helyi környezet és repository | Kész |
+| Automatizált tesztek és CI | Kész |
+| Közös frontend/backend release candidate | Kész |
+| Production image-ek | Kész |
+| Security scan és döntési kapu | Kész |
+| SBOM | Kész |
+| GHCR/GitHub Release workflow | Kódolva, éles futás még hiányzik |
+| GHCR package publikusra állítása | Manuális teendő |
+| Platformszintű titokkezelés | Hátravan |
+| Branch protection/ruleset | Hátravan |
+| Digitális aláírásról döntés | Hátravan |
+| Kubernetes | Hátravan |
+| Helm/GitOps/rollback | Hátravan |
+| IaC és Ansible | Hátravan |
+| Megfigyelhetőség és SLO | Hátravan |
+| Backup/recovery/terhelésvizsgálat | Hátravan |
+
+A részletes feladatlista továbbra is a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban található.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Valahova tedd be, hogyan lehet futtatni a teszteket, milyen paranccsal, honnan.
+
+
+
+valamint olyan kérdésem van, hogy a todo-ban pipálgatod a telejsített elemeket?
+
+
+
+---
+
+A GHCR-hez nem kellene létrehozni valamilyen release.yml-t? (ez csak kérdés)
+
+Valamint szerintem a ghcr lehetne privát is, nem sokkal másabb beállítani.</pre></div>
+<div><b>assistant</b><pre>**Considering documentation updates**
+
+I need to modify the documentation, probably the README_ARTIFACT or README_SECURITY. The user wants information on how to run tests and the necessary commands, so I’ll inspect package manifests and the CI test commands. I should also address the question about checking TODO items and whether there's a need for a GHCR release.yml. It sounds like I'll need code changes, likely in the docs, along with possibly assessing current files and relevant TODOs.
+Először összevetem a CI-ben használt tesztparancsokat a kliens/szerver manifestekkel, majd a meglévő artifact/security dokumentáció megfelelő helyére beírom a futtatási útmutatót. A TODO jelöléseit és a GHCR workflow kérdését is a jelenlegi struktúra alapján tisztázom.
+**Identifying path issues**
+
+I think there are typos in the paths because one call has "2026-27" instead of "-1." I really need to check the README_SECURITY for accuracy. It seems like the root might be missing a package.json file too. I should identify the documentation patterns, like 01, and maybe there are test instructions in the README. I guess using "rg test" in the docs and checking any relevant TODO lines could help clarify things!
+**Updating project instructions**
+
+I’m organizing the commands for the project, breaking them down into standalone snippets. Steps include navigating to different directories, running Docker commands, and noting the necessary Node and npm versions. I also want to ensure to mention using npm.cmd for Windows and npm for CI/Linux.
+
+I’ll update the README_CI with prerequisite details, and I’ve noticed there are TODO checkboxes that need proper completion markings. I should also correct the section heading and adjust the introductory line since many tasks are already completed!
+
+**Marking tasks for security checks**
+
+I need to confirm the status of automated security reviews. The scope has been defined and documented, so I've marked that as complete. However, I’m unsure if the reports are correctly linked to their respective commit/run/digest and if artifacts are retained. Source reports include metadata, and I'm thinking image reports probably relate to the digest. I should inspect the workflow security job around lines 518-650 to verify everything is in order!
+A jelenlegi dokumentációban már van helyi tesztfuttatási rész, de két parancscsoport repository-gyökérből indítva hibás relatív útvonalat használ. Ezt pontosítom, és a TODO-ban csak a ténylegesen elkészült, bizonyítható részfeladatokat pipálom ki; a manuális vagy még nem igazolt lépéseket nyitva hagyom.
+**Updating documentation for privacy**
+
+I need to replace some details regarding the private default setting. The user mentioned, "szerintem lehetne privát is," which indicates we can move towards adopting a private decision. However, it seems the implementation might not need significant changes since the package is private by default. I’ll update the README_ARTIFACT and README_SECURITY accordingly, as well as check the docs and TODO for any references to public access.
+**Updating documentation**
+
+I need to apply a patch. First, I’ll focus on fixing the paths in README_CI and maybe adding an explicit command matrix. The current sections look good, but I should fix relative paths and add prerequisites. It could be helpful to mention exact root command examples. I’ll use the “apply patch” function. Next, I need to update the README_SECURITY document to reflect limitations. Let’s be careful while making these improvements.
+**Clarifying README updates**
+
+I'm considering whether we should update the README_ARTIFACT to reflect that "private consumption requires auth." I could mention `GITHUB_TOKEN` in Actions, which can pull, but for future clusters, we will need registry credentials. It's important to avoid including PAT in the repo for private packages and instead use Kubernetes Secret. Although separate `release.yml` could be introduced, it's not necessary since the existing `ci.yml` effectively manages the process as it stands. I'll finalize links and command snippets for clarity, especially since the user requested specific documentation.
+
+**Updating documentation details**
+
+I’m considering whether to include commands in the final output to keep things concise yet useful. It seems I should use absolute links for the `README_CI` and apply markdown links for every file, which sounds great! I also need to clarify the TODO status. It's important to be honest, so I’ll say that the TODO was not fully reflective of the completed security block but has now been updated. Addressing the user's request directly will help ensure clarity.
+
+
+**Clarifying deployment tasks**
+
+I'm focusing on the deployment process and checking a few items, like failing scan proof, the actual GitHub Actions configuration, platform secrets, and the read permissions needed for deployment. I might not need to list everything in detail, and I want to remember to include the agent-model-name at the end. There's a chance I don't need an additional tool call, so I’ll just finalize the process without any extra commentary.
+Elkészítettem a módosításokat.
+
+### Tesztek futtatása
+
+A részletes útmutató bekerült a [README_CI.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03-automated-tests-and-ci/README_CI.md) fájlba.
+
+Javítottam a korábbi relatív útvonalakat is. A parancsokat a repository gyökeréből kell futtatni:
+
+```powershell
+Set-Location .\server
+npm.cmd ci
+npm.cmd test
+```
+
+Frontend:
+
+```powershell
+Set-Location .\client
+npm.cmd ci
+npm.cmd test -- --watch=false
+npm.cmd run build
+```
+
+Integrációs és rendszertesztekhez Docker Compose és MongoDB is szükséges.
+
+### TODO állapota
+
+Igen, a teljesített elemeket a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban `[x]` jelöléssel vezetem.
+
+Most pontosítottam a korábbi állapotot:
+
+- biztonsági vizsgálati alapfolyamat: `[x]`;
+- SBOM- és artifactkezelés: `[x]`;
+- dokumentáció: `[x]`;
+- titokkezelés platformszintű része: még `[ ]`;
+- digitális aláírás: még `[ ]`;
+- tényleges GitHub Actions bizonyíték és manuális beállítások: még `[ ]`.
+
+### Külön `release.yml` szükséges?
+
+Nem feltétlenül. A jelenlegi [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) már tartalmazza a `publish-release` jobot.
+
+Ez jelenleg előnyös, mert ugyanazon workflow-folyamatban biztosítható:
+
+```text
+tesztek → build → security scan → SBOM → security gate → GHCR publish → GitHub Release
+```
+
+Külön `release.yml` csak akkor lenne indokolt, ha a release-publikálást teljesen külön, újrafuttatható folyamattá szeretnénk választani.
+
+### GHCR láthatóság
+
+Egyetértek: a GHCR lehet privát, és ennél a projektnél ez biztonságosabb alapértelmezés.
+
+Frissítettem:
+
+- a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) dokumentációt;
+- a [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) korlátozásait.
+
+A workflow-nak ehhez nem kell módosulnia. Később Kubernetesből történő letöltéshez majd registry-olvasási jogosultságot és `imagePullSecret`-et kell kialakítani.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Ez biztos megfelelő komolyságú?
+
+```
+
+docker image inspect "$frontend_reference" \
+
+  --format '{{index .RepoDigests 0}}'
+
+```
+
+Nem lenne biztonságosabb a konkrét registry-repositoryhoz tartozó digestet kiválasztani?
+
+
+
+---
+
+Valamint egy tesztkör erejéig módosítsd úgy a kódokat, hogy a dev-en is elérhető legyen a release, mint a mainen.</pre></div>
+<div><b>assistant</b><pre>**Evaluating Docker CLI RepoDigests**
+
+I'm inspecting an issue with Docker CLI RepoDigests. It looks like they can contain multiple repositories, and I realize that using a specific image reference like `.RepoDigests[] | select(startswith("ghcr.io/...@"))` would make my selection process more robust. It seems I need to create a more precise method for choosing the right repository. I'm curious if this method will ensure I get the correct images every time!
+A digest-ellenőrzést és a dev-es tesztkiadást együtt módosítom. Előbb áttekintem az összes main-only feltételt és a kapcsolódó dokumentációt, hogy a dev-es ideiglenes kiadási útvonal ne csak a publikálási jobban, hanem a teljes candidate → security → publish láncban legyen engedélyezve.
+**Validating syntax and testing**
+
+I need to validate the syntax for my YAML expression. It seems that the parser might not accept parentheses, but GitHub expressions do. I should check the shell function with the pipeline and set `-e`. There's something about ShellCheck SC2030 that might be relevant too. Maybe I should run a test shell snippet with fake Docker output and see if I can utilize PowerShell to invoke Bash. It looks like constructing a here-string would be the way to go for validating shell syntax!
+
+**Testing repository selection with Docker**
+
+I want to test a function that selects the exact repository using fake Docker. I’m considering creating a temporary file but wonder if I can skip cleanup by using a here-string directly in Bash. This would look something like: 
+
+```
+@'
+set -eu
+docker() { printf ...; }
+...
+'@ | bash -s
+```
+
+However, if the command has `return 0` in a pipeline, it will output something. I should also look at using `git diff --check` and maybe parse YAML with node, but that doesn’t seem feasible. Ruby could work, but I’ll need to check all main conditions.
+A digestet most már nem a `RepoDigests` első eleméből veszi a workflow, hanem kifejezetten a frontend/backend cél-registry-repositoryhoz tartozó `sha256` digestet választja ki. A dev-es tesztkiadás mindhárom szükséges jobban engedélyezve lett, most a shell-logikát és a módosított hivatkozásokat ellenőrzöm.
+**Troubleshooting shell issue**
+
+It seems my test failed because bash might not be available. I'm not getting any output from the `mock_docker` function. I'm unclear why it exited with code 1. I need to investigate more. Could it be that the bash command was not found? The PowerShell output is blank, which is odd. I’ll need to run a direct test to see if the case statement I'm using combines properly with the wildcard. It looks like I need to refine some logic here.
+**Considering code changes**
+
+It seems that any changes made should be durable, as reminders can get forgotten if developers publish. I wonder if I should add a comment like `# TODO: remove dev ... after test`, but I also want to keep code comments minimal. The README_ARTIFACT could clarify that "main and dev" are essential, and perhaps I can simplify the selection function to make things clearer. I’ll need to inspect the git diff relevant to the final decisions.
+**Evaluating PowerShell Interpolation**
+
+I'm considering how to handle here-string interpolation in PowerShell, particularly with `${repo_digest#*@}`. It's in a single quoted here-string, so interpolation might not work as expected. I'm wondering if using `bash -n` on Windows is causing issues due to CRLF line endings. Maybe the unexpected EOF is due to the here-string including `return 0`. I'll try reproducing it with `bash -s` and check if syntax is valid. It's crucial to confirm the workflow script syntax is correct without executing it.
+
+**Inspecting EOF Issues**
+
+I'm trying to figure out why the script has an unexpected EOF. I think it might help to use the command `bash -n -` to check for syntax errors without execution. It's interesting how this method can reveal issues in the script, and I'm curious if this will lead me to the root cause of the problem. I’ll have to look closely at the output after I run this command to gather more insights.
+**Testing function output**
+
+I’m considering testing the current function with a mock output. I could use `tr -d '\r'` in the test script to remove carriage returns. My approach would look something like this: `frontend_digest="$(... | tr -d '\r')`. However, I need to remember that the actual function outputs carriage returns due to the Windows pipeline, while the actual GitHub Actions on Linux doesn't contain them. So, I should use that understanding for validation.
+
+
+**Clarifying test process**
+
+I’m realizing I should avoid claiming a shell test if it exits with a 1. Maybe I should think about whether to ask the user if they want to revert the development changes later. The user clearly mentions a test round, so I could recommend restoring the main branch after the test, but I don't need to ask about it. Lastly, I need to ensure the final summary is concise in Hungarian.
+Igen, az eredeti megoldás:
+
+```bash
+--format '{{index .RepoDigests 0}}'
+```
+
+nem volt elég szigorú, mert nem garantálta, hogy az első elem a kívánt registry-repositoryhoz tartozik.
+
+Módosítottam a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) fájlt:
+
+- külön meghatározza a frontend- és backend-repositoryt;
+- végignézi a `RepoDigests` értékeit;
+- csak a megfelelő GHCR repositoryhoz tartozó digestet fogadja el;
+- ha nincs megfelelő `sha256` digest, a workflow hibával leáll.
+
+A dev-es tesztkiadás is elkészült:
+
+- `release-candidates`: `main` és `dev`;
+- `security-release`: `main` és `dev`;
+- `publish-release`: `main` és `dev`.
+
+Így a teljes folyamat dev-en is végigfut:
+
+```text
+tesztek → image build → candidate artifact → security scan → SBOM
+→ security gate → GHCR publikálás → GitHub Release
+```
+
+A dokumentációt frissítettem a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) és [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) fájlokban is.
+
+Ez jelenleg ideiglenes tesztbeállítás; a tényleges ellenőrzés után érdemes visszaállítani a publikálást csak `main` ágra.
+
+Ellenőrzés: `git diff --check` sikeres. Valódi GitHub Actions-futtatás még nem történt.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>A publish verified release nem futott lem, de előbb szándékosan azt kértem, hogy ez is lefusson a deven!</pre></div>
+<div><b>assistant</b><pre>Igazad van: a dev-es futásban a `publish-release` jobnak is le kellett volna futnia. Most az éles GitHub Actions-futást és a job-függőségeket ellenőrzöm, hogy megállapítsam, feltétel miatt maradt-e ki, vagy egy előző job hibája/skippelése miatt nem indulhatott el.
+**Inspecting job runs**
+
+I need to take a look at the jobs from the latest run, especially since we had a successful run before modifications, probably using an old workflow. It’s important to inspect those jobs and check if the workflow version is missing from the commit. I’ll reference the actions_list jobs to ensure everything is aligned correctly. It feels a bit overwhelming, but I’m sure I can sort it out!
+**Assessing Git strategy**
+
+I see that a fix has been committed to the artifacts branch but hasn't made its way into the dev branch yet. I’m realizing that run 14 on dev is from a previous merge before this fix. User likely expects modifications, which I think I have accomplished, but they aren't on dev. I need to inform them to merge/push the branch first. There’s no direct tool available right now to trigger the workflow automatically.
+
+**Diagnosing workflow issues**
+
+I see that changes are in the branch but not on dev. The user mentioned a specific release issue that should run on dev. We need to acknowledge that the test run was conducted on dev before the commit. I might consider creating a commit, but it seems the previous commit (4dc6) already included some workflow changes. I need to inspect the commit difference to make sure everything is in order. There may also be a subtle issue with the job conditions in GitHub workflows.
+
+**Evaluating workflow run**
+
+I noticed that workflow run #14 was skipped due to an old condition on the current dev branch. It seems like the local branch changes might need to be merged. I’m considering whether to use a GitHub PR, but the user didn’t ask for anything to be committed or pushed. Auto-pushing isn't advisable, so it may be best to just check the existing commit. I think I need to view the `git show 4dc6` diff to confirm the necessary details around the workflow.
+Megvan az ok: a GitHubon vizsgált dev-futás a `75534a1` commitból indult, amelyben még mindhárom release-job `main`-only feltételt használt, ezért a GitHub helyesen `skipped` állapotot adott nekik. A dev-es engedélyezés már a jelenlegi `artifacts-and-security` ágon lévő `4dc6aa3` commitban van, de ez a commit még nincs benne a `dev` ágban. Ezt a commit- és workflow-állapotot még egyeztetem, hogy ne állítsak hibásan újabb módosítást.
+Igazad van, ezt én néztem el. A dev-es release engedélyezés bekerült a kódba, de **nem került bele abba a commitba, amelyből a GitHub dev-futás indult**.
+
+### Mi történt?
+
+A vizsgált GitHub Actions-futás:
+
+- futás: [#43616752869](https://github.com/OcztosKaroly/restaurant/actions/runs/43616752869)
+- ág: `dev`
+- commit: `75534a1`
+- időpont: 2026-11-14 16:38
+
+Ebben a commitban még ez volt érvényes:
+
+```yaml
+if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+```
+
+Ezért a GitHub helyesen kihagyta:
+
+- `Build shared release candidates`
+- `Security scan for release images`
+- `Publish verified release`
+
+Mindhárom job állapota `skipped` lett. A futásban ezért release candidate és security-release artifact sem keletkezett.
+
+### A javítás már elkészült
+
+A módosítás a jelenlegi `artifacts-and-security` ágon, a `4dc6aa3` commitban található:
+
+```yaml
+if: ${{ github.event_name == 'push' &&
+  (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+```
+
+Ez mindhárom érintett jobra bekerült:
+
+- `release-candidates`;
+- `security-release`;
+- `publish-release`.
+
+A digest-választás javítása szintén ebben a commitban van.
+
+### Mi szükséges most?
+
+A `4dc6aa3` commitot be kell juttatni a `dev` ágba. Ez történhet a szokásos módon:
+
+```text
+artifacts-and-security → dev
+```
+
+Ezután egy új `dev` push-futásban már ennek kell megjelennie:
+
+```text
+System tests
+  ↓
+Build shared release candidates
+  ↓
+Security scan for release images
+  ↓
+Publish verified release
+```
+
+A korábbi GitHub-futás bizonyítéka alapján tehát nem a `publish-release` feltétele volt hibás a jelenlegi kódban, hanem a GitHub még a korábbi, `main`-only workflow-verziót futtatta. A javítás a feature ágon már jelen van, de az éles dev ág még nem tartalmazza.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Ezt kaptam:
+
+0s
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:1)Current runner version: '2.338.2'
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:2)Runner Image Provisioner
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:11)Operating System
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:16)Runner Image
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:22)GITHUB_TOKEN Permissions
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:28)Secret source: Actions
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:29)Cache mode: write
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:30)Prepare workflow directory
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:31)Prepare all required actions
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:32)Getting action download info
+
+
+
+[](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460/job/132518864698#step:1:33)Error: Unable to resolve action `actions/checkout@d23441a48e516b6c34aea4fa41551a30af803`, unable to find version `d23441a48e516b6c34aea4fa41551a30af803`</pre></div>
+<div><b>assistant</b><pre>**Investigating potential errors**
+
+I need to investigate this error, possibly a SHA typo. In an earlier ci.yml, the SHA was d23441a48e516b6c34aea4fa41551a30e30af803, which includes "e30." However, the current line shows a version without "e30." I'd like to look into this more closely.
+
+Also, I should check the setup-node SHA for possible typos, and consider if I need to use web tools or direct Git commands to inspect the file properly.
+Ez most már egy konkrét workflow-konfigurációs hiba: a runner nem tudja feloldani az `actions/checkout` megadott commit-SHA-ját, ezért még a checkout lépés előtt leáll. Ellenőrzöm a workflow-ban szereplő action-SHA-kat, összevetem a GitHub által elérhető action-commitokkal, majd javítom az érintett rögzítést és validálom a YAML-ben előforduló hivatkozásokat.
+**Inspecting Git Workflow**
+
+I noticed that there’s a user error regarding a missing `e30`, along with possibly three other characters. The local file seems valid, which leads me to think there was a typo in the remote development workflow. I’ll need to check the current branch to determine if the fix is correct. It would be helpful to inspect the command `git show 755:.github` to confirm the typo. Let's get started!
+**Exploring GitHub file access**
+
+I'm considering why I'm getting a raw 404 error. Maybe the branch URL needs to be URL encoded or perhaps the GitHub branch isn't available, even though it seems like it exists. I could try using the GitHub tool to get file contents, but it looks like I need to search specifically for those file contents. I'll need to ensure the search is deferred since tool IDs haven't loaded yet. Let's check the details!
+**Verifying remote file validity**
+
+I need to double-check if the remote file is exactly valid. I compared the web fetch output of `...a30e30af803` with the expected value, and yes, they match. But it seems like the user error is actually `...a30af803` with 37 characters. I wonder if there was an issue with the commit on GitHub, possibly due to some Markdown rendering that omitted characters. It looks like I’ll need to verify the valid commit again using the correct SHA.
+**Investigating potential errors**
+
+I'm trying to figure out if the fix is replacing something malformed in the remote file. The remote file seems correct now, but maybe there's user error because they might be using an invalid version, stemming from a commit where the action line was malformed. Still, the current remote development file should be valid due to the latest branch update. I need to query the run details by ID for Job 132518864698 to be sure.
+**Evaluating git commands and actions**
+
+I’m trying to access `git show a23`, but it seems unavailable locally. Maybe I can check the remote dev branch for a23 using `git cat-file`. I found confirmation on GitHub about that! It sounds like the user wants to get the job running now rather than focusing on diagnosing issues. I can explain that the run failure isn't due to release logic but rather action pins. Given the job failed, I might suggest changing to a known valid commit to ensure stability.
+
+**Exploring commit details**
+
+I'm looking to inspect the commit with the hash a23, checking its parents and any changes made to file content. There's a chance the file uses the `sha` path, but it might resolve to the latest file because the `sha` argument is ignored. I can verify the commit tree via GitHub to see the full patch which may show the diff for the .github file. I'll get the full patch for commit #6 since it likely involves three files.
+Megtaláltam a pontos hibát: nem az összes `checkout`-hivatkozás volt hibás. A `publish-release` job saját checkout-sora, a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) 676. sora **37 karakteres, csonka SHA-t** tartalmazott, miközben a többi jobban a helyes 40 karakteres SHA szerepel. Ezért a korábbi jobok elindultak, de a `Publish verified release` még a setup során leállt. Ezt az egy sort javítom.
+**Verifying patch application**
+
+I need to ensure that the patch applies correctly to line 676, and not to the first occurrence. I think `apply_patch` might only match the first malformed instance, so validating everything is crucial. There could also be another issue with the file line on the remote. I'll run some PowerShell commands to check line lengths and use `git diff` to inspect changes. Using GitHub to get remote content may not be necessary after all.
+**Considering Docker issues**
+
+Okay, there’s another issue with the `docker image inspect` digest function. I need to be cautious about the pipeline output and the exact registry repo. Should I create a small validation script? Hmm, no. I think it's better to use the web_fetch to get the current GitHub action commit as evidence, which I've already done. It might be best not to mention raw external links and include only the expected next flow. I should note that the current modified local branch hasn’t been pushed yet, and the user will have to merge and push. Maybe the previous commit was merged, and this fix is now on the feature branch. It's essential to say: "Most már javítva a munkafában; a dev futás újraindításához ezt commitolni és dev-be juttatni kell," but perhaps not mention the commit because of the user's branch process. Still, it's important to clarify that in a concise Hungarian answer. Oh, I also need to mention the model name!
+Megtaláltam és javítottam a pontos hibát.
+
+A `Publish verified release` job saját `checkout`-sorában csonka SHA szerepelt:
+
+```yaml
+d23441a48e516b6c34aea4fa41551a30af803
+```
+
+Ez csak 37 karakteres, ezért a GitHub nem tudta feloldani:
+
+> Unable to resolve action `actions/checkout@...`
+
+A helyes, GitHub által is létező 40 karakteres commit-SHA:
+
+```yaml
+d23441a48e516b6c34aea4fa41551a30e30af803
+```
+
+A javítás a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) fájl `publish-release` részében történt.
+
+Ellenőriztem:
+
+- mind a 9 `actions/checkout` hivatkozás 40 karakteres SHA-t használ;
+- a helyes checkout commit létezik az `actions/checkout` repositoryban;
+- `git diff --check` sikeres.
+
+A hiba oka tehát nem a dev-es feltétel volt. A release job már elindult, de a saját első lépésénél állt le a hibás action-pin miatt.
+
+A javított fájlt még be kell juttatni a `dev` ágba, majd újra kell futtatni a workflow-t. Ekkor a várt sorrend:
+
+```text
+Build shared release candidates
+→ Security scan for release images
+→ Publish verified release
+```
+
+A sikertelen futás: [#43618148460](https://github.com/OcztosKaroly/restaurant/actions/runs/43618148460).
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Okés. Megjelent a front és back package a projekt oldalán, és a "Restaurant release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614" nevű release. 
+
+A release-ban az összes assetsre szükség van?
+
+- [backend-sbom.cdx.json](https://github.com/OcztosKaroly/restaurant/releases/download/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614/backend-sbom.cdx.json)
+
+sha256:73d854d0d55d32d3e462b2303b3aeee736184b9bd68bf13130d2f4ed6ae8c4e6
+
+
+
+156 KB8 minutes ago
+
+- [frontend-sbom.cdx.json](https://github.com/OcztosKaroly/restaurant/releases/download/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614/frontend-sbom.cdx.json)
+
+sha256:fb6656b3fea1698a17ef65aa9378f046a2869771212255f5d841a27e5def6a7c
+
+
+
+107 KB8 minutes ago
+
+- [release-gate.json](https://github.com/OcztosKaroly/restaurant/releases/download/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614/release-gate.json)
+
+sha256:2452223d95230610f88c4e3173a67928aac4b0dbb0038af66836468e5eb19e98
+
+
+
+273 Bytes8 minutes ago
+
+- [release-manifest.json](https://github.com/OcztosKaroly/restaurant/releases/download/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614/release-manifest.json)
+
+sha256:0eb0bb627636dc8b243458d1e8ed88022967f76c17505c4ff1b67726c50ad029
+
+
+
+1.99 KB8 minutes ago
+
+- [SHA256SUMS](https://github.com/OcztosKaroly/restaurant/releases/download/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614/SHA256SUMS)
+
+sha256:e87b9bd344959e6171b929d7ff8edbe7f3825b5e94ea0de2b99266cf24e08b13
+
+
+
+421 Bytes8 minutes ago
+
+- [Source code (zip)](https://github.com/OcztosKaroly/restaurant/archive/refs/tags/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614.zip)
+
+14 minutes ago
+
+- [Source code (tar.gz)](https://github.com/OcztosKaroly/restaurant/archive/refs/tags/release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614.tar.gz)
+
+14 minutes ago
+
+- [Release attestation (json)](https://github.com/OcztosKaroly/restaurant/attestations/67584852/download)
+
+14 minutes ago
+
+</pre></div>
+<div><b>assistant</b><pre>**Clarifying release assets**
+
+I need to answer the question about current release assets and possibly check the manifest or gate. The user seems to be asking conceptually and maybe doesn't require code. I should verify the exact assets, so perhaps I’ll fetch the manifest and gate using the URLs provided. It’s also essential to inspect the workflow to see if the automatic attestation is working. I need to clarify if the "Release attestation (json)" is a GitHub-generated artifact verification for release provenance. This might be valuable to confirm.
+
+**Checking source code archives**
+
+I’m looking into source code archives that are auto-generated by GitHub with tags. While they aren't necessary for container release, they do provide a useful snapshot of the source. It seems that a tag creates a release, and the release tag is set using the `gh release create --target` command. I can't completely remove it while the tag exists. I need to check the content of the release manifest for fields and the gate, and I’ll use web fetching for that.
+Megnézem a létrejött release-manifestet és a security-kapu eredményét, hogy különválasszam a futtatáshoz szükséges kiadási bizonyítékokat a GitHub által automatikusan hozzáadott kényelmi assetektől. Utána pontosan leírom, melyik fájlt mire használjuk, és mi hagyható el.
+**Recalling GitHub Releases**
+
+I’m thinking about GitHub Releases and how they automatically create source code archives (zip and tar) for each release. I remember that these can be disabled in the repository settings. There’s also a setting for generating release notes, but I’m not sure about that. For source code archives, there’s an option to include Git LFS objects too. So, I could clarify that they’re auto-generated and not required for container deployment.
+
+**Managing Source Archives and Attestation**
+
+I’m considering how to hide or remove source archives tied to a tag or release, which aren’t part of the assets array. I could manage repository release settings or just leave them as is. Then there’s the release attestation; it adds valuable provenance and isn't consumed by deployment directly. It seems like GitHub might automatically generate the release attestation in JSON format, even without an "attest-build-provenance" step in the workflow. Keeping it lightweight could be beneficial!
+
+**Considering release assets**
+
+I’m thinking about how attestation supports provenance, but it doesn’t necessarily require signatures for GHCR images. The current manifest includes registry digests, which is good. If the user asks about all needed assets, I might need to clarify if removal impacts the release workflow. We can suggest keeping: release-manifest.json, release-gate.json, SBOMs, and SHA256SUMS as essential for evidence. Attestation should be maintained, but source archives can be optional. Links to existing files in the workspace would be used only if mentioned.
+Röviden: **nem mindegyik szükséges a futtatáshoz**, de a jelenlegi DevSecOps-bizonyítékhoz jó, hogy mindegyik megvan.
+
+## Saját release assetek
+
+| Asset | Szükséges a futtatáshoz? | Szerepe |
+|---|---:|---|
+| `backend-sbom.cdx.json` | Nem | A backend image tényleges összetevőinek CycloneDX-leltára |
+| `frontend-sbom.cdx.json` | Nem | A frontend image tényleges összetevőinek CycloneDX-leltára |
+| `release-gate.json` | Nem | Bizonyítja, hogy a security gate átment |
+| `release-manifest.json` | Közvetetten igen | Összekapcsolja a commitot, workflow-futást, release-taget, GHCR image-eket és digesteket |
+| `SHA256SUMS` | Nem, de ajánlott | Ellenőrizhetővé teszi a release bizonyítékfájljainak sértetlenségét |
+
+A tényleges futtatáshoz elsősorban a GHCR-ben található frontend- és backend-image szükséges. A Kubernetes vagy más telepítési környezet a későbbiekben a manifestben rögzített image-digestekre hivatkozhat.
+
+## Miért érdemes megtartani őket?
+
+A projektkövetelmény kifejezetten kéri:
+
+- az artifactkezelést;
+- a security vizsgálatot;
+- az SBOM-ot;
+- a kiadási bizonyítékot;
+- az integritás ellenőrzését.
+
+Ezért a release assetek nem pusztán futtatási fájlok, hanem **auditálható bizonyítékok**.
+
+A jelenlegi assetméret nagyon kicsi:
+
+- frontend SBOM: 107 KB;
+- backend SBOM: 156 KB;
+- manifest, gate és checksum együtt: körülbelül 3 KB.
+
+Összesen tehát nagyjából 266 KB-ról van szó. Emiatt tárhely szempontból nincs érdemi előnye az eltávolításuknak.
+
+## GitHub által automatikusan hozzáadott elemek
+
+### Source code ZIP és TAR.GZ
+
+Ezeket nem a workflow tölti fel. A GitHub automatikusan generálja őket a release tagből:
+
+- `Source code (zip)`;
+- `Source code (tar.gz)`.
+
+A konténeres kiadáshoz nincs rájuk szükség, mert a futtatandó image-ek a GHCR package-ekben vannak.
+
+Ezek inkább kényelmi letöltések:
+
+- forráskód-archívum;
+- beadási vagy visszakeresési snapshot;
+- manuális ellenőrzéshez használható tagelt forrás.
+
+### Release attestation
+
+A `Release attestation` szintén nem szükséges a konténerek futtatásához, de érdemes megtartani. Provenance-bizonyítékként szolgál, vagyis segít igazolni, hogy a release milyen GitHub-folyamatból származik.
+
+Ez különösen hasznos a projekt értékelési szempontjai miatt, ezért nem javaslom törölni.
+
+## Javasolt végleges állapot
+
+A saját workflow által feltöltött öt asset maradjon:
+
+```text
+release-manifest.json
+release-gate.json
+frontend-sbom.cdx.json
+backend-sbom.cdx.json
+SHA256SUMS
+```
+
+A GitHub által hozzáadott három elem:
+
+```text
+Source code (zip)
+Source code (tar.gz)
+Release attestation
+```
+
+maradhat. Ezek közül a source code archívumok opcionálisak, az attestation pedig ajánlott.
+
+A megvalósított működést a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) és a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) dokumentálja.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Szerinted a dev-et szükséges lenne verziózni?</pre></div>
+<div><b>assistant</b><pre>**Evaluating versioning in Kubernetes**
+
+I need to focus on versioning and rollback in the Kubernetes/Helm/GitOps area. It seems like recommending immutably versioned dev images is the goal, but there’s no need for formal semver releases for every dev update. 
+
+Current tags like `release-<sha>-<run_id>` work, but perhaps the dev branch should produce candidate releases for testing. Instead of using "latest," I should suggest commits or digests for environment deployments. For traceability and rollback purposes, I see that unique tags are essential. Still, formal release versioning for dev may be excessive and clutter the process.
+
+**Considering versioning strategy**
+
+I think recommending a temporary strategy for dev builds makes sense. For those, using `dev-<shortsha>-<runid>` or the current release tag could work, but maybe we shouldn't create a GitHub Release. 
+
+The user wanted a dev release for tests. I can mention the current test run is effectively versioned. In the final system, using a `dev-...` image tag might help avoid confusing it with production releases. 
+
+If we change our approach later, using a prefix for the release manifest and GitHub release tag could be necessary. I should also discuss semver briefly — the `dev` branch could use pre-release semver, but it isn't required.
+
+**Discussing GitHub Release for dev**
+
+I think it's worth mentioning that creating a GitHub Release for dev isn't strictly necessary. Test releases can simply be manually deleted, which helps with artifact retention. 
+
+The current release tag is formatted like `release-78df...-436...`, making it unique and traceable—so that's good! However, it's important to note that while it’s unique, it isn’t a semantically meaningful production version. It's nice to have that distinction clear, ensuring we track what’s what in our development process!
+Szerintem a `dev` ágat **nem szükséges formális release-verziókkal verziózni**, de a dev-es image-eket és tesztkiadásokat mindenképpen egyértelműen azonosítani kell.
+
+## Fontos különbség
+
+### 1. Git-verziózás
+
+A `dev` már most is verziózott:
+
+- minden commitnak van SHA-azonosítója;
+- a workflow-futásnak van `run_id`-ja;
+- a release manifest összekapcsolja ezeket.
+
+A mostani azonosító például:
+
+```text
+release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614
+```
+
+Ez technikailag megfelelő és visszakereshető.
+
+### 2. Formális alkalmazásverzió
+
+Ilyen például:
+
+```text
+v1.0.0
+v1.1.0
+v2.0.0
+```
+
+Ezt én csak a `main` ághoz használnám. A `main` kiadás egy stabil, bemutatható vagy telepíthető állapotot jelöl.
+
+## Dev esetén mit javaslok?
+
+A dev-es image-eknek legyen egyedi, nem újrahasznosított azonosítójuk:
+
+```text
+dev-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614
+```
+
+vagy rövidebben:
+
+```text
+dev-78dfb7b-43619263614
+```
+
+A lényeg:
+
+- ne csak `latest` legyen;
+- ne írjunk felül ugyanazt a taget;
+- a tag tartalmazza legalább a commitot vagy a workflow-futást;
+- telepítéskor lehetőleg digestet használjunk.
+
+A jelenlegi `release-<commit>-<run_id>` forma ezért működésileg megfelelő, csak a `release-` előtag kicsit megtévesztő dev esetén. Később érdemes lehet különválasztani:
+
+```text
+dev-<commit>-<run_id>
+release-v1.0.0
+```
+
+## Szükséges-e minden dev pushhoz GitHub Release?
+
+Nem. Sőt, hosszú távon nem javasolnám, hogy minden dev push tartós GitHub Release-t hozzon létre, mert gyorsan sok teszt-release keletkezne.
+
+Ajánlott modell:
+
+| Ág | Image | GitHub Release |
+|---|---|---|
+| `dev` | egyedi `dev-...` tag és digest | általában nem |
+| `main` | stabil release-tag és digest | igen |
+| tesztelési időszak | ideiglenes dev release engedélyezhető | igen, de később törölhető |
+
+A most létrejött dev release tehát jó volt a teljes folyamat kipróbálására, de nem kell minden későbbi dev futást tartós release-ként megőrizni.
+
+## Kapcsolat a követelményekkel
+
+A [PROJEKTKOVETELMENY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/PROJEKTKOVETELMENY.md) alapján a későbbi Kubernetes/Helm/GitOps részben a fontos követelmény nem az, hogy a dev minden alkalommal formális SemVer-verziót kapjon, hanem hogy:
+
+- az alkalmazás állapota visszakereshető legyen;
+- a telepítés konkrét image-re vagy digestre hivatkozzon;
+- egy korábbi verzióra vissza lehessen állni;
+- a `latest` önmagában ne legyen kiadási azonosító.
+
+**Összefoglalva:** a `dev`-et ne verziózzuk formális `v1.0.0` jellegű release-ekkel, de minden dev image legyen egyedi commit- és futásazonosítóval ellátva. A stabil, szemantikus release-verziókat a `main` ághoz érdemes fenntartani.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>De oldalt githubon a releases gyakorlatilag verzióként működik, nem? Egy adott verziót rögzít. </pre></div>
+<div><b>assistant</b><pre>Igen, pontosan. A GitHub oldali **Release egy adott kiadási állapotot rögzít**:
+
+- tartozik hozzá egy Git tag;
+- a tag egy konkrét commitra mutat;
+- a release-hez assetek tartoznak;
+- a release később visszakereshető és letölthető;
+- a hozzá tartozó GHCR image-ek digest alapján azonosíthatók.
+
+A pontosabb megfogalmazás tehát az, hogy a dev-et nem feltétlenül kell **stabil, szemantikus alkalmazásverzióként** (`v1.0.0`) kezelni, de a dev-es GitHub Release ettől még valóban egy **verziózott fejlesztési snapshot**.
+
+A mostani release például:
+
+```text
+release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614
+```
+
+egyértelműen rögzíti:
+
+- melyik commitból készült;
+- melyik CI-futás hozta létre;
+- melyik frontend- és backend-image tartozik hozzá;
+- milyen security- és SBOM-bizonyíték készült hozzá.
+
+## A dev és a main közötti különbség
+
+A különbség nem az, hogy a dev verziózott-e, hanem a verzió **stabilitási jelentése**:
+
+| Ág | GitHub Release jelentése |
+|---|---|
+| `dev` | fejlesztési vagy tesztkiadás |
+| `main` | stabil, kiadható kiadás |
+
+Ezért a dev-es release-eket célszerű lenne GitHubon **pre-release** állapotúként jelölni. Például:
+
+```text
+dev-78dfb7b-43619263614
+```
+
+A `main` ágon pedig használhatnánk stabilabb formát:
+
+```text
+v1.0.0
+```
+
+vagy a jelenlegi commit-alapú release-azonosítást, ha még nem akarunk SemVer-verziózást bevezetni.
+
+## Fontos korlátozás
+
+A GitHub Release és a Git tag nem abszolút megváltoztathatatlan. Jogosultsággal:
+
+- törölhető;
+- a tag áthelyezhető;
+- a release assetjei lecserélhetők.
+
+Ezért a valódi kiadási azonosító továbbra is az image digestje. A mostani megoldás ezt helyesen rögzíti a `release-manifest.json` fájlban.
+
+Tehát igen: **a dev-es GitHub Release is verzióként működik**, csak fejlesztési verzióként. A korábbi megfogalmazásomat pontosítani kell: nem az a cél, hogy a dev ne legyen verziózva, hanem az, hogy ne kezeljük a dev snapshotokat stabil production release-ként.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Tehát ezt, hogy ezt a secu scan for release, publish verified release nem szükséges futtatni deven, nem?</pre></div>
+<div><b>assistant</b><pre>**Clarifying scan conditions**
+
+I need to confirm that while it’s not necessary to run every dev scan, the nuance is important. A source scan should indeed run on dev or PR, while the release image scan and publish should only occur on the main branch for production. Since the user’s questioning indicates they might want to modify the code, I should clarify that for general use, running dev scans isn’t usually needed unless there’s a deployed environment.
+
+**Recommending the final workflow**
+
+I need to suggest a final flow for testing: In the PR/dev stage, we should include backend/frontend unit, integration, and system tests, along with source, dependency, and secret scans. It’s important to stress that there shouldn't be a release candidate or any push/release to GitHub. For the main branch, we’ll perform tests, create a release candidate, and conduct image scans. I should also clarify that the current code is in a dev condition, which needs to revert post-test.
+
+**Clarifying user's expectations**
+
+The user hasn't directly requested anything, but seems to be expecting a follow-up from me. I think I can confirm if they approve without explicitly asking. Their intent appears to lean towards wanting a decision on the current changes. I should be careful not to modify code without an explicit request, so I need to explain that the current dev test release is only temporary and that the workflow documentation should be updated later. Maybe I could respond with a simple "Yes" and include a link to the ci.yml file.
+Igen, jól látod: **normál működésben nem szükséges a `security-release` és a `publish-release` jobot minden `dev` push esetén futtatni**.
+
+## Ajánlott végleges működés
+
+### `dev` és pull request
+
+Fusson:
+
+- backend unit teszt;
+- backend integrációs teszt;
+- frontend unit teszt;
+- frontend build;
+- system tesztek;
+- source/dependency/secret scan;
+- CI artifact- és tesztlog-megőrzés.
+
+Ne fusson:
+
+- release candidate image előállítása;
+- release image security scan;
+- SBOM-generálás;
+- GHCR-publikálás;
+- GitHub Release létrehozása.
+
+### `main`
+
+Fusson a teljes kiadási lánc:
+
+```text
+tesztek
+→ release candidate build
+→ image security scan
+→ SBOM
+→ security gate
+→ GHCR publish
+→ GitHub Release
+```
+
+A dev-es teljes release-folyamatra azért volt szükség, hogy most egyszer ellenőrizzük:
+
+- működik-e a közös frontend/backend artifact;
+- működik-e az image scan;
+- elkészül-e az SBOM;
+- működik-e a privát GHCR-publikálás;
+- létrejön-e a GitHub Release;
+- helyesen kerülnek-e a digestek a manifestbe.
+
+Ez a teszt most sikeresen megtörtént. A jelenlegi [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) ideiglenes dev-es engedélyezését ezért vissza kell állítani `main`-only működésre.
+
+A dev branch ettől még verziózott és ellenőrzött marad commitokkal, CI-futásokkal és teszt-artifactokkal, csak nem készít minden változásból tartós kiadást.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Akkor állítsuk vissza úgy, hogy ezek csak main-en fussanak le. 
+
+
+
+Elnevezésen tudunk valamit változtatni? Mert a "Restaurant release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614" elég egyedi és pontosan beazonosítható, de biztos van ennél jobb, egyedi és beazonosítható jelzés is. Nem?</pre></div>
+<div><b>assistant</b><pre>**Naming Release Tags**
+
+I'm considering using a format like `release-${short_sha}-${run_id}` for creating unique tags. I think shortening the SHA to about 12 characters could work since GitHub lets me use 7 or more. So, a tag like `release-78dfb7b81ece-43619263614` is unique and traceable. I’m also thinking about a date-based format like `r2026.11.14-78dfb7b8-43619263614` to maintain clarity. I want to ensure that the tags are human-readable and stable, especially for GitHub Releases.
+
+**Inspecting release manifest**
+
+I'm looking closely at the `create-published-release-manifest.mjs` file. The documentation mentions using `release.id`, but I want to ensure there are no assumptions on my part. It's crucial to clarify everything before moving forward, so I’ll double-check that I fully understand how to implement this. I should gather all relevant details to avoid any mistakes on this task; clarity will help ensure that everything goes smoothly.
+Visszaállítom a release-láncot `main`-only működésre, miközben a teszt céljából létrejött dev release megmarad bizonyítéknak. Az elnevezésnél nem a technikai egyediség a probléma — a teljes SHA és run ID nagyon erős azonosító —, hanem a megjelenő cím olvashatósága. Ezért a gépi release taget változatlanul hagyom a visszakereshetőség miatt, a GitHub Release emberi címét viszont rövid commit-részlettel és workflow-futási számmal teszem áttekinthetőbbé.
+**Updating README documentation**
+
+I need to update the README docs, specifically focusing on the Hungarian text. The current release ID should stay complete, but I'll add a note after the code block: “GitHub Release title should be shorter: Restaurant release <12 char> (CI run <run number>).” I also have to ensure the tag/manifest remains full and mention it’s main-only. There's also a security line to update since it currently says "main release." Time to apply these changes!
+**Validating shell syntax**
+
+I need to check the exact conditions and syntax, possibly using the `bash -n` snippet. Running a `git diff` check might be essential, but I should inspect relevant lines only and avoid rereading edited files after a successful edit, as per the developer’s advice. I can use tools like `rg` or PowerShell for validation, and I need to ensure that release title variables, such as `GITHUB_RUN_NUMBER`, are available in the shell for testing command syntax.
+A visszaállítás és az elnevezés módosítása elkészült: a release candidate, az image security scan és a publikálás ismét csak `main` push után fut. A teljes, gépi tag változatlanul pontos marad, de az új GitHub Release-ek megjelenő címe rövidebb és olvashatóbb lesz. Most csak célzott ellenőrzéseket futtatok a feltételekre és a shell-rész szintaxisára.
+**Troubleshooting script issues**
+
+I'm dealing with a CR issue related to string piping in the script. It seems the actual actions are running in LF format. I wonder if I should run a trim command — maybe it's not necessary, but the validation command failed due to some ambiguity. Should I bring up the line endings from the PowerShell pipe? It might be better to rerun it using `bash -n` or try `tr -d '\r'` for validation.
+**Troubleshooting grep issues**
+
+I'm trying to figure out why `grep` is failing. It seems like there might be carriage return (CR) characters in my script variable due to CRLF line endings. The `tr` command should help remove those. I suspect that the string `GITHUB_SHA` might include `\r`, impacting my substring. Maybe there's a CR after `GITHUB_RUN_NUMBER` too. I’m considering using `bash -n` for simple syntax checks, but running a PowerShell simulation could be worth exploring instead.
+
+**Validating shell syntax in GitHub**
+
+I’m looking at the syntax `${GITHUB_SHA:0:12}` in GitHub, which uses Bash on Ubuntu. I wonder if I could validate this in WSL where `bash` is available. I want to try using `printf` with `GITHUB_RUN_NUMBER=18`, but it might run into issues with carriage return contamination from PowerShell. I think a good approach would be to set `GITHUB_SHA` and `GITHUB_RUN_NUMBER`, run `printf ... | tr -d '\r'`, and then check the output using `od` or `xxd`.
+**Inspecting code format issues**
+
+I’m thinking about how the carriage return (CR) impacts formatting in different environments. It’s important to use PowerShell to convert newlines correctly, especially since there’s CRLF involved when piping. I can run a command with bash to test this, avoiding potential errors. I also need to check our documentation for any stale references, particularly in README_ARTIFACT, since our workflow has changed to main-only. I want to ensure everything is up-to-date and properly configured.
+**Updating documentation**
+
+I need to fix the documentation so it's not stale, specifically for the main branch. It looks like applying the patch is necessary. I should also update the README_SECURITY since that's directly related to the updates. It's important to keep all this documentation current so users have clear, reliable information. I’ll make sure to address these points comprehensively. Let's get to work on this!
+Visszaállítottam a workflow-t `main`-only működésre.
+
+### Módosított release-jobok
+
+A [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) fájlban ismét csak `main` push esetén fut:
+
+- `Build shared release candidates`;
+- `Security scan for release images`;
+- `Publish verified release`.
+
+A `dev` és PR futásokon továbbra is megmarad:
+
+- a unit teszt;
+- az integrációs teszt;
+- a system teszt;
+- a frontend build;
+- a source/dependency/secret scan.
+
+A dev-es teljes release-lánc dokumentáltan egyszeri tesztelési futás volt.
+
+### Release-elnevezés
+
+A teljes technikai release tag változatlanul pontos marad:
+
+```text
+release-<teljes-commit-SHA>-<workflow-run-id>
+```
+
+Ez kell a pontos visszakereshetőséghez és az egyediséghez.
+
+A GitHub Release látható címe viszont rövidebb lesz:
+
+```text
+Restaurant release <rövid-commit> (CI run <futási-sorszám>)
+```
+
+Például:
+
+```text
+Restaurant release 78dfb7b81ece (CI run 18)
+```
+
+Ez áttekinthetőbb, miközben a teljes commit-SHA továbbra is megtalálható:
+
+- a Git tagben;
+- a `release-manifest.json` fájlban;
+- a GitHub Actions-futásban;
+- a GHCR image digestek mellett.
+
+A már létrejött release neve nem változik automatikusan, mert az új elnevezés csak az újonnan létrehozott GitHub Release-ekre vonatkozik.
+
+A dokumentációt frissítettem a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) és [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) fájlokban.
+
+Ellenőrzés: mindhárom release-job `main`-only feltétele helyes, a `git diff --check` sikeres.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Olyan nevet nem lehet neki adni, mint hogy "RestaurantHub v1.0.0", "RestaurantHub v1.0.1" stb. a "Restaurant release-78dfb7b81ece06ae6ae35b6fd155a98fd2c35850-43619263614" helyett.</pre></div>
+<div><b>assistant</b><pre>**Considering versioning implementation**
+
+I need to provide an answer about using Semantic Versioning (SemVer). The user likely wants to implement changes but I have to clarify how to determine whether to increment to v1.0.0 or v1.0.1. An automatic version increment requires persistent state and concurrency, which might be complex. It could be simpler to have a manual version bump, especially since the client is at 0.0.0 and the server at 0.1.0. I'll also think about using Git tags for tracking.
+
+**Evaluating versioning decisions**
+
+Currently, I see that version increments can be either manual or based on conventional commits. Continuous Integration (CI) can't safely decide patch or minor versions without clear policies in place. For the main branch, the easiest approach would be to bump to v0.1.0 from a root VERSION file before merging, and the workflow could check for existing tags. I should ask the user for clarification about the naming scheme since it significantly impacts the release process.
+
+**Analyzing release versioning**
+
+Creating a release name like "RestaurantHub v1.0.0" is straightforward, but I still have to consider the longer technical tag. For actual versioning, we should tag it as `v1.0.0` while ensuring a clear version source and bump policy is in place. It’s important that the release tag doesn’t overwrite any existing tags when using semantic versioning. The current setup with long IDs in the manifest and images may need adjustments, particularly for release candidates. I want to keep everything organized!
+
+**Considering versioning strategy**
+
+I’m thinking about creating a root `VERSION` file with `1.0.0` or using package versions since the front and backend differ. I realize a single root version file can be authoritative for a combined release, matching the user’s previous shared release. I need to ensure tag uniqueness and avoid concurrent duplicate releases, maybe by adding commit PRs to bump the version. It’s also worth considering whether to use automatic or manual bumps for the versioning strategy moving forward.
+
+**Planning tool call for versioning**
+
+Before I make the tool call, I need to include a commentary response that outlines the next steps. I'll use the `ask_user` tool to clarify options without needing any file edits just yet. I want to ask something like, “Szeretnéd, hogy...” with choices: 1) `manual_version_file` to change the root VERSION manually before the main merge (recommended), or 2) `commit_count` for automatic patch increments (which I don’t recommend). Asking whether we should start at `v1.0.0` or `v0.1.0` is essential too!
+Igen, lehet — és ez már valódi szemantikus release-verziózás lenne. Viszont fontos különbség, hogy csak a látható GitHub Release-címet nevezzük át, vagy a Git taget, a GHCR image-tageket és a manifestet is `v1.0.0` jellegű verzióra állítjuk. A közös frontend/backend release miatt a korrekt megoldáshoz egyetlen közös verzióforrásra és egy verzióemelési szabályra van szükség.
+**Planning implementation steps**
+
+Okay, I see that I need to implement the answer by checking the current repository for root files. I suspect there might not be a VERSION file, so I'll have to determine the current workflow state, package versions, and documentation. It seems like checking `git status` might help, as well as looking at relevant file sections. The user is focused on implementation, so I want to plan effectively. Time to inspect those root files and the TODO section on versioning!
+A választás alapján bevezetem a közös, kézzel karbantartott SemVer-forrást `1.0.1` kezdőértékkel. A CI ezt használja a Git taghez, a GHCR tagekhez és a GitHub Release címéhez, de a teljes commit-SHA és workflow-run továbbra is bekerül a manifestbe, így a verzió mellett a pontos provenance sem vész el. Előbb ellenőrzöm a jelenlegi verziózási pontokat és a TODO kapcsolódó feladatait.
+**Clarifying versioning process**
+
+I’m thinking about the versioning process with VERSION 1.0.1. If the candidate check sees tag v1.0.1 from a future run, it should fail, which is good. I should create a tag — but not rename the existing release. Can I manually rename the current release to RestaurantHub v1.0.1? They requested it instead of the current name, but the current one is a dev test. The actual version is likely v1.0.0, while the dev release should keep its test identity. Documenting the reasoning would be helpful!
+A teljes értékű megoldást választottad: a közös release verziója a repository gyökerében lévő `VERSION` fájlban lesz, kezdőértéke `1.0.1`. A workflow minden main release előtt ellenőrzi a SemVer-formátumot és azt is, hogy a `v1.0.1` tag még nem létezik; így nem írható felül véletlenül egy korábbi kiadás. A GHCR tagek és a GitHub Release is ezt a verziót használják.
+**Updating release process**
+
+I'm considering some steps for checking the remote origin with `git ls-remote` after the checkout and tag verification if my version is `1.0.1`. Since there’s no conflict with the dev test release tag, it seems fine. I still need to create a release manifest and reference artifacts locally. I should mention the full commit and run ID in the documentation. Perhaps adding a version bump procedure would be useful later, but for now, I’ll focus on validating syntax and use PowerShell commands.
+A közös verzióforrás és a `v1.0.1` alapú kiadási azonosítás elkészült. A manifest továbbra is a teljes commitot és a workflow-futást tartalmazza, ezért az olvasható SemVer-tag nem csökkenti a visszakövethetőséget. Most ellenőrzöm a verzióformátumot, az összes régi commit-alapú release-tag eltűnését és a módosított JavaScript-fájlok szintaxisát.
+**Updating security documentation**
+
+I’m considering if we need to update the README_SECURITY file. It was modified earlier but might not relate to the current task. I should verify if the `VERSION` is included in the release candidate Docker build contexts, but maybe it’s not necessary. Also, I might want to update something in README_ARTIFACT. Conducting a synthetic manifest test to ensure the output release ID matches v1.0.1 could be essential. While I could use temporary files, there’s a cleanup issue. I'll need to think this through a bit more.
+
+**Considering documentation and versioning**
+
+I’m thinking about whether we could install PyYAML, but it seems we might not need it. Ruby may not be an option, and using a Node package might not include a YAML dependency either. I should consider adding documentation to README_CI about VERSION, but the artifact docs may be enough. Updating `README_ARTIFACT` to include a process for bumping VERSION could be good too. Additionally, I’m reconsidering using `git ls-remote` with `VERSION` since it checks remote tags after a main push. If the VERSION stays unchanged, subsequent pushes might fail, which is a planned condition.
+
+**Clarifying version release documentation**
+
+I need to ensure that the documentation clearly states that every main release requires a version bump, which seems good. I’m thinking about a potential issue: the VERSION file is in the root, but will `git ls-remote` work with credentials? I believe it will, but I should also consider the possibility of a BOM in the VERSION file—though it shouldn't be a problem. The version tag `v1.0.1` with a Docker tag should be valid. I should note that the current existing development release remains longer, but the future main release will be "RestaurantHub v1.0.1." However, if the current version is 1.0.1 and the dev release has a long tag, the first main release will be v1.
+Megvalósítottam a teljes SemVer-alapú release-elnevezést.
+
+### Új közös verzióforrás
+
+Létrejött a [VERSION](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/VERSION) fájl:
+
+```text
+1.0.1
+```
+
+A következő `main` kiadás így fog kinézni:
+
+```text
+Git tag:        v1.0.1
+GitHub Release: RestaurantHub v1.0.1
+Frontend image: ghcr.io/.../restaurant-frontend:v1.0.1
+Backend image:  ghcr.io/.../restaurant-backend:v1.0.1
+```
+
+### CI-védelem
+
+A [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) most:
+
+1. beolvassa a `VERSION` fájlt;
+2. ellenőrzi a `major.minor.patch` formátumot;
+3. létrehozza a `v1.0.1` release taget;
+4. ellenőrzi, hogy ez a Git tag még nem létezik;
+5. a verziót használja a frontend- és backend-image tageként;
+6. ugyanezt a verziót használja a GitHub Release-nél;
+7. hiba esetén leáll, ha ugyanazt a verziót újra kiadnánk.
+
+Ezután a következő kiadás előtt a `VERSION` értékét kell módosítani például:
+
+```text
+1.0.2
+```
+
+vagy funkcionális változás esetén:
+
+```text
+1.1.0
+```
+
+### Provenance nem veszik el
+
+A rövid, olvasható `v1.0.1` nem helyettesíti a pontos azonosítást. A teljes visszakövethetőség továbbra is megmarad:
+
+- teljes commit-SHA a manifestben;
+- GitHub Actions workflow-futási azonosító;
+- GHCR image digest;
+- SBOM;
+- security gate eredmény;
+- `SHA256SUMS`.
+
+A dokumentációt frissítettem a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) fájlban.
+
+A már meglévő dev-es `release-...` kiadás neve nem változik automatikusan. Az új formátum az első `main` kiadásnál jelenik meg: **RestaurantHub v1.0.1**.
+
+Ellenőrzés:
+
+- `VERSION=1.0.1` valid;
+- a release-manifest szkriptek szintaktikai ellenőrzése sikeres;
+- `git diff --check` sikeres.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Okés. Milyen feladatok vannak hátra?</pre></div>
+<div><b>assistant</b><pre>**Summarizing tasks and status**
+
+I need to provide a list of current outstanding tasks based on the TODO and summary. First, I'll inspect the full relevant sections of the TODO and check the current git status. Since the user is asking for a list, I'll categorize the tasks into done and remaining. I’ll focus on ensuring accuracy while I read through sections 0-3 and 4-10, possibly breaking them down into headings or bullet points. Using views in parallel could help here.
+Összesítem a repository jelenlegi TODO-listáját, és különválasztom a már teljesített pontokat a ténylegesen hátralévő fejlesztési, manuális GitHub- és későbbi üzemeltetési feladatoktól. A listát a jelenlegi kódhoz és dokumentációhoz igazítom, nem csak a korábbi tervet ismétlem meg.
+**Summarizing tasks and code changes**
+
+I need to summarize the current tasks at hand. First, I need to account for code changes that haven't been committed or pushed, while also managing versioning in the worktree. It seems the TODO section is inaccurate; specifically, the security subsection has items tied to digest, even though workflows now link to manifests. Furthermore, there are outstanding items to consider, and I need to prioritize them, along with making one strong recommendation.
+
+**Updating artifact and security status**
+
+I need to address the status of artifacts and security. The completed tasks include source scanning, testing on the candidate version in GHCR main, and versioning implementation, which is still pending the actual main run and merge. Currently open tasks focus on running the main version 1.0.1 and ensuring branch protection and CI security statuses are configured. I should also outline ongoing CI release artifact tests and consider presenting a concise table grouped by points and status instead of listing every detail.
+
+**Clarifying DevSecOps status**
+
+I need to accurately state that "3 DevSecOps" top-level items are marked with an X, but there are open subitems not yet completed. It’s essential to mention that not all items for 04 are finished, and I shouldn't modify the TODO list since the user requested it to be listed. 
+
+I have some manual tasks to highlight, including merging branch changes into dev/main, pushing, and running main, along with uncommitted changes that need attention. I'll also note that the GitHub settings for the private GHCR are fine, but the security status and required branch protections need clarity.
+A jelenlegi állapot alapján a fő hátralévő feladatok a következők.
+
+## 1. Mostani release-verziózás lezárása
+
+A jelenlegi munkafában már elkészült:
+
+- [VERSION](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/VERSION) `1.0.1` értékkel;
+- `v1.0.1` alapú GitHub Release- és GHCR-tagelés;
+- `RestaurantHub v1.0.1` release-elnevezés;
+- `main`-only release-folyamat.
+
+Még szükséges:
+
+- a módosítások commitolása;
+- a feature ág beolvasztása a megfelelő ágba;
+- egy tényleges `main` futás ellenőrzése;
+- az első `RestaurantHub v1.0.1` release bizonyítékainak rögzítése.
+
+## 2. DevSecOps és artifactkezelés befejezése
+
+A működő alap már megvan, de a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) alapján ezek még nyitottak:
+
+- a security-jelentések explicit összekapcsolása a pontos image-digestekkel;
+- hibás vagy találatos security scan szándékos előidézése;
+- annak bizonyítása, hogy a security gate blokkol;
+- javítás után új, sikeres vizsgálat készítése;
+- az SBOM-ok közvetlen digest-kapcsolatának igazolása;
+- GitHub Secrets/platformszintű titokkezelés;
+- titok-visszavonási és cserefolyamat dokumentálása;
+- döntés a digitális image-aláírásról, például Cosign használatáról vagy indokolt elhagyásáról.
+
+A kapcsolódó dokumentációk:
+
+- [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md)
+- [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md)
+
+## 3. Kiadási artifactokon futó ellenőrzés
+
+A CI jelenleg a forrásból futtatott tesztek után építi a release image-eket, majd vizsgálja őket. Még erősíteni kell:
+
+- az elkészült frontend- és backend-image-ek indítását;
+- a rendszertesztek futtatását ugyanazokon az image-eken;
+- smoke- és health-ellenőrzések hozzáadását;
+- az újrabuildelés kizárását a teszt és a publikálás között;
+- a seedelt MongoDB tesztadatbázis teljesen reprodukálható előkészítését;
+- a tesztjelentésben a verzió, commit, image-digest és seed-forrás rögzítését.
+
+Ez közvetlenül kapcsolódik a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) release-folyamatához.
+
+## 4. Technológiai döntések dokumentálása
+
+A 0. szakaszban még nyitott:
+
+- a Docker Compose és a későbbi Kubernetes célplatform határának részletes indoklása;
+- a Kubernetes-, Helm-, GitOps-, OpenTofu- és Ansible-scope kijelölése;
+- annak dokumentálása, hogyan marad a megoldás egy fő számára kezelhető.
+
+## 5. Hálózat és szolgáltatáselérés
+
+Teljesen hátravan:
+
+- frontend → reverse proxy → backend → MongoDB útvonal;
+- DNS- és portstruktúra;
+- publikus és belső végpontok;
+- health/readiness végpontok;
+- hibás DNS-, port-, proxy- és TLS-helyzetek diagnosztikája.
+
+## 6. Kubernetes
+
+Hátravan:
+
+- frontend Deployment;
+- backend Deployment;
+- MongoDB StatefulSet vagy választott adatbázis-megoldás;
+- Service-ek;
+- ConfigMap és Secret;
+- readiness/liveness/startup probe-ok;
+- resource request/limit;
+- security context;
+- image policy;
+- MongoDB volume- és adat-életciklus.
+
+Ez a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) 5. pontja, amely a projektkövetelmény 9 pontos Kuberneteshez kapcsolódó területének része.
+
+## 7. Helm, GitOps és rollback
+
+Hátravan:
+
+- Helm chart;
+- külön dev és production-like values;
+- Argo CD Application;
+- sync, self-heal, prune és health beállítás;
+- csak ellenőrzött image-verziók használata;
+- sikeres kiadás bizonyítása;
+- hibás kiadás szimulálása;
+- rollback;
+- rollback utáni health- és működésellenőrzés;
+- GitHub Release, image digest és Helm revision összekapcsolása.
+
+A most bevezetett `v1.0.1` verziózás ehhez jó alapot ad.
+
+## 8. IaC és konfigurációkezelés
+
+Hátravan:
+
+- OpenTofu infrastruktúra-kód;
+- state-kezelés és locking;
+- plan- és jóváhagyási folyamat;
+- klaszter-, hálózati- és tárolási erőforrások;
+- Ansible inventory és playbook;
+- idempotens futás;
+- Ansible Lint;
+- második, változásmentes futás;
+- érzékeny változók Vaulttal vagy más titokkezelővel.
+
+## 9. Megfigyelhetőség
+
+Hátravan:
+
+- strukturált backend-naplózás;
+- health, kérés, hibaarány és késleltetés mérése;
+- foglalási üzleti metrikák;
+- Kubernetes- és adatbázis-állapot megfigyelése;
+- Prometheus/Grafana vagy egyenértékű megoldás;
+- dashboard;
+- rendelkezésre állási, késleltetési és üzleti SLI;
+- SLO-k és riasztási értelmezés.
+
+## 10. Megbízhatóság és helyreállítás
+
+Hátravan:
+
+- üzemeltetési hiba előidézése és behatárolása;
+- hibás kiadás rollbackje;
+- MongoDB mentési stratégia;
+- MongoDB visszaállítási próba;
+- RTO/RPO meghatározása;
+- reprodukálható terhelésvizsgálat;
+- egy hibáztatásmentes incidenselemzés.
+
+## 11. Végső dokumentáció
+
+Hátravan:
+
+- teljes architektúra- és döntési dokumentáció;
+- AI-használati szakmai dokumentáció;
+- végső beadási ellenőrzőlista;
+- minden követelményhez bizonyíték kapcsolása;
+- legalább 30 pont teljesítésének bizonyítható összesítése.
+
+## Javasolt következő sorrend
+
+1. `VERSION` és release workflow befejezése, majd tényleges `main` release.
+2. DevSecOps nyitott bizonyítékok lezárása.
+3. Hálózati dokumentáció és célplatform-döntés.
+4. Kubernetes erőforrások.
+5. Helm és GitOps.
+6. Rollback bizonyítása.
+7. OpenTofu és Ansible.
+8. Megfigyelhetőség.
+9. Mentés, helyreállítás és terhelésvizsgálat.
+10. Végső dokumentáció és beadási ellenőrzés.
+
+A jelenlegi három fő teljesített terület továbbra is:
+
+- architektúra;
+- reprodukálható helyi környezet;
+- automatizált tesztek és CI.
+
+Az artifact/security blokk jelentős része már működik, de az értékelési szempontból teljesnek még csak a tényleges digest-kötés, negatív security-bizonyíték, platformszintű titokkezelés és aláírási döntés után tekinthető.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Akkor folytassuk ennek a feladatnak az elkészítését.
+
+| Artifactkezelés, biztonsági vizsgálat, SBOM és titokkezelés | 7 |</pre></div>
+<div><b>assistant</b><pre>Először a 7 pontos blokk jelenlegi állapotát és a kapcsolódó TODO-, workflow-, dokumentációs- és tananyagkövetelményeket ellenőrzöm. Ez alapján a még hiányzó, bizonyítható részeket fogom kis, ellenőrizhető lépésekben lezárni.
+**Deciding implementation scope**
+
+I need to decide on the implementation scope since the user wants to continue the task and likely wants to implement the remaining 7 items. I think starting with digest-binding and artifact tests could be significant. I also need to inspect the workflow, including top jobs, package scripts, and the existing scripts manifest. The branch status seems strange, indicating there might be no modifications. I should check the git log, inspect scripts, and review course materials. I'll also look for specific TODO lines and system-test commands.
+A TODO alapján a 7 pontos blokk fő hiányai most már jól körülhatárolhatók: digesthez kötött security/SBOM-bizonyíték, negatív security-gate bizonyíték, valódi platformtitkok kezelési folyamata és az aláírási döntés. Ezeket a meglévő release-lánc szerkezetének megtartásával fogom megvalósítani, majd célzottan validálni.
+**Clarifying package implementation**
+
+I need to clarify that the root package is missing. I’ll inspect both the server and client packages to devise an implementation strategy. One idea is to create a script to annotate security evidence, but modifying the workflow to produce the release artifacts might be better. The binding challenge is that we can’t know the registry digest until after a push. However, I could propose pushing to a temporary tag first, then scanning before we finalize the release.
+
+**Exploring release candidate strategies**
+
+I’m considering an alternative for release candidates that involves using `docker save` along with the image ID. For the security release, I’d compute the SHA digest of the image tar and generate metadata. After publishing, the manifest should include the registry digest and an evidence artifact. However, there’s a requirement for the exact image digest which needs careful handling since the Docker image ID isn’t the same as the registry manifest digest. I need to ensure the release images are properly scanned after the push.
+
+**Considering security gate dependencies**
+
+I’m looking into the security gate dependency, which is currently linked to a successful candidate scan. In the publish release phase, after the push, I wonder if I can use `docker pull` with the specific digest to get RepoDigests. Also, I could run Trivy with an image input, but I need the exact digest. The challenge lies in scanning private images since Trivy requires authentication to access the registry. I’m pondering whether I should run Trivy with the Docker socket or remote registry setup.
+
+**Adjusting security script**
+
+I need to modify the script to include the `artifact` object using various environment variables, like `SECURITY_ARTIFACT_NAME` and `SOURCE_COMMIT`. For pre-push security releases, the artifact digest should represent the candidate image ID, while for post-push scans, I'll utilize `security-gate.mjs` to output `release-gate.json` with the precise registry digest. But, currently, the publish action downloads the existing security-release artifact and duplicates the old gate/SBOM, which needs to be addressed.
+
+**Considering repository verification**
+
+I’m thinking about including scan JSON and SBOM for better tracking. To ensure I have the exact digest, I can use commands like `docker pull "$repository@$digest"` and `docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$repository@$digest"`. But maybe it's not absolutely necessary to do both. I could verify whether the local repository digest contains the exact information I need. This could streamline my process!
+
+**Evaluating security workflow**
+
+I'm considering adding standalone checks to all events to create ongoing evidence and eliminate false scanners. It might be possible to include these in `ci-summary`, although that may not be necessary. I think it's essential to ensure that workflow errors don't lead to releases, and maybe this should be a required test. If the `security-gate-regression` fails, the `security-release` shouldn't run, so I'd like to add requirements to the security release as well. That sounds good!
+A megvalósításban a release-tag felpusholása után nem fogok új image-et építeni: a GHCR-be feltöltött pontos digestet visszatöltöm, abból készül a végső Trivy-jelentés és SBOM, és csak sikeres második kapu után készül a tartós GitHub Release. Így a publikált bizonyíték ténylegesen a publikált image-digesthez kötődik.
+**Inspecting lines for patching**
+
+I need to examine the first three lines that were partially applied. It seems important to check the exact lines around 271-325, as there might be some line wrapping differences affecting things. I also want to inspect the workflow to ensure the patch works as intended. Using `rg` to search and view certain details will be a good approach here. Let’s make sure all that is sorted out properly.
+**Inspecting workflow issues**
+
+I see there's a problem with the workflow, specifically at a later stage and possibly around lines 880 to 1040. It's important to look closely at these lines to understand what might be going wrong. I think I'll need to break down those lines and examine each part to find the exact issue. I'll keep that focus as I dig into the details and work to resolve it effectively!
+A workflow- és dokumentációs módosítás elkészült. Most célzottan ellenőrzöm a Node-scripteket, a negatív kaputesztet, a JSON-manifest előállítást és a diff formázását; GitHub Actions-futást helyben nem lehet teljesen reprodukálni, ezért a runner-specifikus részeket statikusan is átnézem.
+**Planning CI adjustments**
+
+I think we might need to add `security-gate.test.mjs` as a script in the CI process. It sounds good, but I’ll need to run a local manifest test in the environment. If the syntax and script are straightforward, maybe I won’t need to, but I definitely want to verify the create-published manifest reports. I'll consider using a temporary fixture command to help. Also, I need to inspect the Git diff around the workflow to check the style and ensure all action steps are included in the jobs. I believe we've got this!
+**Clarifying workflow issues**
+
+I noticed that the `git diff` output didn't include untracked files because I didn't use `--no-index`. I need to address the workflow YAML parsing issues with PyYAML, which fails due to missing modules. I could consider using a Node package, but that’s not necessary. I’m also thinking about the security scan, where no actual scan is run on the exact image in `security-release`. I need to update the `README_SECURITY` statement and mark a TODO for clarity.
+**Evaluating code and tests**
+
+I need to inspect requirements and the current TODO statuses. First, I'll run `git diff --check` and re-test everything after any edits, even though a single line change might not need it. I also want to validate all scripts by running Node tests and possibly generating a local manifest. I'll check if using `import.meta.dirname` is okay with Node 24. Also, I'm considering adding annotation tests to ensure exact SBOM validation. We have manually verified things, but adding automated tests in `scripts/security-gate.test.mjs` could be beneficial. However, there’s a potential issue if `ARTIFACTS_JSON` is malformed, which could cause a parse error.
+
+**Clarifying Docker image references**
+
+I see that an image reference can be structured as `[HOST/]NAME[:TAG][@DIGEST]`, which includes both tag and digest, and this is valid! For example, `ubuntu:22.04@sha256:...` is acceptable.
+
+However, I need to be cautious about a few potential issues. One is that the shell output from the `read_registry_digest` function might only return the last pipeline status. Plus, image scanning after pushing could depend on whether the `TRIVY_IMAGE` pull is cached, as Docker relies on pinned images. 
+
+Overall, there are some concerns about file permissions and the handling of security evidence reports before the CI artifact upload, but those might be under control.
+
+**Considering release-candidate checks**
+
+I'm looking into release-candidate checks, specifically focusing on verifying if a Git tag exists or not. It's crucial to ensure that the tagging process runs smoothly, as the absence of a tag might indicate that a release hasn't been finalized. I should definitely pay attention to this when planning the release workflow. Making sure this check is clear could help prevent potential confusion down the line. Let's keep this in mind moving forward!
+A helyi kaputeszt és a digest-metaadat annotációs próba sikeres. A workflow-lint eszközök nincsenek telepítve, ezért most a megmaradt validációkat futtatom: minden érintett script szintaxisát, a publikált manifest új mezőit és a teljes patch konzisztenciáját.
+**Ensuring quality checks**
+
+I need to ensure that the manifest is generated by a trusted script. So, adding a clear check seems like a solid move. It could look something like this: `if (!manifest.artifacts?.frontend || !backend) throw new Error('Candidate manifest ...');`. It feels like addressing root quality issues is important here. Then, I should prepare some test fixtures with the full structure. Using `apply_patch` is definitely part of my next steps.
+
+**Identifying workflow bugs**
+
+I’m noticing a significant bug in the release workflow where `security-release` is utilizing `annotate-security-evidence` on scan files after the Trivy step. While it’s okay for `document.metadata.properties` to be undefined, `document.metadata` might actually be null, which is concerning. I think using `??=` should handle this case. It may also be worth adding exact digest validation for the metadata. I’ll consider if `security-gate.mjs` should ensure that `ARTIFACTS_JSON` items are valid, but maybe patching the manifest guard is sufficient.
+A manifest-próba szándékosan minimális fixture-rel futott, és a script helyesen megállt, mert a candidate manifestből hiányzott az `artifacts` struktúra; ez a fixture hibája, nem a workflow-é. A hibát egy egyértelmű validációs üzenetre javítom, majd a valós manifest-sémát tartalmazó fixture-rel újrafuttatom az ellenőrzést.
+**Adjusting fixture setup**
+
+I need to remove the temporary items and rerun the process. It seems I should use the full fixture to ensure everything works correctly. Also, using `Remove-Item` seems a bit too broad, so I want to tweak that as well. I’m trying to be careful to avoid any unintended consequences, so clarifying the approach will help ensure I handle everything properly! Let's make sure each step is as precise as possible.
+**Addressing README inconsistencies**
+
+I'm noticing some inconsistencies in the README_SECURITY. It mentions that the policy gate writes JSON with specific details, but it now includes more, requiring an update to clarify this. There's also a mention of a `security-gate-regression` job which refers to a synthetic report posed as a Trivy report. Additionally, the documentation indicates a pending actual GitHub run, so we should be careful about marking tasks complete until that runs. The user might expect a tick only when the code is truly done.
+
+**Clarifying TODO status**
+
+The docs indicate that we don't have actual evidence of the GitHub Actions run yet. I think we should probably leave the `TODO` items open until the GitHub run is completed. The previous summary had evidence from a dev run, but the new modifications need a main run. Marking them as complete could misrepresent the status since we lack actual scan results. I wonder if it’s better to distinguish between implementation marked with `[x]` and verification with `[ ]`, as the existing TODO does. The user expects progress, so perhaps I could mark the code-level requirement while keeping acceptance items open until the actual proof is available.
+
+**Checking implementation status**
+
+The original summary listed several tasks that were open: the actual main release, negative security test, SBOM direct digest, platform secret, and digital signing decision. We’ve implemented the code and completed local tests, but the main run is still pending. I think it's fine to mark tasks with `[x]` for implementation, but we need to remember that we can't claim they're fully complete without evidence from the main run on GitHub. We do have verifiable local tests and code in the repo, but not from the GitHub platform.
+**Updating documentation**
+
+I need to consider adding a `GITHUB_TOKEN` permissions line to the documentation to ensure accuracy. The job currently has `contents:write`, `actions:read`, `packages:write`, and the environment variable `GH_TOKEN`, but it's important to clarify that the GitHub token is passed for Docker login. It seems like `actions:read` pertains to artifact reading, so I should check if a user-managed token is necessary and possibly include an exception policy, too.
+Elkészítettem az artifactkezelés, biztonsági vizsgálat, SBOM és titokkezelés blokk következő teljes körét.
+
+## Elkészült módosítások
+
+### 1. Publikált image-ek digest alapú újraellenőrzése
+
+A [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml:836) most:
+
+1. elkészíti a release candidate image-eket;
+2. lefuttatja rajtuk az előzetes security scan-t;
+3. feltölti őket GHCR-be;
+4. lekéri a konkrét registry-digesteket;
+5. ugyanazokat az image-eket `repository@sha256:...` formában visszatölti;
+6. a publikált tartalomból új Trivy-jelentést és SBOM-ot készít;
+7. csak sikeres második security gate után hozza létre a GitHub Release-t.
+
+Ez biztosítja, hogy a tartós release-bizonyíték ne csak a build-time candidate-re, hanem a ténylegesen publikált image-re vonatkozzon.
+
+### 2. Digesthez kötött security- és SBOM-metaadatok
+
+Új script készült:
+
+- [annotate-security-evidence.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/annotate-security-evidence.mjs)
+
+A scan-jelentések most tartalmazzák:
+
+- image-reference;
+- pontos image-digest;
+- forráscommit;
+- GitHub Actions futási azonosító;
+- Trivy-verzió.
+
+A CycloneDX SBOM-ok `metadata.properties` mezőiben ugyanezek az adatok szerepelnek.
+
+A [create-published-release-manifest.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/create-published-release-manifest.mjs) a frontend- és backend-jelentéseket is külön a megfelelő GHCR-digesthez kapcsolja.
+
+### 3. Negatív security-gate teszt
+
+Új teszt készült:
+
+- [security-gate.test.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/security-gate.test.mjs)
+
+A teszt ellenőrzi:
+
+- HIGH sérülékenység esetén a gate `block` állapotot ad és hibakóddal áll le;
+- tiszta jelentés esetén a gate `pass` állapotot ad;
+- a security gate eredményébe bekerül az artifact-digest és a provenance.
+
+A CI-ban külön `Security gate regression` job is fut, amelynek naplója 14 napig megmaradó Actions-artifact.
+
+### 4. Titokkezelés dokumentálása
+
+A [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) most rögzíti, hogy:
+
+- a workflow nem használ hosszú életű GHCR-jelszót vagy személyes access tokent;
+- a publikáláshoz a GitHub által biztosított `GITHUB_TOKEN` szükséges;
+- a token csak a szükséges `packages: write`, `contents: write` és artifact-olvasási jogosultságokat kapja;
+- a token nem kerül fájlba, logba vagy artifactba;
+- a későbbi Kubernetes image-pull jogosultság külön deploy-oldali feladat lesz;
+- titokszivárgás esetén visszavonási és cserefolyamat szükséges.
+
+### 5. Digitális aláírási döntés
+
+Dokumentáltam, hogy jelenleg nem vezetünk be Cosign-alapú image-aláírást, mert:
+
+- a projekt egy fejlesztő által készített egyetemi projekt;
+- nincs külön kulcskezelő vagy független kiadói identitás;
+- jelenleg nincs olyan telepítési környezet, amely aláírt image-et követelne.
+
+Helyette a jelenlegi ellenőrzési lánc:
+
+- változatlan candidate image;
+- SHA-256 archive-ellenőrzés;
+- GHCR registry digest;
+- digesthez kötött Trivy scan;
+- digesthez kötött CycloneDX SBOM;
+- security gate;
+- GitHub Actions- és GitHub Release-provenance.
+
+A döntés később felülvizsgálható, ha a Kubernetes-környezet már aláírt image-eket fog megkövetelni.
+
+### 6. TODO frissítése
+
+A [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md:259) 3. DevSecOps/artifactok/titokkezelés szakaszában elkészültként vannak jelölve:
+
+- digesthez kötött vizsgálati jelentések;
+- negatív security-gate teszt;
+- image-tartalomból generált, digesthez kötött SBOM;
+- CI-token jogosultságkezelése;
+- artifact-integritási döntés;
+- digitális aláírásról szóló döntés.
+
+A későbbi Kuberneteshez szükséges privát GHCR-olvasási jogosultság még szándékosan nyitott, mert az már a Kubernetes/deploy blokk része.
+
+## Ellenőrzések
+
+Sikeresen lefutott:
+
+```text
+node --test scripts/security-gate.test.mjs
+```
+
+Eredmény:
+
+```text
+2 tests passed
+0 tests failed
+```
+
+További sikeres ellenőrzések:
+
+- minden érintett `.mjs` fájl szintaxisellenőrzése;
+- digest-metaadat annotációs próba;
+- publikált release manifest digest-kötésének próbája;
+- `git diff --check`.
+
+Az `actionlint` és `yamllint` nincs telepítve a helyi környezetben, ezért a workflow teljes runner-szintű validációját a következő GitHub Actions-futás fogja ellenőrizni.
+
+## Még szükséges platformellenőrzés
+
+A kód és a dokumentáció elkészült, de a végleges bizonyítékhoz még szükséges egy új `main` futás. Ebben ellenőrizni kell:
+
+1. `Security gate regression`;
+2. `Build shared release candidates`;
+3. `Security scan for release images`;
+4. `Publish verified release`;
+5. GHCR frontend- és backend-image digestek;
+6. digesthez kötött SBOM-ok;
+7. `RestaurantHub v1.0.1` GitHub Release.
+
+A jelenlegi változások még nincsenek commitolva és `main` ágra juttatva.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+<div><b>user</b><pre>Okés. Ebben a részben még mik vannak hátra?
+
+| Artifactkezelés, biztonsági vizsgálat, SBOM és titokkezelés | 7 |</pre></div>
+<div><b>assistant</b><pre>A jelenlegi TODO- és release-állapot alapján szétválasztom, mi van már megvalósítva, mi vár még valódi GitHub Actions-bizonyítékra, és mi tartozik már a későbbi Kubernetes/deploy szakaszhoz.
+A 7 pontos blokk fejlesztési szempontból nagyrészt elkészült. A [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md:259) kapcsolódó feladatai jelenleg `[x]` állapotúak.
+
+## Ami már elkészült
+
+### Biztonsági vizsgálat és security gate
+
+- Forrás-, függőség- és titokvizsgálat Trivy-val.
+- Frontend- és backend-image vizsgálat.
+- HIGH és CRITICAL sérülékenységek blokkolása.
+- Minden secret-találat blokkolása.
+- Scanner- vagy hiányos jelentés hibának számít.
+- Negatív regression teszt, amely igazolja, hogy a gate ténylegesen blokkol.
+- A kapu eredményét a [security-gate.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/security-gate.mjs) készíti.
+
+### Artifactkezelés
+
+- Közös frontend/backend release candidate.
+- A candidate image egyszer készül el.
+- A további lépések nem építik újra az image-et.
+- SHA-256 ellenőrzőösszeg az image-archívumokhoz.
+- GitHub Actions-artifactok 14 napos megőrzéssel.
+- Tartós GitHub Release csak a szükséges manifestet, SBOM-okat, security gate eredményt és checksumot tartalmazza.
+- Az image-ek tartós példánya a privát GHCR-ben marad.
+
+A folyamatot a [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md) írja le.
+
+### Digesthez kötött SBOM és scan
+
+- A GHCR-be publikálás után a workflow visszatölti az image-eket a pontos `repository@sha256:...` digest alapján.
+- A végső Trivy scan és SBOM már ebből a publikált tartalomból készül.
+- A scan-jelentés tartalmazza az image-digestet, commitot és Actions-futást.
+- Az SBOM CycloneDX metaadatai szintén tartalmazzák a digestet.
+- A release manifest külön frontend- és backend-jelentést kapcsol a megfelelő digesthez.
+
+### Titokkezelés
+
+A jelenlegi CI-hoz nincs szükség hosszú életű, kézzel létrehozott GHCR-tokenre:
+
+- a workflow a GitHub által biztosított `GITHUB_TOKEN`-t használja;
+- a jogosultságok job-szinten korlátozottak;
+- a token nem kerül forrásba, image-be, logba vagy artifactba;
+- a visszavonási és cserefolyamat dokumentálva van.
+
+Ezt a [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) tartalmazza.
+
+### Digitális aláírás
+
+Dokumentált döntés született arról, hogy jelenleg nem vezetünk be Cosign-alapú aláírást.
+
+A jelenlegi projektméretnél a következő ellenőrzési láncot használjuk:
+
+- candidate image;
+- SHA-256 archívum-ellenőrzés;
+- GHCR registry digest;
+- digesthez kötött Trivy scan;
+- digesthez kötött SBOM;
+- security gate;
+- GitHub Actions és GitHub Release provenance.
+
+Ha a későbbi Kubernetes- vagy GitOps-környezet aláírt image-et fog megkövetelni, ezt a döntést újra kell értékelni.
+
+## Ami még ténylegesen hátra van
+
+### 1. A módosítások commitolása és `main`-re juttatása
+
+A jelenlegi munkafában még vannak nem commitolt módosítások:
+
+- [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml)
+- [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md)
+- [README_ARTIFACT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_ARTIFACT.md)
+- [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md)
+- [create-published-release-manifest.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/create-published-release-manifest.mjs)
+- [security-gate.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/security-gate.mjs)
+- [annotate-security-evidence.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/annotate-security-evidence.mjs)
+- [security-gate.test.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/security-gate.test.mjs)
+
+### 2. A tényleges `main` release-futás ellenőrzése
+
+A kód helyben validálva lett, de a teljes platformszintű bizonyíték még hiányzik. Egy új `main` futásban ellenőrizni kell:
+
+- `Security gate regression`;
+- `Build shared release candidates`;
+- `Security scan for release images`;
+- `Publish verified release`;
+- a GHCR frontend- és backend-digesteket;
+- az exact-digest scan eredményét;
+- a digesthez kötött SBOM-okat;
+- a `release-gate.json` `pass` állapotát;
+- a `RestaurantHub v1.0.1` GitHub Release-t.
+
+Ez a 7 pontos blokk végső elfogadási bizonyítéka.
+
+### 3. Későbbi deploy-oldali registry-hozzáférés
+
+A privát GHCR-ből történő image-letöltéshez később szükség lesz:
+
+- csak olvasási jogosultságú registry-tokenre;
+- Kubernetes `imagePullSecret`-re;
+- ennek biztonságos cseréjére és visszavonására.
+
+Ez már nem a jelenlegi CI/artifact blokk része, hanem a későbbi Kubernetes- és deploy-feladatokhoz tartozik.
+
+## Röviden
+
+**A 7 pontos blokk implementációja elkészült.**  
+Még egy fontos lépés van: a módosításokat `main` ágra kell juttatni, majd a tényleges GitHub Actions release-futással bizonyítani kell a teljes digest-alapú folyamatot.
+
+A későbbi Kubernetes image-pull secret és esetleges Cosign-aláírás már nem feltétlenül ennek a 7 pontos résznek a hiánya, hanem a következő telepítési és GitOps szakasz feladata.
+
+agent-model-name: gpt-5.6-luna</pre></div>
+</body></html>

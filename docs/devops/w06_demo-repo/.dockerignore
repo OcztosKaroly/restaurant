@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!app.py
+!http_probe.py

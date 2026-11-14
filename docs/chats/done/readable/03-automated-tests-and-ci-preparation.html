@@ -1,0 +1,586 @@
+<html><body>
+<div><b>user</b><pre>Helló! Nézd át a projektet jelenlegi formájában. Még nem kódolunk.
+A következő pont, amit el fogunk végezni a következő lesz:
+| Automatizált tesztek és folyamatos integráció | 9 |
+Keresd meg a todo-ban a megfelelő feladatokat, alpontokat. Amennyiben pontatlan, javítsd!
+
+Ezt követően elemezd írásban, hogy áll a projekt ennek a teljesítésével.
+
+Oktatói elmondás szerint nem kell minden egyes elemre minden féle tesztet elvégezni. Elegendő lehet az alábbi felosztás is:
+- kb 10-15 unit teszt
+- kb 10 rendszerteszt (ami egy teljes folyamatot ellenőriz végig, például user léterhozása.)
+
+Folyamatos integrációhoz szükséges lesz minden verzió rögzítése, tehát a TELJES függőségi gráfot rögzíteni kell minden verziót, ci gyakorlathoz hasonlóan. (Digestek, hashek, verziók rögzítése.) Készíteni kell majd artifactokat is buildből. Erre terv kell. A teszteket majd az artifactokon kell futtatni, hogy fixen ugyanazon a verziókon teszteljünk, és a deploy is egy tesztelt verzión menjen. Az artifactok úgy legyen majd létrehozva, hogy egymás mellett több artifact is helyet fog foglalni. (Így lehet verziók között lépkedni, visszaállni szükség esetén korábbi működő verzióra stb.)
+Én az artifactokhoz olyat néztem, hogy GHCR + Docker image + digest alapú megközelítés. Ez szerinted működhet? És működhet akkor is, ha már K8-at fogunk használni?
+Továbbá a github projekt felületén az actions engedélyezve lett. Ez az automatizált tesztek miatt lesz  majd lényeges.
+
+Egyelőre csak az alábbi feladatok lettek elvégezve:
+| Egy főre méretezett, érdemi rendszer és indokolt architektúra | 5 |
+| Reprodukálható helyi környezet és áttekinthető repository | 5 |</pre></div>
+<div><b>assistant</b><pre>**Assessing project TODOs**
+
+I need to read through the TODOs in different ranges. The user might want an analysis of the current project and TODOs, so I'll check related documents, workflows, package manifests, and test files. I plan to use searches to find specific headings, artifact, and Kubernetes-related status. 
+
+I might also look into course materials for relevant weeks focused on CI testing, and inspect docs from previous lessons that are DevOps-related. My first step will be to use searches effectively!
+Átnézem a pontozott területhez tartozó TODO-részeket, a meglévő teszt- és CI-nyomokat, valamint a 4–6. heti tananyagot; ez alapján különválasztom a már bizonyítható állapotot a még csak terv szintű elemektől.
+**Inspecting course docs**
+
+I need to examine the course documents since it looks like the current GitHub actions are missing; there seems to be no workflow. The user mentioned they want analysis only, but validation might not be necessary. I could run existing tests to evaluate the current setup. I'll check the package locks and the git log for implementation details. The TODO section seems broad, so I’ll refine it to clarify tasks related to CI and artifacts.
+
+**Inspecting TODO tasks**
+
+The user is asking me to find the right tasks and sub-items in the TODO list. I need to review the entire TODO to check for any incomplete current tasks. It's possible that I should add a dedicated "Test strategy and minimum inventory" under CI, plus maybe a "build and immutable artifact" section. The references for the Kubernetes release seem off, as the TODO indicates week 7, but the requirements point to week 8. I should verify and correct these inaccuracies.
+
+**Correcting the TODO**
+
+It seems the current TODO is likely outdated since it references w07. I should correct the related sections, but I’m wondering if I might inadvertently affect other references in sections 2, 3, and 6. To proceed carefully, I need to inspect the exact paths to ensure any updates are accurate and don’t disrupt the other sections. Keeping everything aligned is key, so I’ll take a closer look at the specifics before making any changes.
+**Assessing Angular tests**
+
+I'm considering running the client test command with `npm test -- --watch=false`, which fits Angular v21. But I also need to consider the build command and whether the backend requires testing. The user mentioned only previous tasks were done, so it's probably just about documentation right now. I’m thinking about running tests in Powershell in parallel; however, the `ng test` command often has various flags. I need to check the configurations in `angular.json` and `tsconfig`. I should refer to the documentation for more details!
+**Planning artifact approach**
+
+I need to note that the user is mentioning using an artifact approach with GHCR plus Docker images and digests. The answer works, and there’s nuance here since images from GHCR can act as immutable release artifacts. We should use digests in Kubernetes manifests instead of tags to build once and test the same digest. I might also plan details for this process, modifying the TODO list to include necessary tasks. Plus, I could use a memory vote, as we’ve verified that PROJEKT has Kubernetes.
+**Reviewing TODOs for edits**
+
+I need to inspect the TODO section, focusing on about 2-3 lines to decide on necessary edits. The current TODO mentions issues with the CI GitHub Actions only indicating build and test outputs, but the user also wants a full dependency graph. Additionally, the existing SBOM section doesn't fully include the dependency graph. I should add a task for "build provenance" and define a test strategy, including separate counts for unit and system tests, along with acceptance criteria.
+
+**Updating TODOs for clarity**
+
+The user has pointed out that we should revise the TODO list based on specific requirements. For example, the mention of "artifacts" needs clarity. I should change this to "CI outputs" and include "release artifact." I also want to add the note, "Build once, test the same release artifact" under the SBOM section. Additionally, I’ll need to create a "GHCR image lifecycle" subtask, ensuring that it uses pinned images while maintaining flexibility not to lock in technology prematurely.
+
+**Refining CI workflow plans**
+
+I think we should phrase this task as evaluating and recording decisions for the selected candidate rather than marking it complete. It seems that for the CI workflow, I need to pin Actions to a specific commit SHA. The user didn’t explicitly ask for a full dependency graph, but it would be helpful to mention “CI itself and base images versioning”. This includes pinning action SHAs, Node version, npm, and base image digests, while considering the full dependency graph from source commits to lockfiles and Dockerfile elements.
+
+**Evaluating CI/CD Pipeline Steps**
+
+I think I should refine the pipeline by focusing on sections two and three. It might be a good idea to update the order of dependencies, ensuring tests run on artifacts after their creation. The new pipeline could start with linting and unit tests before building images for both frontend and backend. I'll record the necessary manifests, launch test environments, run system tests, and make sure that deployments are only approved upon success. So, I might want to clarify test targets with the user, too!
+
+**Refining Test Strategy**
+
+I need to clarify how to handle release acceptance and system tests on artifacts. The user highlighted that tests should run on artifacts specifically, so I should add that release validation system tests will run from images. While unit tests can run from source for quick feedback, I’ll clearly distinguish that the release gate tests need to act on the artifacts. I’ll also focus on keeping things minimal, avoiding unnecessary status marks, and including a current state summary before applying any patches.
+A jelenlegi TODO-ban a CI-rész jó irányú, de még nem elég pontos a kért mérési és kiadási lánchoz: hiányzik a tesztarány explicit célja, az artifactból futtatott rendszerellenőrzés, valamint a teljes bemeneti függőségi leltár és az immutable GHCR-image életciklusa. Ezeket a TODO-ban külön, ellenőrizhető alpontokra bontom; a megvalósítást nem kezdem el.
+**Evaluating tool usage**
+
+I’m considering the best approach for launching tools, possibly using async or a simple synchronous method with an initial wait. It looks like `multi_tool_use.parallel` works well for developer tools, so I can run two PowerShell commands in parallel. I want to avoid npm tests running continuously, so I'll run them with a flag to prevent that. Finally, I can include a commentary preamble before making the tool call.
+A TODO frissítése elkészült: a 9 pontos terület most külön kezeli a tesztstratégiát, a forrásból futó gyors ellenőrzést, az artifactból futó release-gate-et, a teljes függőségi leltárt és a GHCR/digest-alapú kiadási tervet. Most a meglévő frontend ellenőrzéseket futtatom, hogy a készültségi értékelés ne csak fájlszerkezetből származzon.
+**Considering npm issues**
+
+I need to find an alternative to npm.cmd in PowerShell without installing anything new. I think I should try running the client using npm.cmd. However, I wonder if running "npm test" could fail based on any existing tests. It’s a bit tricky trying to navigate these options, but I'll aim to resolve the issue efficiently without making unnecessary installations. Let's see if this approach works!
+A két frontend-ellenőrzés első indítása nem a projekt miatt állt meg, hanem a Windows PowerShell `npm.ps1` futtatási házirendje miatt. Ugyanezt a lokális, változtatásmentes ellenőrzést a `npm.cmd` belépési ponttal ismétlem meg.
+**Addressing work directory issues**
+
+I need to remember that we've forgotten to set the work directory. When using PowerShell, it starts at the repo root, so I'll need to use `Set-Location client; npm.cmd ...`. I wonder if I should execute these commands sequentially or if they can run independently. There's a bit of uncertainty there, but it's crucial to make sure everything is properly set up before moving forward!
+A második próbánál kiderült, hogy a repository gyökerében nincs gyökérszintű `package.json`; a JavaScript-projektek külön `client/` és `server/` alprojektben vannak. A frontend parancsokat most a megfelelő `client/` munkakönyvtárból futtatom.
+**Evaluating test strategy and requirements**
+
+I'm assessing the tasks ahead, including testing a strategy with around 10-15 units and system failures/recovery. My current status shows that requirements aren't met; we need at least one automated user flow. The frontend only has a basic app specification with blocked tests due to missing vitest, while the backend lacks any test scripts or files. Additionally, there are no GitHub Actions workflows found, and client production builds succeed but don’t demonstrate CI/tests/artifacts. Lockfiles exist, which provides a useful baseline.
+
+**Reviewing K8 directories and pipeline plan**
+
+It looks like glob didn’t search properly, and the TODO notes show none found. I might need to check if the current repository has any K8 directories since we didn’t verify that. We can search for `.yaml` and `.yml` files, but I'd prefer to inspect only the root directories. The user’s inquiry indicates that K8 manifests aren’t necessary right now. I'll also note that there's no workflow or manifests present for GHCR. 
+
+For the pipeline plan: I'll set up a PR/push on branches, configure Node 24, build Docker images, and generate reports afterward.
+
+**Deploying test environment strategy**
+
+I’m planning to deploy an ephemeral test environment from a digest and wait for readiness. The tests will involve running around 10 systems, including registration, login, reservation/cancellation, capacity failure, and administrative flows. I think it might be better not to invent the exact 10 at this stage; I can suggest examples instead. For now, there’s no need for implementation details, just focusing on getting the testing environment set up first.
+
+**Explaining deployment strategies**
+
+I’m considering how to successfully publish and release metadata for deployments. Kubernetes uses `image@sha256:...` to preserve older images and allows for rollbacks by previous digests. I need to clarify for the user that recording a complete dependency graph for all versions involves more than just the Software Bill of Materials (SBOM); including build tools and base images is crucial. 
+
+It's important to note that using GHCR with Docker is recommended and to ensure artifact retention in GitHub based on permissions.
+
+**Considering deployment strategies**
+
+I’m trying to decide whether to run the same image in ephemeral Kubernetes (K8) or with Docker Compose. Since the user eventually wants K8, testing in CI using Docker Compose seems feasible for exact images, but deploying in K8 with the same digest could be more effective for integration testing, although expensive. For a one-person project, Docker Compose could simplify CI integration tests along with K8 smoke tests. However, I need to ensure that all artifact tests align with the K8 goal while mentioning necessary configurations in the workflow.
+
+**Summarizing TODO changes**
+
+I’m focusing on the changes made in the TODO list rather than app code details. I'll note that the `git diff --check` passed successfully. It's essential to include current validation results, such as the client build command `npm.cmd run build`, which passed, and the test command `npm.cmd test -- --watch=false` that failed due to the Vitest package not being found. Also, I should mention there are no backend test scripts in the server package and avoid dwelling too much on execution policy issues.
+Szia! Átnéztem a projekt jelenlegi állapotát és a kapcsolódó tananyagot. Kódot nem módosítottam; a kért pontosítást a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban végeztem el.
+
+## TODO-pontosítások
+
+A **„CI és automatizált ellenőrzések”**, valamint a **„DevSecOps, artifactok és titokkezelés”** részeket kiegészítettem az alábbiakkal:
+
+- körülbelül **10–15 unit teszt** célként;
+- körülbelül **10 rendszerteszt** célként;
+- legalább egy teljes sikeres felhasználói folyamat;
+- legalább egy hiba- vagy helyreállítási útvonal;
+- a gyors unit tesztek és az artifactból futó release-ellenőrzések szétválasztása;
+- egyszeri image-build, majd ugyanazon image-ek tesztelése;
+- sikertelen artifactteszt esetén deploy tiltása;
+- a teljes tranzitív függőségi gráf rögzítése;
+- forrás commit, lockfile, Node/npm, GitHub Actions SHA-k, Docker base image digestek, build- és scannerverziók rögzítése;
+- GHCR-alapú artifacttár értékelése;
+- több kiadás egyidejű megőrzése;
+- Kubernetesben digest alapján történő deploy;
+- korábbi működő digestből történő rollback;
+- az artifact, a tesztfutás és a deploy-azonosító összekapcsolása.
+
+A TODO-ban ezt külön **„Kiadási image-ek és GHCR-alapú artifacttár”** alpontként rögzítettem, mert ez már nem pusztán CI-kérdés, hanem a DevSecOps-, Kubernetes- és rollback-folyamatot is érinti.
+
+## A jelenlegi állapot
+
+A projekt a 9 pontos területtel jelenleg még nincs teljesített állapotban.
+
+### Ami már megtalálható
+
+- A frontendnek van tesztparancsa a [client/package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/package.json) fájlban.
+- A frontendnek és backendnek is van lockfile-ja.
+- A frontend production buildje jelenleg sikeresen lefut.
+- Létezik egy Angular tesztfájl, az [app.spec.ts](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/client/src/app/app.spec.ts).
+- A helyi Docker Compose-környezet már dokumentált és használható kiindulási pontként.
+- A követelménydokumentum helyesen külön kezeli a Compose-alapú helyi környezetet és a későbbi Kubernetes-célállapotot a [PROJEKTKOVETELMENY.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/PROJEKTKOVETELMENY.md) fájlban.
+
+### Ami jelenleg hiányzik
+
+- Nincs GitHub Actions workflow a [`.github/`](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github) könyvtárban.
+- A GitHub Actions engedélyezése önmagában még nem jelent CI-t. Ehhez workflow YAML-fájl, megfelelő trigger, hibás futásnál sikertelen pipeline és megőrzött bizonyítékok is szükségesek.
+- A frontendteszt jelenleg nem futott le ténylegesen, mert a helyi telepített környezetben a `vitest` csomagot nem találta az Angular tesztfuttató.
+- A meglévő frontendteszt csak egy alapértelmezett alkalmazás-létrehozási és cím-megjelenítési teszt. Ez nem üzleti folyamatot ellenőriz.
+- A backend [package.json](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/package.json) fájljában nincs teszt script.
+- Backend unit tesztek és rendszertesztek jelenleg nem láthatók.
+- Nincs regisztrációt, bejelentkezést, foglalást, lemondást vagy kapacitáshiányt végigellenőrző automatizált folyamat.
+- Nincs buildelt kiadási image-eket előállító workflow.
+- Nincs GHCR-be történő publikálás.
+- Nincs image digesthez kötött tesztelés.
+- Nincs teljes függőségi/provenance manifest.
+- Nincs CI-artifact retention- és verziómegőrzési folyamat.
+- Nincs még olyan deploy-folyamat, amely bizonyítottan ugyanazt az artifactot telepíti, amelyen a tesztek lefutottak.
+
+## Ellenőrzési eredmények
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Frontend production build | Sikeres |
+| Frontend unit tesztparancs | Nem futott végig, a telepített Vitest hiányzik |
+| Backend tesztek | Nincs teszt script |
+| GitHub Actions workflow | Nem található |
+| Rendszertesztek | Nem találhatók |
+| GHCR artifact-folyamat | Nincs még |
+| Digest-alapú deploy | Nincs még |
+
+A build sikeressége tehát csak azt bizonyítja, hogy a frontend fordítható. Nem bizonyítja a foglalási folyamat, a backend, a MongoDB-integráció, az autorizáció vagy a teljes felhasználói folyamat helyes működését.
+
+## Javasolt CI-folyamat
+
+A projekt méretéhez egy ilyen folyamat illik:
+
+1. **Forrás azonosítása**
+   - commit SHA;
+   - branch vagy pull request;
+   - lockfile-ok;
+   - rögzített Node.js/npm-verzió.
+
+2. **Gyors ellenőrzések**
+   - frontend és backend függőségek telepítése `npm ci` segítségével;
+   - statikus ellenőrzések;
+   - unit tesztek;
+   - frontend build.
+
+3. **Kiadási artifact készítése**
+   - frontend Docker image build;
+   - backend Docker image build;
+   - MongoDB image és base image-ek azonosítása;
+   - commit-alapú image-tag;
+   - GHCR-be publikálás;
+   - tényleges `sha256` digest mentése.
+
+4. **Artifact-leltár készítése**
+   - alkalmazásfüggőségek és tranzitív függőségek;
+   - lockfile-ok;
+   - Docker base image-ek digestje;
+   - Node.js/npm és build toolok;
+   - GitHub Actions actionök commit-SHA-ja;
+   - SBOM;
+   - scannerverziók és vizsgálati eredmények.
+
+5. **Artifactból történő tesztelés**
+   - a már elkészített image-ek indítása;
+   - readiness- és healthcheckek kivárása;
+   - rendszertesztek futtatása ugyanazon image-ekből;
+   - teszteredmények és coverage mentése.
+
+6. **Kiadási kapu**
+   - csak sikeres teszt, security scan és artifact-ellenőrzés után legyen kiadható az image;
+   - deploy csak a tesztelt digestre hivatkozhasson.
+
+7. **Kubernetes deploy**
+   - a manifest ne csak tagre, hanem például erre hivatkozzon:
+
+   ```text
+   ghcr.io/<owner>/restaurant-backend@sha256:<digest>
+   ```
+
+   - a frontend és backend digestjét egy kiadási manifestben kell összekapcsolni;
+   - a korábbi kiadások image-ei megmaradnak rollbackhez.
+
+## Működhet-e a GHCR + Docker image + digest Kubernetes mellett?
+
+Igen, ez a projekthez megfelelő és jól indokolható megközelítés.
+
+A GHCR Docker/OCI-kompatibilis image-eket tárol, amelyeket a Kubernetes közvetlenül fel tud húzni. A tag például használható ember által olvasható azonosítóként:
+
+```text
+restaurant-backend:commit-e8e55dd
+```
+
+A tényleges telepítési azonosító azonban a digest legyen:
+
+```text
+restaurant-backend@sha256:...
+```
+
+Fontos különbség:
+
+- a tag módosítható vagy újra felhasználható;
+- a digest egy konkrét image-tartalomhoz kötődik;
+- ezért a tesztelt és a deployolt image bájtszinten azonos lehet;
+- rollback esetén egy korábbi digest újra telepíthető;
+- több verzió tárolható egymás mellett.
+
+A GHCR-megközelítés akkor lesz megfelelő, ha:
+
+- nem használjátok a `latest` taget deploy-azonosítóként;
+- a Kubernetes-manifest digestre hivatkozik;
+- minden kiadáshoz elmentitek a frontend- és backend-digestet;
+- a teszt, az SBOM, a security scan és a deploy ugyanahhoz az azonosítóhoz kötődik;
+- be van állítva a registry-artifactok megőrzési szabálya;
+- a CI push-jogosultság és a deploy pull-jogosultság külön kezelhető;
+- egy régebbi működő image nem kerül automatikusan törlésre.
+
+A teljes függőségi gráfhoz önmagában az image digest nem elég. A digest az image-tartalmat azonosítja, de külön kell rögzíteni például a lockfile-okat, a base image digestet, az Actions verzióját, a build toolokat és az SBOM-ot is. Ezt a TODO-ban külön feladatként rögzítettem.
+
+## Összegzés
+
+A projekt jelenleg a helyi reprodukálhatóság és az architektúra dokumentálása után áll. A következő logikus fejlesztési blokk valóban az automatizált tesztelés és a CI.
+
+A 9 pont teljesítéséhez nem kell minden funkciót minden teszttípussal lefedni. A megadott körülbelül 10–15 unit teszt és körülbelül 10 rendszerteszt megfelelő, ha:
+
+- a kritikus üzleti folyamatokat választja ki;
+- tartalmaz sikeres és hibás útvonalat;
+- a rendszertesztek valós, buildelt artifactból futnak;
+- a tesztelt artifact pontosan az, amely később Kubernetesbe kerül;
+- minden kiadás függősége és digestje visszakereshető;
+- a korábbi működő kiadások visszaállíthatók.
+
+A jelenlegi bizonyítékok alapján ez a pontozási terület még inkább **előkészített**, mint teljesített állapotban van. A TODO most már megfelelően rögzíti a megvalósítási irányt.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>A titokkezelés az majd csak a következő fejlesztési blokkban lesz, most még nem kell vele úgy foglalkoznunk!
+
+- legalább egy teljes sikeres felhasználói folyamat;
+- legalább egy hiba- vagy helyreállítási útvonal;
+Ezek alatt pontosan mit értesz? Írtál konkrét célt is a rendszertesztekből? Mert ezek rendszertesztekhez kapcsolódnak, nem?
+
+Valamint a fejlesztés során a gyakorlati anyagot kövessük, ha van olyan módszer, ami az órán lett bemutatva, elég azt használni!</pre></div>
+<div><b>assistant</b><pre>**Inspecting system routes**
+
+I need to take a closer look at the routes to ensure they’re precise. I'll also need to make some patches, which means inspecting the route files alongside the booking controller or service. The goal is to craft 10 system test objectives. It would be helpful to parallel view the route files for different areas such as auth, booking, catalog, and admin to make sure everything aligns correctly. Let's dive into this together!
+**Clarifying process goals**
+
+I want to explicitly outline the successful process as a full chain and for failure, a structured response to business rejection or service recovery is needed. I should choose one failure scenario, like capacity being full, and decide on one operational recovery. This should map to the requirements. Since the user asked about specific goals, I'll add those explicitly. For secret handling, I’ll ensure that section 2 has no secret mentions, and I’ll keep section 3’s title focused on the future.
+A kérdésed alapján pontosítom a TODO-t két irányban: külön, konkrét rendszer-tesztcélokat írok bele, és egyértelműen jelzem, hogy a titokkezelés a következő DevSecOps-blokk része, nem a mostani CI-blokk feladata. A 4. gyakorlati anyag módszertanát követjük, de a projekt Node/Angular eszközeire adaptálva.
+**Checking logic contradictions**
+
+I'm looking at a potential contradiction in the statement about recovery routes. The phrase suggests at least one error or recovery path, which seems fine. However, line 6 brings up capacity rejection and database state, so it's possible I need to clarify that recovery routes aren't concrete requirements.
+
+I might want to run a `git diff` check, but I wonder if I should do any tests due to a document change. I think I can validate the patch directly without further tools. That's my plan!
+**Clarifying test objectives**
+
+I don’t want to just mention rerunning tests because the documentation matters. I think it’s more helpful to explain the current state based on the user’s query for clarification. I should be concise but thorough in providing context. I'll reference each file clearly with absolute links in markdown format. Additionally, I'll structure the goals clearly: public catalog, user registration and authentication, booking features, and so on. It’s important to note that the 10 goals might not correspond to exactly 10 separate tests.
+
+**Defining testing goals**
+
+I’m thinking that combining some tests might be okay, but I need to clarify that "unit tests 10-15" isn't goal-specific enough. Unit tests should focus on pure business logic, like dates, capacity validation, and other service helpers. The user is asking for concrete goals regarding system tests specifically. I could mention that unit tests aren’t listed yet and update the TODO to reflect just the 10 system tests for clarity.
+Igen, pontosítottam a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlt. Most már konkrét célként szerepel benne körülbelül **10 rendszerteszt**, nem csak általános megfogalmazás.
+
+## Mit jelent a teljes sikeres felhasználói folyamat?
+
+Ez nem egyetlen végpont vagy függvény tesztje, hanem egy olyan rendszerteszt, amely több komponensen halad át.
+
+Például:
+
+1. új felhasználó regisztrál;
+2. bejelentkezik;
+3. lekéri az éttermeket;
+4. kiválaszt egy éttermet;
+5. lekéri az elérhető időpontokat;
+6. létrehoz egy foglalást;
+7. lekéri a saját foglalásait;
+8. ellenőrizzük, hogy a létrehozott foglalás ténylegesen megjelent.
+
+Ez azért rendszerteszt, mert a folyamat érinti:
+
+- az API-t;
+- a hitelesítést;
+- az adatbázist;
+- a foglalási logikát;
+- a válaszok és az adatállapot ellenőrzését.
+
+A kapcsolódó útvonalak jelenleg megtalálhatók például az [auth.routes.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/routes/auth.routes.js) és a [booking.routes.js](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/server/routes/booking.routes.js) fájlokban.
+
+## Mit jelent a hiba- vagy helyreállítási útvonal?
+
+A követelmény megfogalmazása alapján nem kötelező egyszerre külön hiba- és külön helyreállítási folyamatot is készíteni. Legalább az egyik szükséges.
+
+A mostani projekthez jó, konkrét hibaútvonal lehet:
+
+1. a teszt előkészíti az étterem kapacitását;
+2. egy foglalás lefoglalja az utolsó szabad helyet;
+3. egy második foglalás ugyanarra az időpontra érkezik;
+4. az API elutasítja a foglalást;
+5. ellenőrizzük a megfelelő HTTP-hibakódot;
+6. ellenőrizzük a hibaüzenetet;
+7. ellenőrizzük, hogy nem keletkezett hibás vagy túlfoglalt adatbázisállapot;
+8. ellenőrizzük, hogy a kliens megfelelő visszajelzést kap.
+
+Ez már több, mint annak ellenőrzése, hogy „400-as válasz érkezett”. A rendszer viselkedését és az adatállapotot is vizsgálni kell.
+
+Helyreállítási példa lehetne később egy szolgáltatás újraindítása után:
+
+- a readiness állapot ismét megfelelő lesz;
+- az API újra elérhető;
+- egy alapvető felhasználói művelet ismét sikeresen végrehajtható.
+
+A jelenlegi CI-blokkhoz a kapacitáshiányos foglalás elutasítását választottam konkrét hibateszt-célnak, mert ez már létező üzleti szabályhoz kapcsolódik.
+
+## A most rögzített rendszerteszt-célok
+
+A TODO-ban most ezek szerepelnek:
+
+1. publikus étteremlista, étteremrészlet és étlap lekérése;
+2. regisztráció, bejelentkezés és profil-lekérés;
+3. bejelentkezett felhasználó foglalása, lekérdezése és lemondása;
+4. vendégfoglalás és aktív foglalás lekérdezése;
+5. foglalási időpontok és kapacitás lekérése;
+6. kapacitáshiányos foglalás elutasítása;
+7. a foglalási korlát túllépésének elutasítása;
+8. jogosulatlan vagy hibás szerepkörű kérés elutasítása;
+9. felhasználói preferenciák mentése és újbóli lekérése;
+10. adminisztrátori kapacitáskezelés és étteremhez kötött jogosultság ellenőrzése.
+
+Ez célkitűzés, nem azt jelenti, hogy ezek a tesztek már elkészültek. A tényleges tesztimplementáció a következő lépés lesz.
+
+## Titokkezelés
+
+Ezt is pontosítottam a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban:
+
+- a titokkezelés;
+- secret scanning;
+- registry-hitelesítő adatok;
+- GHCR-hozzáférések;
+- digitális aláírás;
+
+a következő **DevSecOps-blokk** részei lesznek, nem a mostani automatizált tesztelési és CI-blokk feladatai.
+
+A mostani blokkban csak annyi fontos, hogy a CI szerkezete később képes legyen az artifact-azonosító és a digest továbbadására. A tényleges titokkezelési megoldást most nem kell kidolgozni.
+
+## A gyakorlati anyag követése
+
+Igen, a [4. gyakorlat – Continuous Integration](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/04-continuous-integration.md) módszertanát fogjuk követni:
+
+- azonosított forrás;
+- reprodukálható függőségtelepítés;
+- automatizált ellenőrzések;
+- értelmezett hibakódok;
+- artifactok megőrzése;
+- hibás workflow esetén sikertelen CI-futás.
+
+A tananyagban szereplő Python, Ruff és `unittest` konkrét eszközöket nem kell átvenni, mert ez a projekt Angular/Node.js alapú. Ezek megfelelői a meglévő npm-, Angular- és Node.js-eszközök lesznek. Tehát a módszert követjük, de nem másoljuk át a demonstrációs projekt technológiáit.
+
+A TODO módosítása után a formázási ellenőrzés sikeres volt, és jelenleg csak a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájl változott.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Mivel az alkalmazás nem egyetlen artifact-ból épül össze, szerintem szükséges lehet egy közös release manifest is, amely összekapcsolja az adott kiadás összes komponensét.
+
+Továbbá az SBOM ne csak egy általános fájl legyen
+Az SBOM (Software Bill of Materials) az adott artifact összetevőinek leltára.
+Érdemes mindkét image-hez külön SBOM-ot készíteni, például SPDX vagy CycloneDX formátumban.
+Így később meg lehet vizsgálni, hogy egy adott kiadás milyen függőségeket tartalmazott.
+
+Valamint a tesztelés eredménye is kapcsolódjon a digesthez, így egy későbbi tagmódosítás sem teszi bizonytalanná, hogy pontosan melyik image-et ellenőriztük.</pre></div>
+<div><b>assistant</b><pre>**Evaluating release manifest structure**
+
+I need to refine the release manifest structure and include an SBOM for each image along with test results. I should specify separate SBOMs for frontend and backend images, clearly named with their digest. A common release manifest should contain details like release ID and image refs. Also, the test results should link to the image digest, verifying via CI gates. I have to ensure this integrates with DevSecOps and the entire artifact lifecycle is considered!
+
+**Clarifying SBOM and CI workflow**
+
+I think I should add a bullet point under the SBOM to improve clarity. Also, I could include artifact IDs and a manifest under the CI workflow, but maybe one location is sufficient. "All components" should cover frontend, backend, and possibly the MongoDB image, plus configuration. I need to ensure that test results are tied to all component digests and that reports include specific references for each. Using a checksum for the report sounds useful too!
+Ezt beépítem a TODO-ba külön kiadási-szintű követelményként: a komponensenkénti image- és SBOM-azonosítókat egy közös release manifest kapcsolja össze, a tesztjelentés pedig az összes tesztelt digestet tartalmazza. Így a tag csak kényelmi hivatkozás marad, a bizonyíték mindig konkrét tartalomhoz kötődik.
+Egyetértek, ez szükséges pontosítás. Az alkalmazás legalább frontend- és backend-image-ből áll, ezért önmagában egyik image digestje sem azonosítja a teljes kiadást.
+
+A [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban ezt most külön rögzítettem.
+
+## Közös release manifest
+
+Minden kiadáshoz szükséges lesz egy közös, géppel olvasható release manifest, amely például az alábbiakat kapcsolja össze:
+
+```text
+releaseId
+sourceCommit
+buildWorkflowRun
+components:
+  frontend:
+    image
+    digest
+    sbom
+    sbomDigest
+  backend:
+    image
+    digest
+    sbom
+    sbomDigest
+  mongodb:
+    image
+    digest
+tests:
+  workflowRun
+  reportArtifact
+  testedDigests
+deployment:
+  configurationCommit
+  helmRevision
+```
+
+A MongoDB-image csak akkor kerül bele, ha a kiadási környezetben azt is mi rögzítjük és kezeljük. Ettől függetlenül a felhasznált MongoDB-verziót és digestet célszerű dokumentálni.
+
+A release manifest lesz az a közös kapcsoló, amely alapján vissza lehet keresni:
+
+- melyik forrás commitból készült a kiadás;
+- melyik frontend- és backend-image került bele;
+- ezeknek mi volt a digestje;
+- melyik SBOM tartozik az egyes image-ekhez;
+- melyik tesztfutás ellenőrizte a kiadást;
+- melyik deploy-konfiguráció telepítette;
+- melyik korábbi release állítható vissza.
+
+## Külön SBOM image-enként
+
+Ezt is pontosítottam:
+
+- a frontend-image külön SBOM-ot kap;
+- a backend-image külön SBOM-ot kap;
+- az SBOM CycloneDX vagy SPDX formátumú lesz;
+- az SBOM saját digestje is rögzítve lesz;
+- az SBOM nem csak taghez, hanem a leírt image pontos digestjéhez kötődik.
+
+Így például egy későbbi `backend:latest` tagmódosítás nem változtatja meg utólag azt, hogy egy korábbi kiadásban pontosan milyen függőségek voltak.
+
+## Teszteredmény és digest kapcsolata
+
+A rendszerteszt jelentéseiben kötelezően szerepelnie kell majd:
+
+- a tesztelt frontend-image digestjének;
+- a tesztelt backend-image digestjének;
+- szükség esetén a tesztelt MongoDB-image digestjének;
+- a release manifest azonosítójának;
+- a GitHub Actions futás azonosítójának.
+
+Így a teszteredmény nem csak azt fogja mondani, hogy:
+
+> „A `release-1.0.0` tesztje sikeres.”
+
+Hanem azt, hogy:
+
+> „A konkrét frontend- és backend-image digestekből összeállított release manifest rendszertesztje sikeres volt.”
+
+Ez fontos, mert a tag csak egy mozgó hivatkozás. A digest kapcsolja a tesztet a ténylegesen ellenőrzött image-tartalomhoz.
+
+## A működési modell
+
+A tervezett folyamat így néz ki:
+
+1. A forrás commit alapján elkészülnek az image-ek.
+2. Az image-ek GHCR-be kerülnek.
+3. A tényleges digestek rögzítésre kerülnek.
+4. Image-enként létrejön az SBOM.
+5. Elkészül a közös release manifest.
+6. A rendszertesztek pontosan ezekből a digestekből futnak.
+7. A tesztjelentés visszahivatkozik a release manifestre és az image digestekre.
+8. Csak sikeres teszt után válik a release deployolhatóvá.
+9. Kubernetesbe ugyanazok a digestek kerülnek.
+10. Rollbackkor egy korábbi, már tesztelt release manifest és annak digestje használható.
+
+Ez a megközelítés jól illeszkedik a GHCR + Docker + Kubernetes modellhez, és megakadályozza, hogy egy későbbi tagmódosítás bizonytalanná tegye a korábbi teszt- vagy deploy-bizonyítékot.
+
+A TODO módosítása után a formázási ellenőrzés sikeres volt; alkalmazáskódot továbbra sem módosítottam.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Az SBOM-ot célszerű lehet az elkészült image-ből előállítani, nem pusztán a package.json fájlokból. Így a konténerben ténylegesen jelen lévő függőségeket használja.
+
+A MongoDB-ben pedig minden artifactban (a tesztekhez) a kiinduló seed/init tesztadatbázist használjuk majd.</pre></div>
+<div><b>assistant</b><pre>**Updating TODO items**
+
+I need to update the TODO list accordingly and inspect the relevant lines in the current implementation. It seems we can directly patch based on the known range without needing to ask further questions. I’ll add precise SBOM from the built image along with a Mongo seed reset. I should note to include in the release manifest the seed/init version or commit. I must ensure I'm clear on what "every artifact" means—does it really apply to all artifacts?
+
+**Interpreting testing guidelines**
+
+I need to interpret the instruction to use a baseline seed/init database for tests across every artifact. I can add a note that "artifact validation starts with a deterministic initial DB" and specify that before each test run, I should reset or load the seed with its version/hash included in the report. This sounds good. I should also mention that the image-based SBOM is the next item in the DevSecOps block, but no code changes are needed right now.
+Ezt is pontosítom a tervben: az SBOM forrása a ténylegesen elkészült image lesz, a lockfile-alapú adatok pedig legfeljebb kiegészítő build-leltárként maradnak meg. A tesztkörnyezethez külön rögzítem a determinisztikus MongoDB seed/init alapállapotot és annak verzióazonosítását is.
+**Finalizing Hungarian report**
+
+I need to finalize a concise version of the Hungarian report, mentioning exact changes and the rationale behind them. I should include relevant links without making it too extensive. I also need to clarify that the SBOM from the image is correct and that the package files are supplementary. It's important to reset and record the identifier for the Mongo seed baseline regarding every artifact test. I'll only mention the TODO changes and perform a diff check, using the file link where needed.
+Egyetértek, mindkét pontosítást beépítettem a [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlba.
+
+## SBOM
+
+Most már egyértelműen szerepel, hogy:
+
+- a frontend- és backend-image-hez külön SBOM készül;
+- az SBOM az elkészült image tényleges tartalmából készül;
+- az SBOM az image pontos digestjéhez kapcsolódik;
+- a `package.json` és a lockfile csak kiegészítő build- és forrásleltár;
+- ezek nem helyettesítik az image-ből előállított SBOM-ot.
+
+Ez azért fontos, mert a tényleges konténerimage tartalmazhat:
+
+- alkalmazásfüggőségeket;
+- tranzitív npm-függőségeket;
+- operációs rendszerhez tartozó csomagokat;
+- base image-ből örökölt komponenseket;
+- build során bekerült további fájlokat vagy eszközöket.
+
+Ezért a kiadási biztonsági és összetevő-leltár szempontjából az image-alapú SBOM a mérvadó.
+
+## Determinisztikus MongoDB-tesztadatok
+
+A CI-rendszertesztekhez most már külön követelményként szerepel, hogy:
+
+- minden artifact ellenőrzése azonos kiinduló seed/init MongoDB-adatbázisból induljon;
+- a seed/init adatok betöltése automatizált legyen;
+- a tesztkörnyezet szükség esetén tisztán visszaállítható legyen;
+- a tesztek ne függjenek korábbi futások maradványadataitól vagy sorrendjétől;
+- a tesztjelentés tartalmazza a használt seed/init adatkészlet verzióját vagy forráscommitját.
+
+A közös release manifestbe is bekerült a tesztelt seed/init adatkészlet azonosítója. Így egy későbbi vizsgálatnál nemcsak az image-ek, hanem a tesztadatbázis állapota is visszakereshető lesz:
+
+```text
+release manifest
+├── source commit
+├── frontend image digest
+├── frontend SBOM
+├── backend image digest
+├── backend SBOM
+├── MongoDB image digest
+├── seed/init dataset azonosító
+└── test report és CI-futás
+```
+
+Így a teszteredmény jelentése pontosan meghatározza:
+
+- melyik kiadást;
+- melyik image-ekből;
+- melyik MongoDB-verzióval;
+- melyik kezdő tesztadatbázisból;
+- melyik CI-futás során
+
+ellenőriztük.
+
+A módosításon kívül alkalmazáskódot nem változtattam; a `git diff --check` ellenőrzés sikeres.
+
+agent-model-name: unavailable model</pre></div>
+</body></html>
