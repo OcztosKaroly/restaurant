@@ -13,7 +13,7 @@ rögzíti.
 |---|---|---|
 | Pull request kötelező | Közvetlen push helyett PR-en keresztül kerülhet változás a védett ágra. | A `feature/booking-validation` ágról PR készül `dev` célággal. |
 | Kötelező CI-ellenőrzések | A merge csak a felsorolt ellenőrzések sikeres futása után engedélyezett. | Sikertelen `System tests` mellett a PR nem merge-elhető. |
-| Branch naprakészsége kötelező | A PR ágának tartalmaznia kell a célág legfrissebb állapotát. | Új `dev` commit után a PR-t frissíteni kell, majd a CI újrafut. |
+| Branch naprakészsége | A `main` esetén aktyv, a `dev` esetén kikapcsolva. | A `dev` integrációs ág nem blokkolható a `main`-hez történő előzetes felzárkóztatással. |
 | Force push tiltása | A védett ág története nem írható át force push-sal. | `git push --force origin main` tiltott. |
 | Branch törlésének tiltása | A védett ág nem törölhető a GitHubon. | A `main` és `dev` ág megmarad akkor is, ha nincs aktív PR. |
 
@@ -47,16 +47,20 @@ vagy az elérhető GitHub-felülettől függően:
 Settings → Branches → Branch protection rules
 ```
 
-A szabályt mindkét ágra alkalmazni kell:
+A szabályt mindkét ágra alkalmazni kell, de a naprakészségi beállítás nem
+azonos:
 
-- `main`;
-- `dev`.
+- `main`: a release-ág védelmi igényei szerint külön beállítandó;
+- `dev`: a `Require branches to be up to date before merging` opció
+  kikapcsolva marad.
 
 Beállítandó elemek:
 
 - Require a pull request before merging;
 - Require status checks to pass before merging;
-- Require branches to be up to date before merging;
+- `main` esetén szükség szerint Require branches to be up to date before
+  merging;
+- `dev` esetén a naprakészségi követelmény kikapcsolva;
 - tiltott force push;
 - tiltott branch-törlés.
 
@@ -70,9 +74,14 @@ esetén ellenőrzött:
 
 - a pull request kötelező;
 - mind az öt CI-job required check;
-- a PR-ág naprakészsége kötelező;
 - force push és branch-törlés tiltva van;
 - az adminisztrátori szabálymegkerülés tiltva van.
+
+A `dev` ágon a PR-ág naprakészségi követelménye ki van kapcsolva. Ennek oka,
+hogy a `dev` integrációs ág önmagába történő fejlesztési merge-eit ne blokkolja
+egy `main`-hez kötött felzárkóztatási ciklus. A `dev` → `main` PR esetén mindig
+a `main` célágra érvényes branch protection szabály dönti el, hogy szükséges-e
+a `main` legfrissebb állapotát tartalmaznia a PR-ágnak.
 
 A kötelező review- és approval-feltétel nincs bekapcsolva. A projektet
 egyetlen fejlesztő készíti, ezért a fejlesztőbrigád mérete nem indokol külső
