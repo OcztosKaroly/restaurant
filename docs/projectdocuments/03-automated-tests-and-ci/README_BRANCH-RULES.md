@@ -12,7 +12,6 @@ rögzíti.
 | Szabály | Jelentése | Rövid példa |
 |---|---|---|
 | Pull request kötelező | Közvetlen push helyett PR-en keresztül kerülhet változás a védett ágra. | A `feature/booking-validation` ágról PR készül `dev` célággal. |
-| Minimum 1 jóváhagyó review | A PR merge-elése előtt legalább egy approval szükséges. | Egy reviewer ellenőrzi a diffet és jóváhagyja a PR-t. |
 | Kötelező CI-ellenőrzések | A merge csak a felsorolt ellenőrzések sikeres futása után engedélyezett. | Sikertelen `System tests` mellett a PR nem merge-elhető. |
 | Branch naprakészsége kötelező | A PR ágának tartalmaznia kell a célág legfrissebb állapotát. | Új `dev` commit után a PR-t frissíteni kell, majd a CI újrafut. |
 | Force push tiltása | A védett ág története nem írható át force push-sal. | `git push --force origin main` tiltott. |
@@ -56,7 +55,6 @@ A szabályt mindkét ágra alkalmazni kell:
 Beállítandó elemek:
 
 - Require a pull request before merging;
-- Require approvals: legalább `1`;
 - Require status checks to pass before merging;
 - Require branches to be up to date before merging;
 - tiltott force push;
@@ -71,11 +69,16 @@ A `main` és a `dev` ág védelme a GitHub repositoryban aktív. Mindkét ág
 esetén ellenőrzött:
 
 - a pull request kötelező;
-- legalább egy approval szükséges;
 - mind az öt CI-job required check;
 - a PR-ág naprakészsége kötelező;
 - force push és branch-törlés tiltva van;
 - az adminisztrátori szabálymegkerülés tiltva van.
+
+A kötelező review- és approval-feltétel nincs bekapcsolva. A projektet
+egyetlen fejlesztő készíti, ezért a fejlesztőbrigád mérete nem indokol külső
+reviewert vagy kötelező approvalt. A változtatások ellenőrzését a kötelező
+CI-futás, a saját diff- és önellenőrzés, valamint a technikai bizonyítékok
+megőrzése biztosítja.
 
 Az öt required check a következő:
 
@@ -108,14 +111,15 @@ Egy commit ne keverjen össze nem kapcsolódó feladatokat. Például a CI
 workflow módosítása és egy teljesen független frontend-design átalakítás
 külön commitba kerüljön.
 
-## Review-folyamat
+## Változtatás-ellenőrzési folyamat
 
 1. A fejlesztő külön ágat hoz létre.
 2. A változtatást commitolja és pusholja.
 3. Pull requestet nyit `dev` vagy `main` célággal.
-4. A reviewer áttekinti a diffet, a kapcsolódó TODO-t és a dokumentációt.
+4. A fejlesztő áttekinti a diffet, a kapcsolódó TODO-t és a dokumentációt.
 5. A GitHub Actions ellenőrzi az öt kötelező jobot.
-6. Legalább egy approval után, zöld CI mellett történhet merge.
+6. Sikeres CI és saját ellenőrzés után történhet merge; külső approval nem
+   kötelező.
 
 Példa: ha egy PR-ben a backend unit teszt hibázik, a CI-lánc megáll a hibás
 ellenőrzésnél, a PR nem merge-elhető, és a hiba javítása után új CI-futás
