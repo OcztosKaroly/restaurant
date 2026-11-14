@@ -451,20 +451,37 @@ jobs:
 
   release-candidates:
     name: Build shared release candidates
-    # Temporary verification mode: publish releases from main and dev.
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - system-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      RELEASE_ID: release-${{ github.sha }}-${{ github.run_id }}
-      FRONTEND_IMAGE: restaurant-frontend:release-${{ github.sha }}-${{ github.run_id }}
-      BACKEND_IMAGE: restaurant-backend:release-${{ github.sha }}-${{ github.run_id }}
 
     steps:
       - name: Check out the tested commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Read and validate release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          if git ls-remote --exit-code origin "refs/tags/$release_tag" >/dev/null 2>&1; then
+            echo "Release tag $release_tag already exists. Increase VERSION before releasing." >&2
+            exit 1
+          fi
+          {
+            printf 'RELEASE_ID=%s\n' "$release_tag"
+            printf 'RELEASE_TAG=%s\n' "$release_tag"
+            printf 'FRONTEND_IMAGE=restaurant-frontend:%s\n' "$release_tag"
+            printf 'BACKEND_IMAGE=restaurant-backend:%s\n' "$release_tag"
+          } >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build frontend release candidate
         run: docker build --file client/Dockerfile --tag "$FRONTEND_IMAGE" client
@@ -575,7 +592,7 @@ jobs:
 
   security-release:
     name: Security scan for release images
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - release-candidates
       - security-source
@@ -657,7 +674,7 @@ jobs:
 
   publish-release:
     name: Publish verified release
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - release-candidates
       - security-release
@@ -669,7 +686,6 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: release-${{ github.sha }}-${{ github.run_id }}
 
     steps:
       - name: Check out the tested commit
@@ -679,6 +695,19 @@ jobs:
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ env.NODE_VERSION }}
+
+      - name: Read release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          printf 'RELEASE_TAG=%s\n' "$release_tag" >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
 
       - name: Download shared release candidate
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -766,7 +795,7 @@ jobs:
           FRONTEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}
           BACKEND_REGISTRY_REFERENCE: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_REFERENCE }}
           BACKEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}
-          GITHUB_RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          GITHUB_RELEASE_TAG: ${{ steps.release-version.outputs.release_tag }}
           SECURITY_EVIDENCE_ARTIFACT: security-release-${{ github.run_id }}
         run: node scripts/create-published-release-manifest.mjs
 
@@ -801,7 +830,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "Restaurant $RELEASE_TAG" \
+              --title "RestaurantHub $RELEASE_TAG" \
               --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
               "${assets[@]}"
           fi

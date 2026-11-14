@@ -15,12 +15,28 @@ rögzítésre.
 
 ## Közös release
 
-A frontend- és backend-image nem külön kiadási egység. A CI egy közös
-release-azonosítót használ:
+A frontend- és backend-image nem külön kiadási egység. A közös kiadás verzióját
+a repository gyökerében lévő [VERSION](../../../VERSION) fájl tartalmazza.
+A CI ebből képezi a Git tag, a GHCR image tag és a GitHub Release azonosítóját:
 
 ```text
-release-<forrás-commit>-<workflow-run-id>
+VERSION: 1.0.1
+Git tag: v1.0.1
+GitHub Release: RestaurantHub v1.0.1
 ```
+
+A `v<major>.<minor>.<patch>` értéket main kiadás előtt kézzel kell növelni.
+A CI a kiadás előtt ellenőrzi a SemVer-formátumot, majd elutasítja a futást, ha
+a hozzá tartozó Git tag már létezik. Így ugyanazt a verziót nem lehet véletlenül
+újra kiadni.
+
+```text
+RestaurantHub v1.0.1
+```
+
+A release verziója olvasható és stabil, a pontos provenance azonban továbbra
+is megmarad a manifestben: abban szerepel a teljes forráscommit, a workflow
+futási azonosítója, a GHCR image-ek digestjei és a biztonsági bizonyíték.
 
 Egy release két külön artifactot tartalmaz:
 
@@ -74,12 +90,12 @@ bizonyítja az artifact megbízhatóságát.
 
 ## GHCR-stratégia
 
-A projekt iránya a privát GHCR. A normál kiadási útvonal a `main` ágra történő
-push után publikál; a jelenlegi ideiglenes tesztbeállítás a `dev` ágon is
-engedélyezi ugyanezt. A `publish-release` job csak a candidate
+A projekt iránya a privát GHCR. A kiadási útvonal csak a `main` ágra történő
+push után publikál. A `publish-release` job csak a candidate
 ellenőrzőösszegének validálása és sikeres security kapu után publikálja a
 candidate image-eket. Új image-build nem történik: ugyanazokat a letöltött
-image-archívumokat tölti be és tageli GHCR-re.
+image-archívumokat tölti be és tageli GHCR-re. A dev-es teljes release-lánc
+egyszeri tesztelési célból futott le; a normál dev/PR CI nem publikál release-t.
 
 A publikált image-ek csak a közös release-azonosítást tartalmazó, változatlan
 release taget kapják. A manifest a frontend- és backend-registry digestet is
