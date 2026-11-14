@@ -136,6 +136,9 @@ működését.
 - [Automatizált tesztek részletes dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST.md) –
   a unit, integrációs és rendszereszt tesztek leltára, a tesztelési számolási
   szabály és a kézi futtatási dokumentáció;
+- [Unit tesztek kódlefedettségi riportja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST-COVERAGES.md) –
+  a backend és frontend unit tesztfuttatások mérési eredményei és azok
+  értelmezési korlátai;
 - [Folyamatos integráció dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md) –
   a GitHub Actions workflow, a rögzített CI-verziók, a reprodukálható
   függőségtelepítés és a CI-bizonyítékok leírása;
