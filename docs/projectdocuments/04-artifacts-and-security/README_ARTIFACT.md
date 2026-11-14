@@ -74,10 +74,12 @@ bizonyítja az artifact megbízhatóságát.
 
 ## GHCR-stratégia
 
-A projekt iránya a privát GHCR. A `publish-release` job csak a `main` ágra
-történő push, a candidate ellenőrzőösszegének validálása és sikeres security
-kapu után publikálja a candidate image-eket. Új image-build nem történik:
-ugyanazokat a letöltött image-archívumokat tölti be és tageli GHCR-re.
+A projekt iránya a privát GHCR. A normál kiadási útvonal a `main` ágra történő
+push után publikál; a jelenlegi ideiglenes tesztbeállítás a `dev` ágon is
+engedélyezi ugyanezt. A `publish-release` job csak a candidate
+ellenőrzőösszegének validálása és sikeres security kapu után publikálja a
+candidate image-eket. Új image-build nem történik: ugyanazokat a letöltött
+image-archívumokat tölti be és tageli GHCR-re.
 
 A publikált image-ek csak a közös release-azonosítást tartalmazó, változatlan
 release taget kapják. A manifest a frontend- és backend-registry digestet is

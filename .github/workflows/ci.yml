@@ -451,7 +451,8 @@ jobs:
 
   release-candidates:
     name: Build shared release candidates
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    # Temporary verification mode: publish releases from main and dev.
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
     needs:
       - system-tests
     runs-on: ubuntu-24.04
@@ -574,7 +575,7 @@ jobs:
 
   security-release:
     name: Security scan for release images
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
     needs:
       - release-candidates
       - security-source
@@ -656,7 +657,7 @@ jobs:
 
   publish-release:
     name: Publish verified release
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
     needs:
       - release-candidates
       - security-release
@@ -718,8 +719,10 @@ jobs:
           owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           frontend_source="restaurant-frontend:$RELEASE_TAG"
           backend_source="restaurant-backend:$RELEASE_TAG"
-          frontend_reference="ghcr.io/$owner/restaurant-frontend:$RELEASE_TAG"
-          backend_reference="ghcr.io/$owner/restaurant-backend:$RELEASE_TAG"
+          frontend_repository="ghcr.io/$owner/restaurant-frontend"
+          backend_repository="ghcr.io/$owner/restaurant-backend"
+          frontend_reference="$frontend_repository:$RELEASE_TAG"
+          backend_reference="$backend_repository:$RELEASE_TAG"
 
           docker load --input release-artifacts/frontend-image.tar
           docker load --input release-artifacts/backend-image.tar
@@ -728,8 +731,23 @@ jobs:
           docker push "$frontend_reference"
           docker push "$backend_reference"
 
-          frontend_digest="$(docker image inspect "$frontend_reference" --format '{{index .RepoDigests 0}}' | sed 's#^.*@##')"
-          backend_digest="$(docker image inspect "$backend_reference" --format '{{index .RepoDigests 0}}' | sed 's#^.*@##')"
+          read_registry_digest() {
+            repository="$1"
+            image_reference="$2"
+            docker image inspect "$image_reference" \
+              --format '{{range .RepoDigests}}{{println .}}{{end}}' |
+              while IFS= read -r repo_digest; do
+                case "$repo_digest" in
+                  "$repository"@sha256:*)
+                    printf '%s\n' "${repo_digest#*@}"
+                    return 0
+                    ;;
+                esac
+              done
+          }
+
+          frontend_digest="$(read_registry_digest "$frontend_repository" "$frontend_reference")"
+          backend_digest="$(read_registry_digest "$backend_repository" "$backend_reference")"
           case "$frontend_digest" in sha256:*) ;; *) echo "Invalid frontend registry digest" >&2; exit 1 ;; esac
           case "$backend_digest" in sha256:*) ;; *) echo "Invalid backend registry digest" >&2; exit 1 ;; esac
 

@@ -22,9 +22,10 @@ Két külön vizsgálati szint van:
    könyvtárak nem részei a futó alkalmazásnak vagy a függőségi bemenetnek.
    Ezek ezért a reprodukálható futásidő és a vizsgálati hatókör egyértelműsége
    érdekében kimaradnak ebből a vizsgálatból.
-2. A `security-release` job csak a `main` ágra történő push után fut. Letölti
-   a közös candidate artifactot, majd ugyanabból a mentett image-archívumból
-   készít sérülékenységi jelentést és SBOM-ot.
+2. A `security-release` job a normál `main` kiadási ágon fut. A jelenlegi
+   ideiglenes tesztbeállításban a `dev` ág is kiadási ágnak számít. A job
+   letölti a közös candidate artifactot, majd ugyanabból a mentett
+   image-archívumból készít sérülékenységi jelentést és SBOM-ot.
 
 A sikeres `security-release` jobot a `publish-release` job követi, amely a
 változatlan candidate image-eket GHCR-be publikálja, és a registry digesteket
