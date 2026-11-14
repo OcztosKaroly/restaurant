@@ -55,9 +55,9 @@ A frontend és a backend külön npm-projekt. Mindkettőhöz verziókezelt
 A `package-lock.json` fájlok a teljes, tranzitív npm-függőségi feloldást
 rögzítik. Az egyes csomagoknál a konkrét verzió, a letöltési `resolved` URL
 és az `integrity` hash is szerepel. A `package.json` közvetlen függőségeknél
-használt `^` vagy `~` jelölése deklaratív kompatibilitási tartomány; a CI-ben
-nem ez választ új verziót, mert az `npm ci` a lockfile feloldását használja,
-és eltérés esetén hibával leáll.
+pontos verziók vannak rögzítve, így a manifest frissítésekor sem nyílik meg
+automatikusan egy kompatibilitási tartomány. A CI az `npm ci` paranccsal a
+lockfile feloldását telepíti, és eltérés esetén hibával leáll.
 
 A workflow minden jobban:
 
@@ -220,6 +220,7 @@ ugyanezt a tesztparancsot.
 ## Kapcsolódó dokumentumok
 
 - [Tesztelési dokumentáció](./README_TEST.md)
+- [Függőségi sérülékenységek vizsgálata és javítása](./README_VULNERABILITY-FIX.md)
 - [Branch-szabályok és fejlesztési folyamat](./README_BRANCH-RULES.md)
 - [Projekt TODO](../../../TODO.md)
 - [4. gyakorlat – Continuous Integration](../../devops/w04_demo-repo/04-continuous-integration.md)

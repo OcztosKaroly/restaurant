@@ -1,6 +1,5 @@
 <html><body>
-<div><b>user</b><pre>A tesztekkel végeztünk egyelőre!
-
+<div><b>user</b><pre>A tesztekkel végeztünk egyelőre!
 Határozd meg a következő feladatot!</pre></div>
 <div><b>assistant</b><pre>**Determining next tasks**
 
@@ -115,10 +114,8 @@ A következő feladat tehát nem újabb teszt készítése, hanem ezek automatiz
 **GitHub Actions CI workflow létrehozása backend unit, frontend unit, integrációs teszt és frontend build lépésekkel.**
 
 agent-model-name: unavailable model</pre></div>
-<div><b>user</b><pre>Megjegyzés: agent-model-name: gpt-5.6 Luna. Valószínűleg azért unavailable, mert mediumról meg lett emelve highra a reasoning.
-
-
-
+<div><b>user</b><pre>Megjegyzés: agent-model-name: gpt-5.6 Luna. Valószínűleg azért unavailable, mert mediumról meg lett emelve highra a reasoning.
+
 Akkor elemezd a meghatározott feladatot, és készítsd el ezt a szeletet.</pre></div>
 <div><b>assistant</b><pre>Átnézem a CI-szelet követelményeit, a jelenlegi futtatási parancsokat és a repository állapotát, majd ezekhez igazítva létrehozom a legkisebb teljes GitHub Actions workflow-t. A workflow-t először a már működő unit-, integrációs tesztekre és frontend buildre fogom korlátozni.
 **Inspecting git status and tasks**
@@ -371,22 +368,14 @@ A következő külön fejlesztési blokk marad:
 - titokkezelés és digitális aláírás.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>A CI már nem a README_TEST markdownba fog belekerülni, hanem a README_CI.md-be!
-
----
-
-A mi feladatunkra is emlékeztetnélek, nekünk csak ez a feladatunk!
-
-| Automatizált tesztek és folyamatos integráció | 9 |
-
-A titokkezelés és társai nem ide tartoznak!
-
----
-
-Továbbá szükséges lesz a pontos verziók rögzítése is MINDENHOL, ha az elmaradt!
-
-De nagyrészt erre a célra vannak a package-lock.json fájlok, ugye?
-
+<div><b>user</b><pre>A CI már nem a README_TEST markdownba fog belekerülni, hanem a README_CI.md-be!
+---
+A mi feladatunkra is emlékeztetnélek, nekünk csak ez a feladatunk!
+| Automatizált tesztek és folyamatos integráció | 9 |
+A titokkezelés és társai nem ide tartoznak!
+---
+Továbbá szükséges lesz a pontos verziók rögzítése is MINDENHOL, ha az elmaradt!
+De nagyrészt erre a célra vannak a package-lock.json fájlok, ugye?
 ---</pre></div>
 <div><b>assistant</b><pre>Igazad van: ezt a munkát kizárólag az **Automatizált tesztek és folyamatos integráció – 9 pont** területén tartjuk. Különválasztom a tesztdokumentációt a CI-dokumentációtól, és ellenőrzöm, hogy a verziók rögzítése hol történik már a lockfile-okban, illetve hol maradt még mozgó hivatkozás vagy hiányzó explicit verzió.
 A lockfile valóban a tranzitív npm-függőségek konkrét verzióját, letöltési URL-jét és integrity hashét rögzíti, ezért a CI-ben az `npm ci` a helyes használat. A `package.json`-ban viszont továbbra is deklaratív tartományok (`^`, `~`) maradhatnak; ez nem ellentmondás, mert a lockfile oldja fel őket. Külön ellenőrzöm még a workflow-actionök és a CI-ben használt MongoDB-hivatkozás rögzítését, majd a CI-leírást külön `README_CI.md` fájlba helyezem át.
@@ -546,10 +535,8 @@ Sikeres:
 Az actionlint újbóli futtatását a Docker Desktop daemon elérhetetlensége akadályozta. A korábbi workflow-változat actionlint-ellenőrzése sikeres volt; a jelenlegi változat formázását és a verziópinjeit külön ellenőriztem.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>Elnézést, a Dockert elindítottam.
-
-
-
+<div><b>user</b><pre>Elnézést, a Dockert elindítottam.
+
 Az | Automatizált tesztek és folyamatos integráció | 9 | teljesítéséhez még mi szükséges?</pre></div>
 <div><b>assistant</b><pre>**Analyzing project status**
 
@@ -728,34 +715,20 @@ A 9 pontos terület jelenleg így áll:
 a 11 rendszereszt bekötése GitHub Actionsbe MongoDB- és backend-readiness kezeléssel, majd a workflow tényleges GitHub-futtatásának ellenőrzése.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>,,A repositoryban már létezik a workflow, de szükséges legalább egy tényleges GitHub Actions-futás"
-
-Ez hogy valósul meg? Commitoljuk a mostani módosításokat és automatikusan setupolódik és lefut a teszt?
-
-
-
-,,### 2. A CI státuszok kötelezővé tétele merge előtt
-
-A folyamatos integráció akkor válik tényleges fejlesztési folyamattá, ha a GitHub repository-beállításaiban a fontos ágakon kötelezővé tesszük a sikeres CI-t.
-
-
-
-Javasolt beállítás:
-
-
-
-- `main` ág védelme;
-
-- pull request szükséges;
-
-- legalább egy review szükséges;
-
-- a CI jobok sikeres állapota required check legyen;
-
-- sikertelen CI esetén ne lehessen merge-elni."
-
-Ha jól sejtem ezek a beállítások a githubra szólnak, ott kell beállítani.
-
+<div><b>user</b><pre>,,A repositoryban már létezik a workflow, de szükséges legalább egy tényleges GitHub Actions-futás"
+Ez hogy valósul meg? Commitoljuk a mostani módosításokat és automatikusan setupolódik és lefut a teszt?
+
+,,### 2. A CI státuszok kötelezővé tétele merge előtt
+A folyamatos integráció akkor válik tényleges fejlesztési folyamattá, ha a GitHub repository-beállításaiban a fontos ágakon kötelezővé tesszük a sikeres CI-t.
+
+Javasolt beállítás:
+
+- `main` ág védelme;
+- pull request szükséges;
+- legalább egy review szükséges;
+- a CI jobok sikeres állapota required check legyen;
+- sikertelen CI esetén ne lehessen merge-elni."
+Ha jól sejtem ezek a beállítások a githubra szólnak, ott kell beállítani.
 A Main ág törlésvédelem alatt áll. </pre></div>
 <div><b>assistant</b><pre>Igen, jól érted: ezeket a beállításokat a GitHub repository felületén kell elvégezni.
 
@@ -921,46 +894,26 @@ A következő gyakorlati sorrend:
 Én ebben a válaszban még nem commitoltam és nem pusholtam, mert ehhez külön felhasználói jóváhagyás szükséges. A commitolás és pusholás külső GitHub-műveletet, valamint a repository állapotának megváltoztatását jelenti.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>Pusholtam a CI-t.
-
-Az Actions-ban most már ez a kettő ellenőrzés is lefutott, tehát működőképes.
-
-A branch beállításokat módosítottam a javaslatok szerint a main és dev ágakon is. 
-
-,,- completed successfully:
-
-
-
-**Continuous integration**#2:Commit[7d6556a](https://github.com/OcztosKaroly/restaurant/commit/7d6556a439b66e5c28454c67ed06354ee63218a5)pushedby[OcztosKaroly](https://github.com/OcztosKaroly)
-
-
-
-[dev](https://github.com/OcztosKaroly/restaurant/tree/refs/heads/dev)
-
-2 minutes ago
-
-- #### [docs: CI](https://github.com/OcztosKaroly/restaurant/actions/runs/43486384508)
-
-
-
-completed successfully:
-
-
-
-**Continuous integration**#1:Commit[19cc87d](https://github.com/OcztosKaroly/restaurant/commit/19cc87d9def8616909cd61cc7bbff33761e40d9d)pushedby[OcztosKaroly](https://github.com/OcztosKaroly)
-
-
-
-[dev](https://github.com/OcztosKaroly/restaurant/tree/refs/heads/dev)
-
-Today at 19:49
-
--"
-
-Nagyjából 1 percig fut a CI action.
-
-
-
+<div><b>user</b><pre>Pusholtam a CI-t.
+Az Actions-ban most már ez a kettő ellenőrzés is lefutott, tehát működőképes.
+A branch beállításokat módosítottam a javaslatok szerint a main és dev ágakon is. 
+,,- completed successfully:
+
+**Continuous integration**#2:Commit[7d6556a](https://github.com/OcztosKaroly/restaurant/commit/7d6556a439b66e5c28454c67ed06354ee63218a5)pushedby[OcztosKaroly](https://github.com/OcztosKaroly)
+
+[dev](https://github.com/OcztosKaroly/restaurant/tree/refs/heads/dev)
+2 minutes ago
+- #### [docs: CI](https://github.com/OcztosKaroly/restaurant/actions/runs/43486384508)
+
+completed successfully:
+
+**Continuous integration**#1:Commit[19cc87d](https://github.com/OcztosKaroly/restaurant/commit/19cc87d9def8616909cd61cc7bbff33761e40d9d)pushedby[OcztosKaroly](https://github.com/OcztosKaroly)
+
+[dev](https://github.com/OcztosKaroly/restaurant/tree/refs/heads/dev)
+Today at 19:49
+-"
+Nagyjából 1 percig fut a CI action.
+
 A Frontend production build milyen job? </pre></div>
 <div><b>assistant</b><pre>**Clarifying technical differences**
 
@@ -1045,62 +998,34 @@ Ez már tényleges CI-bizonyíték, nem csak helyi ellenőrzés.
 A jelenlegi 9 pontos CI-feladat szempontjából ezzel a forrásból futó CI-szelet működőképesnek tekinthető. A 11 rendszereszt külön workflow-jobként való bekötése még egy további, elkülöníthető lépés lenne.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>Olyat szeretnék, hogy ha az egyik job failel, akkor a többit ne futtassa le!
-
-Valamint a rendszertesztek végül miért nem lettek belevéve a ci-ba? Legyen automatikusan ellenőrizve GitHub Actionsben.
-
-
-
-,,A CI-metaadat jelenleg már tartalmaz futási azonosítót és commitot, de a rendszereszt és a teljes futás összesített jelentése még hiányzik."
-
-Az összesített jelentés mit tartalmaz?
-
-
-
-Készíts a 03 mappába egy README_BRANCH-RULES.md-t:
-
-dev-re és main-re is:
-
-- Pull request kötelező – közvetlen merge helyett PR szükséges.
-
-- Minimum 1 jóváhagyó review – legalább egy approval szükséges.
-
-- Kötelező CI-ellenőrzések – mind a négy jobnak sikeresen le kell futnia:
-
-
-
-- Backend unit tests
-
-- Backend integration tests
-
-- Frontend unit tests
-
-- Frontend production build
-
-- Branch naprakészsége kötelező – a PR-nek a célág legfrissebb állapotával kell rendelkeznie.
-
-- Force push tiltása – nem engedélyezett a force push.
-
-- Branch törlésének tiltása – a védett ág nem törölhető.
-
-
-
-Valamint ha belevesszük a rendszerteszteketis, akkor még az a job is beletartozik majd.
-
-
-
-Ezek alatt pontosan mit kell érteni? Tudsz írni rövid példát?
-
-- commit-szabályokat;
-
-- review-folyamatot;
-
-- változáskövetést;
-
-- a jelentős változásokhoz tartozó technikai bizonyítékot;
-
-- az AI-javaslatok elfogadásának vagy elutasításának ellenőrzését.
-
+<div><b>user</b><pre>Olyat szeretnék, hogy ha az egyik job failel, akkor a többit ne futtassa le!
+Valamint a rendszertesztek végül miért nem lettek belevéve a ci-ba? Legyen automatikusan ellenőrizve GitHub Actionsben.
+
+,,A CI-metaadat jelenleg már tartalmaz futási azonosítót és commitot, de a rendszereszt és a teljes futás összesített jelentése még hiányzik."
+Az összesített jelentés mit tartalmaz?
+
+Készíts a 03 mappába egy README_BRANCH-RULES.md-t:
+dev-re és main-re is:
+- Pull request kötelező – közvetlen merge helyett PR szükséges.
+- Minimum 1 jóváhagyó review – legalább egy approval szükséges.
+- Kötelező CI-ellenőrzések – mind a négy jobnak sikeresen le kell futnia:
+
+- Backend unit tests
+- Backend integration tests
+- Frontend unit tests
+- Frontend production build
+- Branch naprakészsége kötelező – a PR-nek a célág legfrissebb állapotával kell rendelkeznie.
+- Force push tiltása – nem engedélyezett a force push.
+- Branch törlésének tiltása – a védett ág nem törölhető.
+
+Valamint ha belevesszük a rendszerteszteketis, akkor még az a job is beletartozik majd.
+
+Ezek alatt pontosan mit kell érteni? Tudsz írni rövid példát?
+- commit-szabályokat;
+- review-folyamatot;
+- változáskövetést;
+- a jelentős változásokhoz tartozó technikai bizonyítékot;
+- az AI-javaslatok elfogadásának vagy elutasításának ellenőrzését.
 </pre></div>
 <div><b>assistant</b><pre>**Implementing Changes in CI**
 
@@ -1488,174 +1413,90 @@ Sikeres:
 A módosítások jelenleg még helyi munkafában vannak. Az új, öt jobos lánc GitHub Actions ellenőrzéséhez commit és push szükséges. A következő távoli futásban már a `System tests` jobnak és a függőségi lánc viselkedésének is meg kell jelennie.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>A job legvégén futtassunk egy összesítőt, ehhez hasonlóan (ez csak egy tempalte):
-
-- name: Write integration job summary
-
-        if: ${{ always() }}
-
-        run: |
-
-          {
-
-            echo '## Integration job summary'
-
-            echo
-
-            echo '- Commit SHA: `${{ github.sha }}`'
-
-            echo '- Job status: `${{ job.status }}`'
-
-            echo
-
-            echo '### Image ID'
-
-            if [[ -f dist/image-id.txt ]]; then
-
-              echo '```'
-
-              cat dist/image-id.txt
-
-              echo '```'
-
-            else
-
-              echo '_dist/image-id.txt is not available._'
-
-            fi
-
-            echo
-
-            echo '### Smoke result'
-
-            if [[ -f reports/smoke.json ]]; then
-
-              echo '```json'
-
-              python -m json.tool reports/smoke.json || cat reports/smoke.json
-
-              echo '```'
-
-            else
-
-              echo '_reports/smoke.json is not available._'
-
-            fi
-
-          } >> "$GITHUB_STEP_SUMMARY"
-
-
-
-Vagy ez eesetleg már ezt csinálja? Ha igen, akkor ne írd át!
-
-  ci-summary:
-
-    name: CI aggregate report
-
-    needs:
-
-      - backend-unit
-
-      - backend-integration
-
-      - frontend-unit
-
-      - frontend-build
-
-      - system-tests
-
-    if: success()
-
-    runs-on: ubuntu-24.04
-
-    timeout-minutes: 5
-
-
-
-    steps:
-
-      - name: Create aggregate CI report
-
-        env:
-
-          BACKEND_UNIT_RESULT: ${{ needs.backend-unit.result }}
-
-          BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
-
-          FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
-
-          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
-
-          SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
-
-        run: |
-
-          mkdir -p ci-artifacts
-
-          cat > ci-artifacts/ci-report.md <<EOF
-
-          # Continuous integration report
-
-
-
-          - Commit: \`${GITHUB_SHA}\`
-
-          - Event: \`${GITHUB_EVENT_NAME}\`
-
-          - Workflow run: \`${GITHUB_RUN_ID}\`
-
-          - Runner: \`ubuntu-24.04\`
-
-          - Node.js: \`${NODE_VERSION}\`
-
-          - npm: \`${NPM_VERSION}\`
-
-          - MongoDB service: \`mongo:8.0.17\`
-
-          - System-test seed source: \`server/test-data/init@${GITHUB_SHA}\`
-
-
-
-          | Job | Result |
-
-          | --- | --- |
-
-          | Backend unit tests | ${BACKEND_UNIT_RESULT} |
-
-          | Backend integration tests | ${BACKEND_INTEGRATION_RESULT} |
-
-          | Frontend unit tests | ${FRONTEND_UNIT_RESULT} |
-
-          | Frontend production build | ${FRONTEND_BUILD_RESULT} |
-
-          | System tests | ${SYSTEM_TEST_RESULT} |
-
-
-
-          The report covers the source commit, CI runtime versions, MongoDB
-
-          service version, seed-data source and the result of every required
-
-          verification job. Detailed logs and the successful frontend build
-
-          are stored in the job-specific artifacts.
-
-          EOF
-
-
-
-      - name: Upload aggregate CI report
-
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-
-        with:
-
-          name: ci-aggregate-report-${{ github.run_id }}
-
-          path: ci-artifacts/ci-report.md
-
-          if-no-files-found: error
-
+<div><b>user</b><pre>A job legvégén futtassunk egy összesítőt, ehhez hasonlóan (ez csak egy tempalte):
+- name: Write integration job summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo '## Integration job summary'
+            echo
+            echo '- Commit SHA: `${{ github.sha }}`'
+            echo '- Job status: `${{ job.status }}`'
+            echo
+            echo '### Image ID'
+            if [[ -f dist/image-id.txt ]]; then
+              echo '```'
+              cat dist/image-id.txt
+              echo '```'
+            else
+              echo '_dist/image-id.txt is not available._'
+            fi
+            echo
+            echo '### Smoke result'
+            if [[ -f reports/smoke.json ]]; then
+              echo '```json'
+              python -m json.tool reports/smoke.json || cat reports/smoke.json
+              echo '```'
+            else
+              echo '_reports/smoke.json is not available._'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+Vagy ez eesetleg már ezt csinálja? Ha igen, akkor ne írd át!
+  ci-summary:
+    name: CI aggregate report
+    needs:
+      - backend-unit
+      - backend-integration
+      - frontend-unit
+      - frontend-build
+      - system-tests
+    if: success()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Create aggregate CI report
+        env:
+          BACKEND_UNIT_RESULT: ${{ needs.backend-unit.result }}
+          BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
+          FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
+          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
+          SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
+        run: |
+          mkdir -p ci-artifacts
+          cat > ci-artifacts/ci-report.md <<EOF
+          # Continuous integration report
+
+          - Commit: \`${GITHUB_SHA}\`
+          - Event: \`${GITHUB_EVENT_NAME}\`
+          - Workflow run: \`${GITHUB_RUN_ID}\`
+          - Runner: \`ubuntu-24.04\`
+          - Node.js: \`${NODE_VERSION}\`
+          - npm: \`${NPM_VERSION}\`
+          - MongoDB service: \`mongo:8.0.17\`
+          - System-test seed source: \`server/test-data/init@${GITHUB_SHA}\`
+
+          | Job | Result |
+          | --- | --- |
+          | Backend unit tests | ${BACKEND_UNIT_RESULT} |
+          | Backend integration tests | ${BACKEND_INTEGRATION_RESULT} |
+          | Frontend unit tests | ${FRONTEND_UNIT_RESULT} |
+          | Frontend production build | ${FRONTEND_BUILD_RESULT} |
+          | System tests | ${SYSTEM_TEST_RESULT} |
+
+          The report covers the source commit, CI runtime versions, MongoDB
+          service version, seed-data source and the result of every required
+          verification job. Detailed logs and the successful frontend build
+          are stored in the job-specific artifacts.
+          EOF
+
+      - name: Upload aggregate CI report
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ci-aggregate-report-${{ github.run_id }}
+          path: ci-artifacts/ci-report.md
+          if-no-files-found: error
           retention-days: 14</pre></div>
 <div><b>assistant</b><pre>**Clarifying CI Summary Needs**
 
@@ -1817,10 +1658,8 @@ System tests
 ```
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>Nem. Szerintem nem kell mindennek saját összesítő üzenet, nem? Elég lenne csak egyetlen nagyobb saját. Mit gondolsz? Ha ez nem így van, akkor indokold meg miért.
-
-
-
+<div><b>user</b><pre>Nem. Szerintem nem kell mindennek saját összesítő üzenet, nem? Elég lenne csak egyetlen nagyobb saját. Mit gondolsz? Ha ez nem így van, akkor indokold meg miért.
+
 Valamint van még olyan GitHub-os webes beállítás, elintézendő elem, amit nekem meg kellene csinálnom?</pre></div>
 <div><b>assistant</b><pre>**Evaluating GitHub Settings**
 
@@ -2073,12 +1912,9 @@ A következőket most nem kell GitHubon beállítani:
 Ezek a későbbi DevSecOps/deployment feladatokhoz tartoznak, nem az **Automatizált tesztek és folyamatos integráció – 9 pont** részhez.
 
 agent-model-name: gpt-5.6 Luna</pre></div>
-<div><b>user</b><pre>Az echo üzenetek hova kerültek volna? 
-
-
-
-| Automatizált tesztek és folyamatos integráció | 9 |
-
+<div><b>user</b><pre>Az echo üzenetek hova kerültek volna? 
+
+| Automatizált tesztek és folyamatos integráció | 9 |
 Szedd össze a feladatrész teljesítéséhez szükséges elemeket, és jelezd, hogy mi maradt még ki! Most csak röviden</pre></div>
 <div><b>assistant</b><pre>**Summarizing project status**
 
@@ -2136,68 +1972,37 @@ Most az öt külön summary helyett egyetlen aggregált summary készül:
 6. Érdemes ellenőrizni, hogy az adminisztrátorok sem tudják megkerülni a védelmet.
 
 A GHCR, Docker digest, SBOM és titokkezelés ebbe a 9 pontos feladatrészbe jelenleg nem tartozik bele.</pre></div>
-<div><b>user</b><pre>1. A legutóbbi workflow-változtatásokat commitolni és pusholni kell.
-
-2. Az új, öt jobos workflow-t ténylegesen le kell futtatni GitHub Actionsben.
-
-3. Ellenőrizni kell, hogy megjelenik-e mind az öt job:
-
-- Backend unit tests;
-
-- Backend integration tests;
-
-- Frontend unit tests;
-
-- Frontend production build;
-
-- System tests.
-
-4. A GitHub branch protectionben a `System tests` checket is required checkként fel kell venni `main` és `dev` ágakon.
-
-5. Ellenőrizni kell, hogy a PR-, approval-, naprakész branch-, force push- és branch-törlési szabályok mindkét ágon ténylegesen érvényesek.
-
-6. Érdemes ellenőrizni, hogy az adminisztrátorok sem tudják megkerülni a védelmet.
-
-
-
----
-
-1. commitolva van és pusholva
-
-
-
----
-
-2. ténylegesen lefutott
-
-
-
----
-
-3. megjelenik az 5 job
-
-
-
----
-
-4. fel van véve a system tests
-
-
-
----
-
-5. a szabályok működnek
-
-
-
----
-
-6. az adminok sem tudják
-
-
-
----
-
+<div><b>user</b><pre>1. A legutóbbi workflow-változtatásokat commitolni és pusholni kell.
+2. Az új, öt jobos workflow-t ténylegesen le kell futtatni GitHub Actionsben.
+3. Ellenőrizni kell, hogy megjelenik-e mind az öt job:
+- Backend unit tests;
+- Backend integration tests;
+- Frontend unit tests;
+- Frontend production build;
+- System tests.
+4. A GitHub branch protectionben a `System tests` checket is required checkként fel kell venni `main` és `dev` ágakon.
+5. Ellenőrizni kell, hogy a PR-, approval-, naprakész branch-, force push- és branch-törlési szabályok mindkét ágon ténylegesen érvényesek.
+6. Érdemes ellenőrizni, hogy az adminisztrátorok sem tudják megkerülni a védelmet.
+
+---
+1. commitolva van és pusholva
+
+---
+2. ténylegesen lefutott
+
+---
+3. megjelenik az 5 job
+
+---
+4. fel van véve a system tests
+
+---
+5. a szabályok működnek
+
+---
+6. az adminok sem tudják
+
+---
 Van még valami? Ha elvileg nincs, akkor nézd át teljesen, hogy biztos megvan-e minden és nem-e maradt ki. Majd dokumentáld a megfelelő részeket, és ne felejtsd el a todokat se bepipálni!</pre></div>
 <div><b>assistant</b><pre>Teljes ellenőrzést végzek: összevetem a követelményeket, a TODO állapotát, a CI- és branch-dokumentációt, valamint a GitHubon futott legfrissebb workflow-t. Ezután csak a ténylegesen hiányzó dokumentációs vagy TODO-elemeket módosítom.
 **Revising CI documentation**
