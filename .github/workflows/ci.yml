@@ -446,3 +446,68 @@ jobs:
           path: ci-artifacts/ci-report.md
           if-no-files-found: error
           retention-days: 14
+
+  release-candidates:
+    name: Build shared release candidates
+    needs:
+      - system-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RELEASE_ID: release-${{ github.sha }}-${{ github.run_id }}
+      FRONTEND_IMAGE: restaurant-frontend:release-${{ github.sha }}-${{ github.run_id }}
+      BACKEND_IMAGE: restaurant-backend:release-${{ github.sha }}-${{ github.run_id }}
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Build frontend release candidate
+        run: docker build --file client/Dockerfile --tag "$FRONTEND_IMAGE" client
+
+      - name: Build backend release candidate
+        run: docker build --file server/Dockerfile --tag "$BACKEND_IMAGE" server
+
+      - name: Save images and record identifiers
+        env:
+          OUTPUT_DIR: release-artifacts
+        run: |
+          set -eu
+          mkdir -p "$OUTPUT_DIR"
+          docker image save --output "$OUTPUT_DIR/frontend-image.tar" "$FRONTEND_IMAGE"
+          docker image save --output "$OUTPUT_DIR/backend-image.tar" "$BACKEND_IMAGE"
+          printf 'sha256:%s\n' "$(docker image inspect --format '{{.Id}}' "$FRONTEND_IMAGE" | cut -d: -f2)" > "$OUTPUT_DIR/frontend-image-id.txt"
+          printf 'sha256:%s\n' "$(docker image inspect --format '{{.Id}}' "$BACKEND_IMAGE" | cut -d: -f2)" > "$OUTPUT_DIR/backend-image-id.txt"
+          sha256sum "$OUTPUT_DIR/frontend-image.tar" | cut -d' ' -f1 > "$OUTPUT_DIR/frontend-image.tar.sha256"
+          sha256sum "$OUTPUT_DIR/backend-image.tar" | cut -d' ' -f1 > "$OUTPUT_DIR/backend-image.tar.sha256"
+
+      - name: Create shared release manifest
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          OUTPUT_PATH: release-artifacts/release-manifest.json
+        run: |
+          set -eu
+          export FRONTEND_IMAGE_ID="$(cat release-artifacts/frontend-image-id.txt)"
+          export BACKEND_IMAGE_ID="$(cat release-artifacts/backend-image-id.txt)"
+          export FRONTEND_ARCHIVE_SHA256="$(cat release-artifacts/frontend-image.tar.sha256)"
+          export BACKEND_ARCHIVE_SHA256="$(cat release-artifacts/backend-image.tar.sha256)"
+          node scripts/create-release-manifest.mjs
+
+      - name: Verify release artifact checksums
+        working-directory: release-artifacts
+        run: |
+          set -eu
+          test "$(sha256sum frontend-image.tar | cut -d' ' -f1)" = "$(cat frontend-image.tar.sha256)"
+          test "$(sha256sum backend-image.tar | cut -d' ' -f1)" = "$(cat backend-image.tar.sha256)"
+
+      - name: Upload shared release candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-candidates-${{ github.run_id }}
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 14
