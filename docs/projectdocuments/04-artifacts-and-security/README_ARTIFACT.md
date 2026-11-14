@@ -49,6 +49,12 @@ A workflow a candidate előállítása után nem építi újra az image-eket. A
 következő security-lépésnek ezt a megőrzött candidate artifactot kell
 letöltenie és vizsgálnia.
 
+A release frontend-image a [client/Dockerfile](../../../client/Dockerfile),
+a backend-image pedig a
+[server/Dockerfile.production](../../../server/Dockerfile.production) alapján
+készül. A fejlesztői Compose-folyamat ettől függetlenül a fejlesztői
+Dockerfile-okat használja.
+
 ## Az artifact tartalma
 
 ```text
@@ -68,21 +74,41 @@ bizonyítja az artifact megbízhatóságát.
 
 ## GHCR-stratégia
 
-A projekt iránya a publikus GHCR. A candidate artifact azonban még nem kerül
-publikus registrybe. Publikálás csak akkor következhet, ha a security blokk
-vizsgálatai és döntési kapuja sikeresen lefutott, és a publikált image-ek
-digestjei ugyanahhoz a közös release-azonosítóhoz kapcsolhatók.
+A projekt iránya a privát GHCR. A `publish-release` job csak a `main` ágra
+történő push, a candidate ellenőrzőösszegének validálása és sikeres security
+kapu után publikálja a candidate image-eket. Új image-build nem történik:
+ugyanazokat a letöltött image-archívumokat tölti be és tageli GHCR-re.
 
-A publikus image miatt valódi titok, személyes adat és nem nyilvános
-konfiguráció nem kerülhet sem az image-be, sem a hozzá tartozó naplóba vagy
-artifactba.
+A publikált image-ek csak a közös release-azonosítást tartalmazó, változatlan
+release taget kapják. A manifest a frontend- és backend-registry digestet is
+rögzíti; a mozgó `latest` tag nem része ennek a kiadási útvonalnak.
 
-## Megőrzés és bizonyíték
+A privát image-ekhez a telepítő vagy üzemeltető környezetnek GitHub Container
+Registry-olvasási jogosultságot kell kapnia. Ettől függetlenül valódi titok,
+személyes adat és nem nyilvános konfiguráció nem kerülhet sem az image-be, sem
+a hozzá tartozó naplóba vagy artifactba.
 
-A candidate release artifact megőrzési ideje jelenleg 14 nap, összhangban a
-meglévő CI-bizonyítékokkal. A későbbi security-dokumentáció rögzíti majd,
-hogy a sikeres vizsgálat után mely artifact kerülhet GHCR-be, milyen registry
-digesttel és milyen további SBOM- vagy aláírási bizonyítékkal.
+## Tartós release és megőrzés
+
+A candidate release Actions-artifact megőrzési ideje 14 nap. Ez ideiglenes
+CI-átadási csomag, nem a tartós kiadás.
+
+Sikeres `main` futás után a workflow GitHub Release-t is létrehoz vagy frissít.
+Ennek assetjei:
+
+- a publikált release-manifest;
+- a sanitizált security-kapu eredménye;
+- a frontend- és backend-CycloneDX SBOM;
+- az ezekhez tartozó `SHA256SUMS`.
+
+A nyers image-tarokat nem másoljuk be a GitHub Release-be, mert az image-ek
+tartós példánya a GHCR-ben található. A GitHub Release és a GHCR image-ek
+törlésig megmaradnak, kivéve ha a GitHubon külön törlés vagy cleanup policy
+érvényesül.
+
+A GHCR package alapértelmezés szerint privát marad. A GitHub package settings
+felületén csak akkor kell láthatóságot módosítani, ha később publikus
+fogyasztást szeretnénk. A workflow a package-láthatóságot nem módosítja.
 
 ## Kapcsolódó tananyag
 
