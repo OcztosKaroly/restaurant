@@ -10,8 +10,8 @@ táblázatának alábbi területéhez kapcsolódik:
 
 Ez a dokumentum az artifactkezelés és a közös release-azonosítás jelenlegi
 megvalósítását írja le. A sérülékenységvizsgálat, az SBOM és a titokkezelés
-részletes folyamata a későbbi `README_SECURITY.md` dokumentumban kerül
-rögzítésre.
+részletes folyamata a [README_SECURITY.md](README_SECURITY.md) dokumentumban
+található.
 
 ## Közös release
 
@@ -124,10 +124,11 @@ Ennek assetjei:
 - a frontend- és backend-CycloneDX SBOM;
 - az ezekhez tartozó `SHA256SUMS`.
 
-A nyers Trivy scan-jelentések és a publikálás utáni digest-metaadatok külön,
-14 napos GitHub Actions-artifactként maradnak meg. A tartós Release assetek
-mérete ezért kicsi marad, miközben a kiadási döntéshez szükséges SBOM és gate
-eredmény visszakereshető.
+A tisztított Trivy scan-jelentések és a publikálás utáni digest-metaadatok
+külön, 14 napos GitHub Actions-artifactként maradnak meg. A nyers
+`.raw.json` munkafájlok nem részei a feltöltési útvonalnak. A tartós Release
+assetek mérete ezért kicsi marad, miközben a kiadási döntéshez szükséges SBOM
+és gate-eredmény visszakereshető.
 
 A nyers image-tarokat nem másoljuk be a GitHub Release-be, mert az image-ek
 tartós példánya a GHCR-ben található. A GitHub Release és a GHCR image-ek

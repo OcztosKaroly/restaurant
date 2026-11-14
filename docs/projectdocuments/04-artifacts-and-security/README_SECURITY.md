@@ -31,6 +31,34 @@ A sikeres `security-release` jobot a `publish-release` job követi, amely a
 változatlan candidate image-eket GHCR-be publikálja, és a registry digesteket
 visszaírja a közös release-manifestbe.
 
+### A kihagyott könyvtárak indoklása és korlátja
+
+- A [`docs/archiv`](../../archiv/README.md) korábbi tantárgyhoz készült
+  projektleírásokat és promptnaplókat őriz, nem az aktuális alkalmazás
+  forrása vagy függősége.
+- A `docs/chats` fejlesztési beszélgetések exportjait és egy helyi
+  exportfeldolgozó segédszkriptet tartalmaz, nem az alkalmazás build- vagy
+  futtatási bemenete.
+- A [`docs/devops`](../../devops/README.md) tananyagokat és önálló
+  demonstrációs munkapéldányokat tartalmaz. Ezek a projekt döntéseihez
+  szolgálnak háttérként, de nem a restaurant alkalmazás függőségei.
+
+A frontend és backend Docker build contextje a saját könyvtáruk; az Angular
+build és a backend production Dockerfile sem használja ezeket a gyökér alatti
+dokumentációs könyvtárakat. Ezért az alkalmazás forrás- és függőségi
+vizsgálatából történő kihagyásuk indokolt, és nem az alkalmazás komponenseit
+zárja ki.
+
+Az alkalmazás-vizsgálat `--skip-dirs` beállítása továbbra is kizárja ezeket a
+könyvtárakat a sérülékenység- és függőségi vizsgálatból, de ez nem jelent
+titokvizsgálati kivételt. A CI külön, csak secret-scanner futtatással ellenőrzi
+mindhárom könyvtárat, és ugyanaz a security gate blokkolja a találatokat. Így a
+tananyagok, archívumok és beszélgetés-exportok nem kerülnek az alkalmazás
+artifact- vagy image-folyamatába, de a verziókezelt repository titokmentessége
+ellenőrzött marad. A Trivy alapértelmezett szabályai önmagukban sem fednek le
+minden titoktípust és fájlt, ezért valódi hozzáférési adat továbbra sem kerülhet
+ezekbe a mappákba vagy a Git-előzményekbe.
+
 A publikálás után a `publish-release` job ugyanazokat az image-eket a GHCR-ből,
 konkrét `repository@sha256:...` digest alapján visszatölti. A végleges Trivy
 jelentés, az SBOM és a security gate már ebből a digestelt tartalomból készül.
@@ -48,12 +76,16 @@ A jelenlegi döntési kapu:
 
 - HIGH és CRITICAL sérülékenység blokkol;
 - minden titoklelet blokkol;
-- a scanner hibája vagy hiányos jelentése nem számít sikeres, találatmentes
-  vizsgálatnak;
+- a scanner hibája, valamint a hiányzó vagy érvénytelen JSON-jelentés
+  blokkolja a továbblépést;
 - a release workflow-ban nincs csendes allowlist vagy sérülékenység-
   elnyomás; a kiadási kivételt csak a policy, a bizonyíték és az indoklás
   egyidejű, felülvizsgált módosításával lehetne bevezetni;
-- a jelentések nem tartalmazhatják a titok tényleges értékét.
+- a sanitizált gate-eredmény nem tartalmazza a titok tényleges értékét.
+
+A gate a Trivy-jelentés minimális szerkezetét is ellenőrzi: a top-level
+`Results` tömb hiánya hibának számít, ezért egy szintaktikailag érvényes, de
+nem Trivy-formátumú JSON nem adhat téves `pass` eredményt.
 
 Minden publikált image-jelentés saját bizonyítékmetaadatot tartalmaz:
 
@@ -93,13 +125,37 @@ Forrásvizsgálatkor a workflow a következőket őrzi:
 A `security-gate-regression` job egy szándékosan HIGH súlyosságú, Trivy-formátumú
 mesterséges jelentéssel is ellenőrzi, hogy a kapu `block` állapotot ad és nem
 nulla hibakóddal áll le. Ugyanebben a tesztben egy üres jelentés sikeres ágát is
-ellenőrizzük. A teszt naplója külön CI-artifactként marad meg.
+ellenőrizzük. A teszt azt is ellenőrzi, hogy egy szintaktikailag érvényes, de
+Trivy `Results` tömböt nem tartalmazó JSON nem számít sikeres jelentésnek.
+A teszt naplója külön CI-artifactként marad meg.
 
 Ezek külön GitHub Actions-artifactokként, jelenleg 14 napos megőrzéssel
-kerülnek tárolásra. Sikeres `main` futáskor a sanitizált gate-eredmény, a
+kerülnek tárolásra. A feltöltött scan-jelentések a titokleletek érzékeny
+egyezés- és kód-kontextusát nem tartalmazó, tisztított másolatok. Sikeres
+`main` futáskor a sanitizált gate-eredmény, a
 frontend- és backend-SBOM, valamint a publikált manifest tartós GitHub Release
 assetként is megjelenik. A nyers Trivy-jelentések nem kerülnek nyilvános
-release assetként publikálásra.
+release assetként vagy GitHub Actions-artifactként publikálásra.
+
+### Nyers Trivy-jelentések kezelése
+
+A Trivy 0.76.2 a felismert titok egyező részét maszkolja, de a lelet körüli
+forrásrészletet is megőrizheti. A CI ezért a gate futtatásához szükséges nyers
+jelentést külön, nem publikált munkafájlként használja, majd az
+`sanitize-security-report.mjs` csak a szabályazonosítót, kategóriát,
+súlyosságot, címet és helymetaadatot őrző másolatot készít. A `Match` és
+`Code` mezők nem kerülnek az artifactba. A feltöltési útvonal explicit fájlokat
+ad meg, így a nyers `.raw.json` fájlok akkor sem kerülnek fel, ha a gate
+blokkol.
+
+Az egyedi gate-eredmény és a tisztított scan-jelentés együtt megőrzi a
+kiadási döntéshez szükséges bizonyítékot anélkül, hogy a Trivy által jelentett
+forráskontextust továbbadná. Ettől a secret scanner nem válik teljessé:
+felismeretlen formátumú titkok továbbra is csak külön szabályokkal találhatók
+meg. Valódi titoklelet esetén a titkot így is vissza kell vonni és cserélni.
+
+Forrás: [Trivy secret scanning dokumentáció](https://trivy.dev/docs/latest/guide/scanner/secret/)
+és a [Trivy 0.76.2 secret scanner forrása](https://github.com/aquasecurity/trivy/blob/v0.76.2/pkg/fanal/secret/scanner.go).
 
 ## Jelenlegi validálási állapot
 
@@ -109,6 +165,18 @@ security-kapu nem talált blokkoló leletet. A production Dockerfile-okból fris
 release-kapu `pass` állapotú, és mindkét image-hez CycloneDX SBOM készült.
 Korábbi blokkoló leletek a runtime image-ek célzott karcsúsításával és a
 production dependency-k elkülönítésével megszűntek.
+
+2026. november 14-én a GitHubon ellenőrzött
+[43637236209-es PR-futás](https://github.com/OcztosKaroly/restaurant/actions/runs/43637236209)
+az `ab3aa81a1d54fa42eafcca15c4dab448db89d6c9` commiton sikeres volt:
+a source scan, a blokkoló és sikeres gate-esetet tartalmazó regressziós
+teszt, valamint az alkalmazástesztek és a frontend build is sikerrel zárultak.
+Ez PR-futás volt: a release-candidate, image-security és publish jobok
+szándékosan kimaradtak, így ez a futás önmagában nem bizonyítja a main
+release-láncot.
+
+A GitHub-oldali ellenőrzések el lettek végezve, és a
+mainre feltöltött megoldás működik.
 
 A workflow-ban a publikálás utáni digestelt újraellenőrzés biztosítja, hogy a
 tartós release assetek ne csak a build-time candidate-re, hanem a GHCR-ben
@@ -121,7 +189,8 @@ jelszóra vagy személyes access tokenre. A `publish-release` kizárólag a GitH
 által biztosított, futásonkénti `GITHUB_TOKEN`-t használja, és a workflow
 job-szintű jogosultsága csak a szükséges `packages: write`, `contents: write`
 és artifact-olvasási műveletekre terjed ki. A token értéke nem kerül fájlba,
-artifactba vagy naplóba.
+artifactba vagy naplóba a workflow által megadott kimenetként; a `docker login`
+a runner Docker-konfigurációjában hitelesítési adatot tárolhat a job idejére.
 
 A GHCR-csomagok privátak maradnak. A későbbi Kubernetes-futtatáshoz külön,
 csak olvasási jogosultságú registry-hitelesítés és `imagePullSecret` szükséges;
