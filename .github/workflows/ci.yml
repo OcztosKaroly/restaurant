@@ -1020,7 +1020,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "RestaurantHub $RELEASE_TAG" \
+              --title "$RELEASE_TAG" \
               --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
               "${assets[@]}"
           fi
