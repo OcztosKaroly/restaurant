@@ -171,9 +171,18 @@ docker compose ps
 A `docker compose up --build -d` újraépíti a frontend- és backend-image-et,
 majd elindítja a MongoDB-t, a backendet és a frontendet. A `docker compose ps`
 parancsban a MongoDB és a backend healthcheckjeinek `healthy` állapotát kell
-ellenőrizni.
+ellenőrizni. A parancs sikeres visszatérése önmagában még nem jelenti azt,
+hogy minden szolgáltatás már HTTP-kérések fogadására kész.
 
 ### Működés ellenőrzése
+
+Az ellenőrzéseket csak az indítás után végezd el. Először várd meg, hogy a
+MongoDB és a backend állapota `healthy` legyen, a frontend pedig fusson. A
+frontendhez nincs Compose healthcheck, ezért a `Started` állapot önmagában
+nem igazolja, hogy az Angular fejlesztői szerver már válaszol. A frontend
+HTTP-ellenőrzését csak az indulás befejezése után futtasd; ha túl korán fut,
+átmeneti kapcsolódási hiba vagy üres válasz jelenhet meg, ilyenkor várj, majd
+ismételd meg az ellenőrzést.
 
 Backend healthcheck:
 

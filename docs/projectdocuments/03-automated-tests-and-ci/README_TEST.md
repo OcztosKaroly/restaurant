@@ -373,5 +373,7 @@ foglalást a seedelt adminisztrátor takarító lemondása zárja le.
 
 - [Projektkövetelmények](../../../PROJEKTKOVETELMENY.md)
 - [Projekt TODO](../../../TODO.md)
+- [Unit tesztek kódlefedettségi riportja](./README_TEST-COVERAGES.md)
+- [Függőségi sérülékenységek vizsgálata és javítása](./README_VULNERABILITY-FIX.md)
 - [01 – Egy főre méretezett architektúra](../01-single-person-architecture/README.md)
 - [02 – Reprodukálható helyi környezet](../02-local-env-and-repository/README.md)
