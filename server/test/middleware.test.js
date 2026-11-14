@@ -25,12 +25,23 @@ function createResponse() {
   };
 }
 
+function createTestLoginRateLimitMiddleware(options) {
+  return createLoginRateLimitMiddleware({
+    maxAttemptsEnv: 'RESTAURANT_TEST_LOGIN_RATE_LIMIT_MAX_ATTEMPTS',
+    windowMsEnv: 'RESTAURANT_TEST_LOGIN_RATE_LIMIT_WINDOW_MS',
+    blockMsEnv: 'RESTAURANT_TEST_LOGIN_RATE_LIMIT_BLOCK_MS',
+    staleEntryMsEnv: 'RESTAURANT_TEST_LOGIN_RATE_LIMIT_STALE_ENTRY_MS',
+    cleanupEveryRequestsEnv: 'RESTAURANT_TEST_LOGIN_RATE_LIMIT_CLEANUP_EVERY',
+    ...options,
+  });
+}
+
 /**
  * Verifies that repeated login attempts from the forwarded client IP are
  * blocked and receive a retry hint after the configured threshold.
  */
 test('login rate limiter blocks after the configured number of attempts', () => {
-  const middleware = createLoginRateLimitMiddleware({
+  const middleware = createTestLoginRateLimitMiddleware({
     defaultMaxAttempts: 2,
     defaultBlockMs: 60_000,
     defaultCleanupEveryRequests: 100,
@@ -56,7 +67,7 @@ test('login rate limiter blocks after the configured number of attempts', () => 
  * authentication or another authorized recovery path.
  */
 test('login rate limiter can clear attempts for the current client', () => {
-  const middleware = createLoginRateLimitMiddleware({
+  const middleware = createTestLoginRateLimitMiddleware({
     defaultMaxAttempts: 1,
     defaultBlockMs: 60_000,
   });
