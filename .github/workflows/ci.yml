@@ -558,16 +558,49 @@ jobs:
             "$TRIVY_IMAGE" fs \
             --scanners vuln,secret \
             --format json \
-            --output /reports/source-scan.json \
+            --output /reports/source-scan.raw.json \
             --exit-code 0 \
             --skip-dirs .git,docs/archiv,docs/chats,docs/devops \
             .
+
+      - name: Run repository-wide secret scan for excluded documentation
+        if: always()
+        run: |
+          set -eu
+          mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
+          for target in docs/archiv docs/chats docs/devops; do
+            report_name="$(printf '%s' "$target" | tr '/' '-')-secret-scan.raw.json"
+            docker run --rm \
+              --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              --workdir /src \
+              "$TRIVY_IMAGE" fs \
+              --scanners secret \
+              --format json \
+              --output "/reports/$report_name" \
+              --exit-code 0 \
+              --skip-dirs .git \
+              "$target"
+          done
 
       - name: Apply source security gate
         env:
           GATE_OUTPUT: security-reports/source-gate.json
           BLOCKING_SEVERITIES: HIGH,CRITICAL
-        run: node scripts/security-gate.mjs security-reports/source-scan.json
+        run: node scripts/security-gate.mjs security-reports/source-scan.raw.json
+
+      - name: Apply excluded documentation secret gates
+        if: always()
+        run: |
+          set -eu
+          for report in security-reports/*-secret-scan.raw.json; do
+            [ -f "$report" ] || continue
+            gate="${report%.raw.json}-gate.json"
+            GATE_OUTPUT="$gate" \
+              BLOCKING_SEVERITIES=HIGH,CRITICAL \
+              node scripts/security-gate.mjs "$report"
+          done
 
       - name: Write source scan metadata
         if: always()
@@ -578,15 +611,36 @@ jobs:
             printf 'commit=%s\n' "$GITHUB_SHA"
             printf 'run_id=%s\n' "$GITHUB_RUN_ID"
             printf 'trivy_version=%s\n' "$TRIVY_VERSION"
-            printf 'scope=source-and-dependencies\n'
+            printf 'scope=source-and-dependencies;excluded-documentation-secret-scan\n'
           } > security-reports/metadata.txt
+
+      - name: Sanitize source security report
+        if: always()
+        run: |
+          set -eu
+          if [ -f security-reports/source-scan.raw.json ]; then
+            node scripts/sanitize-security-report.mjs \
+              security-reports/source-scan.raw.json \
+              security-reports/source-scan.json
+          fi
+          for report in security-reports/*-secret-scan.raw.json; do
+            [ -f "$report" ] || continue
+            node scripts/sanitize-security-report.mjs \
+              "$report" \
+              "${report%.raw.json}.json"
+          done
 
       - name: Upload source security evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: security-source-${{ github.run_id }}
-          path: security-reports/
+          path: |
+            security-reports/source-scan.json
+            security-reports/source-gate.json
+            security-reports/*-secret-scan.json
+            security-reports/*-secret-scan-gate.json
+            security-reports/metadata.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -602,7 +656,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p security-gate-test
-          node --test scripts/security-gate.test.mjs 2>&1 |
+          node --test scripts/security-gate.test.mjs scripts/sanitize-security-report.test.mjs 2>&1 |
             tee security-gate-test/security-gate-test.log
 
       - name: Upload security gate regression evidence
@@ -654,7 +708,7 @@ jobs:
               --input "/artifacts/${image}-image.tar" \
               --scanners vuln,secret \
               --format json \
-              --output "/reports/${image}-image-scan.json" \
+              --output "/reports/${image}-image-scan.raw.json" \
               --exit-code 0
 
             docker run --rm \
@@ -675,7 +729,7 @@ jobs:
         run: |
           set -eu
           for image in frontend backend; do
-            export INPUT_PATH="security-reports/${image}-image-scan.json"
+            export INPUT_PATH="security-reports/${image}-image-scan.raw.json"
             export OUTPUT_PATH="$INPUT_PATH"
             export IMAGE_REFERENCE="$(node -p "JSON.parse(require('fs').readFileSync('release-artifacts/release-manifest.json', 'utf8')).artifacts.${image}.imageReference")"
             export IMAGE_DIGEST="$(cat "release-artifacts/${image}-image-id.txt")"
@@ -694,8 +748,8 @@ jobs:
           BLOCKING_SEVERITIES: HIGH,CRITICAL
         run: |
           node scripts/security-gate.mjs \
-            security-reports/frontend-image-scan.json \
-            security-reports/backend-image-scan.json
+            security-reports/frontend-image-scan.raw.json \
+            security-reports/backend-image-scan.raw.json
 
       - name: Write release scan metadata
         if: always()
@@ -709,12 +763,30 @@ jobs:
             printf 'release_manifest=%s\n' "$(node -p "JSON.parse(require('fs').readFileSync('release-artifacts/release-manifest.json', 'utf8')).release.id")"
           } > security-reports/metadata.txt
 
+      - name: Sanitize release security reports
+        if: always()
+        run: |
+          set -eu
+          for image in frontend backend; do
+            if [ -f "security-reports/${image}-image-scan.raw.json" ]; then
+              node scripts/sanitize-security-report.mjs \
+                "security-reports/${image}-image-scan.raw.json" \
+                "security-reports/${image}-image-scan.json"
+            fi
+          done
+
       - name: Upload release security evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: security-release-${{ github.run_id }}
-          path: security-reports/
+          path: |
+            security-reports/frontend-image-scan.json
+            security-reports/backend-image-scan.json
+            security-reports/frontend-sbom.cdx.json
+            security-reports/backend-sbom.cdx.json
+            security-reports/release-gate.json
+            security-reports/metadata.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -866,7 +938,7 @@ jobs:
               --input "/artifacts/${image}-published-image.tar" \
               --scanners vuln,secret \
               --format json \
-              --output "/reports/${image}-image-scan.json" \
+              --output "/reports/${image}-image-scan.raw.json" \
               --exit-code 0
 
             docker run --rm \
@@ -878,7 +950,7 @@ jobs:
               --format cyclonedx \
               --output "/reports/${image}-sbom.cdx.json"
 
-            export INPUT_PATH="published-security/${image}-image-scan.json"
+            export INPUT_PATH="published-security/${image}-image-scan.raw.json"
             export OUTPUT_PATH="$INPUT_PATH"
             export IMAGE_REFERENCE="$repository@$digest"
             export IMAGE_DIGEST="$digest"
@@ -904,16 +976,35 @@ jobs:
         run: |
           set -eu
           node scripts/security-gate.mjs \
-            published-security/frontend-image-scan.json \
-            published-security/backend-image-scan.json
+            published-security/frontend-image-scan.raw.json \
+            published-security/backend-image-scan.raw.json
           test "$(node -p "JSON.parse(require('fs').readFileSync('published-security/release-gate.json', 'utf8')).status")" = "pass"
+
+      - name: Sanitize published security reports
+        if: always()
+        run: |
+          set -eu
+          for image in frontend backend; do
+            if [ -f "published-security/${image}-image-scan.raw.json" ]; then
+              node scripts/sanitize-security-report.mjs \
+                "published-security/${image}-image-scan.raw.json" \
+                "published-security/${image}-image-scan.json"
+            fi
+          done
 
       - name: Upload exact published digest security evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: security-published-${{ github.run_id }}
-          path: published-security/
+          path: |
+            published-security/frontend-image-scan.json
+            published-security/backend-image-scan.json
+            published-security/frontend-sbom.cdx.json
+            published-security/backend-sbom.cdx.json
+            published-security/frontend-metadata.txt
+            published-security/backend-metadata.txt
+            published-security/release-gate.json
           if-no-files-found: warn
           retention-days: 14
 

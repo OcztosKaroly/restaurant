@@ -18,6 +18,19 @@ if (reportPaths.length === 0) {
 
 const findings = [];
 
+function requireTrivyReport(value, reportName) {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    !Array.isArray(value.Results)
+  ) {
+    throw new Error(
+      `${reportName} is not a valid Trivy JSON report: top-level Results array is required.`,
+    );
+  }
+}
+
 function collectFindings(value, reportName) {
   if (Array.isArray(value)) {
     for (const item of value) {
@@ -64,6 +77,7 @@ function collectFindings(value, reportName) {
 
 for (const reportPath of reportPaths) {
   const report = JSON.parse(await readFile(reportPath, 'utf8'));
+  requireTrivyReport(report, basename(reportPath));
   collectFindings(report, basename(reportPath));
 }
 

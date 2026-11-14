@@ -79,3 +79,16 @@ test('security gate passes a clean report', async () => {
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('security gate rejects a valid JSON document that is not a Trivy report', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'restaurant-security-gate-'));
+
+  try {
+    const { result } = await runGate(directory, { status: 'pass' });
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /top-level Results array is required/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
