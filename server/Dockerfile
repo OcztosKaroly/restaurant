@@ -1,4 +1,5 @@
 FROM node:24-alpine
+
 WORKDIR /usr/src/app
 
 # Required so the configured TZ (Europe/Budapest) has proper timezone/DST data.

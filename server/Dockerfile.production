@@ -1,0 +1,34 @@
+FROM node:24-alpine AS dependencies
+
+WORKDIR /usr/src/app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+FROM node:24-alpine
+
+WORKDIR /usr/src/app
+
+ENV NODE_ENV=production
+
+RUN apk add --no-cache tzdata \
+    && rm -rf /usr/local/lib/node_modules/npm \
+      /usr/local/bin/npm \
+      /usr/local/bin/npx \
+    && mkdir -p uploads/restaurants uploads/dishes \
+    && chown -R node:node /usr/src/app
+
+COPY --from=dependencies --chown=node:node /usr/src/app/node_modules ./node_modules
+COPY --chown=node:node package.json ./
+COPY --chown=node:node app.js index.js ./
+COPY --chown=node:node controllers ./controllers
+COPY --chown=node:node middlewares ./middlewares
+COPY --chown=node:node models ./models
+COPY --chown=node:node routes ./routes
+COPY --chown=node:node services ./services
+COPY --chown=node:node test-data ./test-data
+
+USER node
+
+EXPOSE 3000
+CMD ["node", "index.js"]

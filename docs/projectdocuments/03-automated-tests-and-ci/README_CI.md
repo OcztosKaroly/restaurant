@@ -163,8 +163,11 @@ Summary a sikeres, hibás és kimaradt ellenőrzések állapotát egy helyen mut
 
 ## Helyi reprodukció
 
-A parancsokat a repository gyökeréből kiindulva, az adott mappában kell
-kiadni.
+A parancsokat a repository gyökeréből kell kiadni. A példák Windows
+PowerShellhez készültek; minden külön kódblokk a repository gyökeréből
+indul. A futtatáshoz Node.js `24.14.0` vagy újabb, npm `11.9.0` vagy újabb,
+valamint a lockfile-oknak megfelelő munkafa szükséges. Az integrációs és
+rendszertesztekhez Docker Desktop és Docker Compose is szükséges.
 
 ### Backend unit és szintaxis-ellenőrzés
 
@@ -185,7 +188,6 @@ Get-ChildItem -Recurse -Filter *.js |
 ### Backend integrációs tesztek
 
 ```powershell
-Set-Location ..
 docker compose up -d mongo
 Set-Location .\server
 npm.cmd ci
@@ -195,7 +197,7 @@ npm.cmd run test:integration
 ### Frontend unit teszt és production build
 
 ```powershell
-Set-Location ..\client
+Set-Location .\client
 npm.cmd ci
 npm.cmd test -- --watch=false
 npm.cmd run build
@@ -207,7 +209,6 @@ A rendszereszt a CI-hoz hasonlóan valódi backendet és seedelt MongoDB-t
 használ. Helyben a Compose környezet indítja el ezeket:
 
 ```powershell
-Set-Location ..
 docker compose up -d --build
 Set-Location .\server
 npm.cmd run test:system

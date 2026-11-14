@@ -262,81 +262,86 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 > feladatban nem kell a titokkezelést, a secret scanninget, a registry-
 > hitelesítő adatok kialakítását vagy a digitális aláírást megvalósítani.
 > Ezeket a kapcsolódó artifact- és CI-interfészek fenntartása mellett a
-> DevSecOps-blokkban kell kidolgozni.
+> DevSecOps-blokkban kell kidolgozni. A CI-ban már megőrzött tesztlogok és
+> buildkimenetek diagnosztikai artifactok; önmagukban nem jelentenek
+> kiadási image-et, biztonsági vizsgálatot, SBOM-ot vagy ellenőrzött
+> kiadási láncot. A már elkészült részfeladatok jelölése `[x]`, a még
+> ellenőrzésre vagy manuális beállításra váró feladatok jelölése `[ ]`.
 
-- [ ] **Sérülékenységi és titokvizsgálat**
-  - [ ] Forrás-, függőség- és konténerimage-vizsgálatot beépíteni a CI-ba.
-  - [ ] A Trivy találatait reprodukálható formában, kilépési kóddal és
-    artifactként kezelni.
-  - [ ] A demonstrációs és valódi titkokat szétválasztani; valódi titok ne
-    kerüljön Gitbe, logba, image-be vagy AI-kérésbe.
+- [x] **Automatizált biztonsági vizsgálatok és döntési kapu**
+  - [x] A CI-ban meghatározni és dokumentálni a vizsgálatok hatókörét:
+    forráskód és titokkeresés, frontend- és backend-függőségek, valamint a
+    kiadási image-ek vizsgálata. A kiválasztott eszközöket és verzióikat
+    indokolni; a tananyagban bemutatott Trivy használható, de nem kötelező.
+  - [ ] A vizsgálati jelentéseket az ellenőrzött commithez, futáshoz és –
+    image-vizsgálat esetén – a pontos image-digesthez kötni, és CI-artifactként
+    megőrizni. A jelentés ne tartalmazzon kiolvasható titokértéket.
+  - [x] A találatokat értékelni, a blokkolási szabályt és az esetleges
+    kivétel indoklását dokumentálni. A sikertelen vagy be nem fejezett
+    vizsgálat ne számítson sikeres, találatmentes futásnak.
+  - [ ] Legalább egy találatos vagy hibás vizsgálati esettel igazolni, hogy a
+    kapu blokkol, a javítás vagy indokolt kivétel után pedig új vizsgálat
+    készül.
   - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
-- [ ] **SBOM és artifact-életciklus**
-  - [ ] A frontend- és backend-image-hez külön, CycloneDX vagy SPDX formátumú
-    SBOM-ot az elkészült image tényleges tartalmából előállítani; minden
-    SBOM-ot az általa leírt image pontos digestjéhez kötni, nem csak egy
-    változó image-taghez.
-  - [ ] Az image-ből előállított SBOM-mal ellenőrizni a futtatási image-ben
-    ténylegesen jelen lévő alkalmazás- és rendszerfüggőségeket; a
-    `package.json` és a lockfile csak kiegészítő forrás- és build-leltárként
-    szolgáljon, ne helyettesítse az image-SBOM-ot.
-  - [ ] Az egyes image-ek digestjét, verzióját, saját SBOM-ját és
-    vizsgálati jelentését összekapcsolhatóan megőrizni.
-  - [ ] A teljes, tranzitív függőségi gráfot minden kiadáshoz rögzíteni:
-    a forrás commitját, lockfile-ok tartalmát, közvetlen és tranzitív
-    alkalmazásfüggőségeket, Node.js/npm- és eszközverziókat, a GitHub
-    Actions által használt actionök commit-SHA-ját, a Docker base image-ek
-    digestjét, valamint a build- és scannerverziókat.
-  - [ ] Közös, gépi formátumú release manifestet készíteni, amely egy kiadási
-    azonosító alatt összekapcsolja legalább a forrás commitját, a frontend- és
-    backend-image teljes hivatkozását és digestjét, az ezekhez tartozó SBOM-ok
-    hivatkozását és digestjét, a buildfutást, a tesztfutást, a konfigurációs/
-    deploy-forrást, a tesztelt seed/init adatkészlet azonosítóját és szükség
-    esetén a használt MongoDB-image digestjét.
-  - [ ] A release manifestet a kiadási artifactokkal, a tesztfutással és a
-    deploy-azonosítóval együtt megőrizni; a változó tagek önmagukban nem
-    elfogadható kiadási azonosítók.
-  - [ ] A rendszerteszt-jelentés metaadataiban rögzíteni a tesztelt frontend-,
-    backend- és szükség esetén adatbázis-image digestjét, a release manifest
-    azonosítóját és a CI-futás azonosítóját; a teszt sikeressége csak ezekkel
-    együtt legyen kiadási bizonyíték.
-  - [ ] A CI artifactok megőrzési idejét és felhasználási célját
-    dokumentálni az artifact-életciklus részeként.
-  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
-    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
-
-- [ ] **Kiadási image-ek és GHCR-alapú artifacttár**
-  - [ ] A frontend- és backend-image-ekhez GHCR-alapú, Docker-kompatibilis
-    artifactstratégiát választani vagy elvetni, és a döntést a projekt
-    méretével, a Kubernetes-futtatással és a visszaállítási igénnyel
-    indokolni.
-  - [ ] Minden image-et egyszer buildelni, változtathatatlan commit- és
-    kiadásazonosítóval közzétenni, majd a tényleges digestet rögzíteni; a
-    Kubernetes-manifestekben és a deploy bizonyítékában digest alapján
-    hivatkozni, nem mozgó `latest` vagy egyedüli verziótag alapján.
-  - [ ] A sikeresen tesztelt digestet továbbadni a deploy/GitOps folyamatnak,
-    és biztosítani, hogy a tesztelt image és a telepített image bájtszinten
-    ugyanaz legyen.
-  - [ ] Több kiadási artifact egyidejű megőrzését, címkézését, hozzáférését,
-    retention-szabályát és visszaállítását dokumentálni; egy korábbi
-    működő digest maradjon visszatelepíthető.
-  - [ ] A registry-hozzáférés CI- és deploy-jogosultságokra bontását,
-    a hitelesítő adatok kezelését és a publikus/privát GHCR-beállítást a
-    következő DevSecOps-blokkban kidolgozni; a mostani blokkban csak az
-    artifact-azonosító és a tesztelt digest továbbadásának szerződését kell
-    rögzíteni.
+- [x] **SBOM és kiadási artifactok**
+  - [x] A kiadási artifactok előállításának és tárolásának módját kiválasztani
+    és indokolni; a frontend- és backend-image-et a CI-ban azonosítható
+    kiadási artifactként létrehozni. A tárolási hely, hozzáférés és
+    megőrzési idő igazodjon a projekt méretéhez és a későbbi felhasználáshoz.
+  - [ ] Minden kiadási image-hez CycloneDX vagy SPDX formátumú SBOM-ot
+    készíteni az elkészült image tényleges tartalmából, és azt az image
+    digestjéhez kötni. A manifest- vagy lockfile-alapú leltár kiegészítő
+    bizonyíték lehet, de ne helyettesítse az image SBOM-ját.
+  - [x] A kiadási image-et egyszer előállítani, majd ugyanazon az artifacton
+    futtatni a hozzá tartozó vizsgálatokat és kiadási ellenőrzéseket; a
+    forrás commitját, CI-futását, image-digestjét, SBOM-ját és vizsgálati
+    eredményeit visszakereshetően összekapcsolni.
+  - [x] Dokumentálni az artifactok célját, azonosítását, hozzáférését,
+    megőrzési idejét és azt, hogy az ellenőrzések után mely artifact vihető
+    tovább. A mozgó tag önmagában ne legyen elegendő kiadási azonosító.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
     [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
-- [ ] **Artifact-integritás és digitális aláírás**
-  - [ ] A kiadási artifactok integritását ellenőrizhető digesttel és a
-    választott kiadási folyamatban digitális aláírással vagy aláírási
-    alternatívával biztosítani.
-  - [ ] Az aláírás- vagy integritás-ellenőrzést CI-ban reprodukálhatóan
-    lefuttatni, a bizonyítékot az artifact verziójához kötni, a privát
-    kulcsot pedig titokként kezelni.
+- [ ] **Titokkezelés**
+  - [x] A helyi fejlesztői mintakonfigurációt, a nem érzékeny tesztértékeket és
+    a valódi hozzáférési titkokat elkülöníteni; valódi titok ne kerüljön
+    repositoryba, image-be, logba, jelentésbe vagy AI-kérésbe.
+  - [x] A titokkeresést CI-ba kötni, a vizsgált tartományt és a riasztás
+    kezelését dokumentálni; a teszteléshez kizárólag felismerhetően hamis
+    értékeket használni.
+  - [ ] A CI-hoz szükséges valódi hitelesítő adatokat a platform titokkezelőjében
+    tárolni, jogosultságukat a legszükségesebbre korlátozni, és a logokban,
+    artifactokban való megjelenésüket elkerülni. Titokszivárgás esetére a
+    visszavonás és csere lépéseit is rögzíteni.
+  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
+    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
+
+- [ ] **Artifact-integritás és aláírás**
+  - [x] Az artifactokat tartalom szerinti digesttel azonosítani, az átadáskor
+    ellenőrizni, és az eredményt a kiadási bizonyítékokhoz kötni.
+  - [ ] Eldönteni és dokumentálni, hogy a projekt kiadási útvonalán indokolt-e
+    digitális aláírás. Ha igen, az aláírást CI-ban ellenőrizhetően elkészíteni,
+    az ellenőrzést reprodukálni, a kulcsot vagy aláíró identitást pedig
+    biztonságosan kezelni; ha nem, az indoklást és az alkalmazott
+    integritás-ellenőrzést rögzíteni.
   - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
+
+- [x] **A 04-es értékelési dokumentáció és bizonyíték**
+  - [x] A döntéseket, hatókört, reprodukciós lépéseket, korlátokat és
+    ellenőrizhető eredményeket a
+    [04-artifacts-and-security dokumentációban](docs/projectdocuments/04-artifacts-and-security/)
+    rögzíteni, a többi értékelési terület dokumentációjához igazodó
+    szerkezettel.
+  - **Elfogadási feltétel:** a CI a megfelelő forrásra és kiadási artifactra
+    futtatja a biztonsági vizsgálatokat; a sikertelen vizsgálat nem ad
+    sikeres kiadási eredményt; az image SBOM-ja és a vizsgálati jelentések
+    azonosítható artifacthoz kapcsolódnak; a titkok kezelése és az
+    integritás-ellenőrzés bizonyítható; az esetleges aláírásról indokolt
+    döntés születik.
+  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
+    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 ## 4. Hálózat és szolgáltatáselérés
 

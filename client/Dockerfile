@@ -1,5 +1,5 @@
 # Stage 1: Build Angular app
-FROM node:24-alpine as builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -9,7 +9,8 @@ RUN npm run build
 # Stage 2: Serve with nginx
 FROM nginx:stable-alpine
 # Remove default config
-RUN rm /etc/nginx/conf.d/default.conf
+RUN rm /etc/nginx/conf.d/default.conf \
+    && apk del nginx-module-xslt libxslt
 # Copy our nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Copy built Angular app
