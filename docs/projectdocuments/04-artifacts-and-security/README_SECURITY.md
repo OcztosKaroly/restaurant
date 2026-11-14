@@ -49,15 +49,14 @@ dokumentációs könyvtárakat. Ezért az alkalmazás forrás- és függőségi
 vizsgálatából történő kihagyásuk indokolt, és nem az alkalmazás komponenseit
 zárja ki.
 
-Az alkalmazás-vizsgálat `--skip-dirs` beállítása továbbra is kizárja ezeket a
-könyvtárakat a sérülékenység- és függőségi vizsgálatból, de ez nem jelent
-titokvizsgálati kivételt. A CI külön, csak secret-scanner futtatással ellenőrzi
-mindhárom könyvtárat, és ugyanaz a security gate blokkolja a találatokat. Így a
-tananyagok, archívumok és beszélgetés-exportok nem kerülnek az alkalmazás
-artifact- vagy image-folyamatába, de a verziókezelt repository titokmentessége
-ellenőrzött marad. A Trivy alapértelmezett szabályai önmagukban sem fednek le
-minden titoktípust és fájlt, ezért valódi hozzáférési adat továbbra sem kerülhet
-ezekbe a mappákba vagy a Git-előzményekbe.
+Az alkalmazás-vizsgálat `--skip-dirs` beállítása kizárja ezeket a könyvtárakat
+a sérülékenység-, függőségi- és alkalmazási secret-gate hatóköréből. Ez
+szándékos: a tananyagok, archívumok és beszélgetés-exportok nem kerülnek az
+alkalmazás artifact- vagy image-folyamatába, és nem számítanak az alkalmazás
+forrás- vagy függőségi bemenetének. A könyvtárak oktatási példakódokat és
+korábbi fejlesztési exportokat tartalmazhatnak, amelyek secret-scanner
+találatot adnak, de nem alkalmazási titkok. Valódi hozzáférési adat ezekbe a
+mappákba vagy a Git-előzményekbe sem kerülhet.
 
 A publikálás után a `publish-release` job ugyanazokat az image-eket a GHCR-ből,
 konkrét `repository@sha256:...` digest alapján visszatölti. A végleges Trivy
