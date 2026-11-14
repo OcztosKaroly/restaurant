@@ -140,7 +140,7 @@ működését.
   a GitHub Actions workflow, a rögzített CI-verziók, a reprodukálható
   függőségtelepítés és a CI-bizonyítékok leírása;
 - [Branch-szabályok és fejlesztési folyamat](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md) –
-  a `main` és `dev` ág védelmi szabályai, a commit-, review- és
+  a `main` és `dev` ág védelmi szabályai, a commit-, PR- és
   változáskövetési példák;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt
   történeti dokumentációja.

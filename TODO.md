@@ -139,13 +139,14 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 ## 2. CI és automatizált ellenőrzések
 
 - [x] **Git-alapú munkafolyamat**
-  - [x] Branch-, commit-, review- és változáskövetési szabályokat kialakítani
+  - [x] Branch-, commit-, PR- és változáskövetési szabályokat kialakítani
     a [README_BRANCH-RULES.md](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md)
     dokumentumban; a `main` és `dev` ágak GitHub-védelmi szabályai be vannak
     állítva és ellenőrizve, beleértve az öt required CI-checket, az
-    adminisztrátori megkerülés tiltását, a PR- és review-követelményt, a
-    naprakész branch-követelményt, a force push tiltását és a branch-törlés
-    tiltását.
+    adminisztrátori megkerülés tiltását, a kötelező PR-t, a naprakész
+    branch-követelményt, a force push tiltását és a branch-törlés tiltását.
+    A kötelező review és approval elhagyása dokumentált döntés, mert az
+    egyedüli fejlesztői munkamodellben a fejlesztőcsapat mérete (1 fő) nem indokolja.
   - [x] A jelentős változásokhoz kapcsolódó technikai bizonyítékokat a
     repositoryban vagy a CI artifactjaiban megőrizni.
   - [x] Az AI-javaslatok elfogadását vagy elutasítását ellenőrzéssel
