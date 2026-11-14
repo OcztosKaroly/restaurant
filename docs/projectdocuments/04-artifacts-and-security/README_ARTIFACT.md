@@ -65,6 +65,11 @@ A workflow a candidate előállítása után nem építi újra az image-eket. A
 következő security-lépésnek ezt a megőrzött candidate artifactot kell
 letöltenie és vizsgálnia.
 
+A publikálás után a workflow a GHCR-ből a konkrét registry-digest alapján
+visszatölti az image-eket, és az ellenőrzött release bizonyítékait már ebből a
+publikált tartalomból készíti. Ez nem új build: a candidate image változatlan
+marad, csak a registry által kiosztott digestelt tartalmat ellenőrizzük.
+
 A release frontend-image a [client/Dockerfile](../../../client/Dockerfile),
 a backend-image pedig a
 [server/Dockerfile.production](../../../server/Dockerfile.production) alapján
@@ -118,6 +123,11 @@ Ennek assetjei:
 - a sanitizált security-kapu eredménye;
 - a frontend- és backend-CycloneDX SBOM;
 - az ezekhez tartozó `SHA256SUMS`.
+
+A nyers Trivy scan-jelentések és a publikálás utáni digest-metaadatok külön,
+14 napos GitHub Actions-artifactként maradnak meg. A tartós Release assetek
+mérete ezért kicsi marad, miközben a kiadási döntéshez szükséges SBOM és gate
+eredmény visszakereshető.
 
 A nyers image-tarokat nem másoljuk be a GitHub Release-be, mert az image-ek
 tartós példánya a GHCR-ben található. A GitHub Release és a GHCR image-ek
