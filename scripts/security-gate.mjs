@@ -19,14 +19,25 @@ if (reportPaths.length === 0) {
 const findings = [];
 
 function requireTrivyReport(value, reportName) {
+  const hasTrivyMetadata =
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    value.SchemaVersion === 2 &&
+    typeof value.ArtifactName === 'string' &&
+    typeof value.ArtifactType === 'string';
+  const hasValidResults =
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    (value.Results === undefined || Array.isArray(value.Results));
+
   if (
-    value === null ||
-    typeof value !== 'object' ||
-    Array.isArray(value) ||
-    !Array.isArray(value.Results)
+    !hasTrivyMetadata ||
+    !hasValidResults
   ) {
     throw new Error(
-      `${reportName} is not a valid Trivy JSON report: top-level Results array is required.`,
+      `${reportName} is not a valid Trivy JSON report: Trivy metadata is required and Results must be an array when present.`,
     );
   }
 }

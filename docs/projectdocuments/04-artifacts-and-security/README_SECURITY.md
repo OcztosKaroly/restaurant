@@ -83,9 +83,11 @@ A jelenlegi döntési kapu:
   egyidejű, felülvizsgált módosításával lehetne bevezetni;
 - a sanitizált gate-eredmény nem tartalmazza a titok tényleges értékét.
 
-A gate a Trivy-jelentés minimális szerkezetét is ellenőrzi: a top-level
-`Results` tömb hiánya hibának számít, ezért egy szintaktikailag érvényes, de
-nem Trivy-formátumú JSON nem adhat téves `pass` eredményt.
+A gate a Trivy-jelentés minimális szerkezetét is ellenőrzi: a `SchemaVersion`,
+az `ArtifactName` és az `ArtifactType` megléte kötelező. Az üres Trivy
+filesystem-jelentésből hiányozhat a `Results` tömb, ezt a gate üres jelentésként
+kezeli; egy tetszőleges, Trivy-metaadat nélküli JSON továbbra sem adhat téves
+`pass` eredményt.
 
 Minden publikált image-jelentés saját bizonyítékmetaadatot tartalmaz:
 
@@ -127,7 +129,8 @@ mesterséges jelentéssel is ellenőrzi, hogy a kapu `block` állapotot ad és n
 nulla hibakóddal áll le. Ugyanebben a tesztben egy üres jelentés sikeres ágát is
 ellenőrizzük. A teszt azt is ellenőrzi, hogy egy szintaktikailag érvényes, de
 Trivy `Results` tömböt nem tartalmazó JSON nem számít sikeres jelentésnek.
-A teszt naplója külön CI-artifactként marad meg.
+A teszt naplója külön CI-artifactként marad meg. A regresszióteszt az üres,
+`Results` nélküli, de hiteles Trivy filesystem-jelentést is lefedi.
 
 Ezek külön GitHub Actions-artifactokként, jelenleg 14 napos megőrzéssel
 kerülnek tárolásra. A feltöltött scan-jelentések a titokleletek érzékeny
