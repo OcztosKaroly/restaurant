@@ -41,6 +41,9 @@ test('security gate blocks a high-severity finding', async () => {
 
   try {
     const { outputPath, result } = await runGate(directory, {
+      SchemaVersion: 2,
+      ArtifactName: 'backend-image',
+      ArtifactType: 'container_image',
       Results: [
         {
           Vulnerabilities: [
@@ -68,6 +71,9 @@ test('security gate passes a clean report', async () => {
 
   try {
     const { outputPath, result } = await runGate(directory, {
+      SchemaVersion: 2,
+      ArtifactName: 'clean-image',
+      ArtifactType: 'container_image',
       Results: [{ Target: 'clean-image', Vulnerabilities: [] }],
     });
     const gate = JSON.parse(await readFile(outputPath, 'utf8'));
@@ -75,6 +81,37 @@ test('security gate passes a clean report', async () => {
     assert.equal(result.status, 0);
     assert.equal(gate.status, 'pass');
     assert.equal(gate.artifact.reference, 'ghcr.io/example/restaurant-backend:v1.0.1');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('security gate passes an empty Trivy filesystem report without Results', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'restaurant-security-gate-'));
+
+  try {
+    const { outputPath, result } = await runGate(directory, {
+      SchemaVersion: 2,
+      ArtifactName: 'docs/archiv',
+      ArtifactType: 'filesystem',
+    });
+    const gate = JSON.parse(await readFile(outputPath, 'utf8'));
+
+    assert.equal(result.status, 0);
+    assert.equal(gate.status, 'pass');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('security gate rejects a valid JSON document that is not a Trivy report', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'restaurant-security-gate-'));
+
+  try {
+    const { result } = await runGate(directory, { status: 'pass' });
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /valid Trivy JSON report/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
