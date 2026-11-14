@@ -451,20 +451,37 @@ jobs:
 
   release-candidates:
     name: Build shared release candidates
-    # Temporary verification mode: publish releases from main and dev.
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - system-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      RELEASE_ID: release-${{ github.sha }}-${{ github.run_id }}
-      FRONTEND_IMAGE: restaurant-frontend:release-${{ github.sha }}-${{ github.run_id }}
-      BACKEND_IMAGE: restaurant-backend:release-${{ github.sha }}-${{ github.run_id }}
 
     steps:
       - name: Check out the tested commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Read and validate release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          if git ls-remote --exit-code origin "refs/tags/$release_tag" >/dev/null 2>&1; then
+            echo "Release tag $release_tag already exists. Increase VERSION before releasing." >&2
+            exit 1
+          fi
+          {
+            printf 'RELEASE_ID=%s\n' "$release_tag"
+            printf 'RELEASE_TAG=%s\n' "$release_tag"
+            printf 'FRONTEND_IMAGE=restaurant-frontend:%s\n' "$release_tag"
+            printf 'BACKEND_IMAGE=restaurant-backend:%s\n' "$release_tag"
+          } >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
 
       - name: Build frontend release candidate
         run: docker build --file client/Dockerfile --tag "$FRONTEND_IMAGE" client
@@ -573,12 +590,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  security-gate-regression:
+    name: Security gate regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Run blocking and passing gate tests
+        run: |
+          set -o pipefail
+          mkdir -p security-gate-test
+          node --test scripts/security-gate.test.mjs 2>&1 |
+            tee security-gate-test/security-gate-test.log
+
+      - name: Upload security gate regression evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-gate-regression-${{ github.run_id }}
+          path: security-gate-test/
+          if-no-files-found: error
+          retention-days: 14
+
   security-release:
     name: Security scan for release images
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - release-candidates
       - security-source
+      - security-gate-regression
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -625,6 +667,27 @@ jobs:
               --output "/reports/${image}-sbom.cdx.json"
           done
 
+      - name: Annotate candidate security evidence
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          for image in frontend backend; do
+            export INPUT_PATH="security-reports/${image}-image-scan.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export IMAGE_REFERENCE="$(node -p "JSON.parse(require('fs').readFileSync('release-artifacts/release-manifest.json', 'utf8')).artifacts.${image}.imageReference")"
+            export IMAGE_DIGEST="$(cat "release-artifacts/${image}-image-id.txt")"
+            export REPORT_TYPE=scan
+            node scripts/annotate-security-evidence.mjs
+
+            export INPUT_PATH="security-reports/${image}-sbom.cdx.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export REPORT_TYPE=sbom
+            node scripts/annotate-security-evidence.mjs
+          done
+
       - name: Apply release image security gate
         env:
           GATE_OUTPUT: security-reports/release-gate.json
@@ -657,7 +720,7 @@ jobs:
 
   publish-release:
     name: Publish verified release
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - release-candidates
       - security-release
@@ -669,7 +732,6 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: release-${{ github.sha }}-${{ github.run_id }}
 
     steps:
       - name: Check out the tested commit
@@ -679,6 +741,19 @@ jobs:
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ env.NODE_VERSION }}
+
+      - name: Read release version
+        id: release-version
+        run: |
+          set -eu
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as 1.0.1." >&2
+            exit 1
+          fi
+          release_tag="v$version"
+          printf 'RELEASE_TAG=%s\n' "$release_tag" >> "$GITHUB_ENV"
+          printf 'release_tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
 
       - name: Download shared release candidate
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -758,6 +833,90 @@ jobs:
             printf 'BACKEND_REGISTRY_DIGEST=%s\n' "$backend_digest"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Scan the exact published image digests
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          mkdir -p published-security "$RUNNER_TEMP/trivy-cache"
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          for image in frontend backend; do
+            if [ "$image" = frontend ]; then
+              repository="ghcr.io/$owner/restaurant-frontend"
+              digest="${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}"
+            else
+              repository="ghcr.io/$owner/restaurant-backend"
+              digest="${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}"
+            fi
+
+            docker pull "$repository@$digest"
+            docker image save --output "$RUNNER_TEMP/${image}-published-image.tar" "$repository@$digest"
+            archive_sha256="$(sha256sum "$RUNNER_TEMP/${image}-published-image.tar" | cut -d' ' -f1)"
+            printf 'image_reference=%s@%s\nimage_digest=%s\narchive_sha256=%s\n' \
+              "$repository" "$digest" "$digest" "$archive_sha256" \
+              > "published-security/${image}-metadata.txt"
+
+            docker run --rm \
+              --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-published-image.tar" \
+              --scanners vuln,secret \
+              --format json \
+              --output "/reports/${image}-image-scan.json" \
+              --exit-code 0
+
+            docker run --rm \
+              --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image \
+              --input "/artifacts/${image}-published-image.tar" \
+              --format cyclonedx \
+              --output "/reports/${image}-sbom.cdx.json"
+
+            export INPUT_PATH="published-security/${image}-image-scan.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export IMAGE_REFERENCE="$repository@$digest"
+            export IMAGE_DIGEST="$digest"
+            export REPORT_TYPE=scan
+            node scripts/annotate-security-evidence.mjs
+
+            export INPUT_PATH="published-security/${image}-sbom.cdx.json"
+            export OUTPUT_PATH="$INPUT_PATH"
+            export REPORT_TYPE=sbom
+            node scripts/annotate-security-evidence.mjs
+          done
+
+      - name: Apply exact published digest security gate
+        env:
+          GATE_OUTPUT: published-security/release-gate.json
+          BLOCKING_SEVERITIES: HIGH,CRITICAL
+          ARTIFACTS_JSON: >-
+            [{"reference":"${{ steps.publish-images.outputs.FRONTEND_REGISTRY_REFERENCE }}@${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}","digest":"${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}"},
+             {"reference":"${{ steps.publish-images.outputs.BACKEND_REGISTRY_REFERENCE }}@${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}","digest":"${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}"}]
+          SOURCE_COMMIT: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SCANNER_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          set -eu
+          node scripts/security-gate.mjs \
+            published-security/frontend-image-scan.json \
+            published-security/backend-image-scan.json
+          test "$(node -p "JSON.parse(require('fs').readFileSync('published-security/release-gate.json', 'utf8')).status")" = "pass"
+
+      - name: Upload exact published digest security evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-published-${{ github.run_id }}
+          path: published-security/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Create the published release manifest
         env:
           INPUT_PATH: release-artifacts/release-manifest.json
@@ -766,16 +925,16 @@ jobs:
           FRONTEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}
           BACKEND_REGISTRY_REFERENCE: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_REFERENCE }}
           BACKEND_REGISTRY_DIGEST: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}
-          GITHUB_RELEASE_TAG: ${{ env.RELEASE_TAG }}
-          SECURITY_EVIDENCE_ARTIFACT: security-release-${{ github.run_id }}
+          GITHUB_RELEASE_TAG: ${{ steps.release-version.outputs.release_tag }}
+          SECURITY_EVIDENCE_ARTIFACT: security-published-${{ github.run_id }}
         run: node scripts/create-published-release-manifest.mjs
 
       - name: Prepare durable release evidence
         run: |
           set -eu
-          cp security-artifacts/release-gate.json release-artifacts/release-gate.json
-          cp security-artifacts/frontend-sbom.cdx.json release-artifacts/frontend-sbom.cdx.json
-          cp security-artifacts/backend-sbom.cdx.json release-artifacts/backend-sbom.cdx.json
+          cp published-security/release-gate.json release-artifacts/release-gate.json
+          cp published-security/frontend-sbom.cdx.json release-artifacts/frontend-sbom.cdx.json
+          cp published-security/backend-sbom.cdx.json release-artifacts/backend-sbom.cdx.json
           sha256sum \
             release-artifacts/release-manifest.json \
             release-artifacts/release-gate.json \
@@ -801,7 +960,7 @@ jobs:
             gh release create "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "Restaurant $RELEASE_TAG" \
+              --title "RestaurantHub $RELEASE_TAG" \
               --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
               "${assets[@]}"
           fi

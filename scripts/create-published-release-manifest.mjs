@@ -36,6 +36,10 @@ if (manifest.release?.status !== 'candidate') {
   throw new Error('Only a candidate release manifest can be published');
 }
 
+if (!manifest.artifacts?.frontend || !manifest.artifacts?.backend) {
+  throw new Error('Candidate release manifest is missing frontend or backend artifacts');
+}
+
 manifest.release = {
   ...manifest.release,
   status: 'published',
@@ -64,6 +68,18 @@ manifest.security = {
   ...manifest.security,
   status: 'passed',
   evidenceArtifact: process.env.SECURITY_EVIDENCE_ARTIFACT,
+  reports: [
+    {
+      file: 'frontend-image-scan.json',
+      imageReference: `${process.env.FRONTEND_REGISTRY_REFERENCE}@${process.env.FRONTEND_REGISTRY_DIGEST}`,
+      imageDigest: process.env.FRONTEND_REGISTRY_DIGEST,
+    },
+    {
+      file: 'backend-image-scan.json',
+      imageReference: `${process.env.BACKEND_REGISTRY_REFERENCE}@${process.env.BACKEND_REGISTRY_DIGEST}`,
+      imageDigest: process.env.BACKEND_REGISTRY_DIGEST,
+    },
+  ],
   publicEvidence: [
     'release-gate.json',
     'frontend-sbom.cdx.json',

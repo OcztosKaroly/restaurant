@@ -76,6 +76,20 @@ const result = {
   },
   reports: reportPaths.map((reportPath) => basename(reportPath)),
   blockingFindings: findings,
+  artifact: process.env.ARTIFACT_REFERENCE
+    ? {
+        reference: process.env.ARTIFACT_REFERENCE,
+        digest: process.env.ARTIFACT_DIGEST ?? null,
+      }
+    : null,
+  artifacts: process.env.ARTIFACTS_JSON
+    ? JSON.parse(process.env.ARTIFACTS_JSON)
+    : [],
+  provenance: {
+    sourceCommit: process.env.SOURCE_COMMIT ?? null,
+    workflowRunId: process.env.WORKFLOW_RUN_ID ?? null,
+    scannerVersion: process.env.SCANNER_VERSION ?? null,
+  },
 };
 
 await writeFile(outputPath, `${JSON.stringify(result, null, 2)}\n`, 'utf8');

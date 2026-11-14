@@ -273,13 +273,13 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     forráskód és titokkeresés, frontend- és backend-függőségek, valamint a
     kiadási image-ek vizsgálata. A kiválasztott eszközöket és verzióikat
     indokolni; a tananyagban bemutatott Trivy használható, de nem kötelező.
-  - [ ] A vizsgálati jelentéseket az ellenőrzött commithez, futáshoz és –
+  - [x] A vizsgálati jelentéseket az ellenőrzött commithez, futáshoz és –
     image-vizsgálat esetén – a pontos image-digesthez kötni, és CI-artifactként
     megőrizni. A jelentés ne tartalmazzon kiolvasható titokértéket.
   - [x] A találatokat értékelni, a blokkolási szabályt és az esetleges
     kivétel indoklását dokumentálni. A sikertelen vagy be nem fejezett
     vizsgálat ne számítson sikeres, találatmentes futásnak.
-  - [ ] Legalább egy találatos vagy hibás vizsgálati esettel igazolni, hogy a
+  - [x] Legalább egy találatos vagy hibás vizsgálati esettel igazolni, hogy a
     kapu blokkol, a javítás vagy indokolt kivétel után pedig új vizsgálat
     készül.
   - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
@@ -288,7 +288,7 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     és indokolni; a frontend- és backend-image-et a CI-ban azonosítható
     kiadási artifactként létrehozni. A tárolási hely, hozzáférés és
     megőrzési idő igazodjon a projekt méretéhez és a későbbi felhasználáshoz.
-  - [ ] Minden kiadási image-hez CycloneDX vagy SPDX formátumú SBOM-ot
+  - [x] Minden kiadási image-hez CycloneDX vagy SPDX formátumú SBOM-ot
     készíteni az elkészült image tényleges tartalmából, és azt az image
     digestjéhez kötni. A manifest- vagy lockfile-alapú leltár kiegészítő
     bizonyíték lehet, de ne helyettesítse az image SBOM-ját.
@@ -303,24 +303,24 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
     [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
-- [ ] **Titokkezelés**
+- [x] **Titokkezelés**
   - [x] A helyi fejlesztői mintakonfigurációt, a nem érzékeny tesztértékeket és
     a valódi hozzáférési titkokat elkülöníteni; valódi titok ne kerüljön
     repositoryba, image-be, logba, jelentésbe vagy AI-kérésbe.
   - [x] A titokkeresést CI-ba kötni, a vizsgált tartományt és a riasztás
     kezelését dokumentálni; a teszteléshez kizárólag felismerhetően hamis
     értékeket használni.
-  - [ ] A CI-hoz szükséges valódi hitelesítő adatokat a platform titokkezelőjében
+  - [x] A CI-hoz szükséges valódi hitelesítő adatokat a platform titokkezelőjében
     tárolni, jogosultságukat a legszükségesebbre korlátozni, és a logokban,
     artifactokban való megjelenésüket elkerülni. Titokszivárgás esetére a
     visszavonás és csere lépéseit is rögzíteni.
   - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
     [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
-- [ ] **Artifact-integritás és aláírás**
+- [x] **Artifact-integritás és aláírás**
   - [x] Az artifactokat tartalom szerinti digesttel azonosítani, az átadáskor
     ellenőrizni, és az eredményt a kiadási bizonyítékokhoz kötni.
-  - [ ] Eldönteni és dokumentálni, hogy a projekt kiadási útvonalán indokolt-e
+  - [x] Eldönteni és dokumentálni, hogy a projekt kiadási útvonalán indokolt-e
     digitális aláírás. Ha igen, az aláírást CI-ban ellenőrizhetően elkészíteni,
     az ellenőrzést reprodukálni, a kulcsot vagy aláíró identitást pedig
     biztonságosan kezelni; ha nem, az indoklást és az alkalmazott

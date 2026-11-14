@@ -22,14 +22,21 @@ Két külön vizsgálati szint van:
    könyvtárak nem részei a futó alkalmazásnak vagy a függőségi bemenetnek.
    Ezek ezért a reprodukálható futásidő és a vizsgálati hatókör egyértelműsége
    érdekében kimaradnak ebből a vizsgálatból.
-2. A `security-release` job a normál `main` kiadási ágon fut. A jelenlegi
-   ideiglenes tesztbeállításban a `dev` ág is kiadási ágnak számít. A job
-   letölti a közös candidate artifactot, majd ugyanabból a mentett
-   image-archívumból készít sérülékenységi jelentést és SBOM-ot.
+2. A `security-release` job csak a `main` kiadási ágon fut. Letölti a közös
+   candidate artifactot, majd ugyanabból a mentett image-archívumból készít
+   sérülékenységi jelentést és SBOM-ot. A dev-es teljes release-lánc egyszeri
+   tesztelési futás volt, nem a normál fejlesztési folyamat része.
 
 A sikeres `security-release` jobot a `publish-release` job követi, amely a
 változatlan candidate image-eket GHCR-be publikálja, és a registry digesteket
 visszaírja a közös release-manifestbe.
+
+A publikálás után a `publish-release` job ugyanazokat az image-eket a GHCR-ből,
+konkrét `repository@sha256:...` digest alapján visszatölti. A végleges Trivy
+jelentés, az SBOM és a security gate már ebből a digestelt tartalomból készül.
+Ha ez a második, publikált-digest kapu nem sikeres, GitHub Release nem készül.
+Az image-tag már ekkor létezhet a GHCR-ben, de a kiadás nem tekinthető
+ellenőrzöttnek és nem kap tartós GitHub Release-t.
 
 ## Eszköz és policy
 
@@ -43,11 +50,28 @@ A jelenlegi döntési kapu:
 - minden titoklelet blokkol;
 - a scanner hibája vagy hiányos jelentése nem számít sikeres, találatmentes
   vizsgálatnak;
+- a release workflow-ban nincs csendes allowlist vagy sérülékenység-
+  elnyomás; a kiadási kivételt csak a policy, a bizonyíték és az indoklás
+  egyidejű, felülvizsgált módosításával lehetne bevezetni;
 - a jelentések nem tartalmazhatják a titok tényleges értékét.
 
+Minden publikált image-jelentés saját bizonyítékmetaadatot tartalmaz:
+
+- GHCR image-reference és pontos registry digest;
+- ellenőrzött forráscommit;
+- GitHub Actions futási azonosító;
+- Trivy-verzió;
+- a vizsgált image-tar ellenőrzőösszege.
+
+Az SBOM CycloneDX `metadata.properties` mezői ugyanezekhez az image-digesthez
+kapcsolják a leltárt. A release manifest a frontend- és backend-digestet
+külön-külön is rögzíti.
+
 A policyt a [security-gate.mjs](../../../scripts/security-gate.mjs) hajtja
-végre. A kapu külön JSON-eredményt ír ki, amely csak a lelet típusát,
-azonosítóját és súlyosságát tartalmazza.
+végre. A kapu külön JSON-eredményt ír ki, amely a lelet típusát, azonosítóját
+és súlyosságát, valamint – a release-vizsgálatnál – az artifact- és
+provenance-metaadatokat tartalmazza. A tényleges titokértékek nem kerülnek
+bele.
 
 ## Megőrzött bizonyíték
 
@@ -66,6 +90,11 @@ Forrásvizsgálatkor a workflow a következőket őrzi:
 - a közös release-manifestre hivatkozó metaadat;
 - release security-kapu eredménye.
 
+A `security-gate-regression` job egy szándékosan HIGH súlyosságú, Trivy-formátumú
+mesterséges jelentéssel is ellenőrzi, hogy a kapu `block` állapotot ad és nem
+nulla hibakóddal áll le. Ugyanebben a tesztben egy üres jelentés sikeres ágát is
+ellenőrizzük. A teszt naplója külön CI-artifactként marad meg.
+
 Ezek külön GitHub Actions-artifactokként, jelenleg 14 napos megőrzéssel
 kerülnek tárolásra. Sikeres `main` futáskor a sanitizált gate-eredmény, a
 frontend- és backend-SBOM, valamint a publikált manifest tartós GitHub Release
@@ -81,19 +110,57 @@ release-kapu `pass` állapotú, és mindkét image-hez CycloneDX SBOM készült.
 Korábbi blokkoló leletek a runtime image-ek célzott karcsúsításával és a
 production dependency-k elkülönítésével megszűntek.
 
+A workflow-ban a publikálás utáni digestelt újraellenőrzés biztosítja, hogy a
+tartós release assetek ne csak a build-time candidate-re, hanem a GHCR-ben
+elérhető konkrét image-tartalomra hivatkozzanak.
+
+## Titokkezelés és jogosultság
+
+A jelenlegi CI-nek nincs szüksége hosszú életű, repositoryban tárolt GHCR
+jelszóra vagy személyes access tokenre. A `publish-release` kizárólag a GitHub
+által biztosított, futásonkénti `GITHUB_TOKEN`-t használja, és a workflow
+job-szintű jogosultsága csak a szükséges `packages: write`, `contents: write`
+és artifact-olvasási műveletekre terjed ki. A token értéke nem kerül fájlba,
+artifactba vagy naplóba.
+
+A GHCR-csomagok privátak maradnak. A későbbi Kubernetes-futtatáshoz külön,
+csak olvasási jogosultságú registry-hitelesítés és `imagePullSecret` szükséges;
+ez deploy-oldali konfiguráció, nem a build workflow része. Titokszivárgás
+esetén az érintett tokent azonnal vissza kell vonni, új, minimális jogosultságú
+tokent kell létrehozni, majd a Kubernetes secretet frissíteni és a régi
+értéket minden érintett helyről eltávolítani.
+
+## Digitális aláírási döntés
+
+A jelenlegi, egy fejlesztő által karbantartott egyetemi projektben külön
+Cosign-kulcs bevezetése nem indokolt: nem áll rendelkezésre külön kulcskezelő,
+független kiadói identitás vagy olyan fogyasztói környezet, amely ezt
+megkövetelné. A kiadási útvonal ezért nem állít digitális image-aláírást.
+
+Ezt nem tekintjük hitelességi bizonyítéknak. A jelenlegi ellenőrzési lánc:
+
+1. változatlan candidate image;
+2. SHA-256 archive-ellenőrzés;
+3. GHCR registry digest;
+4. digesthez kötött Trivy scan és CycloneDX SBOM;
+5. sanitizált security gate;
+6. GitHub Actions-futás és GitHub Release provenance.
+
+Ha a projekt később több üzemeltetési környezetbe kerül, vagy a Kubernetes
+telepítés csak aláírt image-et enged, a döntést felül kell vizsgálni és
+OIDC-alapú, kulcs nélküli Cosign-aláírást kell bevezetni.
+
 ## Korlátok és következő lépések
 
 Ez a blokk nem oldja meg még:
 
-- a valódi titkok platformszintű tárolását;
 - a GHCR-ből történő privát image-letöltéshez szükséges deploy-oldali
-  olvasási jogosultság beállítását;
-- a branch protection vagy ruleset kötelező státuszellenőrzését;
-- a digitális aláírást;
-- a dokumentált security-kivételek kezelését.
+  olvasási jogosultság beállítását. Ez a későbbi Kubernetes/deploy blokk
+  feladata, nem a build- és release-CI része.
 
-Ezekhez a security futás tényleges GitHub Actions-bizonyítékait és a szükséges
-manuális GitHub-beállításokat is hozzá kell majd kapcsolni.
+A kiadási security-kivétel jelenleg szándékosan nem támogatott: a kapu minden
+HIGH/CRITICAL és secret találatot blokkol. Ez megakadályozza, hogy egy
+elfelejtett vagy időkorlát nélküli kivétel sikeres kiadásként jelenjen meg.
 
 ## Kapcsolódó tananyag
 

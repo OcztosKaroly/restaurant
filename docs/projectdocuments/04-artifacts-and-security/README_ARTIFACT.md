@@ -15,12 +15,28 @@ rögzítésre.
 
 ## Közös release
 
-A frontend- és backend-image nem külön kiadási egység. A CI egy közös
-release-azonosítót használ:
+A frontend- és backend-image nem külön kiadási egység. A közös kiadás verzióját
+a repository gyökerében lévő [VERSION](../../../VERSION) fájl tartalmazza.
+A CI ebből képezi a Git tag, a GHCR image tag és a GitHub Release azonosítóját:
 
 ```text
-release-<forrás-commit>-<workflow-run-id>
+VERSION: 1.0.1
+Git tag: v1.0.1
+GitHub Release: RestaurantHub v1.0.1
 ```
+
+A `v<major>.<minor>.<patch>` értéket main kiadás előtt kézzel kell növelni.
+A CI a kiadás előtt ellenőrzi a SemVer-formátumot, majd elutasítja a futást, ha
+a hozzá tartozó Git tag már létezik. Így ugyanazt a verziót nem lehet véletlenül
+újra kiadni.
+
+```text
+RestaurantHub v1.0.1
+```
+
+A release verziója olvasható és stabil, a pontos provenance azonban továbbra
+is megmarad a manifestben: abban szerepel a teljes forráscommit, a workflow
+futási azonosítója, a GHCR image-ek digestjei és a biztonsági bizonyíték.
 
 Egy release két külön artifactot tartalmaz:
 
@@ -49,6 +65,11 @@ A workflow a candidate előállítása után nem építi újra az image-eket. A
 következő security-lépésnek ezt a megőrzött candidate artifactot kell
 letöltenie és vizsgálnia.
 
+A publikálás után a workflow a GHCR-ből a konkrét registry-digest alapján
+visszatölti az image-eket, és az ellenőrzött release bizonyítékait már ebből a
+publikált tartalomból készíti. Ez nem új build: a candidate image változatlan
+marad, csak a registry által kiosztott digestelt tartalmat ellenőrizzük.
+
 A release frontend-image a [client/Dockerfile](../../../client/Dockerfile),
 a backend-image pedig a
 [server/Dockerfile.production](../../../server/Dockerfile.production) alapján
@@ -74,12 +95,12 @@ bizonyítja az artifact megbízhatóságát.
 
 ## GHCR-stratégia
 
-A projekt iránya a privát GHCR. A normál kiadási útvonal a `main` ágra történő
-push után publikál; a jelenlegi ideiglenes tesztbeállítás a `dev` ágon is
-engedélyezi ugyanezt. A `publish-release` job csak a candidate
+A projekt iránya a privát GHCR. A kiadási útvonal csak a `main` ágra történő
+push után publikál. A `publish-release` job csak a candidate
 ellenőrzőösszegének validálása és sikeres security kapu után publikálja a
 candidate image-eket. Új image-build nem történik: ugyanazokat a letöltött
-image-archívumokat tölti be és tageli GHCR-re.
+image-archívumokat tölti be és tageli GHCR-re. A dev-es teljes release-lánc
+egyszeri tesztelési célból futott le; a normál dev/PR CI nem publikál release-t.
 
 A publikált image-ek csak a közös release-azonosítást tartalmazó, változatlan
 release taget kapják. A manifest a frontend- és backend-registry digestet is
@@ -102,6 +123,11 @@ Ennek assetjei:
 - a sanitizált security-kapu eredménye;
 - a frontend- és backend-CycloneDX SBOM;
 - az ezekhez tartozó `SHA256SUMS`.
+
+A nyers Trivy scan-jelentések és a publikálás utáni digest-metaadatok külön,
+14 napos GitHub Actions-artifactként maradnak meg. A tartós Release assetek
+mérete ezért kicsi marad, miközben a kiadási döntéshez szükséges SBOM és gate
+eredmény visszakereshető.
 
 A nyers image-tarokat nem másoljuk be a GitHub Release-be, mert az image-ek
 tartós példánya a GHCR-ben található. A GitHub Release és a GHCR image-ek
