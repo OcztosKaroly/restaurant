@@ -103,6 +103,28 @@ távolítani. A `.env` fájl lokális konfiguráció, nem kerülhet a repository
 Ez a helyi Compose-futtatás a jelenlegi fejlesztési és ellenőrzési útvonal;
 a későbbi Kubernetes-alapú telepítés külön követelményterület.
 
+## Kiadási verzió és meglévő release kezelése
+
+A kiadás alkalmazásverzióját a gyökérbeli `VERSION` fájl tartalmazza
+`MAJOR.MINOR.PATCH` alakban, például `1.0.1`. A CI ebből képezi a `v1.0.1`
+Git-tagot, a GHCR image-tagot és a GitHub Release azonosítóját. A verzió
+megváltoztatása nélkül nem tekinthető új kiadásnak.
+
+Ha a `VERSION` értékéhez már tartozik release, a normál folyamat nem írhatja
+felül, és a végén jeleznie kell, hogy új kiadás nem készült. Szándékos
+felülírás csak kézi indítással legyen lehetséges:
+
+1. Nyisd meg a GitHubon az **Actions → Continuous integration → Run
+   workflow** felületet.
+2. Válaszd a `main` ágat.
+3. Állítsd a `force` bemenetet `true` értékre, majd indítsd el a workflow-t.
+
+A `force` kizárólag tudatos újrapublikáláshoz használható, normál `push`
+futásból nem aktiválható. Ez a bemenet jelenleg tervezett, még nem
+megvalósított workflow-funkció; a jelenlegi CI már létező Git tag esetén a
+`Release tag v1.0.1 already exists. Increase VERSION before releasing.`
+üzenettel leáll.
+
 ## A DevOps órai anyagok szerepe
 
 A [docs/devops/README.md](docs/devops/README.md) alatt jelenleg kilenc heti

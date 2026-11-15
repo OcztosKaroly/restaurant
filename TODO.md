@@ -59,6 +59,11 @@ lehetséges.
   - [ ] A helyi Docker Compose- és Docker-konfiguráció, valamint a későbbi
     telepítési megoldás határát dokumentálni. A Compose a helyi fejlesztési
     és ellenőrzési környezet része, nem a későbbi telepítési célplatform.
+  - [ ] A Kubernetes bevezetésekor a korábbi, már nem használt Compose-alapú
+    telepítési elemeket és változatokat archiválni, nem törölni. A jelenlegi
+    `docker-compose.yml` helyi fejlesztési és ellenőrzési útvonalként maradjon
+    meg, és az archiválási szabály különítse el ezt az aktív helyi útvonalat
+    az elavult telepítési próbálkozásoktól.
   - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
@@ -67,15 +72,6 @@ lehetséges.
     [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 1. Reprodukálható helyi környezet és áttekinthető repository
-
-Ez a szakasz közvetlenül a
-**„Reprodukálható helyi környezet és áttekinthető repository – 5 pont”**
-értékelési területhez tartozik. A jelenlegi kiindulópont az alkalmazás,
-repository és helyi futtatási környezet. A `docker-compose.yml`,
-a Dockerfile-ok és a hozzájuk tartozó konfiguráció ebben a szakaszban
-felmérendő és ellenőrzendő helyi környezetet alkotnak. A Kubernetes, Helm,
-GitOps és a deklaratív telepítés nem ennek az 5 pontos területnek a feladata,
-hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 - [x] **A helyi környezet felmérése**
   - [x] A `docker-compose.yml`, a frontend- és backend-Dockerfile-ok, a
@@ -258,16 +254,6 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 ## 3. DevSecOps, artifactok és titokkezelés
 
-> Ez a következő fejlesztési blokk. A mostani automatizált tesztelési és CI
-> feladatban nem kell a titokkezelést, a secret scanninget, a registry-
-> hitelesítő adatok kialakítását vagy a digitális aláírást megvalósítani.
-> Ezeket a kapcsolódó artifact- és CI-interfészek fenntartása mellett a
-> DevSecOps-blokkban kell kidolgozni. A CI-ban már megőrzött tesztlogok és
-> buildkimenetek diagnosztikai artifactok; önmagukban nem jelentenek
-> kiadási image-et, biztonsági vizsgálatot, SBOM-ot vagy ellenőrzött
-> kiadási láncot. A már elkészült részfeladatok jelölése `[x]`, a még
-> ellenőrzésre vagy manuális beállításra váró feladatok jelölése `[ ]`.
-
 - [x] **Automatizált biztonsági vizsgálatok és döntési kapu**
   - [x] A CI-ban meghatározni és dokumentálni a vizsgálatok hatókörét:
     forráskód és titokkeresés, frontend- és backend-függőségek, valamint a
@@ -366,6 +352,18 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     beállítani.
   - [ ] A tartós MongoDB-adat kezelését és a volume-ok életciklusát
     dokumentálni.
+  - [ ] A `kompose convert` lehetőségét elkülönített munkakönyvtárban
+    megvizsgálni a meglévő `docker-compose.yml` alapján. A generált
+    Deployment/Service/ConfigMap/Secret/volume-leírásokat kézzel összevetni
+    a projekt követelményeivel, különösen a `depends_on` sorrendje, a
+    healthcheckekből származó probe-ok, a Secret-kezelés, a MongoDB
+    perzisztenciája, a portok, a pathok és az image-hivatkozások szempontjából.
+  - [ ] A Kompose-kimenetet csak kiindulópontként kezelni: a pontatlan vagy
+    hiányzó részeket kézzel javítani, a végleges manifestet rendereléssel,
+    klaszteroldali ellenőrzéssel és működési próbával igazolni. Ha a
+    Kompose-verziót vagy a generálás módját használjuk, azt reprodukálhatóan
+    rögzíteni; ellenkező esetben a kézzel készített manifest mellett döntést
+    és indoklást megőrizni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [ ] **Kubernetes működési bizonyíték**
   - [ ] Tiszta klaszterben telepítést, szolgáltatáselérést, probe-okat és
@@ -378,8 +376,16 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 - [ ] **Helm chart és környezetek**
   - [ ] A Kubernetes-erőforrásokat Helm chartba szervezni.
-  - [ ] Fejlesztői és éles jellegű környezethez külön values- és konfigurációs
-    stratégiát készíteni, titkok megosztása nélkül.
+  - [ ] Három elkülönített célkörnyezetet kijelölni: `dev`, `test` és
+    `prod`. Ezekhez külön namespace-t, values/configuration
+    stratégiát és ellenőrzési célt meghatározni; a környezetek ne használjanak
+    közös MongoDB-adatot, volume-ot vagy titkot.
+  - [ ] A dev környezetet fejlesztési próbákra, a test környezetet a
+    release-jelölt image-ek és smoke/rendszertesztek ellenőrzésére, a prod
+    környezetet pedig a jóváhagyott kiadás futtatására használni. A pontos
+    környezetek és a szükséges eltérések legyenek láthatók a
+    `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` bemenetekben,
+    nyílt titok tárolása nélkül.
   - [ ] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
     ellenőrizni.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
@@ -396,6 +402,32 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     működésellenőrzést végrehajtani.
   - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
+  - [ ] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
+    alkalmazáskiadási verziója `MAJOR.MINOR.PATCH` alakban, a Git/GitHub
+    azonosítója `v<version>`, a Helm chart `version`/`appVersion` és az image
+    digest pedig külön azonosító. A `VERSION`-ből képzett release-azonosító
+    legyen összekapcsolható, de ne helyettesítse az image digestet vagy a
+    Helm-revíziót.
+  - [ ] Release-előállítás előtt ellenőrizni a Git taget és a GitHub Release-t
+    is. Ha a `VERSION` értékéhez már tartozik kiadás, az alapértelmezett
+    folyamat ne írja felül, ne töltsön fel újra artifactot, és ne készítsen
+    új release-t; a végén egyértelmű, nem hibának álcázott jelzésben közölje,
+    hogy a meglévő kiadás miatt nem történt új létrehozás.
+  - [ ] Külön, tudatosan engedélyezett felülírási utat tervezni, például csak
+    kézi workflow-indításnál elérhető `force` bemenettel. A kényszerített
+    frissítés hatókörét, jogosultságát, naplózását, az image-tag és a tartós
+    release-artifactok következményeit előre rögzíteni; normál push ne
+    használhassa véletlenül.
+  - [ ] A Kubernetes-kiadás csak a korábban ellenőrzött artifactból és
+    digestelt GHCR-image-ből dolgozzon. A Helm/GitOps által használt
+    image-digestet a release-manifesthez, a környezethez és a kiadási
+    bizonyítékhoz kötni; újrabuildelés ne történjen a biztonsági kapu és a
+    telepítés között.
+  - [ ] A Kubernetes-bevezetés után a meglévő artifactláncot a deployjal
+    összekötni: a release-candidate, security/SBOM, GHCR-publikálás,
+    `imagePullSecret`, Helm-renderelés, test-környezetbeli ellenőrzés és
+    prod-promóció teljes útját egyetlen visszakereshető
+    bizonyítékláncban rögzíteni.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 ## 7. IaC és konfigurációautomatizálás
@@ -503,8 +535,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 3. Automatizált tesztek és CI elkészítése.
 4. DevSecOps-vizsgálatok, artifactok és SBOM hozzáadása.
 5. Kubernetes-erőforrások és a tartós adatkezelés létrehozása, a helyi
-   reprodukcióra építve.
-6. Helm, GitOps, környezetek és rollback kialakítása.
+   reprodukcióra építve; a Kompose-kimenet csak összehasonlítási alap.
+6. Helm, a dev/test/prod környezetek, GitOps, az artifactlánc
+   Kuberneteshez kapcsolása és rollback kialakítása.
 7. OpenTofu- és Ansible-folyamatok bekötése.
 8. Megfigyelhetőség, SLI/SLO, mentés és helyreállítás bizonyítása.
 9. Dokumentáció, AI-használati összegzés és végső beadási ellenőrzés.
