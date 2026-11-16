@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AuthService } from './auth.service';
 
-export const API_BASE_URL = 'http://localhost:3000/api';
+export const API_BASE_URL = '/api';
 
 export function resolveBackendAssetUrl(assetUrl: string | null | undefined): string {
   if (typeof assetUrl !== 'string') {
@@ -17,8 +17,7 @@ export function resolveBackendAssetUrl(assetUrl: string | null | undefined): str
     return trimmed;
   }
 
-  const backendBaseUrl = API_BASE_URL.replace(/\/api$/, '');
-  return `${backendBaseUrl}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
 export class ApiRequestError extends Error {

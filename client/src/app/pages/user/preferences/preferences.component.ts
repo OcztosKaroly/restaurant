@@ -91,7 +91,7 @@ export class PreferencesComponent implements OnInit {
 
   private async loadRestaurants() {
     try {
-      const response = await fetch('http://localhost:3000/api/restaurants?offset=0&limit=50');
+      const response = await fetch('/api/restaurants?offset=0&limit=50');
       if (!response.ok) {
         throw new Error(`Failed to load restaurants: ${response.status}`);
       }

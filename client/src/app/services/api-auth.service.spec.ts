@@ -7,12 +7,12 @@ import { AuthService } from './auth.service';
 
 describe('ApiAuthService helpers', () => {
   /**
-   * Verifies that a relative backend asset path becomes an absolute URL for
+   * Verifies that a relative backend asset path remains same-origin for
    * browser rendering and image requests.
    */
   it('resolves a relative backend asset URL', () => {
     expect(resolveBackendAssetUrl('/uploads/dishes/pasta.png')).toBe(
-      'http://localhost:3000/uploads/dishes/pasta.png'
+      '/uploads/dishes/pasta.png'
     );
   });
 

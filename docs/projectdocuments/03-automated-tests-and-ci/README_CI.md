@@ -188,7 +188,7 @@ Get-ChildItem -Recurse -Filter *.js |
 ### Backend integrációs tesztek
 
 ```powershell
-docker compose up -d mongo
+.\start.ps1 --dev
 Set-Location .\server
 npm.cmd ci
 npm.cmd run test:integration
@@ -206,10 +206,10 @@ npm.cmd run build
 ### Teljes rendszereszt
 
 A rendszereszt a CI-hoz hasonlóan valódi backendet és seedelt MongoDB-t
-használ. Helyben a Compose környezet indítja el ezeket:
+használ. Helyben a Kubernetes dev-környezet indítja el ezeket:
 
 ```powershell
-docker compose up -d --build
+.\start.ps1 --dev
 Set-Location .\server
 npm.cmd run test:system
 ```

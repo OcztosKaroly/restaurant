@@ -100,7 +100,7 @@ export class ReservationLookupComponent {
         phone: String(formValue.phone || '').trim(),
       });
 
-      const response = await fetch(`http://localhost:3000/api/reservations/active-lookup?${query.toString()}`);
+      const response = await fetch(`/api/reservations/active-lookup?${query.toString()}`);
       const payload: unknown = await response.json().catch(() => null);
 
       await new Promise((resolve) => setTimeout(resolve, 500));

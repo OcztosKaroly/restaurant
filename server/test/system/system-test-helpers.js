@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
-const BASE_URL = (process.env.SYSTEM_TEST_BASE_URL || 'http://localhost:3000/api').replace(/\/$/, '');
+const BASE_URL = (process.env.SYSTEM_TEST_BASE_URL || 'http://localhost:7401/api').replace(/\/$/, '');
 const TEST_PASSWORD = 'SystemTest123';
 
 /**
