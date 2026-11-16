@@ -107,7 +107,7 @@ export class MyReservationsComponent {
     this.errorMessage = '';
 
     try {
-      const response = await this.fetchWithAuthRetry('http://localhost:3000/api/my-reservations', {
+      const response = await this.fetchWithAuthRetry('/api/my-reservations', {
         method: 'GET',
       });
 
@@ -258,7 +258,7 @@ export class MyReservationsComponent {
 
     try {
       const reason = '';
-      const response = await this.fetchWithAuthRetry(`http://localhost:3000/api/reservations/${encodeURIComponent(item.id)}/cancel`, {
+      const response = await this.fetchWithAuthRetry(`/api/reservations/${encodeURIComponent(item.id)}/cancel`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason, password }),

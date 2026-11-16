@@ -133,7 +133,7 @@ export class RestaurantDetailComponent implements AfterViewInit {
     this.restaurantError.set('');
 
     try {
-      const res = await fetch(`http://localhost:3000/api/restaurants/${encodeURIComponent(id)}`);
+      const res = await fetch(`/api/restaurants/${encodeURIComponent(id)}`);
       if (!res.ok) {
         this.restaurantError.set('Az étterem nem található vagy nem elérhető.');
         this.restaurant.set(null);
@@ -187,7 +187,7 @@ export class RestaurantDetailComponent implements AfterViewInit {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantId)}/menu-items?offset=${this.menuNextOffset}&limit=${this.menuPageSize}`
+        `/api/restaurants/${encodeURIComponent(restaurantId)}/menu-items?offset=${this.menuNextOffset}&limit=${this.menuPageSize}`
       );
 
       if (!response.ok) {
@@ -405,9 +405,9 @@ export class RestaurantDetailComponent implements AfterViewInit {
     }
 
     if (trimmed.startsWith('/')) {
-      return `http://localhost:3000${trimmed}`;
+      return trimmed;
     }
 
-    return `http://localhost:3000/${trimmed}`;
+    return `/${trimmed}`;
   }
 }

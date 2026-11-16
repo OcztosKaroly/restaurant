@@ -204,7 +204,7 @@ export class ProfileComponent {
         ...(newPassword ? { newPassword } : {}),
       };
 
-      const response = await this.fetchWithAuthRetry('http://localhost:3000/api/auth/profile', {
+      const response = await this.fetchWithAuthRetry('/api/auth/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -312,7 +312,7 @@ export class ProfileComponent {
     this.isSubmitting = true;
     this.cdr.markForCheck();
     try {
-      const response = await this.fetchWithAuthRetry('http://localhost:3000/api/auth/profile', {
+      const response = await this.fetchWithAuthRetry('/api/auth/profile', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',

@@ -13,7 +13,7 @@ export interface AuthUser {
 
 const AUTH_STORAGE_KEY = 'restaurant.auth.user';
 const AUTH_PERSISTENCE_KEY = 'restaurant.auth.persistence';
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = '/api';
 type AuthPersistenceMode = 'local' | 'session';
 
 @Injectable({ providedIn: 'root' })
