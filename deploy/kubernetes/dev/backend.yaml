@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-backend
+  namespace: restaurant-dev
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: restaurant-backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      nodePort: 30000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-backend
+  namespace: restaurant-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-backend
+    spec:
+      initContainers:
+        - name: wait-for-mongodb
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z restaurant-mongo 27017; do
+                echo "Waiting for MongoDB..."
+                sleep 2
+              done
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      containers:
+        - name: backend
+          image: ghcr.io/ocztoskaroly/restaurant-backend:v1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: MONGO_INITDB_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: MONGO_INITDB_ROOT_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: JWT_SECRET
+            - name: REFRESH_TOKEN_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: REFRESH_TOKEN_PEPPER
+            - name: MONGO_URI
+              value: mongodb://$(MONGO_INITDB_ROOT_USERNAME):$(MONGO_INITDB_ROOT_PASSWORD)@restaurant-mongo:27017/restaurant?authSource=admin
+          envFrom:
+            - configMapRef:
+                name: restaurant-backend-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: backend-uploads
+              mountPath: /usr/src/app/uploads
+      volumes:
+        - name: backend-uploads
+          persistentVolumeClaim:
+            claimName: restaurant-backend-uploads
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restaurant-backend-uploads
+  namespace: restaurant-dev
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

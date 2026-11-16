@@ -2,6 +2,14 @@
 > korábbi követelményrendszeréhez készült. A jelenlegi DevOps projekt aktuális
 > útmutatója a repository gyökerében található [README.md](../../../README.md).
 
+## Archivált futtatási útvonal
+
+A korábbi programrendszerek fejlesztéséhez használt Docker Compose-futtatási
+útvonal archiválva lett. A korábbi `docker-compose.yml`, környezeti
+konfigurációs minták és Compose-specifikus Dockerfile-ok itt, `.archived`
+kiterjesztéssel találhatók. Ezek történeti dokumentációt és visszakereshető
+projektállapotot őriznek, nem az aktuális DevOps-futtatás részei.
+
 # Étterem foglalási rendszer
 
 Ez a repository egy egyetemi projektként készített, teljes web-rendszert mutat be. A rendszer egy étteremfoglaló alkalmazás, ahol a vendégek éttermeket böngészhetnek és foglalhatnak, az adminok pedig a kapacitást és a foglalásokat kezelhetik.
@@ -45,7 +53,7 @@ restaurant/
 ├── client/      # Angular webalkalmazás
 ├── server/      # Express REST API és adatkezelés
 ├── docs/        # Projektdokumentáció és promptok
-├── docker-compose.yml
+├── docker-compose.yml.archived
 └── README.md
 ```
 
@@ -64,13 +72,16 @@ Ha külön akarod futtatni a részeket, akkor még szükséges:
 
 ## Környezeti változók
 
-A gyökérkönyvtárban található [`.env.example`](.env.example) fájlból másold ki a saját `.env` fájlt.
+A korábbi konfigurációs minta az
+[`.env.example.archived`](.env.example.archived) fájlban maradt meg.
 
 ```bash
-cp .env.example .env
+cp .env.example.archived .env
 ```
 
-Ha production-szerű beállítást szeretnél, a [`.env.production.example`](.env.production.example) fájl is használható mintaként.
+Ha production-szerű beállítást szeretnél, a
+[`.env.production.example.archived`](.env.production.example.archived) fájl is
+használható történeti mintaként.
 
 Legalább ezeket érdemes helyesen kitölteni:
 
@@ -86,8 +97,8 @@ Időalapú értékeknél, amelyek `_MS` végződésűek, egész millimásodperc 
 Ez az ajánlott futtatási mód.
 
 ```bash
-cp .env.example .env
-docker compose up --build
+cp .env.example.archived .env
+docker compose -f docker-compose.yml.archived up --build
 ```
 
 ### Elérhetőségek

@@ -71,37 +71,64 @@ ellenőrzésekről, a biztonságról, a kiadásokról, a megfigyelhetőségről 
 helyreállításról. A konkrét megvalósítási döntéseket az aktuális követelmények
 és a [TODO.md](TODO.md) feladatai határozzák meg.
 
-## Helyi fejlesztői környezet
+## Helyi Kubernetes-környezet
 
-A jelenlegi helyi futtatási útvonal Docker Compose-ra épül. A reprodukálható
-indításhoz Docker Desktop vagy Docker Engine és a Compose plugin szükséges.
-A projekt gyökerében készítsd el a lokális konfigurációt a mintából, majd
-ellenőrizd a Compose-konfigurációt:
+A közös Kubernetes-belépési pont alapértelmezésben a `prod` környezetet
+indítja vagy takarítja:
 
 ```powershell
-Copy-Item .env.example .env
-docker compose config --quiet
+.\start.ps1
+.\cleanup.ps1
 ```
 
-Ezután az alkalmazás és a MongoDB együtt indítható:
+Fejlesztési vagy tesztkörnyezethez használd a kapcsolót:
 
 ```powershell
-docker compose up --build
+.\start.ps1 --dev
+.\start.ps1 --test
+.\cleanup.ps1 --dev
+.\cleanup.ps1 --test
 ```
 
-Sikeres indulás után a frontend a
-`http://localhost:7400` címen, a backend állapotvégpontja pedig a
-`http://localhost:3000/api/health` címen érhető el. A környezet leállítása:
+Git Bashből ugyanez:
+
+```bash
+./start.sh [--dev|--test|--prod]
+./cleanup.sh [--dev|--test|--prod]
+```
+
+A futó környezet ideiglenes leállításához használd a `stop` parancsot. Ez nem
+törli a namespace-t, a PVC-ket vagy a Secret-eket:
 
 ```powershell
-docker compose down
+.\stop.ps1 [--dev|--test|--prod]
 ```
 
-A `docker compose down -v` parancs a MongoDB-hez tartozó volume-ot is törli,
-ezért ezt csak akkor használd, ha a lokális adatokat szándékosan el akarod
-távolítani. A `.env` fájl lokális konfiguráció, nem kerülhet a repositoryba.
-Ez a helyi Compose-futtatás a jelenlegi fejlesztési és ellenőrzési útvonal;
-a későbbi Kubernetes-alapú telepítés külön követelményterület.
+```bash
+./stop.sh [--dev|--test|--prod]
+```
+
+## Kiadási verzió és meglévő release kezelése
+
+A kiadás alkalmazásverzióját a gyökérbeli `VERSION` fájl tartalmazza
+`vMAJOR.MINOR.PATCH` alakban, például `v1.0.1`. A CI ezt használja
+Git-tagként, GHCR image-tagként és GitHub Release azonosítóként. A verzió
+megváltoztatása nélkül nem tekinthető új kiadásnak.
+
+Ha a `VERSION` értékéhez már tartozik release, a normál folyamat nem írhatja
+felül, és a végén jeleznie kell, hogy új kiadás nem készült. Szándékos
+felülírás csak kézi indítással legyen lehetséges:
+
+1. Nyisd meg a GitHubon az **Actions → Continuous integration → Run
+   workflow** felületet.
+2. Válaszd a `main` ágat.
+3. Állítsd a `force` bemenetet `true` értékre, majd indítsd el a workflow-t.
+
+A `force` kizárólag tudatos újrapublikáláshoz használható, normál `push`
+futásból nem aktiválható. Ez a bemenet jelenleg tervezett, még nem
+megvalósított workflow-funkció; a jelenlegi CI már létező Git tag esetén a
+`Release tag v1.0.1 already exists. Increase VERSION before releasing.`
+üzenettel leáll.
 
 ## A DevOps órai anyagok szerepe
 
@@ -131,7 +158,7 @@ működését.
 - [DevOps órai anyagok](docs/devops/README.md) – a tananyagok szerepe, a heti
   témák és a helyes felhasználási szabályok;
 - [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
-  a jelenlegi Compose-alapú helyi futtatás, a repository-szerkezet és az
+  a jelenlegi Kubernetes-alapú helyi futtatás, a repository-szerkezet és az
   ellenőrzési bizonyítékok;
 - [Automatizált tesztek részletes dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST.md) –
   a unit, integrációs és rendszereszt tesztek leltára, a tesztelési számolási

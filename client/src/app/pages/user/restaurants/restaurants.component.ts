@@ -111,7 +111,7 @@ export class RestaurantsComponent {
 
     try {
       const res = await fetch(
-        `http://localhost:3000/api/restaurants?offset=${this.nextOffset}&limit=${this.pageSize}`
+        `/api/restaurants?offset=${this.nextOffset}&limit=${this.pageSize}`
       );
 
       if (!res.ok) {

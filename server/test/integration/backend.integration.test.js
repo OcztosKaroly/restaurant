@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const http = require('node:http');
 const crypto = require('node:crypto');
 const { test, before, after } = require('node:test');
@@ -17,8 +18,36 @@ const DietaryFlag = require('../../models/DietaryFlag');
 const Reservation = require('../../models/Reservation');
 const CapacitySlot = require('../../models/CapacitySlot');
 
+function getLocalKubernetesMongoUri() {
+  const username = execFileSync('kubectl', [
+    '-n',
+    'restaurant-dev',
+    'get',
+    'secret',
+    'restaurant-runtime-secrets',
+    '-o',
+    'jsonpath={.data.MONGO_INITDB_ROOT_USERNAME}',
+  ], { encoding: 'utf8' }).trim();
+  const encodedPassword = execFileSync('kubectl', [
+    '-n',
+    'restaurant-dev',
+    'get',
+    'secret',
+    'restaurant-runtime-secrets',
+    '-o',
+    'jsonpath={.data.MONGO_INITDB_ROOT_PASSWORD}',
+  ], { encoding: 'utf8' }).trim();
+
+  if (!username || !encodedPassword) {
+    throw new Error('The restaurant-dev runtime Secret does not contain MongoDB credentials.');
+  }
+
+  const password = Buffer.from(encodedPassword, 'base64').toString('utf8');
+  return `mongodb://${encodeURIComponent(Buffer.from(username, 'base64').toString('utf8'))}:${encodeURIComponent(password)}@localhost:27017/restaurant_integration?authSource=admin`;
+}
+
 const MONGO_URI = process.env.INTEGRATION_TEST_MONGO_URI
-  || 'mongodb://root:example@localhost:27017/restaurant_integration?authSource=admin';
+  || getLocalKubernetesMongoUri();
 const TEST_PASSWORD = 'IntegrationTest123';
 
 let server;
