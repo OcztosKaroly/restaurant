@@ -191,16 +191,11 @@ integrációs adatbázis törlődik.
 
 ### Integrációs tesztek kézi futtatása
 
-Az integrációs tesztek a MongoDB-t közvetlenül a host gépről érik el, ezért
-először a repository gyökeréből csak a MongoDB szolgáltatást kell elindítani:
+Az integrációs tesztekhez a dev indító automatikusan elérhetővé teszi a
+MongoDB-t a host gép `localhost:27017` címén:
 
 ```powershell
-docker compose up -d mongo
-```
-
-Ezután a parancsot a `server/` mappából kell kiadni:
-
-```powershell
+.\start.ps1 --dev
 Set-Location .\server
 npm.cmd run test:integration
 ```
@@ -211,11 +206,10 @@ A parancs a [server/package.json](../../../server/package.json) alapján fut:
 "test:integration": "node --test --test-concurrency=1 test/integration/backend.integration.test.js"
 ```
 
-Az alapértelmezett MongoDB-kapcsolat:
-
-```text
-mongodb://root:example@localhost:27017/restaurant_integration?authSource=admin
-```
+Kubernetes dev környezetben a teszt automatikusan kiolvassa a
+`restaurant-runtime-secrets` Secretből a MongoDB hitelesítési adatokat, ezért
+nem kell jelszót megadni. GitHub Actionsben az
+`INTEGRATION_TEST_MONGO_URI` workflow-környezeti változó adja meg a kapcsolatot.
 
 Más, elkülönített MongoDB-adatbázis a repository gyökeréből kiadott
 PowerShell-változóval adható meg:
@@ -326,11 +320,11 @@ ellenőrzése is szerepelhet.
 
 ### Rendszertesztek kézi futtatása
 
-A rendszereszt előtt a repository gyökeréből kell elindítani a MongoDB-t és a
-backendet:
+A rendszereszt előtt a repository gyökeréből a Kubernetes dev-környezetet kell
+elindítani:
 
 ```powershell
-docker compose up -d --build
+.\start.ps1 --dev
 ```
 
 Ezután a rendszereszt parancsot a `server/` mappából kell kiadni:
@@ -348,8 +342,8 @@ korlátozással:
 "test:system": "node --test --test-concurrency=1 test/system/reservation-flow.system.test.js test/system/additional-flows.system.test.js"
 ```
 
-Alapértelmezésben a rendszereszt a `http://localhost:3000/api` címen futó
-backendet használja. Más tesztkörnyezethez:
+Alapértelmezésben a rendszereszt a Kubernetes dev backendjét a
+`http://localhost:7401/api` címen használja. Más tesztkörnyezethez:
 
 ```powershell
 $env:SYSTEM_TEST_BASE_URL = "http://localhost:3000/api"

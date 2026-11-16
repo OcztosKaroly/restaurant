@@ -50,8 +50,10 @@ Ez a reprodukciós útvonal a jelenlegi fejlesztési és ellenőrzési környeze
 | `docs/projectdocuments/` | A projekt saját, értékelési területekhez kapcsolódó dokumentációja |
 | `docs/devops/` | Kötelező órai tananyag és útmutató; nem runtime-, build- vagy deploy-forrás |
 | `docs/archiv/` | Korábbi projekt- és történeti dokumentáció |
-| `docker-compose.yml` | A helyi MongoDB-, backend- és frontend-szolgáltatás összeállítása |
-| `.env.example` | Helyi Compose-futtatáshoz használható konfigurációs minta |
+| `deploy/kubernetes/` | A dev/test/prod Kubernetes-manifestek és környezetek |
+| `start.ps1`, `start.sh` | A kiválasztott Kubernetes-környezet indítása |
+| `stop.ps1`, `stop.sh` | A workloadok ideiglenes leállítása |
+| `cleanup.ps1`, `cleanup.sh` | A kiválasztott Kubernetes-környezet felszámolása |
 
 A `client/` és `server/` saját `package.json` és lockfile fájlt tartalmaz.
 Ezek a részprojektek közvetlen függőségeit és telepítési bemeneteit rögzítik.
@@ -61,9 +63,8 @@ Ezek a részprojektek közvetlen függőségeit és telepítési bemeneteit rög
 ```mermaid
 flowchart LR
     Browser[Host böngésző] -->|localhost:7400| Frontend[Angular frontend]
-    Browser -->|localhost:3000| Backend[Express backend]
     Frontend -->|backend elérés| Backend
-    Backend -->|mongo:27017| Mongo[(MongoDB)]
+    Backend[Express backend] -->|restaurant-mongo:27017| Mongo[(MongoDB)]
     Backend --> Uploads[server/uploads volume]
 ```
 
@@ -71,20 +72,19 @@ flowchart LR
 
 | Szolgáltatás | Image vagy build | Host-oldali elérés | Belső kapcsolat | Állapotellenőrzés |
 |---|---|---|---|---|
-| `mongo` | `mongo:8.0.17` | `127.0.0.1:27017` | `mongo:27017` | `mongosh` ping az admin adatbázison |
-| `backend` | `./server/Dockerfile` | `localhost:3000` | MongoDB: `mongo:27017` | `GET /api/health` |
-| `frontend` | `./client/Dockerfile.dev` | `localhost:7400` | API: a kliens konfigurációja szerint | HTTP `200` válasz |
+| MongoDB StatefulSet | `mongo:8.0.17` | belső Service | `restaurant-mongo:27017` | `mongosh` ping az admin adatbázison |
+| Backend Deployment | `server/Dockerfile.production` | `localhost:7401` health | MongoDB: `restaurant-mongo:27017` | `GET /api/health` |
+| Frontend Deployment | `client/Dockerfile` | `localhost:7400` | same-origin `/api` és `/uploads` | HTTP `200` válasz |
 
-Az indítási függőségi sorrendet a Compose a healthcheckekkel együtt kezeli:
+Az indítási függőségi sorrendet a Kubernetes init container és a probe-ok
+kezelik:
 
 ```text
 mongo healthy -> backend healthy -> frontend started
 ```
 
-A MongoDB adatai a `mongo_data` named volume-ban maradnak meg a konténerek
-újraindítása után. A backend feltöltései a
-`./server/uploads:/usr/src/app/uploads` bind mounton keresztül maradnak a
-host fájlrendszerén.
+A MongoDB adatai és a backend feltöltései külön Kubernetes PVC-ben maradnak
+meg a podok újraindítása után.
 
 ## Build és függőségek
 
@@ -104,35 +104,19 @@ A [server/package.json](../../../server/package.json) legalább Node.js 24-et
 
 ### Frontend
 
-A [client/Dockerfile.dev](../../../client/Dockerfile.dev):
-
-- `node:24-alpine` image-re épül;
-- a frontend `package.json` és lockfile fájljai alapján futtat `npm ci`
-  telepítést;
-- a forrást az `/app` munkakönyvtárba másolja;
-- az Angular fejlesztői szervert a 7400-as porton indítja.
-
 A [client/package.json](../../../client/package.json) az Angular build- és
 tesztscripteket, valamint az `npm@11.9.0` csomagkezelő-elvárást rögzíti.
 
-A [client/Dockerfile](../../../client/Dockerfile) külön, többfázisú production
-image-et készít Angular builddel és nginx kiszolgálással. A jelenlegi
-Compose-futtatás a fejlesztői [client/Dockerfile.dev](../../../client/Dockerfile.dev)
-fájlt használja, ezért a production Dockerfile nem része ennek a helyi
-indítási útvonalnak.
+A [client/Dockerfile](../../../client/Dockerfile) többfázisú production image-et
+készít Angular builddel és nginx kiszolgálással; ezt használja a Kubernetes
+dev-környezet is.
 
 Mindkét Dockerfile a lockfile jelenlétére épít, ezért új függőség telepítése
 után a megfelelő lockfile-t is frissíteni kell.
 
 ## Helyi konfiguráció
 
-A helyi konfiguráció létrehozása:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-A Compose a konfigurációból többek között a következőket használja:
+A Kubernetes-konfigurációból többek között a következőket használja:
 
 - MongoDB-felhasználó, jelszó és adatbázis;
 - backend port és futási mód;
@@ -141,38 +125,29 @@ A Compose a konfigurációból többek között a következőket használja:
 - token-élettartamok és rate-limit értékek;
 - seedfelhasználók fejlesztői adatai.
 
-A mintafájlban szereplő értékek a helyi fejlesztési környezethez tartoznak.
-Az aktuális helyi konfiguráció ellenőrzésére a Compose konfigurációs
-ellenőrzése használható:
-
-```powershell
-docker compose config --quiet
-```
+A nem titkos konfiguráció ConfigMapben, a runtime titkok Secretben vannak.
+Titkot nem szabad repositoryba írni.
 
 ## Reprodukálható helyi futtatás
 
 ### Előfeltételek
 
-- Docker Desktop vagy Docker Engine;
-- a `docker compose` parancsot biztosító Compose plugin;
+- Docker Desktop;
+- kind;
+- kubectl;
 - működő internetkapcsolat az alap image-ek első letöltéséhez;
-- szabad host oldali 27017, 3000 és 7400 port;
+- szabad host oldali 7400 és 7401 port;
 - a repository gyökérkönyvtára legyen az aktuális munkakönyvtár.
 
 ### Indítás
 
 ```powershell
-Copy-Item .env.example .env
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
+.\start.ps1 --dev
 ```
 
-A `docker compose up --build -d` újraépíti a frontend- és backend-image-et,
-majd elindítja a MongoDB-t, a backendet és a frontendet. A `docker compose ps`
-parancsban a MongoDB és a backend healthcheckjeinek `healthy` állapotát kell
-ellenőrizni. A parancs sikeres visszatérése önmagában még nem jelenti azt,
-hogy minden szolgáltatás már HTTP-kérések fogadására kész.
+A `start.ps1 --dev` létrehozza vagy ellenőrzi a kind klasztert, felépíti és
+betölti a lokális image-eket, majd megvárja a MongoDB, backend és frontend podok
+Ready állapotát.
 
 ### Működés ellenőrzése
 
@@ -187,7 +162,7 @@ ismételd meg az ellenőrzést.
 Backend healthcheck:
 
 ```powershell
-curl.exe --fail --silent --show-error http://localhost:3000/api/health
+curl.exe --fail --silent --show-error http://localhost:7400/api/health
 ```
 
 Elvárt válasz:
@@ -207,34 +182,28 @@ Elvárt eredmény a `200 OK` HTTP-válasz.
 ### Naplók és hibakeresés
 
 ```powershell
-docker compose logs --no-color --tail=100 backend mongo frontend
-docker compose ps
+kubectl -n restaurant-dev get pods,svc,pvc
+kubectl -n restaurant-dev logs deployment/restaurant-backend --tail=100
+kubectl -n restaurant-dev logs statefulset/restaurant-mongo --tail=100
 ```
 
-Hibakereséskor először a szolgáltatások állapotát, a healthchecket, a portok
-elérhetőségét, majd a szolgáltatási naplókat kell ellenőrizni. A 200-as
-frontend-válasz önmagában nem bizonyítja az API vagy a MongoDB teljes
-üzemképességét; ehhez a backend healthcheckje és a Compose állapota is
-szükséges.
+Hibakereséskor először a podok állapotát, a probe-okat, a portok elérhetőségét,
+majd a podnaplókat kell ellenőrizni. A 200-as frontend-válasz önmagában nem
+bizonyítja az API vagy a MongoDB teljes üzemképességét; ehhez a backend
+healthcheckje és a Kubernetes állapota is szükséges.
 
 ### Leállítás és helyi adatok törlése
 
 ```powershell
-docker compose down
+.\stop.ps1 --dev
 ```
 
-Ez leállítja és törli a Compose-konténereket, de a `mongo_data` volume-ot
-meghagyja.
-
-Teljesen tiszta lokális adatállapothoz:
+Ez a workloadokat állítja le, de a namespace-t és a PVC-ket meghagyja.
+Teljes környezet- és adat-törléshez:
 
 ```powershell
-docker compose down -v
+.\cleanup.ps1 --dev
 ```
-
-Ez a MongoDB helyi adatait is törli, ezért csak szándékos újraindításkor
-használható. A `server/uploads/` könyvtár bind mountként kezelt tartalma
-külön, a host fájlrendszerén marad.
 
 ## Dokumentált ellenőrzési bizonyíték
 
@@ -243,22 +212,18 @@ voltak:
 
 | Ellenőrzés | Eredmény |
 |---|---|
-| `docker compose config --quiet` | sikeres |
-| `docker compose up --build -d` | frontend- és backend-image sikeresen felépült, a szolgáltatások elindultak |
-| `docker compose down` majd `docker compose up -d` | a környezet leállt, majd a MongoDB volume törlése nélkül újraindult |
-| tiszta checkoutból `docker compose up --build -d` | a konfiguráció, build, indítás, healthcheck és leállítás sikeres |
-| `docker compose ps` | MongoDB és backend `healthy`, frontend fut |
-| `curl.exe http://localhost:3000/api/health` | `{"status":"ok","env":"development"}` |
+| `.\start.ps1 --dev` | kind klaszter, image-ek, podok és PVC-k sikeresen létrejöttek |
+| `.\stop.ps1 --dev` majd `.\start.ps1 --dev` | a workloadok leálltak, majd PVC-törlés nélkül újraindultak |
+| tiszta dev-klaszterből `.\start.ps1 --dev` | konfiguráció, build, indítás, probe és HTTP-ellenőrzés sikeres |
+| `kubectl -n restaurant-dev get pods` | MongoDB, backend és frontend `1/1 Ready` |
+| `curl.exe http://localhost:7400/api/health` | `{"status":"ok","env":"development"}` |
 | `curl.exe --head http://localhost:7400` | `HTTP/1.1 200 OK` |
-| Backend image | `restaurant-backend:latest`, Linux/amd64, az ellenőrzéskor `2f8ef499d8e1` image ID |
-| Frontend image | `restaurant-frontend:latest`, Linux/amd64, az ellenőrzéskor `232065b9bc3f` image ID |
+| Backend image | `restaurant-backend:dev`, kind node-ba betöltve |
+| Frontend image | `restaurant-frontend:dev`, kind node-ba betöltve |
 | MongoDB image | `mongo:8.0.17`, Linux/amd64 |
 
-Az ellenőrzés két lépésben történt: a jelenlegi checkoutban külön build- és
-életciklus-ellenőrzéssel, majd a Git `HEAD` állapotából létrehozott tiszta
-checkoutban önálló Compose-builddel és HTTP-ellenőrzéssel. A tiszta checkout
-ideiglenes könyvtárát a próba után eltávolítottuk; az aktuális környezetet
-visszaállítottuk.
+Az ellenőrzés tiszta kind-klaszter létrehozásával, lokális image-builddel,
+Kubernetes-erőforrások alkalmazásával és HTTP-ellenőrzéssel történt.
 
 ## Kapcsolat a tananyaggal
 
