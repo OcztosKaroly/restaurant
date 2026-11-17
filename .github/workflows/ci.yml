@@ -389,6 +389,55 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  helm-validation:
+    name: Helm chart validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Lint and render Helm chart
+        run: |
+          set -eu
+          chart_path="$GITHUB_WORKSPACE/deploy/helm/restaurant"
+          application_version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$application_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must contain a SemVer release such as v1.0.1." >&2
+            exit 1
+          fi
+          docker run --rm \
+            --volume "$chart_path:/chart:ro" \
+            alpine/helm:3.17.3 \
+            lint /chart
+          for environment in dev test prod; do
+            helm_overrides=()
+            if [[ "$environment" != "dev" ]]; then
+              helm_overrides=(
+                --set-string "applicationVersion=$application_version"
+                --set-string "images.backend.tag=$application_version"
+                --set-string "images.frontend.tag=$application_version"
+              )
+            fi
+            docker run --rm \
+              --volume "$chart_path:/chart:ro" \
+              alpine/helm:3.17.3 \
+              template restaurant /chart \
+              --namespace "restaurant-${environment}" \
+              --values "/chart/values.${environment}.yaml" \
+              "${helm_overrides[@]}" \
+              > "helm-rendered-${environment}.yaml"
+          done
+
+      - name: Upload rendered Helm manifests
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: helm-rendered-manifests-${{ github.run_id }}
+          path: helm-rendered-*.yaml
+          if-no-files-found: error
+          retention-days: 14
+
   ci-summary:
     name: CI aggregate report
     needs:
@@ -397,6 +446,7 @@ jobs:
       - frontend-unit
       - frontend-build
       - system-tests
+      - helm-validation
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -409,6 +459,7 @@ jobs:
           FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
           FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
           SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
+          HELM_VALIDATION_RESULT: ${{ needs.helm-validation.result }}
         run: |
           mkdir -p ci-artifacts
           cat > ci-artifacts/ci-report.md <<EOF
@@ -430,6 +481,7 @@ jobs:
           | Frontend unit tests | ${FRONTEND_UNIT_RESULT} |
           | Frontend production build | ${FRONTEND_BUILD_RESULT} |
           | System tests | ${SYSTEM_TEST_RESULT} |
+          | Helm chart validation | ${HELM_VALIDATION_RESULT} |
 
           The report covers the source commit, CI runtime versions, MongoDB
           service version, seed-data source and the result of every required

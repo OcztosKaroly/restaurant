@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restaurant-backend-config
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+data:
+  NODE_ENV: {{ .Values.config.nodeEnv | quote }}
+  PORT: {{ .Values.config.port | quote }}
+  MONGO_INITDB_DATABASE: {{ .Values.config.mongoDatabase | quote }}
+  MONGO_HOST: {{ .Values.config.mongoHost | quote }}
+  MONGO_PORT: {{ .Values.config.mongoPort | quote }}
+  CLIENT_ORIGIN: {{ .Values.config.clientOrigin | quote }}
+  TRUST_PROXY: {{ .Values.config.trustProxy | quote }}
+  REFRESH_COOKIE_NAME: {{ .Values.config.refreshCookieName | quote }}
+  ACCESS_TOKEN_EXPIRES_IN: {{ .Values.config.accessTokenExpiresIn | quote }}
+  REFRESH_SESSION_TTL_MS: {{ .Values.config.refreshSessionTtlMs | quote }}
+  REFRESH_PERSISTENT_TTL_MS: {{ .Values.config.refreshPersistentTtlMs | quote }}
+  LOGIN_RATE_LIMIT_MAX_ATTEMPTS: {{ .Values.config.loginRateLimitMaxAttempts | quote }}
+  LOGIN_RATE_LIMIT_WINDOW_MS: {{ .Values.config.loginRateLimitWindowMs | quote }}
+  LOGIN_RATE_LIMIT_BLOCK_MS: {{ .Values.config.loginRateLimitBlockMs | quote }}
+  LOGIN_RATE_LIMIT_STALE_ENTRY_MS: {{ .Values.config.loginRateLimitStaleEntryMs | quote }}
+  LOGIN_RATE_LIMIT_CLEANUP_EVERY: {{ .Values.config.loginRateLimitCleanupEvery | quote }}
+  REFRESH_RATE_LIMIT_MAX_ATTEMPTS: {{ .Values.config.refreshRateLimitMaxAttempts | quote }}
+  REFRESH_RATE_LIMIT_WINDOW_MS: {{ .Values.config.refreshRateLimitWindowMs | quote }}
+  REFRESH_RATE_LIMIT_BLOCK_MS: {{ .Values.config.refreshRateLimitBlockMs | quote }}
+  REFRESH_RATE_LIMIT_STALE_ENTRY_MS: {{ .Values.config.refreshRateLimitStaleEntryMs | quote }}
+  REFRESH_RATE_LIMIT_CLEANUP_EVERY: {{ .Values.config.refreshRateLimitCleanupEvery | quote }}

@@ -13,6 +13,16 @@ $environment = switch ($arguments[0]) {
 
 $kubernetesRoot = Join-Path $PSScriptRoot 'deploy\kubernetes'
 $environmentRoot = Join-Path $kubernetesRoot $environment
+$helmChart = Join-Path $PSScriptRoot 'deploy\helm\restaurant'
+$helmValues = Join-Path $helmChart "values.$environment.yaml"
+$applicationVersion = (Get-Content (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
+if ($applicationVersion -notmatch '^v\d+\.\d+\.\d+$') {
+    throw 'VERSION must contain a SemVer release such as v1.0.1.'
+}
+
+if (-not (Get-Command helm -ErrorAction SilentlyContinue)) {
+    throw 'Helm is required to start a Kubernetes environment.'
+}
 
 if ($environment -eq 'dev') {
     $clusterName = 'restaurant-dev'
@@ -40,33 +50,36 @@ if ($environment -eq 'dev') {
     kind load docker-image restaurant-frontend:dev --name $clusterName
     if ($LASTEXITCODE -ne 0) { throw 'Failed to load the dev frontend image.' }
     $namespace = 'restaurant-dev'
-    kubectl apply -f (Join-Path $environmentRoot 'namespace.yaml')
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to create the dev namespace.' }
-    $mongoPassword = [guid]::NewGuid().ToString('N')
-    $jwtSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-    $refreshPepper = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-    & kubectl -n $namespace create secret generic restaurant-runtime-secrets `
-        --from-literal=MONGO_INITDB_ROOT_USERNAME=root `
-        --from-literal=MONGO_INITDB_ROOT_PASSWORD=$mongoPassword `
-        --from-literal=JWT_SECRET=$jwtSecret `
-        --from-literal=REFRESH_TOKEN_PEPPER=$refreshPepper `
-        --dry-run=client -o yaml | kubectl apply -f -
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to create the dev runtime Secret.' }
+    $runtimeSecret = kubectl -n $namespace get secret restaurant-runtime-secrets --ignore-not-found
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the dev runtime Secret.' }
+    if (-not $runtimeSecret) {
+        $mongoPassword = [guid]::NewGuid().ToString('N')
+        $jwtSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+        $refreshPepper = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+        & kubectl -n $namespace create secret generic restaurant-runtime-secrets `
+            --from-literal=MONGO_INITDB_ROOT_USERNAME=root `
+            --from-literal=MONGO_INITDB_ROOT_PASSWORD=$mongoPassword `
+            --from-literal=JWT_SECRET=$jwtSecret `
+            --from-literal=REFRESH_TOKEN_PEPPER=$refreshPepper `
+            --dry-run=client -o yaml | kubectl apply -f -
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to create the dev runtime Secret.' }
+    }
 } else {
     $namespace = "restaurant-$environment"
-    kubectl apply -f (Join-Path $environmentRoot 'namespace.yaml')
-    if ($LASTEXITCODE -ne 0) { throw "Failed to create the $environment namespace." }
-
-    $mongoPassword = [guid]::NewGuid().ToString('N')
-    $jwtSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-    $refreshPepper = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-    & kubectl -n $namespace create secret generic restaurant-runtime-secrets `
-        --from-literal=MONGO_INITDB_ROOT_USERNAME=root `
-        --from-literal=MONGO_INITDB_ROOT_PASSWORD=$mongoPassword `
-        --from-literal=JWT_SECRET=$jwtSecret `
-        --from-literal=REFRESH_TOKEN_PEPPER=$refreshPepper `
-        --dry-run=client -o yaml | kubectl apply -f -
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to create the runtime Secret.' }
+    $runtimeSecret = kubectl -n $namespace get secret restaurant-runtime-secrets --ignore-not-found
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the runtime Secret.' }
+    if (-not $runtimeSecret) {
+        $mongoPassword = [guid]::NewGuid().ToString('N')
+        $jwtSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+        $refreshPepper = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+        & kubectl -n $namespace create secret generic restaurant-runtime-secrets `
+            --from-literal=MONGO_INITDB_ROOT_USERNAME=root `
+            --from-literal=MONGO_INITDB_ROOT_PASSWORD=$mongoPassword `
+            --from-literal=JWT_SECRET=$jwtSecret `
+            --from-literal=REFRESH_TOKEN_PEPPER=$refreshPepper `
+            --dry-run=client -o yaml | kubectl apply -f -
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to create the runtime Secret.' }
+    }
 
     if (($env:GHCR_USERNAME -and -not $env:GHCR_TOKEN) -or ($env:GHCR_TOKEN -and -not $env:GHCR_USERNAME)) {
         throw 'Set both GHCR_USERNAME and GHCR_TOKEN, or neither.'
@@ -79,8 +92,23 @@ if ($environment -eq 'dev') {
     }
 }
 
-kubectl apply -k $environmentRoot
-if ($LASTEXITCODE -ne 0) { throw "Failed to apply the $environment manifests." }
+$helmArguments = @(
+    'upgrade', '--install', 'restaurant', $helmChart,
+    '--namespace', $namespace,
+    '--create-namespace',
+    '--values', $helmValues,
+    '--wait',
+    '--timeout', '180s'
+)
+if ($environment -eq 'test' -or $environment -eq 'prod') {
+    $helmArguments += @(
+        '--set-string', "applicationVersion=$applicationVersion",
+        '--set-string', "images.backend.tag=$applicationVersion",
+        '--set-string', "images.frontend.tag=$applicationVersion"
+    )
+}
+helm @helmArguments
+if ($LASTEXITCODE -ne 0) { throw "Failed to install the $environment Helm release." }
 
 foreach ($label in @('restaurant-mongo', 'restaurant-backend', 'restaurant-frontend')) {
     kubectl -n $namespace wait --for=condition=ready pod -l "app.kubernetes.io/name=$label" --timeout=180s

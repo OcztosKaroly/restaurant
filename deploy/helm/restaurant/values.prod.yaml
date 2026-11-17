@@ -1,0 +1,18 @@
+environment: prod
+namespace:
+  name: restaurant-prod
+
+images:
+  backend:
+    repository: ghcr.io/ocztoskaroly/restaurant-backend
+    tag: v1.1.1
+  frontend:
+    repository: ghcr.io/ocztoskaroly/restaurant-frontend
+    tag: v1.1.1
+
+imagePullSecrets:
+  enabled: true
+
+config:
+  nodeEnv: production
+  clientOrigin: http://localhost:7600

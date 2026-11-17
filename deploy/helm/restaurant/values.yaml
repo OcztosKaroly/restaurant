@@ -1,0 +1,90 @@
+environment: dev
+applicationVersion: ""
+namespace:
+  name: restaurant-dev
+
+images:
+  backend:
+    repository: restaurant-backend
+    tag: dev
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: restaurant-frontend
+    tag: dev
+    pullPolicy: IfNotPresent
+  mongo:
+    repository: mongo
+    tag: "8.0.17"
+    pullPolicy: IfNotPresent
+  waitForMongo:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  enabled: false
+  name: ghcr-pull-secret
+
+service:
+  backend:
+    type: NodePort
+    port: 3000
+    nodePort: 30000
+  frontend:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+  mongo:
+    hostAccess:
+      enabled: false
+      nodePort: 30017
+
+replicaCount:
+  backend: 1
+  frontend: 1
+  mongo: 1
+
+config:
+  nodeEnv: development
+  port: "3000"
+  mongoDatabase: restaurant
+  mongoHost: restaurant-mongo
+  mongoPort: "27017"
+  clientOrigin: http://localhost:30080
+  trustProxy: "false"
+  refreshCookieName: restaurant_rt
+  accessTokenExpiresIn: 15m
+  refreshSessionTtlMs: "43200000"
+  refreshPersistentTtlMs: "2592000000"
+  loginRateLimitMaxAttempts: "10"
+  loginRateLimitWindowMs: "900000"
+  loginRateLimitBlockMs: "900000"
+  loginRateLimitStaleEntryMs: "1800000"
+  loginRateLimitCleanupEvery: "100"
+  refreshRateLimitMaxAttempts: "60"
+  refreshRateLimitWindowMs: "60000"
+  refreshRateLimitBlockMs: "60000"
+  refreshRateLimitStaleEntryMs: "120000"
+  refreshRateLimitCleanupEvery: "200"
+
+resources:
+  backend:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  frontend:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+persistence:
+  uploads:
+    size: 1Gi
+  mongo:
+    size: 1Gi

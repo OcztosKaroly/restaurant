@@ -12,6 +12,18 @@ esac
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 kubernetes_root="${repository_root}/deploy/kubernetes"
+helm_chart="${repository_root}/deploy/helm/restaurant"
+helm_values="${helm_chart}/values.${environment}.yaml"
+application_version="$(tr -d '[:space:]' < "${repository_root}/VERSION")"
+if [[ ! "${application_version}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "VERSION must contain a SemVer release such as v1.0.1." >&2
+  exit 1
+fi
+
+if ! command -v helm >/dev/null 2>&1; then
+  echo "Helm is required to start a Kubernetes environment." >&2
+  exit 1
+fi
 
 if [[ "${environment}" == "dev" ]]; then
   cluster_name="restaurant-dev"
@@ -30,28 +42,30 @@ if [[ "${environment}" == "dev" ]]; then
   kind load docker-image restaurant-backend:dev --name "${cluster_name}"
   kind load docker-image restaurant-frontend:dev --name "${cluster_name}"
   namespace="restaurant-dev"
-  kubectl apply -f "${kubernetes_root}/dev/namespace.yaml"
-  mongo_password="$(openssl rand -hex 24)"
-  jwt_secret="$(openssl rand -hex 48)"
-  refresh_pepper="$(openssl rand -hex 48)"
-  kubectl -n "${namespace}" create secret generic restaurant-runtime-secrets \
-    --from-literal=MONGO_INITDB_ROOT_USERNAME=root \
-    --from-literal=MONGO_INITDB_ROOT_PASSWORD="${mongo_password}" \
-    --from-literal=JWT_SECRET="${jwt_secret}" \
-    --from-literal=REFRESH_TOKEN_PEPPER="${refresh_pepper}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+  if ! kubectl -n "${namespace}" get secret restaurant-runtime-secrets >/dev/null 2>&1; then
+    mongo_password="$(openssl rand -hex 24)"
+    jwt_secret="$(openssl rand -hex 48)"
+    refresh_pepper="$(openssl rand -hex 48)"
+    kubectl -n "${namespace}" create secret generic restaurant-runtime-secrets \
+      --from-literal=MONGO_INITDB_ROOT_USERNAME=root \
+      --from-literal=MONGO_INITDB_ROOT_PASSWORD="${mongo_password}" \
+      --from-literal=JWT_SECRET="${jwt_secret}" \
+      --from-literal=REFRESH_TOKEN_PEPPER="${refresh_pepper}" \
+      --dry-run=client -o yaml | kubectl apply -f -
+  fi
 else
   namespace="restaurant-${environment}"
-  kubectl apply -f "${kubernetes_root}/${environment}/namespace.yaml"
-  mongo_password="$(openssl rand -hex 24)"
-  jwt_secret="$(openssl rand -hex 48)"
-  refresh_pepper="$(openssl rand -hex 48)"
-  kubectl -n "${namespace}" create secret generic restaurant-runtime-secrets \
-    --from-literal=MONGO_INITDB_ROOT_USERNAME=root \
-    --from-literal=MONGO_INITDB_ROOT_PASSWORD="${mongo_password}" \
-    --from-literal=JWT_SECRET="${jwt_secret}" \
-    --from-literal=REFRESH_TOKEN_PEPPER="${refresh_pepper}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+  if ! kubectl -n "${namespace}" get secret restaurant-runtime-secrets >/dev/null 2>&1; then
+    mongo_password="$(openssl rand -hex 24)"
+    jwt_secret="$(openssl rand -hex 48)"
+    refresh_pepper="$(openssl rand -hex 48)"
+    kubectl -n "${namespace}" create secret generic restaurant-runtime-secrets \
+      --from-literal=MONGO_INITDB_ROOT_USERNAME=root \
+      --from-literal=MONGO_INITDB_ROOT_PASSWORD="${mongo_password}" \
+      --from-literal=JWT_SECRET="${jwt_secret}" \
+      --from-literal=REFRESH_TOKEN_PEPPER="${refresh_pepper}" \
+      --dry-run=client -o yaml | kubectl apply -f -
+  fi
   if [[ -n "${GHCR_USERNAME:-}" || -n "${GHCR_TOKEN:-}" ]]; then
     if [[ -z "${GHCR_USERNAME:-}" || -z "${GHCR_TOKEN:-}" ]]; then
       echo "Set both GHCR_USERNAME and GHCR_TOKEN, or neither." >&2
@@ -63,7 +77,22 @@ else
   fi
 fi
 
-kubectl apply -k "${kubernetes_root}/${environment}"
+helm_arguments=(
+  upgrade --install restaurant "${helm_chart}"
+  --namespace "${namespace}"
+  --create-namespace
+  --values "${helm_values}"
+  --wait
+  --timeout 180s
+)
+if [[ "${environment}" == "test" || "${environment}" == "prod" ]]; then
+  helm_arguments+=(
+    --set-string "applicationVersion=${application_version}"
+    --set-string "images.backend.tag=${application_version}"
+    --set-string "images.frontend.tag=${application_version}"
+  )
+fi
+helm "${helm_arguments[@]}"
 for label in restaurant-mongo restaurant-backend restaurant-frontend; do
   kubectl -n "${namespace}" wait --for=condition=ready pod \
     -l "app.kubernetes.io/name=${label}" --timeout=180s
