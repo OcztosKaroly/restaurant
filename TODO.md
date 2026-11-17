@@ -397,7 +397,36 @@ lehetséges.
 ## 6. Helm, GitOps és kiadáskezelés
 
 - [ ] **Helm chart és környezetek**
-  - [ ] A Kubernetes-erőforrásokat Helm chartba szervezni.
+  - [x] A közös Helm chart szerkezetét, metaadatait és az alkalmazási
+    erőforrások sablonjait létrehozni a `deploy/helm/restaurant/` alatt.
+  - [x] A `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml`
+    bemeneteket létrehozni, a namespace-, image-, konfiguráció-, NodePort-,
+    PVC- és erőforrás-eltéréseket láthatóvá tenni.
+  - [x] A runtime Secret és a GHCR pull Secret values-fájlokból való kizárását
+    rögzíteni.
+  - [x] A chartot `helm lint` és mindhárom környezet `helm template`
+    renderelésével ellenőrizni.
+  - [x] A sikeresen renderelt chartot a gyökérszintű `start.ps1` és `start.sh`
+    Helm release-ként használja; a runtime- és GHCR pull Secretek telepítés
+    előtt jönnek létre.
+  - [x] A gyökérszintű indítók a namespace-ek létrehozását is a Helm
+    `--create-namespace` opciójára bízzák; a korábbi Kustomize namespace-
+    manifestek már nem részei az aktív indítási folyamatnak.
+  - [x] A megőrzött PVC-k mellett az indítók csak hiányzó runtime Secret esetén
+    generálnak új hitelesítési adatokat.
+  - [x] A Helm values-séma kötelező mezőkkel, környezet- és portkorlátokkal
+    létrejött a chartban.
+  - [x] A CI minden futásban Helm lintet és mindhárom környezetre renderelést
+    végez, a renderelt manifesteket artifactként megőrzi.
+  - [x] A test/prod image-tagjeit és a renderelt Kubernetes
+    `app.kubernetes.io/version` címkét a gyökérbeli `VERSION` alapján a
+    gyökérszintű indítók és a CI dinamikusan állítják be.
+  - [ ] A Helm-renderelést a korábbi Kustomize-forrással erőforrás- és
+    viselkedésszinten összevetni, és az eltéréseket bizonyítékkal lezárni.
+  - [ ] A Helm-összevetés dokumentált lezárása után a korábbi Kustomize
+    alkalmazási fájlokat archiválni, az aktív használati útmutatókat
+    archivált állapotként megjelölni, és a `deploy/kubernetes/` alatt csak a
+    Helm működéséhez szükséges kind-konfigurációt megtartani.
   - [x] Három elkülönített célkörnyezetet kijelölni: `dev`, `test` és
     `prod`. A Kustomize-előzetes overlayok külön `restaurant-dev`,
     `restaurant-test` és `restaurant-prod` namespace-t használnak; a Helm

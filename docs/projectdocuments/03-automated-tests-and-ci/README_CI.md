@@ -33,6 +33,14 @@ A workflow csak `contents: read` jogosultságot használ.
 | GitHub-hosted runner | `ubuntu-24.04` |
 | Node.js | `24.14.0` |
 | npm | `11.9.0` |
+
+### Helm chart validáció
+
+A workflow minden futásban külön `helm-validation` jobot indít. Ez a
+`deploy/helm/restaurant/` charton `helm lint` ellenőrzést végez, majd a
+`values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` értékekkel rendereli
+a chartot. A renderelt manifestek a `helm-rendered-manifests-<run-id>`
+artifactban maradnak meg.
 | MongoDB CI service | `mongo:8.0.17` |
 | `actions/checkout` | v6, commit: `d23441a48e516b6c34aea4fa41551a30e30af803` |
 | `actions/setup-node` | v6, commit: `249970729cb0ef3589644e2896645e5dc5ba9c38` |
