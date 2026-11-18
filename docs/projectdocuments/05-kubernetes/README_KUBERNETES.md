@@ -60,8 +60,9 @@ nem kell minden values-fájlt kézzel átírni. A `Chart.yaml` `appVersion` mez�
 chart-metaadatként fallback érték; a telepített release tényleges verzióját a
 `VERSION` adja.
 
-A korábbi Kustomize-erőforrások nem Helm release-tulajdonban vannak. Ezért az
-első Helm-alapú dev-indítás előtt egyszeri átmeneti takarítás szükséges:
+A korábbi Kustomize-erőforrások már archivált állapotban vannak, és nem részei
+az aktív Helm release-nek. A Helmre való első átálláskor egyszeri átmeneti
+takarítás volt szükséges:
 
 ```powershell
 .\cleanup.ps1 --dev
@@ -111,6 +112,13 @@ Hozzáadott üzemeltetési értéket jelentenek az Argo CD/GitOps képességek:
 Ezek nem a Compose-funkciók Kubernetes-megfelelői, hanem a kiadás
 reprodukálhatóságát, auditálhatóságát és helyreállíthatóságát javító
 üzemeltetési rétegek.
+
+Az első Argo CD Application-forrás elkészült a
+[`deploy/gitops/argocd/restaurant-dev.yaml`](../../../deploy/gitops/argocd/restaurant-dev.yaml)
+fájlban. Ez a `dev` ágból a Helm chart `values.dev.yaml` értékeivel a helyi
+`restaurant-dev` namespace-t célozza, és engedélyezi a self-heal és prune
+viselkedést. A runtime Secret továbbra is a telepítési környezet felelőssége,
+nem kerül Gitbe.
 
 ## Argo CD előfeltételei
 

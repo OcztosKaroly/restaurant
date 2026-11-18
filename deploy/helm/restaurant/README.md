@@ -32,10 +32,8 @@ Az első szakasz után a gyökérszintű indítók ezt a chartot használják He
 release-ként. A runtime Secretet és a GHCR pull Secretet az indító hozza létre
 a release telepítése előtt.
 
-A korábban Kustomize által létrehozott lokális dev-erőforrások nem Helm
-release-tulajdonban vannak. Az első Helm-alapú dev-indítás előtt ezért egyszer
-le kell futtatni a `cleanup.ps1 --dev` vagy `cleanup.sh --dev` parancsot; ez a
-helyi kind-klasztert és annak dev adatait is törli.
+A korábbi Kustomize-alapú telepítési útvonalat a Helm váltotta fel; az aktív
+telepítési forrás kizárólag ez a chart.
 
 A gyökérszintű indítók meglévő runtime Secretnél nem generálnak új MongoDB-
 jelszót. Így a megőrzött PVC és a hitelesítés újraindítás után összhangban
