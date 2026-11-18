@@ -42,6 +42,7 @@ if [[ "${environment}" == "dev" ]]; then
   kind load docker-image restaurant-backend:dev --name "${cluster_name}"
   kind load docker-image restaurant-frontend:dev --name "${cluster_name}"
   namespace="restaurant-dev"
+  kubectl create namespace "${namespace}" --dry-run=client -o yaml | kubectl apply -f -
   if ! kubectl -n "${namespace}" get secret restaurant-runtime-secrets >/dev/null 2>&1; then
     mongo_password="$(openssl rand -hex 24)"
     jwt_secret="$(openssl rand -hex 48)"
@@ -55,6 +56,7 @@ if [[ "${environment}" == "dev" ]]; then
   fi
 else
   namespace="restaurant-${environment}"
+  kubectl create namespace "${namespace}" --dry-run=client -o yaml | kubectl apply -f -
   if ! kubectl -n "${namespace}" get secret restaurant-runtime-secrets >/dev/null 2>&1; then
     mongo_password="$(openssl rand -hex 24)"
     jwt_secret="$(openssl rand -hex 48)"

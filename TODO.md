@@ -410,8 +410,9 @@ lehetséges.
     Helm release-ként használja; a runtime- és GHCR pull Secretek telepítés
     előtt jönnek létre.
   - [x] A gyökérszintű indítók a namespace-ek létrehozását is a Helm
-    `--create-namespace` opciójára bízzák; a korábbi Kustomize namespace-
-    manifestek már nem részei az aktív indítási folyamatnak.
+    telepítési folyamatához deklaratívan, `kubectl create namespace
+    --dry-run=client -o yaml | kubectl apply -f -` módon kezelik; a korábbi
+    Kustomize namespace-manifestek már nem részei az aktív indítási folyamatnak.
   - [x] A megőrzött PVC-k mellett az indítók csak hiányzó runtime Secret esetén
     generálnak új hitelesítési adatokat.
   - [x] A Helm values-séma kötelező mezőkkel, környezet- és portkorlátokkal
@@ -421,11 +422,10 @@ lehetséges.
   - [x] A test/prod image-tagjeit és a renderelt Kubernetes
     `app.kubernetes.io/version` címkét a gyökérbeli `VERSION` alapján a
     gyökérszintű indítók és a CI dinamikusan állítják be.
-  - [ ] A Helm-renderelést a korábbi Kustomize-forrással erőforrás- és
-    viselkedésszinten összevetni, és az eltéréseket bizonyítékkal lezárni.
-  - [ ] A Helm-összevetés dokumentált lezárása után a korábbi Kustomize
-    alkalmazási fájlokat archiválni, az aktív használati útmutatókat
-    archivált állapotként megjelölni, és a `deploy/kubernetes/` alatt csak a
+  - [x] A dev Helm-renderelést a korábban használt Kustomize-forrással
+    erőforrás- és viselkedésszinten összevetni.
+  - [x] A Kustomize aktív alkalmazási fájljait eltávolítani, az aktív
+    dokumentációt Helmre aktualizálni, és a `deploy/kubernetes/` alatt csak a
     Helm működéséhez szükséges kind-konfigurációt megtartani.
   - [x] Három elkülönített célkörnyezetet kijelölni: `dev`, `test` és
     `prod`. A Kustomize-előzetes overlayok külön `restaurant-dev`,
@@ -443,8 +443,8 @@ lehetséges.
     ellenőrizni.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [ ] **GitOps és Argo CD**
-  - [ ] A Gitben tárolt kívánt állapothoz Argo CD Application-konfigurációt
-    készíteni.
+  - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
+    készíteni a `deploy/gitops/argocd/restaurant-dev.yaml` fájlban.
   - [ ] Sync, self-heal, prune, health és drift-ellenőrzési viselkedést
     tudatosan beállítani és dokumentálni.
   - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a

@@ -50,6 +50,8 @@ if ($environment -eq 'dev') {
     kind load docker-image restaurant-frontend:dev --name $clusterName
     if ($LASTEXITCODE -ne 0) { throw 'Failed to load the dev frontend image.' }
     $namespace = 'restaurant-dev'
+    kubectl create namespace $namespace --dry-run=client -o yaml | kubectl apply -f -
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to create the dev namespace.' }
     $runtimeSecret = kubectl -n $namespace get secret restaurant-runtime-secrets --ignore-not-found
     if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the dev runtime Secret.' }
     if (-not $runtimeSecret) {
@@ -66,6 +68,8 @@ if ($environment -eq 'dev') {
     }
 } else {
     $namespace = "restaurant-$environment"
+    kubectl create namespace $namespace --dry-run=client -o yaml | kubectl apply -f -
+    if ($LASTEXITCODE -ne 0) { throw "Failed to create the $environment namespace." }
     $runtimeSecret = kubectl -n $namespace get secret restaurant-runtime-secrets --ignore-not-found
     if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the runtime Secret.' }
     if (-not $runtimeSecret) {
