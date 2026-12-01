@@ -159,6 +159,9 @@ működését.
 - [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
   a jelenlegi Kubernetes-alapú helyi futtatás, a repository-szerkezet és az
   ellenőrzési bizonyítékok;
+- [Kubernetes-telepítés és kiadáskezelés ellenőrzési kézikönyve](docs/projectdocuments/05-kubernetes/README_KUBERNETES-VERIFICATION.md) –
+  részletes futtatási parancsok, GitHub-lépések, Argo CD-, test/prod-,
+  digest- és rollback-bizonyítékok;
 - [Automatizált tesztek részletes dokumentációja](docs/projectdocuments/03-automated-tests-and-ci/README_TEST.md) –
   a unit, integrációs és rendszereszt tesztek leltára, a tesztelési számolási
   szabály és a kézi futtatási dokumentáció;
