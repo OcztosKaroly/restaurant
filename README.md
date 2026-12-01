@@ -125,10 +125,9 @@ felülírás csak kézi indítással legyen lehetséges:
 3. Állítsd a `force` bemenetet `true` értékre, majd indítsd el a workflow-t.
 
 A `force` kizárólag tudatos újrapublikáláshoz használható, normál `push`
-futásból nem aktiválható. Ez a bemenet jelenleg tervezett, még nem
-megvalósított workflow-funkció; a jelenlegi CI már létező Git tag esetén a
-`Release tag v1.0.1 already exists. Increase VERSION before releasing.`
-üzenettel leáll.
+futásból nem aktiválható. Meglévő tag vagy GitHub Release esetén a normál
+folyamat `Release skipped` értesítéssel kihagyja a kiadást. `force: true`
+esetén a kézi futtatás újrapublikálja a release artifactjait.
 
 ## A DevOps órai anyagok szerepe
 

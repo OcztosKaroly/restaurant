@@ -1,0 +1,24 @@
+environment: dev
+namespace:
+  name: restaurant-dev
+
+images:
+  backend:
+    repository: restaurant-backend
+    tag: dev
+  frontend:
+    repository: restaurant-frontend
+    tag: dev
+
+imagePullSecrets:
+  enabled: false
+
+config:
+  nodeEnv: development
+  clientOrigin: http://localhost:7400
+
+service:
+  mongo:
+    hostAccess:
+      enabled: true
+      nodePort: 30017

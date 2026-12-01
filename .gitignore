@@ -7,6 +7,7 @@ server/node_modules/
 .env
 .env.*
 !.env.example
+!.env.local.example
 !.env.example.archived
 !.env.production.example
 !.env.production.example.archived

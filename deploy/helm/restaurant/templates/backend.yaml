@@ -2,35 +2,46 @@ apiVersion: v1
 kind: Service
 metadata:
   name: restaurant-backend
-  namespace: restaurant-dev
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
 spec:
-  type: NodePort
+  type: {{ .Values.service.backend.type }}
   selector:
     app.kubernetes.io/name: restaurant-backend
+    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
     - name: http
-      port: 3000
+      port: {{ .Values.service.backend.port }}
       targetPort: http
-      nodePort: 30000
+      nodePort: {{ .Values.service.backend.nodePort }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: restaurant-backend
-  namespace: restaurant-dev
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.replicaCount.backend }}
   selector:
     matchLabels:
       app.kubernetes.io/name: restaurant-backend
+      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
       labels:
         app.kubernetes.io/name: restaurant-backend
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
+      {{- include "restaurant.imagePullSecrets" . | nindent 6 }}
       initContainers:
         - name: wait-for-mongodb
-          image: busybox:1.36
+          image: "{{ .Values.images.waitForMongo.repository }}:{{ .Values.images.waitForMongo.tag }}"
+          imagePullPolicy: {{ .Values.images.waitForMongo.pullPolicy }}
           command:
             - sh
             - -c
@@ -39,12 +50,10 @@ spec:
                 echo "Waiting for MongoDB..."
                 sleep 2
               done
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: backend
-          image: ghcr.io/ocztoskaroly/restaurant-backend:v1.0.1
-          imagePullPolicy: IfNotPresent
+          image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"
+          imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
           ports:
             - name: http
               containerPort: 3000
@@ -90,12 +99,7 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
+            {{- toYaml .Values.resources.backend | nindent 12 }}
           volumeMounts:
             - name: backend-uploads
               mountPath: /usr/src/app/uploads
@@ -108,10 +112,12 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: restaurant-backend-uploads
-  namespace: restaurant-dev
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 1Gi
+      storage: {{ .Values.persistence.uploads.size }}
