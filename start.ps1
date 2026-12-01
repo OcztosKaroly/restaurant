@@ -15,6 +15,21 @@ $kubernetesRoot = Join-Path $PSScriptRoot 'deploy\kubernetes'
 $environmentRoot = Join-Path $kubernetesRoot $environment
 $helmChart = Join-Path $PSScriptRoot 'deploy\helm\restaurant'
 $helmValues = Join-Path $helmChart "values.$environment.yaml"
+$localEnvironmentFile = Join-Path $PSScriptRoot '.env.local'
+if (Test-Path $localEnvironmentFile) {
+    foreach ($line in Get-Content $localEnvironmentFile) {
+        if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$') {
+            $name = $Matches[1]
+            $value = $Matches[2].Trim()
+            if (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'"))) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+            if (-not (Get-Item "Env:$name" -ErrorAction SilentlyContinue)) {
+                Set-Item "Env:$name" $value
+            }
+        }
+    }
+}
 $applicationVersion = (Get-Content (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
 if ($applicationVersion -notmatch '^v\d+\.\d+\.\d+$') {
     throw 'VERSION must contain a SemVer release such as v1.0.1.'
@@ -41,6 +56,34 @@ if ($environment -eq 'dev') {
 
     kubectl config use-context "kind-$clusterName"
     if ($LASTEXITCODE -ne 0) { throw 'Failed to select the dev kubectl context.' }
+    $argocdInstall = Join-Path $PSScriptRoot 'deploy\gitops\argocd\install.ps1'
+    $argocdServer = kubectl -n argocd get deployment argocd-server --ignore-not-found
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the Argo CD installation.' }
+    if (-not $argocdServer) {
+        & $argocdInstall
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to install Argo CD for the dev environment.' }
+    } else {
+        kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
+        if ($LASTEXITCODE -ne 0) { throw 'Argo CD is not ready in the dev environment.' }
+    }
+    if (($env:ARGOCD_GITHUB_USERNAME -and -not $env:ARGOCD_GITHUB_TOKEN) -or ($env:ARGOCD_GITHUB_TOKEN -and -not $env:ARGOCD_GITHUB_USERNAME)) {
+        throw 'Set both ARGOCD_GITHUB_USERNAME and ARGOCD_GITHUB_TOKEN in .env.local, or neither.'
+    }
+    $argocdRepositorySecret = kubectl -n argocd get secret restaurant-github-repository --ignore-not-found
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to inspect the Argo CD repository Secret.' }
+    if ($env:ARGOCD_GITHUB_USERNAME -and $env:ARGOCD_GITHUB_TOKEN) {
+        & kubectl -n argocd create secret generic restaurant-github-repository `
+            --from-literal=type=git `
+            --from-literal=url=https://github.com/OcztosKaroly/restaurant.git `
+            --from-literal=username=$env:ARGOCD_GITHUB_USERNAME `
+            --from-literal=password=$env:ARGOCD_GITHUB_TOKEN `
+            --dry-run=client -o yaml | kubectl apply -f -
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to create the Argo CD repository Secret.' }
+        kubectl -n argocd label secret restaurant-github-repository argocd.argoproj.io/secret-type=repository --overwrite
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to label the Argo CD repository Secret.' }
+    } elseif (-not $argocdRepositorySecret) {
+        throw 'Argo CD repository credentials are missing. Copy .env.local.example to .env.local, set ARGOCD_GITHUB_TOKEN, and start again.'
+    }
     docker build -t restaurant-backend:dev -f (Join-Path $PSScriptRoot 'server\Dockerfile.production') (Join-Path $PSScriptRoot 'server')
     if ($LASTEXITCODE -ne 0) { throw 'Failed to build the dev backend image.' }
     docker build -t restaurant-frontend:dev (Join-Path $PSScriptRoot 'client')
