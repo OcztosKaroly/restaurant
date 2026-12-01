@@ -9,7 +9,6 @@ spec:
   clusterIP: None
   selector:
     app.kubernetes.io/name: restaurant-mongo
-    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
     - name: mongodb
       port: 27017
@@ -27,7 +26,6 @@ spec:
   type: NodePort
   selector:
     app.kubernetes.io/name: restaurant-mongo
-    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
     - name: mongodb
       port: 27017
@@ -48,7 +46,6 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: restaurant-mongo
-      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
       labels:
