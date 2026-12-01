@@ -115,19 +115,10 @@ A kiadás alkalmazásverzióját a gyökérbeli `VERSION` fájl tartalmazza
 Git-tagként, GHCR image-tagként és GitHub Release azonosítóként. A verzió
 megváltoztatása nélkül nem tekinthető új kiadásnak.
 
-Ha a `VERSION` értékéhez már tartozik release, a normál folyamat nem írhatja
-felül, és a végén jeleznie kell, hogy új kiadás nem készült. Szándékos
-felülírás csak kézi indítással legyen lehetséges:
-
-1. Nyisd meg a GitHubon az **Actions → Continuous integration → Run
-   workflow** felületet.
-2. Válaszd a `main` ágat.
-3. Állítsd a `force` bemenetet `true` értékre, majd indítsd el a workflow-t.
-
-A `force` kizárólag tudatos újrapublikáláshoz használható, normál `push`
-futásból nem aktiválható. Meglévő tag vagy GitHub Release esetén a normál
-folyamat `Release skipped` értesítéssel kihagyja a kiadást. `force: true`
-esetén a kézi futtatás újrapublikálja a release artifactjait.
+Ha a `VERSION` értékéhez már tartozik Git tag vagy GitHub Release, a CI nem
+írja felül, nem tölti fel újra az artifactokat, és `Release skipped` jelzést
+ad. Ilyenkor növeld a `VERSION` értékét, például `v1.2.1` értékre, majd indíts
+új kiadást. A projektben nincs release-felülírási vagy `force` funkció.
 
 ## A DevOps órai anyagok szerepe
 

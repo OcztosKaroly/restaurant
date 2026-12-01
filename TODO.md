@@ -481,11 +481,10 @@ lehetséges.
     folyamat ne írja felül, ne töltsön fel újra artifactot, és ne készítsen
     új release-t; a végén egyértelmű, nem hibának álcázott jelzésben közölje,
     hogy a meglévő kiadás miatt nem történt új létrehozás.
-  - [x] Külön, tudatosan engedélyezett felülírási utat tervezni, például csak
-    kézi workflow-indításnál elérhető `force` bemenettel. A kényszerített
-    frissítés hatókörét, jogosultságát, naplózását, az image-tag és a tartós
-    release-artifactok következményeit előre rögzíteni; normál push ne
-    használhassa véletlenül.
+  - [x] A release-felülírási útvonalat megszüntetni: meglévő Git tag vagy
+    GitHub Release esetén a CI mindig kihagyja a kiadást, és új `VERSION`
+    szükséges. Ez az immutable release-ekkel és a reprodukálható
+    artifactlánccal összhangban áll.
   - [x] A Kubernetes-kiadás csak a korábban ellenőrzött artifactból és
     digestelt GHCR-image-ből dolgozzon. A Helm/GitOps által használt
     image-digestet a release-manifesthez, a környezethez és a kiadási
