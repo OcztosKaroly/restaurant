@@ -10,6 +10,7 @@ spec:
     targetRevision: dev
     path: deploy/helm/restaurant
     helm:
+      releaseName: restaurant
       valueFiles:
         - values.dev.yaml
   destination:

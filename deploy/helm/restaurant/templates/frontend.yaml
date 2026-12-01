@@ -9,7 +9,6 @@ spec:
   type: {{ .Values.service.frontend.type }}
   selector:
     app.kubernetes.io/name: restaurant-frontend
-    app.kubernetes.io/instance: {{ .Release.Name }}
   ports:
     - name: http
       port: {{ .Values.service.frontend.port }}
@@ -28,7 +27,6 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: restaurant-frontend
-      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
       labels:
