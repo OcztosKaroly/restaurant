@@ -40,8 +40,8 @@ Az átállás lépései:
 
 1. A Compose szolgáltatásainak, portjainak, volume-jainak,
    healthcheckjeinek és konfigurációinak felmérése.
-2. A végleges Kubernetes-erőforrások kézi kialakítása és Kustomize-zal történő
-   renderelése.
+2. A végleges Kubernetes-erőforrások kézi kialakítása, majd Helm chartba
+   szervezése és renderelése.
 3. A dev-erőforrások telepítése a tananyag szerinti `kind` klaszterbe.
 4. Rollout-, probe-, szolgáltatás- és perzisztencia-ellenőrzés.
 
@@ -57,8 +57,11 @@ ellenőrzött.
 
 ## Elkészült dev Kubernetes-alap
 
-A jelenlegi dev-erőforrások a
-[deploy/kubernetes/dev/](../../../deploy/kubernetes/dev/) könyvtárban vannak:
+A jelenlegi dev-erőforrásokat a
+[deploy/helm/restaurant/](../../../deploy/helm/restaurant/) Helm chart kezeli.
+A `kind` klaszter porttovábbítási konfigurációja a
+[deploy/kubernetes/dev/kind-config.yaml](../../../deploy/kubernetes/dev/kind-config.yaml)
+fájlban maradt meg:
 
 - `restaurant-dev` namespace;
 - MongoDB StatefulSet headless Service-szel és PVC-vel;
@@ -66,7 +69,7 @@ A jelenlegi dev-erőforrások a
   probe-ok;
 - frontend Deployment és Service;
 - backend uploads PVC;
-- Kustomize-erőforráslista és lokális image override;
+- Helm values-alapú lokális image override;
 - Nginx same-origin `/api/` és `/uploads/` proxy.
 
 A helyi klaszter neve `restaurant-dev`, a kubectl context neve
@@ -79,7 +82,7 @@ ezért a helyi kipróbálás nem függ privát GHCR-hitelesítéstől.
 A dev-környezetben a következő ellenőrzések sikeresek:
 
 - a két lokális image betöltése a kind node-ba;
-- Kustomize-erőforrások alkalmazása;
+- Helm release telepítése és frissítése;
 - backend, frontend és MongoDB podok Ready állapota;
 - MongoDB és uploads PVC-k Bound állapota;
 - backend `/api/health` végpont;
@@ -100,7 +103,8 @@ létrehozni.
 
 ## A migráció lezárása
 
-A Compose-ról Kubernetesre történő alkalmazási migráció lezártnak tekinthető:
+A Compose-ról Kubernetesre történő alkalmazási migráció és a Kustomize → Helm
+átállás lezártnak tekinthető:
 
 - a Compose szolgáltatásainak megfelelő frontend-, backend- és MongoDB-
   erőforrások elkészültek;
@@ -110,6 +114,10 @@ A Compose-ról Kubernetesre történő alkalmazási migráció lezártnak tekint
 - a böngészős frontend, API és feltöltött képek működnek;
 - a start, stop és cleanup folyamat egységes gyökérszintű parancsokon keresztül
   használható.
+- a korábban használt Kustomize-réteget a Helm váltotta fel, ezért az aktív
+  forrásfájlok eltávolításra kerültek;
+- a gyökérszintű indítók és a CI nem használnak aktív Kustomize-telepítési
+  útvonalat.
 
 Az üzemeltetési és kiadáskezelési hozzáadott értékeket külön a
 [README_KUBERNETES.md](./README_KUBERNETES.md) dokumentálja.

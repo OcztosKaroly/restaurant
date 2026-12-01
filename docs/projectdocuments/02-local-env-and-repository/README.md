@@ -50,7 +50,8 @@ Ez a reprodukciós útvonal a jelenlegi fejlesztési és ellenőrzési környeze
 | `docs/projectdocuments/` | A projekt saját, értékelési területekhez kapcsolódó dokumentációja |
 | `docs/devops/` | Kötelező órai tananyag és útmutató; nem runtime-, build- vagy deploy-forrás |
 | `docs/archiv/` | Korábbi projekt- és történeti dokumentáció |
-| `deploy/kubernetes/` | A dev/test/prod Kubernetes-manifestek és környezetek |
+| `deploy/helm/` | A dev/test/prod aktív Kubernetes-telepítés közös Helm chartja |
+| `deploy/kubernetes/dev/kind-config.yaml` | A helyi kind klaszter porttovábbítási konfigurációja |
 | `start.ps1`, `start.sh` | A kiválasztott Kubernetes-környezet indítása |
 | `stop.ps1`, `stop.sh` | A workloadok ideiglenes leállítása |
 | `cleanup.ps1`, `cleanup.sh` | A kiválasztott Kubernetes-környezet felszámolása |

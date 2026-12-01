@@ -1,0 +1,18 @@
+environment: test
+namespace:
+  name: restaurant-test
+
+images:
+  backend:
+    repository: ghcr.io/ocztoskaroly/restaurant-backend
+    tag: v1.1.1
+  frontend:
+    repository: ghcr.io/ocztoskaroly/restaurant-frontend
+    tag: v1.1.1
+
+imagePullSecrets:
+  enabled: true
+
+config:
+  nodeEnv: test
+  clientOrigin: http://localhost:7500

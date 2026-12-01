@@ -1,8 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: restaurant-backend-config
-  namespace: restaurant-dev
-data:
-  NODE_ENV: test
-  CLIENT_ORIGIN: http://localhost:7500

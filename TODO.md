@@ -397,7 +397,36 @@ lehetséges.
 ## 6. Helm, GitOps és kiadáskezelés
 
 - [ ] **Helm chart és környezetek**
-  - [ ] A Kubernetes-erőforrásokat Helm chartba szervezni.
+  - [x] A közös Helm chart szerkezetét, metaadatait és az alkalmazási
+    erőforrások sablonjait létrehozni a `deploy/helm/restaurant/` alatt.
+  - [x] A `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml`
+    bemeneteket létrehozni, a namespace-, image-, konfiguráció-, NodePort-,
+    PVC- és erőforrás-eltéréseket láthatóvá tenni.
+  - [x] A runtime Secret és a GHCR pull Secret values-fájlokból való kizárását
+    rögzíteni.
+  - [x] A chartot `helm lint` és mindhárom környezet `helm template`
+    renderelésével ellenőrizni.
+  - [x] A sikeresen renderelt chartot a gyökérszintű `start.ps1` és `start.sh`
+    Helm release-ként használja; a runtime- és GHCR pull Secretek telepítés
+    előtt jönnek létre.
+  - [x] A gyökérszintű indítók a namespace-ek létrehozását is a Helm
+    telepítési folyamatához deklaratívan, `kubectl create namespace
+    --dry-run=client -o yaml | kubectl apply -f -` módon kezelik; a korábbi
+    Kustomize namespace-manifestek már nem részei az aktív indítási folyamatnak.
+  - [x] A megőrzött PVC-k mellett az indítók csak hiányzó runtime Secret esetén
+    generálnak új hitelesítési adatokat.
+  - [x] A Helm values-séma kötelező mezőkkel, környezet- és portkorlátokkal
+    létrejött a chartban.
+  - [x] A CI minden futásban Helm lintet és mindhárom környezetre renderelést
+    végez, a renderelt manifesteket artifactként megőrzi.
+  - [x] A test/prod image-tagjeit és a renderelt Kubernetes
+    `app.kubernetes.io/version` címkét a gyökérbeli `VERSION` alapján a
+    gyökérszintű indítók és a CI dinamikusan állítják be.
+  - [x] A dev Helm-renderelést a korábban használt Kustomize-forrással
+    erőforrás- és viselkedésszinten összevetni.
+  - [x] A Kustomize aktív alkalmazási fájljait eltávolítani, az aktív
+    dokumentációt Helmre aktualizálni, és a `deploy/kubernetes/` alatt csak a
+    Helm működéséhez szükséges kind-konfigurációt megtartani.
   - [x] Három elkülönített célkörnyezetet kijelölni: `dev`, `test` és
     `prod`. A Kustomize-előzetes overlayok külön `restaurant-dev`,
     `restaurant-test` és `restaurant-prod` namespace-t használnak; a Helm
@@ -414,16 +443,26 @@ lehetséges.
     ellenőrizni.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [ ] **GitOps és Argo CD**
-  - [ ] A Gitben tárolt kívánt állapothoz Argo CD Application-konfigurációt
-    készíteni.
+  - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
+    készíteni a `deploy/gitops/argocd/restaurant-dev.yaml` fájlban.
+  - [x] Az Argo CD komponenseit a helyi kind klaszter `argocd` namespace-ébe
+    telepíteni, és az alkalmazás CRD-ket létrehozni.
+  - [x] A dev indítókat Argo CD-előfeltétel-ellenőrzéssel kiegészíteni, hogy
+    friss kind klaszter esetén automatikusan telepítsék, meglévő klaszternél
+    pedig megvárják az Argo CD readiness állapotát.
+  - [ ] GitHub repository-credentialt biztonságosan létrehozni a helyi Argo CD
+    Secretben, majd az Application sync állapotát és health állapotát
+    bizonyítani.
   - [ ] Sync, self-heal, prune, health és drift-ellenőrzési viselkedést
     tudatosan beállítani és dokumentálni.
   - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
     deployment-forrásba; a futtatást a GitOps folyamat végezze.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [ ] **Verzióváltás és rollback**
-  - [ ] Sikeres kiadást, hibás kiadást, visszaállítást és utólagos
-    működésellenőrzést végrehajtani.
+  - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
+    működésellenőrzést végrehajtani a helyi dev klaszterben.
+  - [ ] Hibás kiadásból történő visszaállítást és Argo CD/GitOps-alapú
+    helyreállítást is bizonyítani.
   - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
   - [ ] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
@@ -433,12 +472,12 @@ lehetséges.
     külön azonosító. A `VERSION` release-azonosítója
     legyen összekapcsolható, de ne helyettesítse az image digestet vagy a
     Helm-revíziót.
-  - [ ] Release-előállítás előtt ellenőrizni a Git taget és a GitHub Release-t
+  - [x] Release-előállítás előtt ellenőrizni a Git taget és a GitHub Release-t
     is. Ha a `VERSION` értékéhez már tartozik kiadás, az alapértelmezett
     folyamat ne írja felül, ne töltsön fel újra artifactot, és ne készítsen
     új release-t; a végén egyértelmű, nem hibának álcázott jelzésben közölje,
     hogy a meglévő kiadás miatt nem történt új létrehozás.
-  - [ ] Külön, tudatosan engedélyezett felülírási utat tervezni, például csak
+  - [x] Külön, tudatosan engedélyezett felülírási utat tervezni, például csak
     kézi workflow-indításnál elérhető `force` bemenettel. A kényszerített
     frissítés hatókörét, jogosultságát, naplózását, az image-tag és a tartós
     release-artifactok következményeit előre rögzíteni; normál push ne
