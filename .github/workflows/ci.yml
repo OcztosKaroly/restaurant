@@ -9,13 +9,6 @@ on:
     branches:
       - main
       - dev
-  workflow_dispatch:
-    inputs:
-      force:
-        description: Allow re-publishing an existing release (manual runs only)
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -509,7 +502,7 @@ jobs:
 
   release-preflight:
     name: Check release availability
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - system-tests
     runs-on: ubuntu-24.04
@@ -527,7 +520,6 @@ jobs:
         id: release-check
         env:
           GH_TOKEN: ${{ github.token }}
-          FORCE_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
         run: |
           set -eu
           version="$(tr -d '[:space:]' < VERSION)"
@@ -545,15 +537,12 @@ jobs:
             release_exists=true
           fi
 
-          if [[ "$FORCE_RELEASE" != "true" && ( "$tag_exists" == "true" || "$release_exists" == "true" ) ]]; then
+          if [[ "$tag_exists" == "true" || "$release_exists" == "true" ]]; then
             echo "::notice title=Release skipped::Release $version already exists as a Git tag or GitHub Release. Increase VERSION; no new release or artifact was created."
             echo "should_publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [[ "$FORCE_RELEASE" == "true" ]]; then
-            echo "::notice title=Forced release::Manual workflow run explicitly enabled force for $version."
-          fi
           echo "should_publish=true" >> "$GITHUB_OUTPUT"
 
   release-candidates:
@@ -571,8 +560,6 @@ jobs:
 
       - name: Read and validate release version
         id: release-version
-        env:
-          FORCE_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
         run: |
           set -eu
           version="$(tr -d '[:space:]' < VERSION)"
@@ -581,7 +568,7 @@ jobs:
             exit 1
           fi
           release_tag="$version"
-          if [[ "$FORCE_RELEASE" != "true" ]] && git ls-remote --exit-code origin "refs/tags/$release_tag" >/dev/null 2>&1; then
+          if git ls-remote --exit-code origin "refs/tags/$release_tag" >/dev/null 2>&1; then
             echo "Release tag $release_tag already exists. Increase VERSION before releasing." >&2
             exit 1
           fi
@@ -873,7 +860,6 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
-      FORCE_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
 
     steps:
       - name: Check out the tested commit
@@ -1113,15 +1099,9 @@ jobs:
             release-artifacts/backend-sbom.cdx.json
             release-artifacts/SHA256SUMS
           )
-          if [[ "$FORCE_RELEASE" == "true" ]] && gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "${assets[@]}" \
-              --repo "$GITHUB_REPOSITORY" \
-              --clobber
-          else
-            gh release create "$RELEASE_TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              --title "RestaurantHub $RELEASE_TAG" \
-              --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
-              "${assets[@]}"
-          fi
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "RestaurantHub $RELEASE_TAG" \
+            --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
+            "${assets[@]}"
