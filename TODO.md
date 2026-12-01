@@ -65,7 +65,8 @@ lehetséges.
     kiterjesztéssel találhatók.
   - [x] A helyi Kubernetes-dev-klaszterhez a 6. heti tananyaggal összhangban
     a `kind` használatát választani. Ez helyi, egy node-os működési és
-    reprodukciós bizonyítékot ad; nem helyettesít többgépes prod-klasztert.
+    reprodukciós bizonyítékot ad; a projekt nem követel meg többgépes vagy
+    felhős prod-klasztert.
   - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
@@ -382,7 +383,8 @@ lehetséges.
 - [ ] **Kubernetes működési bizonyíték**
   - [x] Tiszta dev-klaszterben telepítést, szolgáltatáselérést és probe-okat
     bemutatni.
-  - [ ] Példánypótlást és a prod klaszter működését bizonyítani.
+  - [ ] Példánypótlást és a helyi, éleshez hasonló prod-szimuláció működését
+    bizonyítani.
   - [ ] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
     hibás állapotban is.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
@@ -391,10 +393,10 @@ lehetséges.
   Secretet és szükség esetén a GHCR pull Secretet kezelik.
 - [x] A környezetek ideiglenes leállításához közös gyökérszintű `stop.ps1` és
   `stop.sh` parancs készült; ez nem törli a namespace-t vagy a PVC-ket.
-- [x] A `test` környezet tényleges klasztertelepítését és alap smoke-
-  ellenőrzését rögzíteni.
-- [ ] A `prod` környezet tényleges klasztertelepítését és smoke-ellenőrzését
-  rögzíteni.
+- [x] A `test` környezet tényleges klasztertelepítését, smoke- és
+  rendszerellenőrzését rögzíteni.
+- [x] A `prod` környezet tényleges helyi klasztertelepítését és alap
+  smoke-ellenőrzését rögzíteni. Ez nem többgépes vagy felhős prod-bizonyíték.
 
 ## 6. Helm, GitOps és kiadáskezelés
 
@@ -435,7 +437,7 @@ lehetséges.
     chartban ezt külön values/configuration
     stratégiát és ellenőrzési célt meghatározni; a környezetek ne használjanak
     közös MongoDB-adatot, volume-ot vagy titkot.
-  - [ ] A dev környezetet fejlesztési próbákra, a test környezetet a
+  - [x] A dev környezetet fejlesztési próbákra, a test környezetet a
     release-jelölt image-ek és smoke/rendszertesztek ellenőrzésére, a prod
     környezetet pedig a jóváhagyott kiadás futtatására használni. A pontos
     környezetek és a szükséges eltérések legyenek láthatók a
@@ -463,8 +465,8 @@ lehetséges.
 - [ ] **Verzióváltás és rollback**
   - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
     működésellenőrzést végrehajtani a helyi dev klaszterben.
-  - [ ] Hibás kiadásból történő visszaállítást és Argo CD/GitOps-alapú
-    helyreállítást is bizonyítani.
+  - [x] Hibás kiadásból történő Helm-visszaállítást bizonyítani; a GitOps/Git
+    revert alapú helyreállítás külön nyitott feladat.
   - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
   - [ ] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
@@ -484,11 +486,12 @@ lehetséges.
     frissítés hatókörét, jogosultságát, naplózását, az image-tag és a tartós
     release-artifactok következményeit előre rögzíteni; normál push ne
     használhassa véletlenül.
-  - [ ] A Kubernetes-kiadás csak a korábban ellenőrzött artifactból és
+  - [x] A Kubernetes-kiadás csak a korábban ellenőrzött artifactból és
     digestelt GHCR-image-ből dolgozzon. A Helm/GitOps által használt
     image-digestet a release-manifesthez, a környezethez és a kiadási
     bizonyítékhoz kötni; újrabuildelés ne történjen a biztonsági kapu és a
-    telepítés között.
+    telepítés között. A test és a helyi prod ugyanazokat a backend- és
+    frontend-digesteket használta.
   - [ ] A Kubernetes-bevezetés után a meglévő artifactláncot a deployjal
     összekötni: a release-candidate, security/SBOM, GHCR-publikálás,
     `imagePullSecret`, Helm-renderelés, test-környezetbeli ellenőrzés és
@@ -544,9 +547,9 @@ lehetséges.
 - [ ] **Hiba- és helyreállítási folyamat**
   - [ ] Legalább egy felhasználói hibaútvonalat (például kapacitáshiányos
     foglalást) automatizáltan ellenőrizni.
-  - [ ] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
+  - [x] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
     új bizonyítékkal igazolni.
-  - [ ] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
+  - [x] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
     ellenőrzését rögzíteni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
