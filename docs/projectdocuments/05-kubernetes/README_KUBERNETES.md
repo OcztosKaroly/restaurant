@@ -120,6 +120,27 @@ fájlban. Ez a `dev` ágból a Helm chart `values.dev.yaml` értékeivel a helyi
 viselkedést. A runtime Secret továbbra is a telepítési környezet felelőssége,
 nem kerül Gitbe.
 
+Az Argo CD komponensei a helyi `restaurant-dev` kind-klaszter `argocd`
+namespace-ében futnak. A `start.ps1 --dev` és a `start.sh --dev` ellenőrzi,
+hogy az Argo CD telepítve és kész-e; friss kind-klaszter esetén automatikusan
+meghívja a rögzített verziójú install szkriptet. Így ezt nem kell minden
+indítás előtt külön fejben nyilvántartani.
+
+Az újratelepítés reprodukálhatóan a
+[`install.ps1`](../../../deploy/gitops/argocd/install.ps1) vagy az
+[`install.sh`](../../../deploy/gitops/argocd/install.sh) szkripttel végezhető;
+az Argo CD verziója ezekben rögzített.
+
+A GitHub repository privát hozzáférése miatt a dev indítás repository-
+credentialt kezel. Egyszer másold a `.env.local.example` fájlt `.env.local`
+néven, és töltsd ki benne az `ARGOCD_GITHUB_TOKEN` értékét. A `.env.local`
+ignorált fájl, nem kerül Gitbe. A `start.ps1 --dev` vagy `start.sh --dev` ezt
+automatikusan beállítja az Argo CD-ben minden új klaszter létrehozásakor.
+
+A token csak a helyi Argo CD Secretbe kerülhet; forrásfájlba, values-fájlba és
+CI-artifactba nem. A `cleanup --dev` után a következő indítás így nem igényel
+külön `argocd repo add` parancsot.
+
 ## Argo CD előfeltételei
 
 Az Argo CD használatához önmagában nem elegendő a Helm telepítése. Szükséges:
@@ -135,11 +156,9 @@ Az Argo CD használatához önmagában nem elegendő a Helm telepítése. Szüks
 - a cél namespace-ek és a szükséges pull/runtime Secret-ek előzetes,
   biztonságos kezelése.
 
-A jelenlegi helyi kind-klaszter használható tanulási és működési bizonyítékra,
-de Argo CD telepítése előtt külön el kell dönteni, hogy az Argo CD ugyanabba a
-klaszterbe kerül-e, vagy külön management-klaszterbe. Első fejlesztési
-szakaszban ezt még nem telepítjük; előbb a Helm chart renderelését és a
-környezeti értékek helyességét ellenőrizzük.
+A jelenlegi helyi kind-klaszter használható tanulási és működési bizonyítékra.
+Az Argo CD ebben a klaszterben került telepítésre; ez lokális GitOps-bizonyíték,
+nem többgépes vagy éles management-klaszter bizonyítéka.
 
 ## Nyitott bizonyítékok
 
@@ -147,4 +166,10 @@ környezeti értékek helyességét ellenőrizzük.
 - test/prod klasztertelepítés és smoke-ellenőrzés;
 - digestelt prod-promóció;
 - Argo CD/GitOps folyamat;
-- hibás kiadás és rollback működési bizonyítéka.
+- hibás kiadás és Argo CD/GitOps-alapú rollback működési bizonyítéka.
+
+A helyi dev klaszterben a Helm rollback alapfolyamata már ellenőrzött:
+egy kontrollált replica-változás a 2. Helm-revíziót hozta létre, majd a
+`helm rollback restaurant 1 --namespace restaurant-dev` visszaállította az
+eredeti egy példányos állapotot. A rollout sikeres volt, és a
+`http://localhost:7401/api/health` végpont ismét `{"status":"ok"}` választ adott.
