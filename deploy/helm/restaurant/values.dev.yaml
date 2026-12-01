@@ -10,9 +10,6 @@ images:
     repository: restaurant-frontend
     tag: dev
 
-replicaCount:
-  backend: 2
-
 imagePullSecrets:
   enabled: false
 
