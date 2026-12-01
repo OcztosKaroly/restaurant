@@ -5,6 +5,9 @@ Ez a dokumentum a Compose-ról Kubernetesre történő migráció után követke
 lezárását a [README_KUBERNETES-MIGRATION.md](./README_KUBERNETES-MIGRATION.md)
 írja le.
 
+A működések tényleges lefuttatásához és bizonyításához használd a
+[Kubernetes-ellenőrzési kézikönyvet](./README_KUBERNETES-VERIFICATION.md).
+
 ## Környezetek
 
 A projekt három elkülönített Kubernetes-környezetet használ:
@@ -140,6 +143,13 @@ automatikusan beállítja az Argo CD-ben minden új klaszter létrehozásakor.
 A token csak a helyi Argo CD Secretbe kerülhet; forrásfájlba, values-fájlba és
 CI-artifactba nem. A `cleanup --dev` után a következő indítás így nem igényel
 külön `argocd repo add` parancsot.
+
+Ez az `ARGOCD_GITHUB_TOKEN` csak a privát Git repository olvasására szolgál.
+A helyi `test` és `prod` image-pullhoz külön `GHCR_USERNAME` és `GHCR_TOKEN`
+kell a `.env.local` fájlban. A GHCR-tokenhez GitHub PAT (classic), legalább
+`read:packages` jogosultság és a privát package olvasási jogosultsága szükséges.
+A `start.ps1` és a `start.sh` ezt `ghcr-pull-secret` Kubernetes Secretté
+alakítja; a két token nem cserélhető fel.
 
 ## Argo CD előfeltételei
 

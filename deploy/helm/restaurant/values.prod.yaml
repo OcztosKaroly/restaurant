@@ -10,6 +10,16 @@ images:
     repository: ghcr.io/ocztoskaroly/restaurant-frontend
     tag: v1.1.1
 
+service:
+  backend:
+    type: NodePort
+    port: 3000
+    nodePort: 32000
+  frontend:
+    type: NodePort
+    port: 80
+    nodePort: 32080
+
 imagePullSecrets:
   enabled: true
 

@@ -382,7 +382,7 @@ lehetséges.
 - [ ] **Kubernetes működési bizonyíték**
   - [x] Tiszta dev-klaszterben telepítést, szolgáltatáselérést és probe-okat
     bemutatni.
-  - [ ] Példánypótlást és a test/prod klaszterek működését bizonyítani.
+  - [ ] Példánypótlást és a prod klaszter működését bizonyítani.
   - [ ] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
     hibás állapotban is.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
@@ -391,8 +391,10 @@ lehetséges.
   Secretet és szükség esetén a GHCR pull Secretet kezelik.
 - [x] A környezetek ideiglenes leállításához közös gyökérszintű `stop.ps1` és
   `stop.sh` parancs készült; ez nem törli a namespace-t vagy a PVC-ket.
-- [ ] A `test` és `prod` környezet tényleges klasztertelepítését és smoke-
+- [x] A `test` környezet tényleges klasztertelepítését és alap smoke-
   ellenőrzését rögzíteni.
+- [ ] A `prod` környezet tényleges klasztertelepítését és smoke-ellenőrzését
+  rögzíteni.
 
 ## 6. Helm, GitOps és kiadáskezelés
 
@@ -450,11 +452,11 @@ lehetséges.
   - [x] A dev indítókat Argo CD-előfeltétel-ellenőrzéssel kiegészíteni, hogy
     friss kind klaszter esetén automatikusan telepítsék, meglévő klaszternél
     pedig megvárják az Argo CD readiness állapotát.
-  - [ ] GitHub repository-credentialt biztonságosan létrehozni a helyi Argo CD
-    Secretben, majd az Application sync állapotát és health állapotát
+  - [x] GitHub repository-credentialt biztonságosan létrehozni a helyi Argo CD
+    Secretben, majd az Application `Synced` és `Healthy` állapotát bizonyítani.
+  - [x] Az Argo CD self-heal működését kontrollált replica-drifttel
     bizonyítani.
-  - [ ] Sync, self-heal, prune, health és drift-ellenőrzési viselkedést
-    tudatosan beállítani és dokumentálni.
+  - [x] A prune-ellenőrzést és a kapcsolódó Secret/PVC-védelmet bizonyítani.
   - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
     deployment-forrásba; a futtatást a GitOps folyamat végezze.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
