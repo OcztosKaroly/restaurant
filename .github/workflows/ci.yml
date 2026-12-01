@@ -648,11 +648,13 @@ jobs:
           set -eu
           mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
           docker run --rm \
+            --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
             --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
-            --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+            --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/tmp/trivy-cache" \
             --workdir /src \
             "$TRIVY_IMAGE" fs \
+            --cache-dir /tmp/trivy-cache \
             --scanners vuln,secret \
             --format json \
             --output /reports/source-scan.raw.json \
@@ -757,10 +759,12 @@ jobs:
           mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
           for image in frontend backend; do
             docker run --rm \
+              --user "$(id -u):$(id -g)" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/release-artifacts,target=/artifacts,readonly" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
-              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/tmp/trivy-cache" \
               "$TRIVY_IMAGE" image \
+              --cache-dir /tmp/trivy-cache \
               --input "/artifacts/${image}-image.tar" \
               --scanners vuln,secret \
               --format json \
@@ -768,10 +772,12 @@ jobs:
               --exit-code 0
 
             docker run --rm \
+              --user "$(id -u):$(id -g)" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/release-artifacts,target=/artifacts,readonly" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/security-reports,target=/reports" \
-              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/tmp/trivy-cache" \
               "$TRIVY_IMAGE" image \
+              --cache-dir /tmp/trivy-cache \
               --input "/artifacts/${image}-image.tar" \
               --format cyclonedx \
               --output "/reports/${image}-sbom.cdx.json"
@@ -987,10 +993,12 @@ jobs:
               > "published-security/${image}-metadata.txt"
 
             docker run --rm \
+              --user "$(id -u):$(id -g)" \
               --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
-              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/tmp/trivy-cache" \
               "$TRIVY_IMAGE" image \
+              --cache-dir /tmp/trivy-cache \
               --input "/artifacts/${image}-published-image.tar" \
               --scanners vuln,secret \
               --format json \
@@ -998,10 +1006,12 @@ jobs:
               --exit-code 0
 
             docker run --rm \
+              --user "$(id -u):$(id -g)" \
               --mount "type=bind,source=$RUNNER_TEMP,target=/artifacts,readonly" \
               --mount "type=bind,source=$GITHUB_WORKSPACE/published-security,target=/reports" \
-              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/root/.cache/trivy" \
+              --mount "type=bind,source=$RUNNER_TEMP/trivy-cache,target=/tmp/trivy-cache" \
               "$TRIVY_IMAGE" image \
+              --cache-dir /tmp/trivy-cache \
               --input "/artifacts/${image}-published-image.tar" \
               --format cyclonedx \
               --output "/reports/${image}-sbom.cdx.json"

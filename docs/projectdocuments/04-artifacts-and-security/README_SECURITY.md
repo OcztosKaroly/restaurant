@@ -71,6 +71,12 @@ A workflow a Trivy `0.76.2` kiadásának ellenőrzött, digesttel rögzített
 konténerét használja. A vizsgálatok eredménye JSON, az image-leltárak pedig
 CycloneDX formátumú SBOM-ok.
 
+A Trivy-konténerek a GitHub runner aktuális UID/GID értékével futnak, és a
+cache-t a runner által írható `/tmp/trivy-cache` útvonalra csatolják. Így a
+bind mounttal létrehozott jelentések nem lesznek root tulajdonúak, ezért a
+következő Node.js-lépések biztonságosan tudják azokat bizonyítékmetaadattal
+annotálni és tisztított másolattá alakítani.
+
 A jelenlegi döntési kapu:
 
 - HIGH és CRITICAL sérülékenység blokkol;
