@@ -167,6 +167,31 @@ Forrás: [Trivy secret scanning dokumentáció](https://trivy.dev/docs/latest/gu
 
 ## Jelenlegi validálási állapot
 
+### 2026. december 1-jei release-gate blokkolás és javítás
+
+A `main` merge utáni
+[46705609377-es GitHub Actions-futás](https://github.com/OcztosKaroly/restaurant/actions/runs/46705609377)
+release image security gate lépése 10 blokkoló találattal állt le. Ez 7 egyedi
+CVE-azonosítót jelentett, amelyek csomagszinten ismétlődtek:
+
+- a frontend Alpine-rétegében az `libcrypto3` és `libssl3` csomag
+  `3.5.9-r1`, valamint az `libxml2` `2.13.9-r3` verziója volt érintett;
+- a backend Alpine-rétegében az `libcrypto3` és `libssl3` csomag
+  `3.5.9-r0` verziója volt érintett;
+- a javított Alpine-csomagok rendre `3.5.10-r0`, illetve `2.13.9-r4` vagy
+  újabb verziók voltak.
+
+A javítás a production image-ek Dockerfile-jaiban az Alpine-réteg frissítése
+lett az alkalmazási csomagok telepítése előtt. A lokálisan újraépített
+image-ekben a frontend `libxml2` csomagja `2.13.9-r5`, az OpenSSL-csomagok
+pedig `3.5.10-r0` verzióra frissültek. Ugyanazzal a rögzített Trivy 0.76.2
+scannerrel végzett újravizsgálás mindkét image-nél 0 blokkoló találatot adott,
+és a `scripts/security-gate.mjs` kapu `pass` állapotot eredményezett.
+
+Ez a helyi javítási bizonyíték. A GitHub Actions-ben a javított commit új
+release-candidate buildjének és release image security gate-jének sikeres
+futása még szükséges a kiadás tényleges engedélyezéséhez.
+
 A workflow-szintű forrásvizsgálat helyi reprodukciója sikeres lett, és a
 security-kapu nem talált blokkoló leletet. A production Dockerfile-okból frissen
 épített frontend- és backend-image-ek vizsgálata szintén sikeres lett; a
