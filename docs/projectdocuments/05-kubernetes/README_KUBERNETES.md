@@ -202,11 +202,11 @@ nem többgépes vagy éles management-klaszter bizonyítéka.
 - hibás kiadás és Argo CD/GitOps-alapú rollback;
 - állapot-, esemény- és naplóvizsgálat sikeres és hibás állapotban.
 
-A workflow új `kubernetes-cluster-validation` jobja CI-ban ideiglenes kind
+A workflow `kubernetes-cluster-validation` jobja CI-ban ideiglenes kind
 klasztert hoz létre, a chartot telepíti, rolloutot és health endpointot
 ellenőriz, majd a renderelt manifestet, klaszterállapotot és imageID-ket
-artifactként menti. Ennek első GitHub Actions-futtatása szükséges a
-végleges CI-bizonyíték lezárásához.
+artifactként menti. A job sikeres GitHub Actions-futtatása a CI-bizonyítékot
+lezárta.
 
 A helyi dev klaszterben a Helm rollback alapfolyamata már ellenőrzött:
 egy kontrollált replica-változás a 2. Helm-revíziót hozta létre, majd a
