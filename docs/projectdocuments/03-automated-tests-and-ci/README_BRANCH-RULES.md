@@ -84,7 +84,7 @@ a `main` célágra érvényes branch protection szabály dönti el, hogy szüks�
 a `main` legfrissebb állapotát tartalmaznia a PR-ágnak.
 
 A kötelező review- és approval-feltétel nincs bekapcsolva. A projektet
-egyetlen fejlesztő készíti, ezért a fejlesztőbrigád mérete nem indokol külső
+egyetlen fejlesztő készíti, ezért a fejlesztőcsapat mérete nem indokol külső
 reviewert vagy kötelező approvalt. A változtatások ellenőrzését a kötelező
 CI-futás, a saját diff- és önellenőrzés, valamint a technikai bizonyítékok
 megőrzése biztosítja.
