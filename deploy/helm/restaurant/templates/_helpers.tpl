@@ -20,3 +20,11 @@ imagePullSecrets:
   - name: {{ .Values.imagePullSecrets.name }}
 {{- end }}
 {{- end -}}
+
+{{- define "restaurant.image" -}}
+{{- if .digest -}}
+{{ .repository }}@{{ .digest }}
+{{- else -}}
+{{ .repository }}:{{ .tag }}
+{{- end -}}
+{{- end -}}
