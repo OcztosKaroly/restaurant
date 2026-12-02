@@ -85,7 +85,6 @@ jobs:
     name: Backend integration tests
     needs:
       - backend-unit
-      - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -212,7 +211,6 @@ jobs:
   frontend-build:
     name: Frontend production build
     needs:
-      - backend-unit
       - frontend-unit
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -667,9 +665,7 @@ jobs:
     name: Build shared release candidates
     if: ${{ needs.release-preflight.outputs.should_publish == 'true' }}
     needs:
-      - system-tests
       - release-preflight
-      - cluster-validation
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
