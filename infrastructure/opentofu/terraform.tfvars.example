@@ -1,0 +1,10 @@
+# Copy this file to ../.local/terraform.tfvars for local overrides.
+# Never commit the copied file or real credentials.
+backend_port = 3001
+frontend_port = 7401
+mongo_port   = 27018
+
+mongo_root_username  = "root"
+mongo_root_password  = "replace-with-a-local-value"
+jwt_secret           = "replace-with-a-local-value"
+refresh_token_pepper = "replace-with-a-local-value"
