@@ -507,9 +507,36 @@ lehetséges.
 
 ## 7. IaC és konfigurációautomatizálás
 
+- [x] **Jelenlegi IaC- és reprodukálhatósági állapot felmérése**
+  - [x] A helyi Compose-, mintakonfiguráció- és lockfile-alapú reprodukció
+    meglévő bizonyítékait összegyűjteni.
+  - [x] A projekt saját OpenTofu- és Ansible-forrásainak hiányát, valamint a
+    tananyag és a projekt határát dokumentálni.
+  - [x] A további teljesítés réteghatárait és elfogadási feltételeit rögzíteni
+    a [07-es IaC- és reprodukálhatósági dokumentációban](docs/projectdocuments/07-iac-and-reproducibility/README.md).
+  - **Állapot:** a felmérés és a döntési kezdemény elkészült; a pont
+    teljesítéséhez az alábbi megvalósítási feladatok még szükségesek.
+  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
+    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
+
+- [x] **5/5 fejlesztési terv és első scope-döntés**
+  - [x] A teljesítést mérföldkövekre bontani, minden mérföldkőhöz
+    elfogadási bizonyítékot rendelni.
+  - [x] Rögzíteni, hogy a Compose helyi környezet, a Kubernetes/Helm/GitOps
+    telepítési réteg, az OpenTofu infrastruktúra-életciklus és az Ansible
+    csak indokolt host-konfigurációs réteg lehet.
+  - [x] A tananyag és az ideiglenes `tmp/`-bizonyíték határát a
+    projektforrásoktól elkülöníteni.
+  - **Állapot:** elkészült a
+    [07-es dokumentáció fejlesztési terve és első scope-része](docs/projectdocuments/07-iac-and-reproducibility/README.md).
+
 - [ ] **OpenTofu infrastruktúra mint kód**
+  - [x] A projekt-saját, Compose-tól elkülönített helyi OpenTofu-környezet
+    hálózatát, volume-jait, image-eit és konténereit deklarálni.
+  - [x] Az OpenTofu- és Docker-provider-verziót, valamint a lokális bemeneti
+    fájl és state kizárását rögzíteni.
   - [ ] A választott klaszter-, hálózati-, tárolási- és környezeti erőforrásokat
-    deklarálni.
+    a végleges célkörnyezethez is deklarálni.
   - [ ] `plan`, változás-jóváhagyás, state-kezelés, locking és state-ben
     megjelenő érzékeny adatok kezelésének folyamatát dokumentálni.
   - [ ] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
