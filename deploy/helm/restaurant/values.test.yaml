@@ -5,12 +5,12 @@ namespace:
 images:
   backend:
     repository: ghcr.io/ocztoskaroly/restaurant-backend
-    tag: v1.2.3
-    digest: sha256:fbce8259e82d7fff7de50fabc1ef8a34d390a6efdb6c2f8edcfb8f0282f293d5
+    tag: v1.3.0
+    digest: sha256:78aecd114f42ab2344ae6dc2cabba9fc2a217165f536c898e6a030f098767ce3
   frontend:
     repository: ghcr.io/ocztoskaroly/restaurant-frontend
-    tag: v1.2.3
-    digest: sha256:eac69f92cae76e5f1ea689aede4e245e5cea599b14a142a73655ddd1c16a7c98
+    tag: v1.3.0
+    digest: sha256:83f15f35324f941bc13a581a426f8175c83a09d0cabbab64883df5c17110e7a5
 
 service:
   backend:
