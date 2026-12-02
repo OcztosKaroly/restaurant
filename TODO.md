@@ -369,7 +369,11 @@ lehetséges.
     elkülöníteni.
   - [x] Readiness-, liveness- és szükség esetén startup-probe-okat megadni.
   - [x] Erőforrásigényeket és limiteket beállítani.
-  - [ ] Security contextet és image policy-t tovább finomítani.
+  - [x] Security contextet és image policy-t tovább finomítani. A backend
+    non-root profilt, az alkalmazási podok seccomp/capability korlátozást,
+    a test/prod alkalmazási image-ek pedig kötelező digest-rögzítést kaptak;
+    az nginx és MongoDB image-ek szükséges capability-kivételét a chart
+    explicit módon tartalmazza.
   - [x] A tartós MongoDB-adat kezelését és a volume-ok életciklusát
     dokumentálni.
   - [x] A Kompose használatát mérlegelni és a kézzel készített manifest mellett
@@ -380,10 +384,10 @@ lehetséges.
     összehasonlító kísérlete nem része a lezárt migráció elfogadási
     feltételeinek.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
-- [ ] **Kubernetes működési bizonyíték**
+- [x] **Kubernetes működési bizonyíték**
   - [x] Tiszta dev-klaszterben telepítést, szolgáltatáselérést és probe-okat
     bemutatni.
-  - [ ] Példánypótlást és a helyi, éleshez hasonló prod-szimuláció működését
+  - [x] Példánypótlást és a helyi, éleshez hasonló prod-szimuláció működését
     bizonyítani.
   - [x] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
     hibás állapotban is. Az `ImagePullBackOff` hibánál konténernapló még nem
@@ -445,9 +449,11 @@ lehetséges.
     `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` bemenetekben,
     nyílt titok tárolása nélkül.
   - [ ] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
-    ellenőrizni.
+    ellenőrizni. A `cluster-validation` job elkészült; a pont lezárásához
+    egy sikeres GitHub Actions-futtatás és a mentett klaszter-artifact
+    szükséges.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **GitOps és Argo CD**
+- [x] **GitOps és Argo CD**
   - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
     készíteni a `deploy/gitops/argocd/restaurant-dev.yaml` fájlban.
   - [x] Az Argo CD komponenseit a helyi kind klaszter `argocd` namespace-ébe
@@ -460,17 +466,17 @@ lehetséges.
   - [x] Az Argo CD self-heal működését kontrollált replica-drifttel
     bizonyítani.
   - [x] A prune-ellenőrzést és a kapcsolódó Secret/PVC-védelmet bizonyítani.
-  - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
+  - [x] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
     deployment-forrásba; a futtatást a GitOps folyamat végezze.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **Verzióváltás és rollback**
+- [x] **Verzióváltás és rollback**
   - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
     működésellenőrzést végrehajtani a helyi dev klaszterben.
   - [x] Hibás kiadásból történő Helm-visszaállítást és GitOps/Git revert alapú
     helyreállítást is bizonyítani.
-  - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
+  - [x] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
-  - [ ] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
+  - [x] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
     alkalmazáskiadási verziója `vMAJOR.MINOR.PATCH` alakban, a Git/GitHub
     azonosítója megegyezik a gyökérbeli `VERSION` `v<major>.<minor>.<patch>`
     értékével, a Helm chart `version`/`appVersion` és az image digest pedig
@@ -492,7 +498,7 @@ lehetséges.
     bizonyítékhoz kötni; újrabuildelés ne történjen a biztonsági kapu és a
     telepítés között. A test és a helyi prod ugyanazokat a backend- és
     frontend-digesteket használta.
-  - [ ] A Kubernetes-bevezetés után a meglévő artifactláncot a deployjal
+  - [x] A Kubernetes-bevezetés után a meglévő artifactláncot a deployjal
     összekötni: a release-candidate, security/SBOM, GHCR-publikálás,
     `imagePullSecret`, Helm-renderelés, test-környezetbeli ellenőrzés és
     prod-promóció teljes útját egyetlen visszakereshető
