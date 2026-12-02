@@ -1,0 +1,6 @@
+apiVersion: v2
+name: restaurant
+description: Helm chart for the restaurant application
+type: application
+version: 0.1.0
+appVersion: v1.1.1

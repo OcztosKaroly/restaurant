@@ -55,10 +55,18 @@ lehetséges.
     [Mongoose modellek](server/models)
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
     [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
-- [ ] **Technológiai döntések indoklása**
-  - [ ] A helyi Docker Compose- és Docker-konfiguráció, valamint a későbbi
-    telepítési megoldás határát dokumentálni. A Compose a helyi fejlesztési
-    és ellenőrzési környezet része, nem a későbbi telepítési célplatform.
+- [x] **Technológiai döntések indoklása**
+  - [x] A korábbi Docker Compose- és Docker-konfiguráció, valamint a jelenlegi
+    Kubernetes-alapú telepítés határát dokumentálni. A Kubernetes a jelenlegi
+    aktív futtatási célplatform.
+  - [x] A már nem használt Compose-alapú telepítési elemeket és változatokat
+    archiválni, nem törölni. Az archivált fájlok a
+    `docs/archiv/programrendszerek-fejlesztese/` könyvtárban, `.archived`
+    kiterjesztéssel találhatók.
+  - [x] A helyi Kubernetes-dev-klaszterhez a 6. heti tananyaggal összhangban
+    a `kind` használatát választani. Ez helyi, egy node-os működési és
+    reprodukciós bizonyítékot ad; a projekt nem követel meg többgépes vagy
+    felhős prod-klasztert.
   - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
@@ -67,15 +75,6 @@ lehetséges.
     [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 1. Reprodukálható helyi környezet és áttekinthető repository
-
-Ez a szakasz közvetlenül a
-**„Reprodukálható helyi környezet és áttekinthető repository – 5 pont”**
-értékelési területhez tartozik. A jelenlegi kiindulópont az alkalmazás,
-repository és helyi futtatási környezet. A `docker-compose.yml`,
-a Dockerfile-ok és a hozzájuk tartozó konfiguráció ebben a szakaszban
-felmérendő és ellenőrzendő helyi környezetet alkotnak. A Kubernetes, Helm,
-GitOps és a deklaratív telepítés nem ennek az 5 pontos területnek a feladata,
-hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 - [x] **A helyi környezet felmérése**
   - [x] A `docker-compose.yml`, a frontend- és backend-Dockerfile-ok, a
@@ -97,8 +96,8 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
   - [x] Egyértelműen elkülöníteni az alkalmazás forrását, a projekt saját
     dokumentációját, az archivált anyagokat és a `docs/devops/` alatt
     található gyakorlati tananyagokat.
-  - [x] A README-ben külön megjelölni a jelenlegi helyi Compose-futtatás és
-    a későbbi DevOps-célállapot határát.
+  - [x] A README-ben a jelenlegi Kubernetes-futtatási útvonalat és a hozzá
+    tartozó gyökérszintű parancsokat rögzíteni.
   - [x] A gyökérben és a részprojektekben lévő `package.json` és lockfile-ok
     szerepét, valamint a szükséges Node.js és npm verzióját rögzíteni.
   - **Elfogadási feltétel:** egy új közreműködő tiszta checkoutból meg tudja
@@ -107,13 +106,12 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
     elvégezni. **Állapot:** teljesített.
 
 - [x] **Környezet- és konfigurációkezelés**
-  - [x] Érvényes, futtatható `.env.example` készítése a helyi futtatáshoz
-    szükséges változókhoz; a mintafájlban ne maradjon hibás URI vagy
-    hiányzó érték.
-  - [x] A helyi konfiguráció létrehozásának és használatának módját
-    dokumentálni.
-  - [x] A fejlesztői seedadatok, a MongoDB-adat és a lokális feltöltések
-    életciklusát leírni, beleértve a tiszta újraindítás módját is.
+  - [x] A Kubernetes ConfigMap- és Secret-stratégiát, valamint a lokális
+    runtime Secret automatikus létrehozását dokumentálni.
+  - [x] A Kubernetes-konfiguráció használatát és a valódi titkok repositoryból
+    való kizárását dokumentálni.
+  - [x] A fejlesztői seedadatok, a MongoDB-adat és a feltöltések PVC-életciklusát
+    leírni, beleértve a stop, start és cleanup műveleteket.
   - **Elfogadási feltétel:** a helyi környezet indításához nincs szükség
     személyhez vagy géphez kötött, nem dokumentált konfigurációra vagy
     kézi forráskód-módosításra. **Állapot:** teljesített.
@@ -258,16 +256,6 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 ## 3. DevSecOps, artifactok és titokkezelés
 
-> Ez a következő fejlesztési blokk. A mostani automatizált tesztelési és CI
-> feladatban nem kell a titokkezelést, a secret scanninget, a registry-
-> hitelesítő adatok kialakítását vagy a digitális aláírást megvalósítani.
-> Ezeket a kapcsolódó artifact- és CI-interfészek fenntartása mellett a
-> DevSecOps-blokkban kell kidolgozni. A CI-ban már megőrzött tesztlogok és
-> buildkimenetek diagnosztikai artifactok; önmagukban nem jelentenek
-> kiadási image-et, biztonsági vizsgálatot, SBOM-ot vagy ellenőrzött
-> kiadási láncot. A már elkészült részfeladatok jelölése `[x]`, a még
-> ellenőrzésre vagy manuális beállításra váró feladatok jelölése `[ ]`.
-
 - [x] **Automatizált biztonsági vizsgálatok és döntési kapu**
   - [x] A CI-ban meghatározni és dokumentálni a vizsgálatok hatókörét:
     forráskód és titokkeresés, frontend- és backend-függőségek, valamint a
@@ -356,46 +344,165 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 
 ## 5. Kubernetes-alapú deklaratív telepítés
 
-- [ ] **Kubernetes erőforrások**
-  - [ ] Frontend-, backend- és adatbázis-komponensekhez a szükséges
+- [x] **Első fejlesztési pont – dev frontend-, backend- és MongoDB-alap**
+  - [x] A `restaurant-dev` namespace, a backend ConfigMap és a helyi Secret
+    mintája létrejött a `deploy/kubernetes/dev/` alatt.
+  - [x] A MongoDB StatefulSet, headless Service, PersistentVolumeClaim és
+    readiness/liveness ellenőrzés létrejött.
+  - [x] A backend Deployment, Service, konfigurációs Secret-hivatkozások,
+    erőforrásigények és `/api/health` probe-ok létrejöttek.
+  - [x] A frontend Deployment és Service, valamint a same-origin `/api` és
+    `/uploads` proxyútvonal létrejött; a kliens közvetlen `localhost:3000`
+    hivatkozásai megszűntek.
+  - [x] A backend feltöltési könyvtára külön PersistentVolumeClaimet kapott,
+    és a dev-erőforrások Kustomize-ból egyben renderelhetők.
+  - [x] A manifesteket valódi dev-klaszterben alkalmazni, a rolloutot és a
+    backend health endpointot bizonyítani a `restaurant-dev` kind klaszterben.
+    A működési leírás a
+    `docs/projectdocuments/05-kubernetes/README_KUBERNETES-MIGRATION.md`
+    dokumentumban található.
+
+- [x] **Kubernetes erőforrások**
+  - [x] Frontend-, backend- és adatbázis-komponensekhez a szükséges
     Deployment/StatefulSet, Service és konfigurációs erőforrásokat létrehozni.
-  - [ ] ConfigMap és Secret használatával a konfigurációt és a titkokat
+  - [x] ConfigMap és Secret használatával a konfigurációt és a titkokat
     elkülöníteni.
-  - [ ] Readiness-, liveness- és szükség esetén startup-probe-okat megadni.
-  - [ ] Erőforrásigényeket, limiteket, security contextet és image policy-t
-    beállítani.
-  - [ ] A tartós MongoDB-adat kezelését és a volume-ok életciklusát
+  - [x] Readiness-, liveness- és szükség esetén startup-probe-okat megadni.
+  - [x] Erőforrásigényeket és limiteket beállítani.
+  - [x] Security contextet és image policy-t tovább finomítani. A backend
+    non-root profilt, az alkalmazási podok seccomp/capability korlátozást,
+    a test/prod alkalmazási image-ek pedig kötelező digest-rögzítést kaptak;
+    az nginx és MongoDB image-ek szükséges capability-kivételét a chart
+    explicit módon tartalmazza.
+  - [x] A tartós MongoDB-adat kezelését és a volume-ok életciklusát
     dokumentálni.
+  - [x] A Kompose használatát mérlegelni és a kézzel készített manifest mellett
+    dönteni. A végleges Kubernetes-erőforrások nem automatikus Kompose-
+    kimenetből, hanem a projekt követelményei alapján készültek.
+  - [x] A Kompose helyett választott kézi manifesteket rendereléssel,
+    klaszteroldali ellenőrzéssel és működési próbával igazolni. A Kompose
+    összehasonlító kísérlete nem része a lezárt migráció elfogadási
+    feltételeinek.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
-- [ ] **Kubernetes működési bizonyíték**
-  - [ ] Tiszta klaszterben telepítést, szolgáltatáselérést, probe-okat és
-    példánypótlást bemutatni.
-  - [ ] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
-    hibás állapotban is.
+- [x] **Kubernetes működési bizonyíték**
+  - [x] Tiszta dev-klaszterben telepítést, szolgáltatáselérést és probe-okat
+    bemutatni.
+  - [x] Példánypótlást és a helyi, éleshez hasonló prod-szimuláció működését
+    bizonyítani.
+  - [x] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
+    hibás állapotban is. Az `ImagePullBackOff` hibánál konténernapló még nem
+    keletkezik, ezért a Kubernetes eseménynapló a hibabizonyíték.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
+- [x] A `test` és `prod` Kustomize-környezethez rövid, véges PowerShell- és
+  Bash-indító/takarító szkriptek készültek; ezek a saját namespace-t, runtime
+  Secretet és szükség esetén a GHCR pull Secretet kezelik.
+- [x] A környezetek ideiglenes leállításához közös gyökérszintű `stop.ps1` és
+  `stop.sh` parancs készült; ez nem törli a namespace-t vagy a PVC-ket.
+- [x] A `test` környezet tényleges klasztertelepítését, smoke- és
+  rendszerellenőrzését rögzíteni.
+- [x] A `prod` környezet tényleges helyi klasztertelepítését és alap
+  smoke-ellenőrzését rögzíteni. Ez nem többgépes vagy felhős prod-bizonyíték.
 
 ## 6. Helm, GitOps és kiadáskezelés
 
-- [ ] **Helm chart és környezetek**
-  - [ ] A Kubernetes-erőforrásokat Helm chartba szervezni.
-  - [ ] Fejlesztői és éles jellegű környezethez külön values- és konfigurációs
-    stratégiát készíteni, titkok megosztása nélkül.
-  - [ ] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
-    ellenőrizni.
+- [x] **Helm chart és környezetek**
+  - [x] A közös Helm chart szerkezetét, metaadatait és az alkalmazási
+    erőforrások sablonjait létrehozni a `deploy/helm/restaurant/` alatt.
+  - [x] A `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml`
+    bemeneteket létrehozni, a namespace-, image-, konfiguráció-, NodePort-,
+    PVC- és erőforrás-eltéréseket láthatóvá tenni.
+  - [x] A runtime Secret és a GHCR pull Secret values-fájlokból való kizárását
+    rögzíteni.
+  - [x] A chartot `helm lint` és mindhárom környezet `helm template`
+    renderelésével ellenőrizni.
+  - [x] A sikeresen renderelt chartot a gyökérszintű `start.ps1` és `start.sh`
+    Helm release-ként használja; a runtime- és GHCR pull Secretek telepítés
+    előtt jönnek létre.
+  - [x] A gyökérszintű indítók a namespace-ek létrehozását is a Helm
+    telepítési folyamatához deklaratívan, `kubectl create namespace
+    --dry-run=client -o yaml | kubectl apply -f -` módon kezelik; a korábbi
+    Kustomize namespace-manifestek már nem részei az aktív indítási folyamatnak.
+  - [x] A megőrzött PVC-k mellett az indítók csak hiányzó runtime Secret esetén
+    generálnak új hitelesítési adatokat.
+  - [x] A Helm values-séma kötelező mezőkkel, környezet- és portkorlátokkal
+    létrejött a chartban.
+  - [x] A CI minden futásban Helm lintet és mindhárom környezetre renderelést
+    végez, a renderelt manifesteket artifactként megőrzi.
+  - [x] A test/prod image-tagjeit és a renderelt Kubernetes
+    `app.kubernetes.io/version` címkét a gyökérbeli `VERSION` alapján a
+    gyökérszintű indítók és a CI dinamikusan állítják be.
+  - [x] A dev Helm-renderelést a korábban használt Kustomize-forrással
+    erőforrás- és viselkedésszinten összevetni.
+  - [x] A Kustomize aktív alkalmazási fájljait eltávolítani, az aktív
+    dokumentációt Helmre aktualizálni, és a `deploy/kubernetes/` alatt csak a
+    Helm működéséhez szükséges kind-konfigurációt megtartani.
+  - [x] Három elkülönített célkörnyezetet kijelölni: `dev`, `test` és
+    `prod`. A Kustomize-előzetes overlayok külön `restaurant-dev`,
+    `restaurant-test` és `restaurant-prod` namespace-t használnak; a Helm
+    chartban ezt külön values/configuration
+    stratégiát és ellenőrzési célt meghatározni; a környezetek ne használjanak
+    közös MongoDB-adatot, volume-ot vagy titkot.
+  - [x] A dev környezetet fejlesztési próbákra, a test környezetet a
+    release-jelölt image-ek és smoke/rendszertesztek ellenőrzésére, a prod
+    környezetet pedig a jóváhagyott kiadás futtatására használni. A pontos
+    környezetek és a szükséges eltérések legyenek láthatók a
+    `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` bemenetekben,
+    nyílt titok tárolása nélkül.
+  - [x] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
+    ellenőrizni. A `cluster-validation` job sikeresen lefutott, és a
+    renderelt manifestet, klaszterállapotot és imageID-ket artifactként
+    megőrizte.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **GitOps és Argo CD**
-  - [ ] A Gitben tárolt kívánt állapothoz Argo CD Application-konfigurációt
-    készíteni.
-  - [ ] Sync, self-heal, prune, health és drift-ellenőrzési viselkedést
-    tudatosan beállítani és dokumentálni.
-  - [ ] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
+- [x] **GitOps és Argo CD**
+  - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
+    készíteni a `deploy/gitops/argocd/restaurant-dev.yaml` fájlban.
+  - [x] Az Argo CD komponenseit a helyi kind klaszter `argocd` namespace-ébe
+    telepíteni, és az alkalmazás CRD-ket létrehozni.
+  - [x] A dev indítókat Argo CD-előfeltétel-ellenőrzéssel kiegészíteni, hogy
+    friss kind klaszter esetén automatikusan telepítsék, meglévő klaszternél
+    pedig megvárják az Argo CD readiness állapotát.
+  - [x] GitHub repository-credentialt biztonságosan létrehozni a helyi Argo CD
+    Secretben, majd az Application `Synced` és `Healthy` állapotát bizonyítani.
+  - [x] Az Argo CD self-heal működését kontrollált replica-drifttel
+    bizonyítani.
+  - [x] A prune-ellenőrzést és a kapcsolódó Secret/PVC-védelmet bizonyítani.
+  - [x] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
     deployment-forrásba; a futtatást a GitOps folyamat végezze.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **Verzióváltás és rollback**
-  - [ ] Sikeres kiadást, hibás kiadást, visszaállítást és utólagos
-    működésellenőrzést végrehajtani.
-  - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
+- [x] **Verzióváltás és rollback**
+  - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
+    működésellenőrzést végrehajtani a helyi dev klaszterben.
+  - [x] Hibás kiadásból történő Helm-visszaállítást és GitOps/Git revert alapú
+    helyreállítást is bizonyítani.
+  - [x] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
+  - [x] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
+    alkalmazáskiadási verziója `vMAJOR.MINOR.PATCH` alakban, a Git/GitHub
+    azonosítója megegyezik a gyökérbeli `VERSION` `v<major>.<minor>.<patch>`
+    értékével, a Helm chart `version`/`appVersion` és az image digest pedig
+    külön azonosító. A `VERSION` release-azonosítója
+    legyen összekapcsolható, de ne helyettesítse az image digestet vagy a
+    Helm-revíziót.
+  - [x] Release-előállítás előtt ellenőrizni a Git taget és a GitHub Release-t
+    is. Ha a `VERSION` értékéhez már tartozik kiadás, az alapértelmezett
+    folyamat ne írja felül, ne töltsön fel újra artifactot, és ne készítsen
+    új release-t; a végén egyértelmű, nem hibának álcázott jelzésben közölje,
+    hogy a meglévő kiadás miatt nem történt új létrehozás.
+  - [x] A release-felülírási útvonalat megszüntetni: meglévő Git tag vagy
+    GitHub Release esetén a CI mindig kihagyja a kiadást, és új `VERSION`
+    szükséges. Ez az immutable release-ekkel és a reprodukálható
+    artifactlánccal összhangban áll.
+  - [x] A Kubernetes-kiadás csak a korábban ellenőrzött artifactból és
+    digestelt GHCR-image-ből dolgozzon. A Helm/GitOps által használt
+    image-digestet a release-manifesthez, a környezethez és a kiadási
+    bizonyítékhoz kötni; újrabuildelés ne történjen a biztonsági kapu és a
+    telepítés között. A test és a helyi prod ugyanazokat a backend- és
+    frontend-digesteket használta.
+  - [x] A Kubernetes-bevezetés után a meglévő artifactláncot a deployjal
+    összekötni: a release-candidate, security/SBOM, GHCR-publikálás,
+    `imagePullSecret`, Helm-renderelés, test-környezetbeli ellenőrzés és
+    prod-promóció teljes útját egyetlen visszakereshető
+    bizonyítékláncban rögzíteni.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 ## 7. IaC és konfigurációautomatizálás
@@ -446,9 +553,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 - [ ] **Hiba- és helyreállítási folyamat**
   - [ ] Legalább egy felhasználói hibaútvonalat (például kapacitáshiányos
     foglalást) automatizáltan ellenőrizni.
-  - [ ] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
+  - [x] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
     új bizonyítékkal igazolni.
-  - [ ] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
+  - [x] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
     ellenőrzését rögzíteni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
@@ -503,8 +610,9 @@ hanem a későbbi telepítési és kiadáskezelési szakaszoké.
 3. Automatizált tesztek és CI elkészítése.
 4. DevSecOps-vizsgálatok, artifactok és SBOM hozzáadása.
 5. Kubernetes-erőforrások és a tartós adatkezelés létrehozása, a helyi
-   reprodukcióra építve.
-6. Helm, GitOps, környezetek és rollback kialakítása.
+   reprodukcióra építve; a Kompose-kimenet csak összehasonlítási alap.
+6. Helm, a dev/test/prod környezetek, GitOps, az artifactlánc
+   Kuberneteshez kapcsolása és rollback kialakítása.
 7. OpenTofu- és Ansible-folyamatok bekötése.
 8. Megfigyelhetőség, SLI/SLO, mentés és helyreállítás bizonyítása.
 9. Dokumentáció, AI-használati összegzés és végső beadási ellenőrzés.

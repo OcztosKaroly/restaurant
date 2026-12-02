@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: restaurant-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/OcztosKaroly/restaurant.git
+    targetRevision: dev
+    path: deploy/helm/restaurant
+    helm:
+      releaseName: restaurant
+      valueFiles:
+        - values.dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: restaurant-dev
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

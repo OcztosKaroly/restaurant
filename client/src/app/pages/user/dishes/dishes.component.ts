@@ -128,7 +128,7 @@ export class DishesComponent {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/dishes?offset=${this.nextOffset}&limit=${this.pageSize}`
+        `/api/dishes?offset=${this.nextOffset}&limit=${this.pageSize}`
       );
 
       if (!response.ok) {

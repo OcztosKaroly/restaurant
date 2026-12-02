@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-backend
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.backend.type }}
+  selector:
+    app.kubernetes.io/name: restaurant-backend
+  ports:
+    - name: http
+      port: {{ .Values.service.backend.port }}
+      targetPort: http
+      nodePort: {{ .Values.service.backend.nodePort }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-backend
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount.backend }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-backend
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "restaurant.imagePullSecrets" . | nindent 6 }}
+      initContainers:
+        - name: wait-for-mongodb
+          image: "{{ include "restaurant.image" .Values.images.waitForMongo }}"
+          imagePullPolicy: {{ .Values.images.waitForMongo.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z restaurant-mongo 27017; do
+                echo "Waiting for MongoDB..."
+                sleep 2
+              done
+      containers:
+        - name: backend
+          image: "{{ include "restaurant.image" .Values.images.backend }}"
+          imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: MONGO_INITDB_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: MONGO_INITDB_ROOT_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: JWT_SECRET
+            - name: REFRESH_TOKEN_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: restaurant-runtime-secrets
+                  key: REFRESH_TOKEN_PEPPER
+            - name: MONGO_URI
+              value: mongodb://$(MONGO_INITDB_ROOT_USERNAME):$(MONGO_INITDB_ROOT_PASSWORD)@restaurant-mongo:27017/restaurant?authSource=admin
+          envFrom:
+            - configMapRef:
+                name: restaurant-backend-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources.backend | nindent 12 }}
+          volumeMounts:
+            - name: backend-uploads
+              mountPath: /usr/src/app/uploads
+      volumes:
+        - name: backend-uploads
+          persistentVolumeClaim:
+            claimName: restaurant-backend-uploads
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restaurant-backend-uploads
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.persistence.uploads.size }}

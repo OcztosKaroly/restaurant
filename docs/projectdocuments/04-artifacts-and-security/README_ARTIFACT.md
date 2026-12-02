@@ -20,9 +20,9 @@ a repository gyökerében lévő [VERSION](../../../VERSION) fájl tartalmazza.
 A CI ebből képezi a Git tag, a GHCR image tag és a GitHub Release azonosítóját:
 
 ```text
-VERSION: 1.0.1
+VERSION: v1.0.1
 Git tag: v1.0.1
-GitHub Release: RestaurantHub v1.0.1
+GitHub Release: v1.0.1
 ```
 
 A `v<major>.<minor>.<patch>` értéket main kiadás előtt kézzel kell növelni.
@@ -31,7 +31,7 @@ a hozzá tartozó Git tag már létezik. Így ugyanazt a verziót nem lehet vél
 újra kiadni.
 
 ```text
-RestaurantHub v1.0.1
+v1.0.1
 ```
 
 A release verziója olvasható és stabil, a pontos provenance azonban továbbra

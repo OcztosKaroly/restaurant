@@ -191,12 +191,7 @@ function createRestaurantPublicHelpers({ Restaurant, mongoose }) {
 
   function mapRestaurantToPublicDto(restaurant) {
     let imageUrl = typeof restaurant.imageUrl === 'string' ? restaurant.imageUrl : '';
-    
-    // Convert relative image paths to absolute URLs for client-side loading
-    if (imageUrl && imageUrl.startsWith('/')) {
-      imageUrl = `http://localhost:3000${imageUrl}`;
-    }
-    
+
     return {
       id: String(restaurant._id),
       name: restaurant.name,

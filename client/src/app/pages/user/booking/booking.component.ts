@@ -232,7 +232,7 @@ export class BookingComponent {
     try {
       while (hasMore) {
         const response = await fetch(
-          `http://localhost:3000/api/restaurants?offset=${nextOffset}&limit=${pageSize}`
+          `/api/restaurants?offset=${nextOffset}&limit=${pageSize}`
         );
         if (!response.ok) {
           throw new Error(`Restaurant load failed (${response.status})`);
@@ -304,7 +304,7 @@ export class BookingComponent {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/restaurants/${encodeURIComponent(restaurantId)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
+        `/api/restaurants/${encodeURIComponent(restaurantId)}/booking-availability?date=${encodeURIComponent(date)}&partySize=${partySize}`
       );
 
       if (!response.ok) {
@@ -398,7 +398,7 @@ export class BookingComponent {
 
     this.isSubmitting.set(true);
     try {
-      const response = await fetch('http://localhost:3000/api/reservations', {
+      const response = await fetch('/api/reservations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

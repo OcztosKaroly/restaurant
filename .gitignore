@@ -7,11 +7,18 @@ server/node_modules/
 .env
 .env.*
 !.env.example
+!.env.local.example
+!.env.example.archived
 !.env.production.example
+!.env.production.example.archived
 client/.env
 client/.env.*
 server/.env
 server/.env.*
+
+# Local Kubernetes secrets
+deploy/kubernetes/**/secret.*.yaml
+!deploy/kubernetes/**/secret.example.yaml
 
 # Editors / IDE
 .vscode/

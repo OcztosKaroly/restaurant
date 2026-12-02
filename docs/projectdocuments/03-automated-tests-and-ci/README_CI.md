@@ -20,8 +20,7 @@ A workflow forrása:
 Indítási események:
 
 - `push` a `main` vagy `dev` ágra;
-- `pull_request` a `main` vagy `dev` ág ellen;
-- kézi `workflow_dispatch` indítás.
+- `pull_request` a `main` vagy `dev` ág ellen.
 
 Azonos ághoz tartozó új futás megszakítja az elavult, még futó CI-futást.
 A workflow csak `contents: read` jogosultságot használ.
@@ -33,6 +32,14 @@ A workflow csak `contents: read` jogosultságot használ.
 | GitHub-hosted runner | `ubuntu-24.04` |
 | Node.js | `24.14.0` |
 | npm | `11.9.0` |
+
+### Helm chart validáció
+
+A workflow minden futásban külön `helm-validation` jobot indít. Ez a
+`deploy/helm/restaurant/` charton `helm lint` ellenőrzést végez, majd a
+`values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` értékekkel rendereli
+a chartot. A renderelt manifestek a `helm-rendered-manifests-<run-id>`
+artifactban maradnak meg.
 | MongoDB CI service | `mongo:8.0.17` |
 | `actions/checkout` | v6, commit: `d23441a48e516b6c34aea4fa41551a30e30af803` |
 | `actions/setup-node` | v6, commit: `249970729cb0ef3589644e2896645e5dc5ba9c38` |
@@ -75,6 +82,8 @@ A workflow minden jobban:
 | `frontend-unit` | `npm test -- --watch=false` | frontend unit tesztlog, CI-metaadat |
 | `frontend-build` | `npm run build` production konfigurációval | buildlog, CI-metaadat, production build |
 | `system-tests` | 11 valódi HTTP-rendszerfolyamat futó backenddel és seedelt MongoDB-vel | backend-log, rendszereszt-log, CI-metaadat |
+| `helm-validation` | Helm lint, schema-ellenőrzés és dev/test/prod render | renderelt Helm-manifestek |
+| `cluster-validation` | kind klaszterben Helm telepítés, rollout, service és health ellenőrzés | klaszterállapot, imageID és renderelt manifest |
 
 Az integrációs és rendszereszt-job külön MongoDB service-t indít
 `mongo:8.0.17` verzióval. Az integrációs teszt a külön
@@ -91,18 +100,23 @@ processzként indított backend HTTP-határán.
 
 ## Jobfüggőségek és hibakezelés
 
-A unit jobok egymástól függetlenül indulnak, ezért párhuzamosan futnak.
-Mindkettő sikeres befejezése után a backend integrációs teszt és a frontend
-production build egymástól függetlenül, szintén párhuzamosan indul:
+A unit jobok egymástól függetlenül indulnak, ezért párhuzamosan futnak. A
+backend integrációs teszt csak a backend unit teszt után, a frontend production
+build csak a frontend unit teszt után indul. A system tests mindkettő saját
+függőségi láncának sikeres befejezése után indul. A Helm-validáció és a
+security-alapellenőrzések a tesztlánccal párhuzamosan futnak. A
+cluster-validáció a Helm-render és a frontend build után indul:
 
 ```text
-backend-unit és frontend-unit
-    ↓
-backend-integration és frontend-build
-    ↓
-system-tests
-    ↓
-ci-summary
+backend-unit ───── backend-integration ──┐
+                                         ├─ system-tests
+frontend-unit ─── frontend-build ────────┘
+
+helm-validation ────────┐
+                         ├─ cluster-validation
+frontend-build ─────────┘
+
+security-source és security-gate-regression ── párhuzamos ág
 ```
 
 Egy unit job sikertelensége miatt a backend integration, a frontend build és
@@ -126,7 +140,7 @@ tartalmazza:
 - a GitHub Actions eseményt és futási azonosítót;
 - a runner, Node.js, npm és MongoDB verzióját;
 - a `server/test-data/init` seedforrás commitját;
-- mind az öt ellenőrző job eredményét, beleértve a `failure` és `skipped`
+- mind a hét fő ellenőrző job eredményét, beleértve a `failure` és `skipped`
   állapotokat is;
 - hivatkozást arra, hogy a részletes logok és az elérhető frontend build
   job-specifikus artifactokban találhatók.
@@ -151,7 +165,9 @@ A workflow futásonként egyedi nevű GitHub Actions-artifactokat tölt fel:
 - backend integrációs bizonyíték;
 - frontend unit bizonyíték;
 - frontend build bizonyíték;
-- sikeres frontend production build.
+- sikeres frontend production build;
+- renderelt Helm-manifestek;
+- Kubernetes klasztervalidációs állapot és imageID-k.
 
 Az artifactok megőrzési ideje 14 nap. Céljuk a CI-futás eredményének,
 tesztlogjainak és buildkimenetének utólagos vizsgálata; a cache-től eltérően
@@ -188,7 +204,7 @@ Get-ChildItem -Recurse -Filter *.js |
 ### Backend integrációs tesztek
 
 ```powershell
-docker compose up -d mongo
+.\start.ps1 --dev
 Set-Location .\server
 npm.cmd ci
 npm.cmd run test:integration
@@ -206,10 +222,10 @@ npm.cmd run build
 ### Teljes rendszereszt
 
 A rendszereszt a CI-hoz hasonlóan valódi backendet és seedelt MongoDB-t
-használ. Helyben a Compose környezet indítja el ezeket:
+használ. Helyben a Kubernetes dev-környezet indítja el ezeket:
 
 ```powershell
-docker compose up -d --build
+.\start.ps1 --dev
 Set-Location .\server
 npm.cmd run test:system
 ```
