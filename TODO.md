@@ -385,8 +385,9 @@ lehetséges.
     bemutatni.
   - [ ] Példánypótlást és a helyi, éleshez hasonló prod-szimuláció működését
     bizonyítani.
-  - [ ] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
-    hibás állapotban is.
+  - [x] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
+    hibás állapotban is. Az `ImagePullBackOff` hibánál konténernapló még nem
+    keletkezik, ezért a Kubernetes eseménynapló a hibabizonyíték.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [x] A `test` és `prod` Kustomize-környezethez rövid, véges PowerShell- és
   Bash-indító/takarító szkriptek készültek; ezek a saját namespace-t, runtime
@@ -465,8 +466,8 @@ lehetséges.
 - [ ] **Verzióváltás és rollback**
   - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
     működésellenőrzést végrehajtani a helyi dev klaszterben.
-  - [x] Hibás kiadásból történő Helm-visszaállítást bizonyítani; a GitOps/Git
-    revert alapú helyreállítás külön nyitott feladat.
+  - [x] Hibás kiadásból történő Helm-visszaállítást és GitOps/Git revert alapú
+    helyreállítást is bizonyítani.
   - [ ] A kiadásazonosítót, image digestet, Helm-revíziót és bizonyítékot
     összekapcsolni.
   - [ ] A verziófogalmakat külön dokumentálni: a gyökérbeli `VERSION`
