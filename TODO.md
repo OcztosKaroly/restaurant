@@ -405,7 +405,7 @@ lehetséges.
 
 ## 6. Helm, GitOps és kiadáskezelés
 
-- [ ] **Helm chart és környezetek**
+- [x] **Helm chart és környezetek**
   - [x] A közös Helm chart szerkezetét, metaadatait és az alkalmazási
     erőforrások sablonjait létrehozni a `deploy/helm/restaurant/` alatt.
   - [x] A `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml`
@@ -448,10 +448,10 @@ lehetséges.
     környezetek és a szükséges eltérések legyenek láthatók a
     `values.dev.yaml`, `values.test.yaml` és `values.prod.yaml` bemenetekben,
     nyílt titok tárolása nélkül.
-  - [ ] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
-    ellenőrizni. A `cluster-validation` job elkészült; a pont lezárásához
-    egy sikeres GitHub Actions-futtatás és a mentett klaszter-artifact
-    szükséges.
+  - [x] A renderelt manifestet és a tényleges klaszterállapotot CI-ban
+    ellenőrizni. A `cluster-validation` job sikeresen lefutott, és a
+    renderelt manifestet, klaszterállapotot és imageID-ket artifactként
+    megőrizte.
   - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [x] **GitOps és Argo CD**
   - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
