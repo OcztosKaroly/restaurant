@@ -839,6 +839,16 @@ jobs:
         run: |
           set -eu
           mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
+          for attempt in 1 2 3; do
+            if docker pull "$TRIVY_IMAGE"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Unable to pull the pinned Trivy image after 3 attempts." >&2
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
@@ -949,6 +959,16 @@ jobs:
         run: |
           set -eu
           mkdir -p security-reports "$RUNNER_TEMP/trivy-cache"
+          for attempt in 1 2 3; do
+            if docker pull "$TRIVY_IMAGE"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Unable to pull the pinned Trivy image after 3 attempts." >&2
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
           for image in frontend backend; do
             docker run --rm \
               --user "$(id -u):$(id -g)" \
@@ -1171,6 +1191,16 @@ jobs:
         run: |
           set -eu
           mkdir -p published-security "$RUNNER_TEMP/trivy-cache"
+          for attempt in 1 2 3; do
+            if docker pull "$TRIVY_IMAGE"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Unable to pull the pinned Trivy image after 3 attempts." >&2
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
           owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
           for image in frontend backend; do
             if [ "$image" = frontend ]; then

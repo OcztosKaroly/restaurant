@@ -551,6 +551,8 @@ lehetséges.
     apply nélküli `plan` ellenőrzését automatizálni.
   - [x] A `ci-summary` jobot kötelező aggregate kapuvá tenni: minden szükséges
     job eredményét ellenőrizze, és sikertelen ellenőrzés esetén hibával álljon le.
+  - [x] A digestelt Trivy image GHCR-letöltésére hárompróbás, fokozatos várakozású
+    retry-t beépíteni az átmeneti registry-hálózati hibák kezelésére.
   - [x] Az OpenTofu CI-jobot a `ci-summary` és a `release-preflight` függőségi
     láncába bekötni, valamint a formázási, validációs és plan-kimeneteket
     titokmentes artifactként megőrizni.
