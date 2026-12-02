@@ -32,6 +32,8 @@ munkapéldányához tartoznak; nem a restaurant alkalmazás forrásfájljai.
 | 7. | Kubernetes kiadáskezelés | [07-kubernetes-kiadaskezeles.md](w07_demo-repo/07-kubernetes-kiadaskezeles.md) | [PDF](w07_demo-repo/7.%20gyakorlat%20-%20Kubernetes%20kiad%C3%A1skezel%C3%A9s%20-%20jegyzet.pdf) |
 | 8. | IaC és felhőalapok | [08-iac-felho-alapok.md](w08_demo-repo/08-iac-felho-alapok.md) | [PDF](w08_demo-repo/8.%20gyakorlat%20-%20IaC%2C%20Felh%C5%91%20alapok%20-%20jegyzet.pdf) |
 | 9. | Konfigurációkezelés és automatizálás | [09-konfiguraciokezels-es-automatizalas.md](w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md) | [PDF](w09_demo-repo/9.%20gyakorlat%20-%20Konfigur%C3%A1ci%C3%B3kezel%C3%A9s%2C%20%C3%A9s%20automatiz%C3%A1l%C3%A1s%20-%20jegyzet.pdf) |
+| 10. | Megfigyelhetőség és SRE-alapok | [10-megfigyelhetoseg-es-sre-alapok.md](w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md) | [PDF](w10_demo-repo/10.%20gyakorlat%20-%20Megfigyelhet%C5%91s%C3%A9g%20%C3%A9s%20SRE-alapok%20-%20jegyzet.pdf) |
+| 11. | Megbízhatóság, terhelésvizsgálat és incidenselemzés | [11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md](w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md) | [PDF](w11_demo-repo/11.%20gyakorlat%20-%20Megb%C3%ADzhat%C3%B3s%C3%A1g%2C%20terhel%C3%A9svizsg%C3%A1lat%2C%20incidenselemz%C3%A9s%20-%20jegyzet.pdf) |
 
 ## A tanórák rövid tartalma
 
@@ -54,6 +56,10 @@ munkapéldányához tartoznak; nem a restaurant alkalmazás forrásfájljai.
    változás-jóváhagyás, reprodukálhatóság és az infrastruktúra életciklusa.
 9. **Konfigurációkezelés és automatizálás:** Ansible inventory, playbookok,
    modulok, idempotencia, handlerek, ellenőrzés és működési bizonyíték.
+10. **Megfigyelhetőség és SRE-alapok:** metrikák, logok, trace-ek,
+    Prometheus, Grafana, OpenTelemetry, SLI/SLO és incidensdiagnózis.
+11. **Megbízhatóság, terhelésvizsgálat és incidenselemzés:** terhelési
+    modellek, k6, helyreállítás, timeout, retry, idempotencia és postmortem.
 
 ## A teljes kurzustematika
 
@@ -87,8 +93,8 @@ A kurzus teljes, projekt szempontjából irányadó tematikája a következő:
 14. Challenge-védések helyszíni CooSpace-teszt formájában és külön
     engedélyezett javítások; új tananyag nincs.
 
-Az 1–9. témához jelenleg külön heti munkamappa és géppel olvasható jegyzet
-található ebben a könyvtárban. A 10–14. témához érkező későbbi anyagokat a
+Az 1–11. témához jelenleg külön heti munkamappa és géppel olvasható jegyzet
+található ebben a könyvtárban. A 12–14. témához érkező későbbi anyagokat a
 megfelelő heti mappákban kell majd elhelyezni; addig a teljes tematika és a
 projekt készültségi szabálya a
 [PROJEKTKOVETELMENY.md](../../PROJEKTKOVETELMENY.md) fájlban irányadó.

@@ -1,0 +1,5 @@
+{
+  "release": "v3-fixed",
+  "api_timeout_ms": 200,
+  "catalog_delay_ms": 80
+}

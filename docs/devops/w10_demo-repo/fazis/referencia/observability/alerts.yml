@@ -1,0 +1,14 @@
+groups:
+  - name: classroom
+    rules:
+      - alert: HighErrorRatio
+        expr: |
+          (sum(rate(demo_http_requests_total{job="api",status="503"}[30s]))
+          / sum(rate(demo_http_requests_total{job="api"}[30s])) > 0.2)
+          and (sum(rate(demo_http_requests_total{job="api"}[30s])) > 0.1)
+        for: 6s
+        labels:
+          severity: classroom
+        annotations:
+          summary: "API hibaarány 20% fölött, van mérhető forgalom"
+          description: "Oktatási küszöb: ellenőrizd a kéréseket, a logok reason mezőjét és a timeout konfigurációt."
