@@ -5,10 +5,10 @@ namespace:
 images:
   backend:
     repository: ghcr.io/ocztoskaroly/restaurant-backend
-    tag: v1.2.0
+    tag: v1.2.1
   frontend:
     repository: ghcr.io/ocztoskaroly/restaurant-frontend
-    tag: v1.2.0
+    tag: v1.2.1
 
 service:
   backend:
