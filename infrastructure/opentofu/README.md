@@ -38,6 +38,17 @@ tofu -chdir=infrastructure/opentofu plan -detailed-exitcode
 ```
 
 A második plan várt eredménye a `0` kilépési kód és a változás nélküli állapot.
+A `7401` port foglaltsága esetén a teljes futtatási útvonalhoz ugyanazt a
+szabad portot kell megadni a `plan`, `apply` és ellenőrző parancsokban, például:
+
+```powershell
+tofu -chdir=infrastructure/opentofu plan -var=frontend_port=7402 -out=../.local/initial.tfplan
+tofu -chdir=infrastructure/opentofu apply ../.local/initial.tfplan
+curl.exe --fail --head http://localhost:7402
+tofu -chdir=infrastructure/opentofu plan -var=frontend_port=7402 -detailed-exitcode
+```
+
+Az alkalmazási portok csak a helyi gép loopback interfészére vannak kötve.
 Az image-ek építése a két alkalmazási Dockerfile-ból történik, a MongoDB
 image-je `mongo:8.0.17`.
 

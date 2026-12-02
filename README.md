@@ -170,7 +170,7 @@ működését.
 - [Branch-szabályok és fejlesztési folyamat](docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md) –
   a `main` és `dev` ág védelmi szabályai, a commit-, PR- és
   változáskövetési példák;
-- [IaC, konfigurációkezelés és reprodukálhatóság](docs/projectdocuments/07-iac-and-reproducibility/README.md) –
+- [IaC, konfigurációkezelés és reprodukálhatóság](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md) –
   a jelenlegi állapotfelmérés, a réteghatárok és az 5 pontos követelmény
   teljesítésének kezdeménye;
 - [Archivált korábbi projektanyagok](docs/archiv/) – a korábbi projekt

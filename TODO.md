@@ -67,7 +67,7 @@ lehetséges.
     a `kind` használatát választani. Ez helyi, egy node-os működési és
     reprodukciós bizonyítékot ad; a projekt nem követel meg többgépes vagy
     felhős prod-klasztert.
-  - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
+  - [x] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
     [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
@@ -513,9 +513,9 @@ lehetséges.
   - [x] A projekt saját OpenTofu- és Ansible-forrásainak hiányát, valamint a
     tananyag és a projekt határát dokumentálni.
   - [x] A további teljesítés réteghatárait és elfogadási feltételeit rögzíteni
-    a [07-es IaC- és reprodukálhatósági dokumentációban](docs/projectdocuments/07-iac-and-reproducibility/README.md).
-  - **Állapot:** a felmérés és a döntési kezdemény elkészült; a pont
-    teljesítéséhez az alábbi megvalósítási feladatok még szükségesek.
+    a [07-es IaC- és reprodukálhatósági dokumentációban](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
+  - **Állapot:** a felmérés, a réteghatárok és a reprodukciós bizonyítékok
+    elkészültek; a részletes bizonyíték a kapcsolódó dokumentációban található.
   - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
     [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
@@ -528,28 +528,43 @@ lehetséges.
   - [x] A tananyag és az ideiglenes `tmp/`-bizonyíték határát a
     projektforrásoktól elkülöníteni.
   - **Állapot:** elkészült a
-    [07-es dokumentáció fejlesztési terve és első scope-része](docs/projectdocuments/07-iac-and-reproducibility/README.md).
+    [07-es dokumentáció első scope-része](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
 
-- [ ] **OpenTofu infrastruktúra mint kód**
+- [x] **OpenTofu infrastruktúra mint kód**
   - [x] A projekt-saját, Compose-tól elkülönített helyi OpenTofu-környezet
     hálózatát, volume-jait, image-eit és konténereit deklarálni.
   - [x] Az OpenTofu- és Docker-provider-verziót, valamint a lokális bemeneti
     fájl és state kizárását rögzíteni.
-  - [ ] A választott klaszter-, hálózati-, tárolási- és környezeti erőforrásokat
-    a végleges célkörnyezethez is deklarálni.
-  - [ ] `plan`, változás-jóváhagyás, state-kezelés, locking és state-ben
-    megjelenő érzékeny adatok kezelésének folyamatát dokumentálni.
-  - [ ] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
+  - [x] A projekt-saját környezetet sikeresen létrehozni, a backend- és
+    frontend-elérést HTTP-ellenőrzéssel igazolni, majd változásmentes plant
+    futtatni.
+  - [x] A környezetet a lokális, Gitből kizárt változófájllal megszüntetni és
+    ugyanabból a deklarációból újralétrehozni.
+  - [x] A célkörnyezet felelősségi határát rögzíteni: a helyi Docker-erőforrásokat
+    az OpenTofu, a Kubernetes-erőforrásokat a Helm/GitOps réteg kezeli.
+  - [x] A `plan`, változás-jóváhagyás, local state-kezelés, párhuzamos futtatási
+    korlátozás és state-ben megjelenő érzékeny adatok kezelésének folyamatát
+    dokumentálni.
+  - [x] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
     ellenőrizni.
+  - [x] A GitHub Actions workflow-ban az OpenTofu `init`, `fmt`, `validate` és
+    apply nélküli `plan` ellenőrzését automatizálni.
+  - [x] A `ci-summary` jobot kötelező aggregate kapuvá tenni: minden szükséges
+    job eredményét ellenőrizze, és sikertelen ellenőrzés esetén hibával álljon le.
+  - [x] Az OpenTofu CI-jobot a `ci-summary` és a `release-preflight` függőségi
+    láncába bekötni, valamint a formázási, validációs és plan-kimeneteket
+    titokmentes artifactként megőrizni.
+  - [x] Dokumentálni, hogy a CI OpenTofu-plan a Docker provider miatt a
+    Docker socketen keresztül éri el a runner Docker daemonját.
+  - [x] A test és production release-verziók dokumentációját összehangolni a
+    tényleges Helm values állapotával, külön jelölve a promóció előtti stabil
+    production release-t.
   - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **Ansible konfigurációkezelés**
-  - [ ] A vezérlőgép, célpontok, inventory, playbookok és változók szerkezetét
-    kialakítani.
-  - [ ] A szükséges konfigurációs lépéseket idempotens modulokkal leírni.
-  - [ ] Ansible Lintet, ellenőrző futást és második, változásmentes futást
-    bizonyítékként megőrizni.
-  - [ ] Érzékeny változókat Ansible Vaulttal vagy a választott biztonságos
-    titokkezelővel kezelni.
+- [x] **Ansible konfigurációkezelési döntés**
+  - [x] Az Ansible elhagyását indokolni, mert a projekt célpontja nem saját VM
+    vagy host-operációs rendszer, hanem lokális Docker és Kubernetes.
+  - [x] Rögzíteni, hogy a konténerek életciklusát az OpenTofu, a Kubernetes
+    alkalmazásállapotát pedig a Helm/GitOps réteg kezeli.
   - **Tananyag:** [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 8. Megfigyelhetőség és szolgáltatási célok
