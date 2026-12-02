@@ -110,6 +110,9 @@ törli a namespace-t, a PVC-ket vagy a Secret-eket:
 
 ## Kiadási verzió és meglévő release kezelése
 
+Helyes új release készítéséhez módosítani kell:<br>
+- [VERSION](VERSION) fájlt
+
 A kiadás alkalmazásverzióját a gyökérbeli `VERSION` fájl tartalmazza
 `vMAJOR.MINOR.PATCH` alakban, például `v1.0.1`. A CI ezt használja
 Git-tagként, GHCR image-tagként és GitHub Release azonosítóként. A verzió

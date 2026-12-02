@@ -981,6 +981,10 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
+    outputs:
+      release_tag: ${{ steps.release-version.outputs.release_tag }}
+      frontend_digest: ${{ steps.publish-images.outputs.FRONTEND_REGISTRY_DIGEST }}
+      backend_digest: ${{ steps.publish-images.outputs.BACKEND_REGISTRY_DIGEST }}
 
     steps:
       - name: Check out the tested commit
@@ -1230,3 +1234,89 @@ jobs:
             --title "RestaurantHub $RELEASE_TAG" \
             --notes "Verified frontend and backend release images, SBOMs and security-gate evidence." \
             "${assets[@]}"
+
+  gitops-test-promotion:
+    name: Open test GitOps promotion PR
+    if: ${{ needs.publish-release.result == 'success' }}
+    needs:
+      - publish-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.publish-release.outputs.release_tag }}
+      FRONTEND_DIGEST: ${{ needs.publish-release.outputs.frontend_digest }}
+      BACKEND_DIGEST: ${{ needs.publish-release.outputs.backend_digest }}
+      TARGET_ENVIRONMENT: test
+
+    steps:
+      - name: Check out the GitOps branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: dev
+
+      - name: Download the published release manifest
+        run: |
+          set -eu
+          mkdir -p release-manifest
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern release-manifest.json \
+            --dir release-manifest
+
+      - name: Verify the published manifest digests
+        run: |
+          set -eu
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync("release-manifest/release-manifest.json", "utf8"));
+            const frontend = manifest.artifacts?.frontend?.registry?.digest;
+            const backend = manifest.artifacts?.backend?.registry?.digest;
+            if (frontend !== process.env.FRONTEND_DIGEST || backend !== process.env.BACKEND_DIGEST) {
+              throw new Error("Release output digests do not match the durable release manifest.");
+            }
+          '
+
+      - name: Update the GitOps desired state
+        run: |
+          set -eu
+          node scripts/update-gitops-values.mjs \
+            "deploy/helm/restaurant/values.${TARGET_ENVIRONMENT}.yaml"
+
+      - name: Validate the promoted Helm values
+        run: |
+          set -eu
+          docker run --rm \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace,readonly" \
+            alpine/helm:3.17.3 \
+            lint /workspace/deploy/helm/restaurant
+
+      - name: Open the test GitOps promotion pull request
+        run: |
+          set -eu
+          branch="automation/promote-test-${RELEASE_TAG}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "deploy/helm/restaurant/values.${TARGET_ENVIRONMENT}.yaml"
+          git commit -m "chore(gitops): promote ${RELEASE_TAG} to test"
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --base dev \
+            --head "$branch" \
+            --title "Promote ${RELEASE_TAG} to test" \
+            --body "$(cat <<EOF
+          ## GitOps promotion
+
+          - Environment: \`test\`
+          - Release: \`${RELEASE_TAG}\`
+          - Frontend digest: \`${FRONTEND_DIGEST}\`
+          - Backend digest: \`${BACKEND_DIGEST}\`
+
+          The images were read from the published release manifest. No rebuild
+          is performed by this promotion.
+          EOF
+          )"
