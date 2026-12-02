@@ -22,6 +22,7 @@ env:
   NPM_VERSION: "11.9.0"
   TRIVY_IMAGE: "ghcr.io/aquasecurity/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb"
   TRIVY_VERSION: "0.76.2"
+  OPENTOFU_IMAGE: "ghcr.io/opentofu/opentofu@sha256:5223c0208298aa2af371ed072cb2401b60823c5508e56060d0b89d60c19a691f"
 
 jobs:
   backend-unit:
@@ -448,6 +449,54 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  opentofu-validation:
+    name: OpenTofu validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Validate OpenTofu configuration and plan
+        env:
+          OPENTOFU_IMAGE: ${{ env.OPENTOFU_IMAGE }}
+        run: |
+          set -eu
+          mkdir -p "$GITHUB_WORKSPACE/infrastructure/opentofu/ci-artifacts"
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            --workdir /workspace/infrastructure/opentofu \
+            --env TF_VAR_docker_host=unix:///var/run/docker.sock \
+            --entrypoint /bin/sh \
+            "$OPENTOFU_IMAGE" \
+            -eu -c '
+              cat > terraform.tfvars <<EOF
+          backend_port  = 3001
+          frontend_port = 7401
+          mongo_port    = 27018
+
+          mongo_root_username  = "ci-root"
+          mongo_root_password  = "ci-mongo-password"
+          jwt_secret           = "ci-jwt-secret"
+          refresh_token_pepper = "ci-refresh-token-pepper"
+          EOF
+              tofu init -input=false
+              tofu fmt -check -recursive > ci-artifacts/tofu-fmt.log 2>&1
+              tofu validate > ci-artifacts/tofu-validate.log 2>&1
+              tofu plan -input=false -no-color > ci-artifacts/tofu-plan.log 2>&1
+            '
+
+      - name: Upload OpenTofu validation evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: opentofu-validation-${{ github.run_id }}
+          path: infrastructure/opentofu/ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
   cluster-validation:
     name: Kubernetes cluster validation
     needs:
@@ -559,6 +608,7 @@ jobs:
       - system-tests
       - helm-validation
       - cluster-validation
+      - opentofu-validation
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -573,6 +623,7 @@ jobs:
           SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
           HELM_VALIDATION_RESULT: ${{ needs.helm-validation.result }}
           CLUSTER_VALIDATION_RESULT: ${{ needs.cluster-validation.result }}
+          OPENTOFU_VALIDATION_RESULT: ${{ needs.opentofu-validation.result }}
         run: |
           mkdir -p ci-artifacts
           cat > ci-artifacts/ci-report.md <<EOF
@@ -596,6 +647,7 @@ jobs:
           | System tests | ${SYSTEM_TEST_RESULT} |
           | Helm chart validation | ${HELM_VALIDATION_RESULT} |
           | Kubernetes cluster validation | ${CLUSTER_VALIDATION_RESULT} |
+          | OpenTofu validation | ${OPENTOFU_VALIDATION_RESULT} |
 
           The report covers the source commit, CI runtime versions, MongoDB
           service version, seed-data source and the result of every required
@@ -615,12 +667,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Enforce aggregate CI gate
+        if: always()
+        env:
+          BACKEND_UNIT_RESULT: ${{ needs.backend-unit.result }}
+          BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
+          FRONTEND_UNIT_RESULT: ${{ needs.frontend-unit.result }}
+          FRONTEND_BUILD_RESULT: ${{ needs.frontend-build.result }}
+          SYSTEM_TEST_RESULT: ${{ needs.system-tests.result }}
+          HELM_VALIDATION_RESULT: ${{ needs.helm-validation.result }}
+          CLUSTER_VALIDATION_RESULT: ${{ needs.cluster-validation.result }}
+          OPENTOFU_VALIDATION_RESULT: ${{ needs.opentofu-validation.result }}
+        run: |
+          if [[ "$BACKEND_UNIT_RESULT" != "success" ||
+                "$BACKEND_INTEGRATION_RESULT" != "success" ||
+                "$FRONTEND_UNIT_RESULT" != "success" ||
+                "$FRONTEND_BUILD_RESULT" != "success" ||
+                "$SYSTEM_TEST_RESULT" != "success" ||
+                "$HELM_VALIDATION_RESULT" != "success" ||
+                "$CLUSTER_VALIDATION_RESULT" != "success" ||
+                "$OPENTOFU_VALIDATION_RESULT" != "success" ]]; then
+            echo "One or more required CI jobs failed; the aggregate gate is failing." >&2
+            exit 1
+          fi
+
   release-preflight:
     name: Check release availability
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs:
       - system-tests
       - cluster-validation
+      - opentofu-validation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

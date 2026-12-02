@@ -6,9 +6,8 @@ locals {
 }
 
 resource "docker_network" "app" {
-  name     = "${local.prefix}-network"
-  driver   = "bridge"
-  internal = true
+  name   = "${local.prefix}-network"
+  driver = "bridge"
 
   labels {
     label = "restaurant.managed-by"
@@ -162,6 +161,13 @@ resource "docker_container" "frontend" {
     external = var.frontend_port
     internal = 80
     protocol = "tcp"
+  }
+
+  healthcheck {
+    test     = ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost/"]
+    interval = "10s"
+    timeout  = "5s"
+    retries  = 6
   }
 
   networks_advanced {
