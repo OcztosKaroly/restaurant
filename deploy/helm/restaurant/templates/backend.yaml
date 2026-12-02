@@ -35,11 +35,15 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- include "restaurant.imagePullSecrets" . | nindent 6 }}
       initContainers:
         - name: wait-for-mongodb
-          image: "{{ .Values.images.waitForMongo.repository }}:{{ .Values.images.waitForMongo.tag }}"
+          image: "{{ include "restaurant.image" .Values.images.waitForMongo }}"
           imagePullPolicy: {{ .Values.images.waitForMongo.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           command:
             - sh
             - -c
@@ -50,8 +54,13 @@ spec:
               done
       containers:
         - name: backend
-          image: "{{ .Values.images.backend.repository }}:{{ .Values.images.backend.tag }}"
+          image: "{{ include "restaurant.image" .Values.images.backend }}"
           imagePullPolicy: {{ .Values.images.backend.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           ports:
             - name: http
               containerPort: 3000

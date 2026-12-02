@@ -5,8 +5,8 @@ Ez a dokumentum a Compose-ról Kubernetesre történő migráció után követke
 lezárását a [README_KUBERNETES-MIGRATION.md](./README_KUBERNETES-MIGRATION.md)
 írja le.
 
-A működések tényleges lefuttatásához és bizonyításához használd a
-[Kubernetes-ellenőrzési kézikönyvet](./README_KUBERNETES-VERIFICATION.md).
+A működések tényleges lefuttatásához és bizonyításához használd a projekt saját
+CI-artifactjait és az alábbi összesített bizonyítékokat.
 
 ## Környezetek
 
@@ -30,16 +30,19 @@ is törli.
 
 ## Test és prod jelenlegi állapota
 
-A `test` és `prod` manifestek az alkalmazási komponenseket már tartalmazzák,
-de ezek nem azonosak a működési bizonyítékkal:
+A `test` és a helyi, éleshez hasonló `prod` környezet külön namespace-ben,
+PVC-kkel és Secret-stratégiával fut. A `v1.2.1` kiadás ellenőrzött GHCR
+digestjei:
 
-- a `test` release-tagelt GHCR-image-et használ, de a tényleges klasztertelepítés
-  és a smoke-/rendszerteszt még rögzítendő;
-- a `prod` jelenleg átmenetileg release-tagelt image-et használ, a végleges
-  állapothoz digestelt image, valódi prod-klaszter és promóciós bizonyíték kell;
-- mindkét környezethez GHCR pull Secret és runtime Secret szükséges;
-- a közös Helm chart, a release-manifesthez kötött digest és az ellenőrzött
-  rollback még hiányzó hozzáadott érték.
+- frontend:
+  `sha256:585f27d959c8713cf83279928988cba49bd8b5290028798ee4c4d01ffe8aac1c`;
+- backend:
+  `sha256:48b32bddbd82a5460e206f136122ed9d0f54490a5830e5fae118371d6579d162`.
+
+Mindkét környezet ezt a két digestet futtatja. A `test` health válasza
+`{"status":"ok","env":"test"}`, a `prod` válasza
+`{"status":"ok","env":"production"}` lett. Ez helyi, egynode-os prod-szimuláció,
+nem többgépes vagy felhős rendelkezésreállási bizonyíték.
 
 ## Helm
 
@@ -94,13 +97,34 @@ helm template restaurant .\deploy\helm\restaurant `
 A GitHub Actions ugyanezt a Helm-ellenőrzést a `helm-validation` jobban végzi,
 és a három renderelt manifestet CI-artifactként megőrzi.
 
+A chart alkalmazási podjai `RuntimeDefault` seccomp-profillal és tiltott
+privilege escalationnel futnak. A backend image non-root felhasználót
+használ; az nginx frontendhez csak az indulásához szükséges minimális
+`CHOWN`, `DAC_OVERRIDE`, `NET_BIND_SERVICE`, `SETGID` és `SETUID` capability-k
+engedélyezettek. A MongoDB PVC jogosultságát egy korlátozott init-container
+állítja helyre. A `test` és `prod` alkalmazási image-ei digesttel vannak
+rögzítve, a `latest` tag használatát a CI renderelési ellenőrzése tiltja.
+
 ## Artifactok és release-promóció
 
-A `test` a CI által készített és ellenőrzött release-image-et használja. A
-`prod` nem építhet új image-et, hanem ugyanazt a jóváhagyott artifactot kell
-promotálnia. A végleges prod-folyamatban a GHCR image-eket digesttel kell
-rögzíteni, és a digestet a release-bizonyítékhoz, a környezethez és a
-telepítési manifesthez kell kötni.
+A `test` és a `prod` a CI által készített, ellenőrzött és GHCR-be publikált
+`v1.2.1` release-image-et használja; a `prod` nem épít új image-et. A
+release-lánc visszakereshető adatai:
+
+- GitHub Actions futás:
+  [46855008715](https://github.com/OcztosKaroly/restaurant/actions/runs/46855008715);
+- forráscommit:
+  `dd57dc60140a759619e080c4951266e8283731eb`;
+- release azonosító: `v1.2.1`;
+- security gate: `pass`, blokkoló finding nélkül, Trivy `0.76.2`;
+- a frontend- és backend-SBOM ugyanahhoz a publikált digesthez kötött;
+- Helm `upgrade --install` után a két környezetben a podok imageID-je a fenti
+  digestekkel egyezik.
+
+Az Actions-artifactok 14 napig érhetők el, ezért a release manifestet, a gate
+eredményét, a két SBOM-ot és a digest-metaadatokat a tartós GitHub Release
+assetjeihez kell kötni. Token, Secret-manifest és `.env` nem része ennek a
+bizonyítéknak.
 
 ## GitOps és rollback
 
@@ -170,13 +194,19 @@ A jelenlegi helyi kind-klaszter használható tanulási és működési bizonyí
 Az Argo CD ebben a klaszterben került telepítésre; ez lokális GitOps-bizonyíték,
 nem többgépes vagy éles management-klaszter bizonyítéka.
 
-## Nyitott bizonyítékok
+## Helyben ellenőrzött bizonyítékok
 
 - test/prod Helm release-telepítés és smoke-ellenőrzés;
-- test/prod klasztertelepítés és smoke-ellenőrzés;
-- digestelt prod-promóció;
-- Argo CD/GitOps folyamat;
-- hibás kiadás és Argo CD/GitOps-alapú rollback működési bizonyítéka.
+- digestelt `v1.2.1` test → helyi prod promóció;
+- Argo CD sync, self-heal és prune;
+- hibás kiadás és Argo CD/GitOps-alapú rollback;
+- állapot-, esemény- és naplóvizsgálat sikeres és hibás állapotban.
+
+A workflow új `kubernetes-cluster-validation` jobja CI-ban ideiglenes kind
+klasztert hoz létre, a chartot telepíti, rolloutot és health endpointot
+ellenőriz, majd a renderelt manifestet, klaszterállapotot és imageID-ket
+artifactként menti. Ennek első GitHub Actions-futtatása szükséges a
+végleges CI-bizonyíték lezárásához.
 
 A helyi dev klaszterben a Helm rollback alapfolyamata már ellenőrzött:
 egy kontrollált replica-változás a 2. Helm-revíziót hozta létre, majd a

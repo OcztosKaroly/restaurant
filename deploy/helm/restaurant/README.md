@@ -13,6 +13,11 @@ Devben a lokális `dev` image-tag változatlan marad. A `Chart.yaml`
 `appVersion` mezője chart-metaadatként fallback érték; a telepített release
 verzióját a `VERSION` adja.
 
+A `test` és `prod` values-fájlokban a frontend- és backend-image digestje is
+rögzített. A chart digest esetén `repository@sha256:...` formátumot renderel,
+így a mozgó image-tag nem az egyetlen kiadási azonosító. A `latest` tag
+használatát a values-séma és a CI renderelési ellenőrzése kizárja.
+
 Renderelési ellenőrzés:
 
 ```powershell

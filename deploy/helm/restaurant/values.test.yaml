@@ -6,9 +6,11 @@ images:
   backend:
     repository: ghcr.io/ocztoskaroly/restaurant-backend
     tag: v1.2.1
+    digest: sha256:48b32bddbd82a5460e206f136122ed9d0f54490a5830e5fae118371d6579d162
   frontend:
     repository: ghcr.io/ocztoskaroly/restaurant-frontend
     tag: v1.2.1
+    digest: sha256:585f27d959c8713cf83279928988cba49bd8b5290028798ee4c4d01ffe8aac1c
 
 service:
   backend:

@@ -7,10 +7,12 @@ images:
   backend:
     repository: restaurant-backend
     tag: dev
+    digest: ""
     pullPolicy: IfNotPresent
   frontend:
     repository: restaurant-frontend
     tag: dev
+    digest: ""
     pullPolicy: IfNotPresent
   mongo:
     repository: mongo
@@ -24,6 +26,16 @@ images:
 imagePullSecrets:
   enabled: false
   name: ghcr-pull-secret
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
 
 service:
   backend:
