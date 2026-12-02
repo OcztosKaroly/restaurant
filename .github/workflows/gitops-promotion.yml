@@ -1,0 +1,108 @@
+name: GitOps promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published GitHub Release tag to promote to prod
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gitops-promotion-prod-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  create-promotion-pr:
+    name: Create GitOps promotion PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      TARGET_ENVIRONMENT: prod
+
+    steps:
+      - name: Check out the GitOps branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: dev
+
+      - name: Validate release tag
+        run: |
+          set -eu
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+      - name: Download the published release manifest
+        run: |
+          set -eu
+          mkdir -p release-manifest
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern release-manifest.json \
+            --dir release-manifest
+
+      - name: Read published image digests
+        run: |
+          set -eu
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync("release-manifest/release-manifest.json", "utf8"));
+            const frontend = manifest.artifacts?.frontend?.registry;
+            const backend = manifest.artifacts?.backend?.registry;
+            if (!/^sha256:[a-f0-9]{64}$/.test(frontend?.digest ?? "") ||
+                !/^sha256:[a-f0-9]{64}$/.test(backend?.digest ?? "")) {
+              throw new Error("Published release manifest does not contain valid image digests.");
+            }
+            fs.appendFileSync(process.env.GITHUB_ENV,
+              `FRONTEND_DIGEST=${frontend.digest}\nBACKEND_DIGEST=${backend.digest}\n`);
+          '
+
+      - name: Update the GitOps desired state
+        run: |
+          set -eu
+          node scripts/update-gitops-values.mjs \
+            "deploy/helm/restaurant/values.${TARGET_ENVIRONMENT}.yaml"
+
+      - name: Validate the promoted Helm values
+        run: |
+          set -eu
+          docker run --rm \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace,readonly" \
+            alpine/helm:3.17.3 \
+            lint /workspace/deploy/helm/restaurant \
+            --set images.backend.tag="$RELEASE_TAG" \
+            --set images.backend.digest="$BACKEND_DIGEST" \
+            --set images.frontend.tag="$RELEASE_TAG" \
+            --set images.frontend.digest="$FRONTEND_DIGEST"
+
+      - name: Open the GitOps promotion pull request
+        run: |
+          set -eu
+          branch="automation/promote-${TARGET_ENVIRONMENT}-${RELEASE_TAG}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "deploy/helm/restaurant/values.${TARGET_ENVIRONMENT}.yaml"
+          git commit -m "chore(gitops): promote ${RELEASE_TAG} to ${TARGET_ENVIRONMENT}"
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --base dev \
+            --head "$branch" \
+            --title "Promote ${RELEASE_TAG} to ${TARGET_ENVIRONMENT}" \
+            --body "$(cat <<EOF
+          ## GitOps promotion
+
+          - Environment: \`${TARGET_ENVIRONMENT}\`
+          - Release: \`${RELEASE_TAG}\`
+          - Frontend digest: \`${FRONTEND_DIGEST}\`
+          - Backend digest: \`${BACKEND_DIGEST}\`
+
+          The images were read from the published release manifest. No rebuild
+          is performed by this promotion.
+          EOF
+          )"
