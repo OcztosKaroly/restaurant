@@ -93,9 +93,49 @@ Fejlesztési vagy tesztkörnyezethez használd a kapcsolót:
 Git Bashből ugyanez:
 
 ```bash
-./start.sh [--dev|--test|--prod]
+./start.sh [--dev|--test|--prod] [--metrics]
 ./cleanup.sh [--dev|--test|--prod]
 ```
+
+A megfigyelhetőségi felületeket a fejlesztői környezettel együtt is
+elindíthatod:
+
+```powershell
+.\start.ps1 --dev --metrics
+```
+
+Git Bashből: `./start.sh --dev --metrics`. A parancs a Grafana, Prometheus és
+backend-metrikák port-forwardját is elindítja a csak helyi `127.0.0.1`
+címeken, a háttérben. A parancs visszatér, a terminál szabadon használható.
+A port-forwardokat `./stop.sh --dev` vagy `./cleanup.sh --dev` állítja le
+(PID-fájl és naplók: `tmp/`).
+
+A `--dev` indítás mindkét helyi image-et újraépíti és betölti a Kind
+klaszterbe, majd újraindítja a backend- és frontend-Deploymenteket. Ez
+biztosítja, hogy az új, változatlan `:dev` címkéjű image-ek a már létező
+klaszterben is ténylegesen fusson; az adatbázis PVC-je ettől nem törlődik.
+
+A megfigyelhetőségi panelek bemutatásához korlátozott, helyi szimulált
+forgalom indítható:
+
+```powershell
+.\scripts\simulate-traffic.ps1
+.\scripts\simulate-traffic.ps1 -Count 50
+```
+
+Git Bashből:
+
+```bash
+bash ./scripts/simulate-traffic.sh
+bash ./scripts/simulate-traffic.sh 50
+```
+
+Alapértelmezésben 25 ismétlés fut. Mindegyik egy katalógus-GET kérést és egy
+szándékosan érvénytelen foglalási POST-ot küld a `127.0.0.1:7400` helyi
+alkalmazásnak; az utóbbit a szerver 400-as validációs válasszal visszautasítja,
+nem hoz létre foglalást. A darabszám 1 és 1000 közé állítható. A szimulátor
+nem teljesítményteszt, és az általa generált mintákat a dashboard az egyéb
+helyi forgalommal együtt mutatja.
 
 A futó környezet ideiglenes leállításához használd a `stop` parancsot. Ez nem
 törli a namespace-t, a PVC-ket vagy a Secret-eket:
@@ -107,6 +147,11 @@ törli a namespace-t, a PVC-ket vagy a Secret-eket:
 ```bash
 ./stop.sh [--dev|--test|--prod]
 ```
+
+A `cleanup --dev` ettől eltérően törli a teljes `restaurant-dev` Kind
+klasztert. Ezzel együtt eltűnik a restaurant Helm release, az alkalmazás,
+MongoDB, Argo CD, Prometheus, Grafana, kube-state-metrics és a klaszteren belüli
+PVC-adatok is. A cleanup ezt a törlési hatókört a parancs kimenetében is jelzi.
 
 ## Kiadási verzió és meglévő release kezelése
 

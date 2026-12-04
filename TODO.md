@@ -571,26 +571,61 @@ lehetséges.
 
 ## 8. Megfigyelhetőség és szolgáltatási célok
 
-- [ ] **Metrikák és naplózás**
-  - [ ] A backend health, kérés, hibaarány, késleltetés és foglalási
+- **Megvalósítási dokumentum:** [08-as megfigyelhetőségi dokumentáció](docs/projectdocuments/08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md)
+- [x] **Metrikák és naplózás**
+  - [x] A backend health, kérés, hibaarány, késleltetés és foglalási
     üzleti eseményeihez mérhető jeleket kijelölni.
-  - [ ] Strukturált, titokmentes és diagnosztikára használható naplózást
+  - [x] Strukturált, titokmentes és diagnosztikára használható naplózást
     kialakítani.
-  - [ ] A frontend, backend, Kubernetes és adatbázis releváns állapotát
-    összekapcsolhatóan megfigyelni.
-  - [ ] A választott Prometheus- és Grafana-alapú, vagy azzal egyenértékű
-    metrika- és dashboardmegoldást működő és hibás állapotban is ellenőrizni.
-  - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md),
+  - [x] A frontend, backend, Kubernetes és adatbázis releváns állapotát
+    összekapcsolhatóan megfigyelni; namespace-szintű kube-state-metrics
+    gyűjti a frontend/backend Deployment és Pod állapotát.
+  - [x] A helyi fejlesztői monitoring sikeres útját ellenőrizni: Grafana API
+    egészséges, dashboard provisionálva, Prometheus-célok elérhetők.
+  - [x] A MongoDB-kiesés és helyreállítás monitorozását ellenőrizni:
+    readiness, adatbázis-metrika, napló és Prometheus target.
+  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
-- [ ] **Dashboard, SLI és SLO**
-  - [ ] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
+- [x] **Dashboard, SLI és SLO**
+  - [x] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
     folyamatra vonatkozó SLI-t definiálni.
-  - [ ] Az SLO-k célértékét, mérési ablakát, hibaköltségét és riasztási
+  - [x] Az SLO-k célértékét, mérési ablakát, hibaköltségét és riasztási
     értelmezését dokumentálni.
-  - [ ] Dashboardot és reprodukálható lekérdezéseket készíteni, majd
-    működő és hibás állapotban is bizonyítékot gyűjteni.
-  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
+  - [x] Dashboardot és reprodukálható SLI/SLO-lekérdezéseket elkészíteni,
+    majd a dashboard és a Prometheus targetek sikeres alapállapotát ellenőrizni.
+  - [x] A Grafana dashboardot böngészőben vizuálisan ellenőrizni.
+  - [x] A 10. heti tananyaghoz igazodó kérésszám-, p95-késleltetés- és
+    5xx-hibaarány-grafikonokat, valamint a scrape-állapotot megjeleníteni.
+  - [x] Legalább 20 sikeres API-kéréssel ellenőrizni a rendelkezésreállási
+    és késleltetési SLI tényleges Prometheus-értékét.
+  - [x] Legalább 20 foglalási művelettel ellenőrizni az üzleti SLI-t:
+    az elvárt validációs elutasítások `rejected` kimenetként mérődnek.
+  - [x] Integrációs teszttel ellenőrizni, hogy a sikeres foglalás és lemondás
+    `success` kimenetként növeli az üzleti metrikát.
+  - [x] A 7 napos availability SLI küszöb alatti, 95%-os tesztértékét, valamint
+    az 5 percnél `pending` és 5 perc 30 másodpercnél `firing` riasztást a
+    `promtool test rules` szintetikus szabálytesztjével ellenőrizni; a frontend-
+    replika és a kube-state-metrics hibariasztását is tesztelni, a szabálytesztet
+    pedig CI-ban futtatni.
+  - [x] Kevés forgalomnál is rögzíteni az első API-kérést: induláskor
+    nullaértékű, útvonaltól független kérésszámlálókat regisztrálni, ezekre
+    építeni az API-ráta és SLI lekérdezéseit, valamint az összesített
+    időtartam-bucketekkel a p95-panelt is; majd a 7400-as frontend-proxyn át
+    küldött első `GET` kérés 200-as válaszát, Prometheus mintáját és a szürke
+    „Kevés adat” állapotot élőben ellenőrizni. A dev indítóparancs frissíti a
+    helyi image-eket futtató backend- és frontend-Podokat is.
+  - [x] Helyi forgalomszimulátort készíteni PowerShell- és Bash-változatban:
+    alapértelmezett 25, paraméterezhető, legfeljebb 1000 ismétléssel;
+    katalógus-GET és validáció előtt elutasított foglalási POST segítségével
+    legalább 20 mintát ad az SLI-panelekhez anélkül, hogy foglalást mentene.
+    A megvalósítás a 10. heti megfigyelhetőségi anyag tesztforgalom-
+    elkülönítési és adatút-ellenőrzési elveit helyi, demonstrációs célra
+    alkalmazza; nem teljesítményteszt.
+  - [x] A késleltetési SLI számlálóját és nevezőjét ugyanazon jogosult
+    időtartam-bucketből számolni; Prometheus-szabályteszttel ellenőrizni a
+    4xx forgalom kizárását. Nincs mesterséges felső korlát: 100% fölötti
+    eredmény metrika- vagy lekérdezési hibát jelez.
+  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md)
 
 ## 9. Megbízhatóság és helyreállítás
 

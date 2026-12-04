@@ -1,0 +1,393 @@
+{{- if .Values.observability.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restaurant-prometheus-config
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+data:
+  prometheus.yml: |-
+{{ .Files.Get "observability/prometheus.yml" | nindent 4 }}
+  sli-rules.yml: |-
+{{ .Files.Get "observability/sli-rules.yml" | nindent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restaurant-grafana-provisioning
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+data:
+  datasource.yaml: |-
+{{ .Files.Get "observability/grafana-datasource.yaml" | nindent 4 }}
+  dashboard-provider.yaml: |-
+{{ .Files.Get "observability/grafana-dashboard-provider.yaml" | nindent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restaurant-grafana-dashboard
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+data:
+  restaurant-overview.json: |-
+{{ .Files.Get "observability/restaurant-overview.json" | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-backend-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: restaurant-backend
+  ports:
+    - name: metrics
+      port: {{ .Values.config.metricsPort }}
+      targetPort: metrics
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restaurant-prometheus-data
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.persistence.prometheus.size }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: restaurant-kube-state-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: restaurant-kube-state-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+      - watch
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    verbs:
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: restaurant-kube-state-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: restaurant-kube-state-metrics
+    namespace: {{ .Values.namespace.name }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: restaurant-kube-state-metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-kube-state-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-kube-state-metrics
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-kube-state-metrics
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: restaurant-kube-state-metrics
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kube-state-metrics
+          image: "{{ include "restaurant.image" .Values.observability.kubeStateMetrics.image }}"
+          imagePullPolicy: {{ .Values.observability.kubeStateMetrics.image.pullPolicy }}
+          args:
+            - --namespaces={{ .Values.namespace.name }}
+            - --resources=pods,deployments
+          ports:
+            - name: metrics
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources.observability.kubeStateMetrics | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-kube-state-metrics
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: restaurant-kube-state-metrics
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-prometheus
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-prometheus
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-prometheus
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/prometheus-config: {{ .Files.Get "observability/prometheus.yml" | sha256sum }}
+        checksum/prometheus-rules: {{ .Files.Get "observability/sli-rules.yml" | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: "{{ include "restaurant.image" .Values.observability.prometheus.image }}"
+          imagePullPolicy: {{ .Values.observability.prometheus.image.pullPolicy }}
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time={{ .Values.observability.prometheus.retention }}
+          ports:
+            - name: http
+              containerPort: 9090
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources.observability.prometheus | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+              readOnly: true
+            - name: data
+              mountPath: /prometheus
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: restaurant-prometheus-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: restaurant-prometheus-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-prometheus
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: restaurant-prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-grafana
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-grafana
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-grafana
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/grafana-provisioning: {{ .Files.Get "observability/grafana-datasource.yaml" | sha256sum }}
+        checksum/grafana-dashboard: {{ .Files.Get "observability/restaurant-overview.json" | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        runAsGroup: 472
+        fsGroup: 472
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: grafana
+          image: "{{ include "restaurant.image" .Values.observability.grafana.image }}"
+          imagePullPolicy: {{ .Values.observability.grafana.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: GF_AUTH_ANONYMOUS_ENABLED
+              value: "true"
+            - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+              value: Viewer
+            - name: GF_AUTH_BASIC_ENABLED
+              value: "false"
+            - name: GF_AUTH_DISABLE_LOGIN_FORM
+              value: "true"
+            - name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION
+              value: "true"
+            - name: GF_USERS_ALLOW_SIGN_UP
+              value: "false"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources.observability.grafana | nindent 12 }}
+          volumeMounts:
+            - name: provisioning
+              mountPath: /etc/grafana/provisioning/datasources/datasource.yaml
+              subPath: datasource.yaml
+              readOnly: true
+            - name: provisioning
+              mountPath: /etc/grafana/provisioning/dashboards/dashboard-provider.yaml
+              subPath: dashboard-provider.yaml
+              readOnly: true
+            - name: dashboard
+              mountPath: /etc/grafana/dashboards
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/grafana
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: provisioning
+          configMap:
+            name: restaurant-grafana-provisioning
+        - name: dashboard
+          configMap:
+            name: restaurant-grafana-dashboard
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-grafana
+  namespace: {{ .Values.namespace.name }}
+  labels:
+    {{- include "restaurant.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: restaurant-grafana
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+{{- end }}

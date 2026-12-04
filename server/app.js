@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const { router: apiRouter } = require('./routes/api');
+const { createObservabilityMiddleware } = require('./middlewares/observability.middleware');
+const { metrics } = require('./services/metrics.service');
 
 function resolveAllowedOrigins() {
   const configured = process.env.CLIENT_ORIGIN || 'http://localhost:4200';
@@ -43,6 +45,7 @@ function createApp() {
     app.set('trust proxy', trustProxySetting);
   }
 
+  app.use(createObservabilityMiddleware({ metrics }));
   app.use(cors({
     origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) {

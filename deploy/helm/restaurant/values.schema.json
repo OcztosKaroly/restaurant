@@ -85,6 +85,7 @@
       "required": [
         "nodeEnv",
         "port",
+        "metricsPort",
         "mongoDatabase",
         "mongoHost",
         "mongoPort",
@@ -108,6 +109,7 @@
       "properties": {
         "nodeEnv": { "type": "string", "minLength": 1 },
         "port": { "type": "string", "pattern": "^[0-9]+$" },
+        "metricsPort": { "type": "string", "pattern": "^[0-9]+$" },
         "mongoDatabase": { "type": "string", "minLength": 1 },
         "mongoHost": { "type": "string", "minLength": 1 },
         "mongoPort": { "type": "string", "pattern": "^[0-9]+$" },
@@ -134,15 +136,54 @@
       "required": ["backend", "frontend"],
       "properties": {
         "backend": { "$ref": "#/$defs/resources" },
-        "frontend": { "$ref": "#/$defs/resources" }
+        "frontend": { "$ref": "#/$defs/resources" },
+        "observability": {
+          "type": "object",
+          "required": ["prometheus", "grafana", "kubeStateMetrics"],
+          "properties": {
+            "prometheus": { "$ref": "#/$defs/resources" },
+            "grafana": { "$ref": "#/$defs/resources" },
+            "kubeStateMetrics": { "$ref": "#/$defs/resources" }
+          }
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "required": ["enabled", "prometheus", "grafana", "kubeStateMetrics"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "prometheus": {
+          "type": "object",
+          "required": ["image", "retention"],
+          "properties": {
+            "image": { "$ref": "#/$defs/image" },
+            "retention": { "type": "string", "pattern": "^[1-9][0-9]*d$" }
+          }
+        },
+        "grafana": {
+          "type": "object",
+          "required": ["image"],
+          "properties": {
+            "image": { "$ref": "#/$defs/image" }
+          }
+        },
+        "kubeStateMetrics": {
+          "type": "object",
+          "required": ["image"],
+          "properties": {
+            "image": { "$ref": "#/$defs/image" }
+          }
+        }
       }
     },
     "persistence": {
       "type": "object",
-      "required": ["uploads", "mongo"],
+      "required": ["uploads", "mongo", "prometheus"],
       "properties": {
         "uploads": { "$ref": "#/$defs/storage" },
-        "mongo": { "$ref": "#/$defs/storage" }
+        "mongo": { "$ref": "#/$defs/storage" },
+        "prometheus": { "$ref": "#/$defs/storage" }
       }
     }
   },
