@@ -39,49 +39,66 @@ function createInitDataService({
   User,
   Reservation,
   CapacitySlot,
+  runInitDataManager: runDataManager = runInitDataManager,
+  clearSeedImageUploads: clearSeedUploads = clearSeedImageUploads,
 }) {
-  let onDemandInitPromise = null;
+  let initializationPromise = null;
 
-  async function initializeDatabase() {
-    clearSeedImageUploads();
+  function initializeDatabase() {
+    if (initializationPromise) {
+      return initializationPromise;
+    }
 
-    const result = await runInitDataManager({
-      models: {
-        Restaurant,
-        DietaryFlag,
-        Ingredient,
-        Dish,
-        RestaurantMenu,
-        User,
-        Reservation,
-        CapacitySlot,
-      },
-      bcrypt,
-      config: {
-        adminEmail: INIT_ADMIN_EMAIL,
-        adminPassword: INIT_ADMIN_PASSWORD,
-        superadminEmail: INIT_SUPERADMIN_EMAIL,
-        superadminPassword: INIT_SUPERADMIN_PASSWORD,
-        bcryptSaltRounds: BCRYPT_SALT_ROUNDS,
-      },
-    });
+    const currentInitialization = Promise.resolve()
+      .then(async () => {
+        clearSeedUploads();
 
-    writeStructuredLog('info', 'database_seed_completed', {
-      counts: {
-        restaurants: result.restaurants.length,
-        dietary_flags: result.dietaryFlags.length,
-        ingredients: result.ingredients.length,
-        dishes: result.dishes.length,
-        menus: result.menus.length,
-        users: result.users.length,
-        reservations: result.reservations.length,
-      },
-    });
+        const result = await runDataManager({
+          models: {
+            Restaurant,
+            DietaryFlag,
+            Ingredient,
+            Dish,
+            RestaurantMenu,
+            User,
+            Reservation,
+            CapacitySlot,
+          },
+          bcrypt,
+          config: {
+            adminEmail: INIT_ADMIN_EMAIL,
+            adminPassword: INIT_ADMIN_PASSWORD,
+            superadminEmail: INIT_SUPERADMIN_EMAIL,
+            superadminPassword: INIT_SUPERADMIN_PASSWORD,
+            bcryptSaltRounds: BCRYPT_SALT_ROUNDS,
+          },
+        });
+
+        writeStructuredLog('info', 'database_seed_completed', {
+          counts: {
+            restaurants: result.restaurants.length,
+            dietary_flags: result.dietaryFlags.length,
+            ingredients: result.ingredients.length,
+            dishes: result.dishes.length,
+            menus: result.menus.length,
+            users: result.users.length,
+            reservations: result.reservations.length,
+          },
+        });
+      })
+      .finally(() => {
+        if (initializationPromise === currentInitialization) {
+          initializationPromise = null;
+        }
+      });
+
+    initializationPromise = currentInitialization;
+    return currentInitialization;
   }
 
   async function ensureInitDataIfCompletelyEmpty() {
-    if (onDemandInitPromise) {
-      await onDemandInitPromise;
+    if (initializationPromise) {
+      await initializationPromise;
       return;
     }
 
@@ -95,20 +112,17 @@ function createInitDataService({
       Reservation.countDocuments({}),
     ]);
 
+    if (initializationPromise) {
+      await initializationPromise;
+      return;
+    }
+
     if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0 || userCount > 0 || reservationCount > 0) {
       return;
     }
 
-    onDemandInitPromise = (async () => {
-      writeStructuredLog('warn', 'on_demand_database_seed_started');
-      await initializeDatabase();
-    })();
-
-    try {
-      await onDemandInitPromise;
-    } finally {
-      onDemandInitPromise = null;
-    }
+    writeStructuredLog('warn', 'on_demand_database_seed_started');
+    await initializeDatabase();
   }
 
   return {

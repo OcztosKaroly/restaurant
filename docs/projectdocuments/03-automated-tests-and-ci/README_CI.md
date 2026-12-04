@@ -92,7 +92,10 @@ Az integrációs és rendszereszt-job külön MongoDB service-t indít
 `mongosh` segítségével várja meg, hogy a MongoDB kapcsolatra kész legyen.
 
 A `system-tests` job ezen felül elindítja a valódi Node.js backendet, majd
-addig vár, amíg a `/api/restaurants` végpont seedelt étteremadatot ad vissza.
+addig vár, amíg a `/api/health/ready` sikeres, és a
+`/api/restaurants?limit=50` végpont legalább 10 seedelt éttermet ad vissza. A
+backend induló és igény szerinti seedelése közös inicializálási folyamatot
+használ, így a readiness-ellenőrzés nem indíthat párhuzamos adatbázis-seedelést.
 Csak ezután futtatja a 11 rendszerfolyamatot a
 `npm run test:system` paranccsal. A rendszereszt tehát nem mockolt HTTP-
 válaszokon vagy in-process Express-alkalmazáson fut, hanem a valódi, külön
