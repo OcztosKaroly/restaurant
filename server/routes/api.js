@@ -71,6 +71,16 @@ router.get('/health', (req, res) => {
   res.json({ status: 'ok', env: process.env.NODE_ENV || 'dev' });
 });
 
+router.get('/health/ready', (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  const status = databaseConnected ? 'ready' : 'not_ready';
+  res.status(databaseConnected ? 200 : 503).json({
+    status,
+    env: process.env.NODE_ENV || 'dev',
+    checks: { database: databaseConnected ? 'connected' : 'disconnected' },
+  });
+});
+
 router.use(createAuthRouter({
   mongoose,
   User,

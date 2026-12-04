@@ -17,6 +17,17 @@ config:
   nodeEnv: development
   clientOrigin: http://localhost:7400
 
+observability:
+  enabled: true
+
+resources:
+  observability:
+    grafana:
+      requests:
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+
 service:
   mongo:
     hostAccess:

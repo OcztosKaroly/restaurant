@@ -516,6 +516,20 @@ jobs:
           docker build --file client/Dockerfile --tag restaurant-frontend:ci client
           docker build --file server/Dockerfile.production --tag restaurant-backend:ci server
 
+      - name: Test Prometheus observability rules
+        run: |
+          set -eu
+          docker run --rm \
+            --entrypoint=/bin/promtool \
+            --volume "$GITHUB_WORKSPACE/deploy/helm/restaurant/observability:/etc/prometheus:ro" \
+            prom/prometheus@sha256:87693aa00ec4c4460b9ee0d24ae687a456c6c05a3969a6ef094e5252789fd1e7 \
+            test rules /etc/prometheus/sli-rules.test.yml
+          docker run --rm \
+            --entrypoint=/bin/promtool \
+            --volume "$GITHUB_WORKSPACE/deploy/helm/restaurant/observability:/etc/prometheus:ro" \
+            prom/prometheus@sha256:87693aa00ec4c4460b9ee0d24ae687a456c6c05a3969a6ef094e5252789fd1e7 \
+            check config /etc/prometheus/prometheus.yml
+
       - name: Create kind cluster
         run: |
           set -eu

@@ -64,7 +64,11 @@ spec:
           ports:
             - name: http
               containerPort: 3000
+            - name: metrics
+              containerPort: {{ .Values.config.metricsPort }}
           env:
+            - name: METRICS_PORT
+              value: {{ .Values.config.metricsPort | quote }}
             - name: MONGO_INITDB_ROOT_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -92,7 +96,7 @@ spec:
                 name: restaurant-backend-config
           readinessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/ready
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10

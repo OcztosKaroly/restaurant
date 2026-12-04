@@ -59,6 +59,7 @@ replicaCount:
 config:
   nodeEnv: development
   port: "3000"
+  metricsPort: "9464"
   mongoDatabase: restaurant
   mongoHost: restaurant-mongo
   mongoPort: "27017"
@@ -94,9 +95,55 @@ resources:
     limits:
       cpu: 250m
       memory: 256Mi
+  observability:
+    prometheus:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    kubeStateMetrics:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+    grafana:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+
+observability:
+  enabled: false
+  prometheus:
+    image:
+      repository: prom/prometheus
+      tag: "v3.13.6-distroless"
+      digest: "sha256:87693aa00ec4c4460b9ee0d24ae687a456c6c05a3969a6ef094e5252789fd1e7"
+      pullPolicy: IfNotPresent
+    retention: 15d
+  grafana:
+    image:
+      repository: grafana/grafana
+      tag: "13.3.1"
+      digest: "sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf"
+      pullPolicy: IfNotPresent
+  kubeStateMetrics:
+    image:
+      repository: registry.k8s.io/kube-state-metrics/kube-state-metrics
+      tag: "v2.17.0"
+      digest: "sha256:2bbc915567334b13632bf62c0a97084aff72a36e13c4dabd5f2f11c898c5bacd"
+      pullPolicy: IfNotPresent
 
 persistence:
   uploads:
     size: 1Gi
   mongo:
+    size: 1Gi
+  prometheus:
     size: 1Gi

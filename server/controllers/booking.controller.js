@@ -435,6 +435,7 @@ function createBookingController({
       if (reservedSlotStarts.length > 0 && resolvedRestaurantId && Number.isInteger(validatedPartySize)) {
         await rollbackCapacity(resolvedRestaurantId, reservedSlotStarts, validatedPartySize);
       }
+      res.locals.observabilityOutcome = 'error';
       return res.status(400).json({ error: 'Failed to create reservation', details: err.message });
     }
   }
@@ -487,6 +488,7 @@ function createBookingController({
 
       return res.json(mapReservationToPublicDto(reservation));
     } catch (err) {
+      res.locals.observabilityOutcome = 'error';
       return res.status(400).json({ error: 'Failed to cancel reservation', details: err.message });
     }
   }
