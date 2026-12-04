@@ -17,6 +17,7 @@ const User = require('../../models/User');
 const DietaryFlag = require('../../models/DietaryFlag');
 const Reservation = require('../../models/Reservation');
 const CapacitySlot = require('../../models/CapacitySlot');
+const { metrics } = require('../../services/metrics.service');
 
 function getLocalKubernetesMongoUri() {
   const username = execFileSync('kubectl', [
@@ -178,6 +179,18 @@ async function findAvailableSlot() {
   assert.fail('The integration seed does not contain an available booking slot.');
 }
 
+function getReservationOperationCount(exposition, operation, outcome) {
+  const metricLine = exposition.split('\n').find(line => (
+    line.startsWith('restaurant_reservation_operations_total{')
+    && line.includes(`operation="${operation}"`)
+    && line.includes(`outcome="${outcome}"`)
+  ));
+
+  return metricLine
+    ? Number(metricLine.slice(metricLine.lastIndexOf('}') + 1).trim())
+    : 0;
+}
+
 before(async () => {
   await mongoose.connect(MONGO_URI);
   await initializeDatabase();
@@ -208,10 +221,12 @@ after(async () => {
  */
 test('integrates the Express application with seeded catalog persistence', async () => {
   const health = await requestJson('/health', { expectedStatus: 200 });
+  const readiness = await requestJson('/health/ready', { expectedStatus: 200 });
   const pagedRestaurants = await requestJson('/restaurants?limit=50', { expectedStatus: 200 });
   const restaurantCount = await Restaurant.countDocuments({});
 
   assert.equal(health.status, 'ok');
+  assert.equal(readiness.checks.database, 'connected');
   assert.equal(pagedRestaurants.total, restaurantCount);
   assert.equal(pagedRestaurants.items.length, restaurantCount);
   assert.ok(pagedRestaurants.items.length >= 10);
@@ -285,6 +300,17 @@ test('integrates preference routes with restaurant and dietary flag persistence'
 test('integrates reservation persistence with capacity reservation and release', async () => {
   const session = await registerAndLogin('Reservation');
   const selectedSlot = await findAvailableSlot();
+  const metricsBefore = await metrics.getMetrics();
+  const createSuccessBefore = getReservationOperationCount(
+    metricsBefore,
+    'create',
+    'success'
+  );
+  const cancelSuccessBefore = getReservationOperationCount(
+    metricsBefore,
+    'cancel',
+    'success'
+  );
   const before = await CapacitySlot.findOne({
     restaurantId: selectedSlot.restaurant.id,
     slotStart: selectedSlot.slot.slotStart,
@@ -336,6 +362,16 @@ test('integrates reservation persistence with capacity reservation and release',
 
   assert.equal(persistedAfterCancel.status, 'cancelled');
   assert.equal(afterCancel.reservedGuests, beforeReservedGuests);
+
+  const metricsAfter = await metrics.getMetrics();
+  assert.equal(
+    getReservationOperationCount(metricsAfter, 'create', 'success'),
+    createSuccessBefore + 1
+  );
+  assert.equal(
+    getReservationOperationCount(metricsAfter, 'cancel', 'success'),
+    cancelSuccessBefore + 1
+  );
 });
 
 /**

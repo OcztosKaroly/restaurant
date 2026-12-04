@@ -43,3 +43,50 @@ telepítési forrás kizárólag ez a chart.
 A gyökérszintű indítók meglévő runtime Secretnél nem generálnak új MongoDB-
 jelszót. Így a megőrzött PVC és a hitelesítés újraindítás után összhangban
 marad.
+
+## Helyi megfigyelhetőség
+
+A `values.dev.yaml` bekapcsolja a helyi Prometheus/Grafana stack-et és a
+namespace-re korlátozott kube-state-metrics példányt. A test és prod
+values-fájlok az alapértelmezett `observability.enabled: false` értéket
+használják. A Prometheus, Grafana, kube-state-metrics és backend-metrikák
+szolgáltatásai `ClusterIP` típusúak; egyik sem kap NodePortot. A dashboard
+csak helyi port-forwarddal érhető el. A kube-state-metrics ServiceAccountja
+csak a saját namespace Pod és Deployment objektumaira kap `list`/`watch`
+jogot; a dashboard a frontend readiness-t és a frontend/backend kívánt,
+illetve elérhető példányszámát mutatja.
+
+A repository gyökeréből a dev klaszter indításával együtt is elindíthatók a
+port-forwardok:
+
+```powershell
+.\start.ps1 --dev --metrics
+```
+
+Git Bashből használd a `./start.sh --dev --metrics` parancsot. A
+port-forwardok a háttérben futnak; a `stop` és a `cleanup` (`--dev`) leállítja
+őket (PID-fájl és naplók: `tmp/`). Mindhárom továbbítás a `127.0.0.1` címre köt.
+
+Ha a klasztert csak `--dev` kapcsolóval indítottad, külön is elindíthatók:
+
+```powershell
+kubectl -n restaurant-dev port-forward service/restaurant-grafana 3000:3000
+```
+
+Ezután a `http://127.0.0.1:3000` címen megjelenik az előre konfigurált,
+csak olvasó jogosultságú dashboard. A Prometheus felület külön továbbítható:
+
+```powershell
+kubectl -n restaurant-dev port-forward service/restaurant-prometheus 9090:9090
+```
+
+A backend Prometheus-metrikái a podon belüli 9464-es porton érhetők el;
+ezeket a `restaurant-backend-metrics` belső Service teszi elérhetővé. A
+nyers végpont külön is továbbítható a `kubectl -n restaurant-dev
+port-forward service/restaurant-backend-metrics 9464:9464` paranccsal. A
+Prometheus 15 napos megőrzésű, 1 GiB-os PVC-t használ. Az idősorok így
+Prometheus-pod újraindítása és Helm-frissítés után is megmaradnak. A PVC-t a
+Helm release törlése vagy a `cleanup` eltávolítja, és ez a helyi tároló nem
+helyettesít biztonsági mentést vagy külső monitoringot. A Prometheus
+Deployment `Recreate` stratégiája biztosítja, hogy az új pod csak az előző
+leállása után csatlakozzon az egyíróként használt TSDB-kötethez.

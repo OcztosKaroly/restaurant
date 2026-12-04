@@ -1,0 +1,117 @@
+rule_files:
+  - sli-rules.yml
+
+evaluation_interval: 30s
+
+tests:
+  - interval: 30s
+    input_series:
+      - series: restaurant_api_requests_total{status_class="2xx"}
+        values: "0+19x12"
+      - series: restaurant_api_requests_total{status_class="5xx"}
+        values: "0+1x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="2xx",le="1"}
+        values: "0+19x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="2xx",le="+Inf"}
+        values: "0+19x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="5xx",le="1"}
+        values: "0x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="5xx",le="+Inf"}
+        values: "0+1x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="4xx",le="1"}
+        values: "0+100x12"
+      - series: restaurant_api_request_duration_seconds_bucket_total{status_class="4xx",le="+Inf"}
+        values: "0+100x12"
+    promql_expr_test:
+      - expr: restaurant:sli:api_eligible_requests_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_eligible_requests_7d"}'
+            value: 40
+      - expr: restaurant:sli:api_availability_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_availability_7d"}'
+            value: 0.95
+      - expr: restaurant:sli:api_availability_display_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_availability_display_7d"}'
+            value: 0.95
+      - expr: restaurant:sli:api_latency_under_1s_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_latency_under_1s_7d"}'
+            value: 0.95
+      - expr: restaurant:sli:api_latency_under_1s_display_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_latency_under_1s_display_7d"}'
+            value: 0.95
+      - expr: ALERTS{alertname="RestaurantApiAvailabilitySloMiss",alertstate="pending"}
+        eval_time: 5m
+        exp_samples:
+          - labels: '{__name__="ALERTS",alertname="RestaurantApiAvailabilitySloMiss",alertstate="pending",severity="warning"}'
+            value: 1
+      - expr: ALERTS{alertname="RestaurantApiAvailabilitySloMiss",alertstate="firing"}
+        eval_time: 5m30s
+        exp_samples:
+          - labels: '{__name__="ALERTS",alertname="RestaurantApiAvailabilitySloMiss",alertstate="firing",severity="warning"}'
+            value: 1
+
+  - interval: 30s
+    input_series:
+      - series: up{job="restaurant-backend"}
+        values: "1x10"
+    promql_expr_test:
+      - expr: restaurant:sli:api_eligible_requests_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_eligible_requests_7d"}'
+            value: 0
+      - expr: restaurant:sli:reservation_operations_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:reservation_operations_7d"}'
+            value: 0
+      - expr: restaurant:sli:api_availability_display_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_availability_display_7d"}'
+            value: -1
+      - expr: restaurant:sli:api_latency_under_1s_display_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:api_latency_under_1s_display_7d"}'
+            value: -1
+      - expr: restaurant:sli:reservation_handled_display_7d
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="restaurant:sli:reservation_handled_display_7d"}'
+            value: -1
+
+  - interval: 30s
+    input_series:
+      - series: kube_deployment_spec_replicas{namespace="restaurant-dev",deployment="restaurant-frontend"}
+        values: "1x10"
+      - series: kube_deployment_status_replicas_available{namespace="restaurant-dev",deployment="restaurant-frontend"}
+        values: "0x10"
+      - series: up{job="restaurant-kube-state-metrics"}
+        values: "1x10"
+    promql_expr_test:
+      - expr: ALERTS{alertname="RestaurantWorkloadReplicasUnavailable",alertstate="firing"}
+        eval_time: 2m
+        exp_samples:
+          - labels: '{__name__="ALERTS",alertname="RestaurantWorkloadReplicasUnavailable",alertstate="firing",deployment="restaurant-frontend",namespace="restaurant-dev",severity="warning"}'
+            value: 1
+
+  - interval: 30s
+    input_series:
+      - series: up{job="restaurant-kube-state-metrics"}
+        values: "0x10"
+    promql_expr_test:
+      - expr: ALERTS{alertname="RestaurantKubeStateMetricsUnavailable",alertstate="firing"}
+        eval_time: 1m
+        exp_samples:
+          - labels: '{__name__="ALERTS",alertname="RestaurantKubeStateMetricsUnavailable",alertstate="firing",job="restaurant-kube-state-metrics",severity="warning"}'
+            value: 1

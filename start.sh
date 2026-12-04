@@ -2,13 +2,35 @@
 set -euo pipefail
 
 environment="prod"
-case "${1:-}" in
-  "") ;;
-  --dev) environment="dev" ;;
-  --test) environment="test" ;;
-  --prod) environment="prod" ;;
-  *) echo "Usage: $0 [--dev|--test|--prod]" >&2; exit 2 ;;
-esac
+environment_set=false
+metrics_enabled=false
+for argument in "$@"; do
+  case "$argument" in
+    --dev|--test|--prod)
+      if [[ "$environment_set" == true ]]; then
+        echo "Choose only one environment: --dev, --test, or --prod." >&2
+        exit 2
+      fi
+      environment="${argument#--}"
+      environment_set=true
+      ;;
+    --metrics)
+      if [[ "$metrics_enabled" == true ]]; then
+        echo "The --metrics option may only be specified once." >&2
+        exit 2
+      fi
+      metrics_enabled=true
+      ;;
+    *)
+      echo "Usage: $0 [--dev|--test|--prod] [--metrics]" >&2
+      exit 2
+      ;;
+  esac
+done
+if [[ "$metrics_enabled" == true && "$environment" != "dev" ]]; then
+  echo "The --metrics option can only be used with --dev." >&2
+  exit 2
+fi
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 kubernetes_root="${repository_root}/deploy/kubernetes"
@@ -136,7 +158,18 @@ if [[ "${environment}" == "test" || "${environment}" == "prod" ]]; then
   )
 fi
 helm "${helm_arguments[@]}"
-for label in restaurant-mongo restaurant-backend restaurant-frontend; do
+if [[ "${environment}" == "dev" ]]; then
+  for deployment in restaurant-backend restaurant-frontend; do
+    kubectl -n "${namespace}" rollout restart "deployment/${deployment}"
+    kubectl -n "${namespace}" rollout status "deployment/${deployment}" --timeout=180s
+  done
+fi
+if [[ "${environment}" == "dev" ]]; then
+  labels=(restaurant-mongo)
+else
+  labels=(restaurant-mongo restaurant-backend restaurant-frontend)
+fi
+for label in "${labels[@]}"; do
   kubectl -n "${namespace}" wait --for=condition=ready pod \
     -l "app.kubernetes.io/name=${label}" --timeout=180s
 done
@@ -144,4 +177,8 @@ echo "Kubernetes ${environment} environment is ready."
 if [[ "${environment}" == "dev" ]]; then
   echo "Frontend and browser API: http://localhost:7400"
   echo "Direct backend health: http://localhost:7401/api/health"
+fi
+
+if [[ "$metrics_enabled" == true ]]; then
+  bash "${repository_root}/deploy/kubernetes/dev/metrics-port-forward.sh" start
 fi
