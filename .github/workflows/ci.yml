@@ -355,7 +355,7 @@ jobs:
           ready=false
           for attempt in $(seq 1 60); do
             if curl --fail --silent --connect-timeout 2 --max-time 5 "$SYSTEM_TEST_BASE_URL/health/ready" >/dev/null &&
-              restaurants_response="$(curl --fail --silent --connect-timeout 2 --max-time 5 "$SYSTEM_TEST_BASE_URL/restaurants")" &&
+              restaurants_response="$(curl --fail --silent --connect-timeout 2 --max-time 5 "$SYSTEM_TEST_BASE_URL/restaurants?limit=50")" &&
               node -e 'const payload = JSON.parse(process.argv[1]); process.exit(Array.isArray(payload.items) && payload.items.length >= 10 ? 0 : 1)' "$restaurants_response"; then
               ready=true
               break
