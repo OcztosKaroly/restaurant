@@ -12,6 +12,9 @@ $environment = switch ($arguments[0]) {
 }
 
 $namespace = "restaurant-$environment"
+if ($environment -eq 'dev') {
+    & (Join-Path $PSScriptRoot 'deploy\kubernetes\dev\metrics-port-forward.ps1') stop
+}
 kubectl -n $namespace scale deployment/restaurant-backend deployment/restaurant-frontend statefulset/restaurant-mongo --replicas=0
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to stop the $environment workloads."
