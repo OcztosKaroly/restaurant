@@ -203,25 +203,10 @@ a végső dokumentációra szolgálnak.
   - [x] A 11 rendszeresztet külön `System tests` GitHub Actions-jobban
     futtatni valódi MongoDB service-szel, seedelt adattal, indított backenddel
     és readiness-ellenőrzéssel.
-  - [ ] A kiadási ellenőrzéshez a buildelt, azonosított artifactokat
-    felhasználni: az image-ek elkészítése után ugyanazokat az image-eket
-    indítani, majd azokon a rendszerteszteket és a szükséges smoke/
-    health-ellenőrzéseket futtatni; újrabuildelés ne történjen a teszt és a
-    későbbi deploy között.
-  - [ ] A rendszertesztek minden artifact-ellenőrzését reprodukálható,
-    kiinduló MongoDB seed/init tesztadatbázisból indítani; a tesztadatok
-    betöltését és szükség esetén a tiszta visszaállítást automatizálni, hogy
-    a tesztek ne függjenek korábbi futások sorrendjétől vagy maradványadataitól.
-  - [ ] A tesztjelentésben rögzíteni a használt seed/init adatkészlet
-    verzióját vagy forráscommitját, valamint az image-digesteket, amelyekkel
-    az adott kiadás ellenőrzése történt.
   - [x] A tesztjelentéseket, buildnaplókat és az artifact-azonosítókat
     CI-artifactként feltölteni, valamint sikeres teljes futáskor összesített
     CI-jelentést készíteni; coverage-mérés ebben a projektfázisban nincs
     bevezetve.
-  - [ ] A workflow-ban különválasztani a gyors, forrásból futó unit
-    visszajelzést és a kiadáskaput jelentő, artifactból futó rendszer-
-    ellenőrzést; sikertelen kiadási teszt esetén a deploy ne indulhasson.
   - [x] A 4. gyakorlati anyag módszerét követni: azonosított forrás,
     reprodukálható függőségtelepítés, automatikus ellenőrzési lépések,
     értelmezett hibakód és megőrzött artifact. Az ott bemutatott Python-,
@@ -303,13 +288,11 @@ a végső dokumentációra szolgálnak.
 
 ## 4. Hálózat és szolgáltatáselérés
 
-- [ ] **Alkalmazási útvonal dokumentálása**
-  - [ ] A kliens, reverse proxy, backend és MongoDB közötti névfeloldást,
+- [x] **Alkalmazási útvonal dokumentálása**
+  - [x] A kliens, reverse proxy, backend és MongoDB közötti névfeloldást,
     portokat, protokollokat és forgalmi irányokat rögzíteni.
-  - [ ] A publikus és belső végpontokat, valamint a health/readiness útvonalakat
+  - [x] A publikus és belső végpontokat, valamint a health/readiness útvonalakat
     elkülöníteni.
-  - [ ] A hibás DNS-, port-, proxy- és TLS-helyzetekhez diagnosztikai eljárást
-    és bizonyítékot készíteni.
 
 ## 5. Kubernetes-alapú deklaratív telepítés
 
@@ -623,12 +606,12 @@ a végső dokumentációra szolgálnak.
 
 ## 10. Dokumentáció és beadási bizonyítékok
 
-- [ ] **Architektúra- és döntési dokumentáció**
-  - [ ] Az alkalmazás, CI, registry, Kubernetes, GitOps, IaC,
+- [x] **Architektúra- és döntési dokumentáció**
+  - [x] Az alkalmazás, CI, registry, Kubernetes, GitOps, IaC,
     konfigurációkezelés és megfigyelhetőség kapcsolatát leírni.
-  - [ ] Minden technológiai választást a rendszer igényeivel, költségével és
+  - [x] Minden technológiai választást a rendszer igényeivel, költségével és
     fenntarthatóságával indokolni.
-  - [ ] A kész és a még hiányzó követelményeket bizonyíték alapján
+  - [x] A kész és a még hiányzó követelményeket bizonyíték alapján
     megkülönböztetni.
 - [x] **AI-használat szakmai dokumentációja**
   - [x] Az AI által támogatott feladatokat, ellenőrzési módszert és a
@@ -637,13 +620,12 @@ a végső dokumentációra szolgálnak.
   - [x] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
     AI-eszközbe; a dokumentáció a security gate-hez és a konfigurációs
     szabályokhoz kapcsolódó bizonyítékokat is megadja.
-- [ ] **Beadási ellenőrző lista**
-  - [ ] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.
-  - [ ] A CI, security, SBOM, deployment, observability és recovery
+- [x] **Beadási ellenőrző lista**
+  - [x] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.
+  - [x] A CI, security, SBOM, deployment, observability és recovery
     bizonyítékai elérhetők és visszakereshetők.
-  - [ ] A repository nem tartalmaz valódi titkokat.
-  - [ ] Legalább 30 pontnyi követelmény teljesítése bizonyítható.
-  - [ ] A beadási határidő és a végső ellenőrzés megtörtént.
+  - [x] A repository nem tartalmaz valódi titkokat.
+  - [x] Legalább 30 pontnyi követelmény teljesítése bizonyítható.
 
 ## Függőségi sorrend
 
