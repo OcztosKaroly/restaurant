@@ -1,0 +1,146 @@
+groups:
+  - name: restaurant-sli
+    interval: 30s
+    rules:
+      - record: restaurant:sli:api_eligible_requests_7d
+        expr: |
+          sum(increase(restaurant_api_requests_total{
+            status_class=~"2xx|3xx|5xx"
+          }[7d])) or vector(0)
+
+      - record: restaurant:sli:reservation_operations_7d
+        expr: |
+          sum(increase(restaurant_reservation_operations_total[7d])) or vector(0)
+
+      - record: restaurant:sli:api_availability_7d
+        expr: |
+          (
+            1 -
+            (
+              sum(increase(restaurant_api_requests_total{
+                status_class="5xx"
+              }[7d]))
+              or vector(0)
+            )
+            /
+            restaurant:sli:api_eligible_requests_7d
+          )
+          and on() (
+            restaurant:sli:api_eligible_requests_7d >= 20
+          )
+
+      - record: restaurant:sli:api_latency_under_1s_7d
+        expr: |
+          (
+            sum(increase(restaurant_api_request_duration_seconds_bucket_total{
+              status_class=~"2xx|3xx|5xx",
+              le="1"
+            }[7d]))
+            /
+            sum(increase(restaurant_api_request_duration_seconds_bucket_total{
+              status_class=~"2xx|3xx|5xx",
+              le="+Inf"
+            }[7d]))
+          )
+          and on() (
+            restaurant:sli:api_eligible_requests_7d >= 20
+          )
+
+      - record: restaurant:sli:reservation_handled_7d
+        expr: |
+          (
+            sum(increase(restaurant_reservation_operations_total{
+              outcome!="error"
+            }[7d]))
+            /
+            sum(increase(restaurant_reservation_operations_total[7d]))
+          )
+          and on() (
+            sum(increase(restaurant_reservation_operations_total[7d])) >= 20
+          )
+
+      - record: restaurant:sli:api_availability_display_7d
+        expr: |
+          restaurant:sli:api_availability_7d
+          or on() (
+            (
+              -1 * ((restaurant:sli:api_eligible_requests_7d < bool 20) == 1)
+            )
+            and on() (min(up{job="restaurant-backend"}) == 1)
+          )
+
+      - record: restaurant:sli:api_latency_under_1s_display_7d
+        expr: |
+          restaurant:sli:api_latency_under_1s_7d
+          or on() (
+            (
+              -1 * ((restaurant:sli:api_eligible_requests_7d < bool 20) == 1)
+            )
+            and on() (min(up{job="restaurant-backend"}) == 1)
+          )
+
+      - record: restaurant:sli:reservation_handled_display_7d
+        expr: |
+          restaurant:sli:reservation_handled_7d
+          or on() (
+            (
+              -1 * ((restaurant:sli:reservation_operations_7d < bool 20) == 1)
+            )
+            and on() (min(up{job="restaurant-backend"}) == 1)
+          )
+
+      - alert: RestaurantApiAvailabilitySloMiss
+        expr: restaurant:sli:api_availability_7d < 0.99
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Restaurant API availability is below the local SLO.
+          description: The rolling 7-day API availability is below 99%.
+
+      - alert: RestaurantApiLatencySloMiss
+        expr: restaurant:sli:api_latency_under_1s_7d < 0.95
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Restaurant API latency is below the local SLO.
+          description: Fewer than 95% of eligible API requests completed within one second.
+
+      - alert: RestaurantReservationSloMiss
+        expr: restaurant:sli:reservation_handled_7d < 0.99
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Reservation operations are below the local SLO.
+          description: Fewer than 99% of reservation operations received a handled outcome.
+
+  - name: restaurant-kubernetes
+    interval: 30s
+    rules:
+      - alert: RestaurantWorkloadReplicasUnavailable
+        expr: |
+          kube_deployment_spec_replicas{
+            deployment=~"restaurant-(frontend|backend)"
+          }
+          >
+          on (namespace, deployment)
+          kube_deployment_status_replicas_available{
+            deployment=~"restaurant-(frontend|backend)"
+          }
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A restaurant workload has fewer available replicas than desired.
+          description: "Deployment {{ $labels.deployment }} in {{ $labels.namespace }} has fewer available replicas than requested."
+
+      - alert: RestaurantKubeStateMetricsUnavailable
+        expr: absent(up{job="restaurant-kube-state-metrics"}) or up{job="restaurant-kube-state-metrics"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Kubernetes state metrics are unavailable.
+          description: Prometheus cannot scrape kube-state-metrics.

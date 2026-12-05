@@ -32,6 +32,16 @@ server/coverage/
 tmp/
 temp/
 
+# OpenTofu local state, providers, plans, and local variables
+infrastructure/.local/
+infrastructure/opentofu/.terraform/
+infrastructure/opentofu/*.tfstate
+infrastructure/opentofu/*.tfstate.*
+infrastructure/opentofu/*.tfplan
+infrastructure/opentofu/*.tfvars
+!infrastructure/opentofu/terraform.tfvars.example
+.local/reliability-backups/
+
 # Logs
 *.log
 npm-debug.log*

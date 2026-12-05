@@ -67,7 +67,7 @@ lehetséges.
     a `kind` használatát választani. Ez helyi, egy node-os működési és
     reprodukciós bizonyítékot ad; a projekt nem követel meg többgépes vagy
     felhős prod-klasztert.
-  - [ ] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
+  - [x] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
   - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
     [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
@@ -507,74 +507,168 @@ lehetséges.
 
 ## 7. IaC és konfigurációautomatizálás
 
-- [ ] **OpenTofu infrastruktúra mint kód**
-  - [ ] A választott klaszter-, hálózati-, tárolási- és környezeti erőforrásokat
-    deklarálni.
-  - [ ] `plan`, változás-jóváhagyás, state-kezelés, locking és state-ben
-    megjelenő érzékeny adatok kezelésének folyamatát dokumentálni.
-  - [ ] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
+- [x] **Jelenlegi IaC- és reprodukálhatósági állapot felmérése**
+  - [x] A helyi Compose-, mintakonfiguráció- és lockfile-alapú reprodukció
+    meglévő bizonyítékait összegyűjteni.
+  - [x] A projekt saját OpenTofu- és Ansible-forrásainak hiányát, valamint a
+    tananyag és a projekt határát dokumentálni.
+  - [x] A további teljesítés réteghatárait és elfogadási feltételeit rögzíteni
+    a [07-es IaC- és reprodukálhatósági dokumentációban](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
+  - **Állapot:** a felmérés, a réteghatárok és a reprodukciós bizonyítékok
+    elkészültek; a részletes bizonyíték a kapcsolódó dokumentációban található.
+  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
+    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
+
+- [x] **5/5 fejlesztési terv és első scope-döntés**
+  - [x] A teljesítést mérföldkövekre bontani, minden mérföldkőhöz
+    elfogadási bizonyítékot rendelni.
+  - [x] Rögzíteni, hogy a Compose helyi környezet, a Kubernetes/Helm/GitOps
+    telepítési réteg, az OpenTofu infrastruktúra-életciklus és az Ansible
+    csak indokolt host-konfigurációs réteg lehet.
+  - [x] A tananyag és az ideiglenes `tmp/`-bizonyíték határát a
+    projektforrásoktól elkülöníteni.
+  - **Állapot:** elkészült a
+    [07-es dokumentáció első scope-része](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
+
+- [x] **OpenTofu infrastruktúra mint kód**
+  - [x] A projekt-saját, Compose-tól elkülönített helyi OpenTofu-környezet
+    hálózatát, volume-jait, image-eit és konténereit deklarálni.
+  - [x] Az OpenTofu- és Docker-provider-verziót, valamint a lokális bemeneti
+    fájl és state kizárását rögzíteni.
+  - [x] A projekt-saját környezetet sikeresen létrehozni, a backend- és
+    frontend-elérést HTTP-ellenőrzéssel igazolni, majd változásmentes plant
+    futtatni.
+  - [x] A környezetet a lokális, Gitből kizárt változófájllal megszüntetni és
+    ugyanabból a deklarációból újralétrehozni.
+  - [x] A célkörnyezet felelősségi határát rögzíteni: a helyi Docker-erőforrásokat
+    az OpenTofu, a Kubernetes-erőforrásokat a Helm/GitOps réteg kezeli.
+  - [x] A `plan`, változás-jóváhagyás, local state-kezelés, párhuzamos futtatási
+    korlátozás és state-ben megjelenő érzékeny adatok kezelésének folyamatát
+    dokumentálni.
+  - [x] Az infrastruktúra létrehozásának és megszüntetésének ismételhetőségét
     ellenőrizni.
+  - [x] A GitHub Actions workflow-ban az OpenTofu `init`, `fmt`, `validate` és
+    apply nélküli `plan` ellenőrzését automatizálni.
+  - [x] A `ci-summary` jobot kötelező aggregate kapuvá tenni: minden szükséges
+    job eredményét ellenőrizze, és sikertelen ellenőrzés esetén hibával álljon le.
+  - [x] A digestelt Trivy image GHCR-letöltésére hárompróbás, fokozatos várakozású
+    retry-t beépíteni az átmeneti registry-hálózati hibák kezelésére.
+  - [x] Az OpenTofu CI-jobot a `ci-summary` és a `release-preflight` függőségi
+    láncába bekötni, valamint a formázási, validációs és plan-kimeneteket
+    titokmentes artifactként megőrizni.
+  - [x] Dokumentálni, hogy a CI OpenTofu-plan a Docker provider miatt a
+    Docker socketen keresztül éri el a runner Docker daemonját.
+  - [x] A test és production release-verziók dokumentációját összehangolni a
+    tényleges Helm values állapotával, külön jelölve a promóció előtti stabil
+    production release-t.
   - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **Ansible konfigurációkezelés**
-  - [ ] A vezérlőgép, célpontok, inventory, playbookok és változók szerkezetét
-    kialakítani.
-  - [ ] A szükséges konfigurációs lépéseket idempotens modulokkal leírni.
-  - [ ] Ansible Lintet, ellenőrző futást és második, változásmentes futást
-    bizonyítékként megőrizni.
-  - [ ] Érzékeny változókat Ansible Vaulttal vagy a választott biztonságos
-    titokkezelővel kezelni.
+- [x] **Ansible konfigurációkezelési döntés**
+  - [x] Az Ansible elhagyását indokolni, mert a projekt célpontja nem saját VM
+    vagy host-operációs rendszer, hanem lokális Docker és Kubernetes.
+  - [x] Rögzíteni, hogy a konténerek életciklusát az OpenTofu, a Kubernetes
+    alkalmazásállapotát pedig a Helm/GitOps réteg kezeli.
   - **Tananyag:** [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 8. Megfigyelhetőség és szolgáltatási célok
 
-- [ ] **Metrikák és naplózás**
-  - [ ] A backend health, kérés, hibaarány, késleltetés és foglalási
+- **Megvalósítási dokumentum:** [08-as megfigyelhetőségi dokumentáció](docs/projectdocuments/08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md)
+- [x] **Metrikák és naplózás**
+  - [x] A backend health, kérés, hibaarány, késleltetés és foglalási
     üzleti eseményeihez mérhető jeleket kijelölni.
-  - [ ] Strukturált, titokmentes és diagnosztikára használható naplózást
+  - [x] Strukturált, titokmentes és diagnosztikára használható naplózást
     kialakítani.
-  - [ ] A frontend, backend, Kubernetes és adatbázis releváns állapotát
-    összekapcsolhatóan megfigyelni.
-  - [ ] A választott Prometheus- és Grafana-alapú, vagy azzal egyenértékű
-    metrika- és dashboardmegoldást működő és hibás állapotban is ellenőrizni.
-  - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md),
+  - [x] A frontend, backend, Kubernetes és adatbázis releváns állapotát
+    összekapcsolhatóan megfigyelni; namespace-szintű kube-state-metrics
+    gyűjti a frontend/backend Deployment és Pod állapotát.
+  - [x] A helyi fejlesztői monitoring sikeres útját ellenőrizni: Grafana API
+    egészséges, dashboard provisionálva, Prometheus-célok elérhetők.
+  - [x] A MongoDB-kiesés és helyreállítás monitorozását ellenőrizni:
+    readiness, adatbázis-metrika, napló és Prometheus target.
+  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
-- [ ] **Dashboard, SLI és SLO**
-  - [ ] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
+- [x] **Dashboard, SLI és SLO**
+  - [x] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
     folyamatra vonatkozó SLI-t definiálni.
-  - [ ] Az SLO-k célértékét, mérési ablakát, hibaköltségét és riasztási
+  - [x] Az SLO-k célértékét, mérési ablakát, hibaköltségét és riasztási
     értelmezését dokumentálni.
-  - [ ] Dashboardot és reprodukálható lekérdezéseket készíteni, majd
-    működő és hibás állapotban is bizonyítékot gyűjteni.
-  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
+  - [x] Dashboardot és reprodukálható SLI/SLO-lekérdezéseket elkészíteni,
+    majd a dashboard és a Prometheus targetek sikeres alapállapotát ellenőrizni.
+  - [x] A Grafana dashboardot böngészőben vizuálisan ellenőrizni.
+  - [x] A 10. heti tananyaghoz igazodó kérésszám-, p95-késleltetés- és
+    5xx-hibaarány-grafikonokat, valamint a scrape-állapotot megjeleníteni.
+  - [x] Legalább 20 sikeres API-kéréssel ellenőrizni a rendelkezésreállási
+    és késleltetési SLI tényleges Prometheus-értékét.
+  - [x] Legalább 20 foglalási művelettel ellenőrizni az üzleti SLI-t:
+    az elvárt validációs elutasítások `rejected` kimenetként mérődnek.
+  - [x] Integrációs teszttel ellenőrizni, hogy a sikeres foglalás és lemondás
+    `success` kimenetként növeli az üzleti metrikát.
+  - [x] A 7 napos availability SLI küszöb alatti, 95%-os tesztértékét, valamint
+    az 5 percnél `pending` és 5 perc 30 másodpercnél `firing` riasztást a
+    `promtool test rules` szintetikus szabálytesztjével ellenőrizni; a frontend-
+    replika és a kube-state-metrics hibariasztását is tesztelni, a szabálytesztet
+    pedig CI-ban futtatni.
+  - [x] Kevés forgalomnál is rögzíteni az első API-kérést: induláskor
+    nullaértékű, útvonaltól független kérésszámlálókat regisztrálni, ezekre
+    építeni az API-ráta és SLI lekérdezéseit, valamint az összesített
+    időtartam-bucketekkel a p95-panelt is; majd a 7400-as frontend-proxyn át
+    küldött első `GET` kérés 200-as válaszát, Prometheus mintáját és a szürke
+    „Kevés adat” állapotot élőben ellenőrizni. A dev indítóparancs frissíti a
+    helyi image-eket futtató backend- és frontend-Podokat is.
+  - [x] Helyi forgalomszimulátort készíteni PowerShell- és Bash-változatban:
+    alapértelmezett 25, paraméterezhető, legfeljebb 1000 ismétléssel;
+    katalógus-GET és validáció előtt elutasított foglalási POST segítségével
+    legalább 20 mintát ad az SLI-panelekhez anélkül, hogy foglalást mentene.
+    A megvalósítás a 10. heti megfigyelhetőségi anyag tesztforgalom-
+    elkülönítési és adatút-ellenőrzési elveit helyi, demonstrációs célra
+    alkalmazza; nem teljesítményteszt.
+  - [x] A késleltetési SLI számlálóját és nevezőjét ugyanazon jogosult
+    időtartam-bucketből számolni; Prometheus-szabályteszttel ellenőrizni a
+    4xx forgalom kizárását. Nincs mesterséges felső korlát: 100% fölötti
+    eredmény metrika- vagy lekérdezési hibát jelez.
+  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md)
 
 ## 9. Megbízhatóság és helyreállítás
 
-- [ ] **Hiba- és helyreállítási folyamat**
-  - [ ] Legalább egy felhasználói hibaútvonalat (például kapacitáshiányos
-    foglalást) automatizáltan ellenőrizni.
+- [x] **Hiba- és helyreállítási folyamat**
+  - [x] Legalább egy felhasználói hibaútvonalat (kapacitáshiányos foglalást)
+    automatizáltan ellenőrizni; a kapacitástúllépési rendszerteszt a
+    visszaállított, izolált alkalmazáson is sikeres.
   - [x] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
     új bizonyítékkal igazolni.
   - [x] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
     ellenőrzését rögzíteni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **MongoDB mentés és visszaállítás**
-  - [ ] A mentési gyakoriságot, tárolási helyet, adatvédelmi szempontokat és
-    felelősségi határt meghatározni.
-  - [ ] Tesztadatot menteni, sérült vagy elveszett állapotot szimulálni,
-    visszaállítani, majd az adatok és az alkalmazás működését ellenőrizni.
-  - [ ] A helyreállítási idő- és adatvesztési célokat (RTO/RPO) dokumentálni.
-  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **Terhelésvizsgálat és incidenselemzés**
-  - [ ] A kritikus foglalási és szolgáltatáselérési útvonalakon reprodukálható
-    terhelésvizsgálatot futtatni, a terhelési célértékeket és eredményeket
-    rögzíteni.
-  - [ ] Egy incidensről hibáztatásmentes utóelemzést készíteni, amely a
-    tünetet, hatást, behatárolást, helyreállítást és megelőző intézkedéseket
-    is tartalmazza.
-  - **Tananyag:** [12. hét – Megbízhatóság, terhelésvizsgálat és helyreállítás](docs/devops/README.md)
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
+    [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
+- [x] **MongoDB- és feltöltésmentés, teljes alkalmazás-visszaállítás**
+  - [x] A helyi, kézi mentési gyakoriságot, tárolási helyet, adatvédelmi
+    határt és felelősséget meghatározni; a mentést Gitből kizárni.
+  - [x] MongoDB-t és feltöltéseket menteni; mentés utáni adatvesztést
+    szintetikus markerrel szimulálni, izolált scratch tárolókba visszaállítani,
+    majd az adatokat és az alkalmazás működését ellenőrizni.
+  - [x] A helyi RTO- és RPO-célokat dokumentálni; a PVC-megtartásos MongoDB-
+    kiesés service-RTO-ja 87,04 másodperc, a backup-alapú alkalmazás-RTO
+    11,714 másodperc, a konzervatív RPO 4,373 másodperc.
+  - [x] A MongoDB- és feltöltésarchívum hashét, az adatbázis kollekció- és
+    dokumentumszámait, valamint a visszaállított fájlok tartalmát és HTTP-
+    kiszolgálását ellenőrizni.
+  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
+- [x] **Terhelésvizsgálat és incidenselemzés**
+  - [x] A booking-availability útvonalon reprodukálható, alacsony intenzitású
+    terhelésvizsgálatot futtatni, és a kapacitáshiba útvonalat rendszerteszttel
+    ellenőrizni; a célértékek és eredmények rögzítettek.
+  - [x] Alacsony intenzitású, csak olvasó k6 booking-availability profilt és
+    sikeres helyi baseline-mérést készíteni.
+  - [x] Ugyanezt a profilt azonos célponttal a kontrollált kiesés és
+    helyreállítás alatt, illetve után is lefuttatni és összehasonlítani; az
+    eredmény a
+    [háromfázisú összehasonlító JSON-ban](docs/projectdocuments/09-reliability-and-recovery/evidence/2026-12-05T12-24-10Z-local-reliability-drill.json)
+    és a 09-es dokumentációban szerepel.
+  - [x] A helyi MongoDB-kiesési gyakorlatról hibáztatásmentes utóelemzést
+    készíteni; a [feljegyzés](docs/projectdocuments/09-reliability-and-recovery/POSTMORTEM_LOCAL_MONGODB_OUTAGE.md)
+    a nyitott mérési hiányokat is rögzíti.
+  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
 
 ## 10. Dokumentáció és beadási bizonyítékok
 
@@ -587,11 +681,13 @@ lehetséges.
     megkülönböztetni.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
     [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **AI-használat szakmai dokumentációja**
-  - [ ] Az AI által támogatott feladatokat, ellenőrzési módszert és a
-    jóváhagyott/elutasított javaslatok indokait röviden rögzíteni.
-  - [ ] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
-    AI-eszközbe.
+- [x] **AI-használat szakmai dokumentációja**
+  - [x] Az AI által támogatott feladatokat, ellenőrzési módszert és a
+    jóváhagyott/elutasított javaslatok indokait röviden rögzíteni a
+    [központi AI-munkafolyamat-dokumentációban](docs/projectdocuments/10-ai-workflow/README_AI_WORKFLOW.md).
+  - [x] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
+    AI-eszközbe; a dokumentáció a security gate-hez és a konfigurációs
+    szabályokhoz kapcsolódó bizonyítékokat is megadja.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [ ] **Beadási ellenőrző lista**
   - [ ] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.

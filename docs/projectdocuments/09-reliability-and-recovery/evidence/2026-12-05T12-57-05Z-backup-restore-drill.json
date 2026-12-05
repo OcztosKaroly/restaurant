@@ -1,0 +1,69 @@
+{
+    "recordedAt":  "2026-12-05T12:57:05.0156499+00:00",
+    "scope":  "Local isolated restore; source MongoDB data and both source PVCs were retained.",
+    "environment":  {
+                        "kubernetesContext":  "kind-restaurant-dev",
+                        "namespace":  "restaurant-dev",
+                        "recoveryBackendImage":  "restaurant-backend:recovery-check",
+                        "mongoPvcRetained":  true,
+                        "uploadsPvcRetained":  true
+                    },
+    "backup":  {
+                   "mongoArchive":  ".local/reliability-backups/restaurant-2026-12-05T12-56-48-929Z.archive.gz",
+                   "mongoSha256":  "7c7dcd75cbb192fa706b8bf931eefbda3049a2517bde3258b81bb5c33bb57c5d",
+                   "mongoSnapshotStartedAt":  "2026-12-05T12:56:48.929Z",
+                   "mongoCompletedAt":  "2026-12-05T12:56:49.186Z",
+                   "uploadArchive":  ".local/reliability-backups/restaurant-uploads-0517b8e2e1.tar.gz",
+                   "uploadsSnapshotStartedAt":  "2026-12-05T12:56:51.7414190+00:00",
+                   "uploadsSnapshotCompletedAt":  "2026-12-05T12:56:52.2370473+00:00",
+                   "uploadArchiveBytes":  6619271,
+                   "uploadArchiveSha256":  "2165607565adbdd91fe664a4ddfb1feb46daf0447df43ab270df63abfb5ca6ea",
+                   "uploadInventory":  {
+                                           "fileCount":  25,
+                                           "totalBytes":  6616224,
+                                           "contentSha256":  "cb7fb4807a42724375abe42996ace9cf09347da47110adc38c51d4f858e870c1",
+                                           "servedFilesVerified":  25
+                                       },
+                   "mongoRestoreVerification":  {
+                                                    "verifiedAt":  "2026-12-05T12:56:51.164Z",
+                                                    "archive":  ".local\\reliability-backups\\restaurant-2026-12-05T12-56-48-929Z.archive.gz",
+                                                    "backupAgeHours":  0,
+                                                    "restoreAndVerifySeconds":  1.24,
+                                                    "rtoTargetMinutes":  15,
+                                                    "scratchDatabase":  "restaurant_recovery_check_mxaf2ps3",
+                                                    "collectionCount":  8,
+                                                    "documentCount":  111,
+                                                    "sourceDatabaseModified":  false,
+                                                    "scratchDatabaseRemoved":  true
+                                                }
+               },
+    "rpo":  {
+                "targetSeconds":  86400,
+                "backupAgeAtSimulatedLossSeconds":  4.373,
+                "snapshotBasis":  "Older capture start between the MongoDB dump and uploads archive.",
+                "postBackupMarkerPresentInSource":  true,
+                "postBackupMarkerAbsentFromRestore":  true,
+                "passed":  true
+            },
+    "recovery":  {
+                     "startedAt":  "2026-12-05T12:56:53.3015464+00:00",
+                     "completedAt":  "2026-12-05T12:57:05.0156499+00:00",
+                     "rtoSeconds":  11.714,
+                     "targetSeconds":  900,
+                     "applicationReadinessHttpStatus":  200,
+                     "capacitySystemTestPassed":  true,
+                     "restoredUploadInventory":  {
+                                                     "fileCount":  25,
+                                                     "totalBytes":  6616224,
+                                                     "contentSha256":  "cb7fb4807a42724375abe42996ace9cf09347da47110adc38c51d4f858e870c1",
+                                                     "servedFilesVerified":  25
+                                                 },
+                     "passed":  true
+                 },
+    "cleanup":  {
+                    "temporaryBackendPodRemoved":  true,
+                    "scratchDatabaseRemoved":  true,
+                    "temporarySourceMarkerRemoved":  true,
+                    "sourceApplicationDataPreserved":  true
+                }
+}

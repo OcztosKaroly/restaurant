@@ -31,7 +31,9 @@ is törli.
 ## Test és prod jelenlegi állapota
 
 A `test` és a helyi, éleshez hasonló `prod` környezet külön namespace-ben,
-PVC-kkel és Secret-stratégiával fut. A `v1.2.1` kiadás ellenőrzött GHCR
+PVC-kkel és Secret-stratégiával fut. A jelenlegi tesztkörnyezet a `v1.2.3`,
+míg a production kívánt állapota a promócióig a stabil `v1.2.1` kiadás
+ellenőrzött GHCR
 digestjei:
 
 - frontend:

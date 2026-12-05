@@ -1,0 +1,128 @@
+{
+    "recordedAt":  "2026-12-05T12:24:10.4200888+00:00",
+    "scope":  "Local development drill; no PVC deletion or database data loss was performed.",
+    "environment":  {
+                        "kubernetesContext":  "kind-restaurant-dev",
+                        "namespace":  "restaurant-dev",
+                        "mongoStatefulSet":  "restaurant-mongo",
+                        "mongoPvcRetained":  true,
+                        "loadTarget":  "http://127.0.0.1:7401/api",
+                        "k6Image":  "grafana/k6@sha256:7964002c5c013ec7ad84182b028fca2666dcb8baba2c5c19b3e5e4f0f412d019"
+                    },
+    "targetSelection":  {
+                            "restaurantId":  "6b12e831e2e6c415ae44c424",
+                            "date":  "2026-12-06"
+                        },
+    "workload":  {
+                     "operation":  "GET restaurant booking availability",
+                     "targetIterationsPerSecond":  3,
+                     "durationSeconds":  60,
+                     "preAllocatedVUs":  10,
+                     "maxVUs":  15,
+                     "readOnly":  true
+                 },
+    "timeline":  {
+                     "failureStartedAt":  "2026-12-05T12:21:42.1337098+00:00",
+                     "mongoPodDeletedAt":  "2026-12-05T12:21:43.7419235+00:00",
+                     "mongoReadyAt":  "2026-12-05T12:23:01.0910364+00:00",
+                     "readinessRestoredAt":  "2026-12-05T12:23:09.1478509+00:00",
+                     "bookingAvailabilityRestoredAt":  "2026-12-05T12:23:09.1739905+00:00"
+                 },
+    "serviceRto":  {
+                       "scenario":  "MongoDB dependency outage with the existing PVC retained",
+                       "outageReadinessStatus":  503,
+                       "recoveredReadinessStatus":  200,
+                       "recoveredBookingAvailabilityStatus":  200,
+                       "start":  "MongoDB scale-down request issued",
+                       "end":  "Readiness and baseline-target booking availability returned HTTP 200",
+                       "seconds":  87.04,
+                       "targetSeconds":  900,
+                       "targetMet":  true
+                   },
+    "phases":  {
+                   "baseline":  {
+                                    "recordedAt":  "2026-12-05T12:21:41.487Z",
+                                    "phase":  "baseline",
+                                    "target":  "http://127.0.0.1:7401/api",
+                                    "targetSelection":  {
+                                                            "restaurantId":  "6b12e831e2e6c415ae44c424",
+                                                            "date":  "2026-12-06"
+                                                        },
+                                    "workload":  {
+                                                     "operation":  "GET restaurant booking availability",
+                                                     "targetIterationsPerSecond":  3,
+                                                     "durationSeconds":  60,
+                                                     "preAllocatedVUs":  10,
+                                                     "maxVUs":  15,
+                                                     "readOnly":  true
+                                                 },
+                                    "results":  {
+                                                    "iterations":  180,
+                                                    "requests":  182,
+                                                    "businessSuccessRate":  1,
+                                                    "requestFailureRate":  0,
+                                                    "requestP95Milliseconds":  3.7066551999999997,
+                                                    "droppedIterations":  0
+                                                },
+                                    "k6Image":  "grafana/k6@sha256:7964002c5c013ec7ad84182b028fca2666dcb8baba2c5c19b3e5e4f0f412d019"
+                                },
+                   "outage":  {
+                                  "recordedAt":  "2026-12-05T12:22:47.304Z",
+                                  "phase":  "outage",
+                                  "target":  "http://127.0.0.1:7401/api",
+                                  "targetSelection":  {
+                                                          "restaurantId":  "6b12e831e2e6c415ae44c424",
+                                                          "date":  "2026-12-06"
+                                                      },
+                                  "workload":  {
+                                                   "operation":  "GET restaurant booking availability",
+                                                   "targetIterationsPerSecond":  3,
+                                                   "durationSeconds":  60,
+                                                   "preAllocatedVUs":  10,
+                                                   "maxVUs":  15,
+                                                   "readOnly":  true
+                                               },
+                                  "results":  {
+                                                  "iterations":  181,
+                                                  "requests":  181,
+                                                  "businessSuccessRate":  0,
+                                                  "requestFailureRate":  1,
+                                                  "requestP95Milliseconds":  2999.647068,
+                                                  "droppedIterations":  0
+                                              },
+                                  "k6Image":  "grafana/k6@sha256:7964002c5c013ec7ad84182b028fca2666dcb8baba2c5c19b3e5e4f0f412d019"
+                              },
+                   "recovery":  {
+                                    "recordedAt":  "2026-12-05T12:24:09.749Z",
+                                    "phase":  "recovery",
+                                    "target":  "http://127.0.0.1:7401/api",
+                                    "targetSelection":  {
+                                                            "restaurantId":  "6b12e831e2e6c415ae44c424",
+                                                            "date":  "2026-12-06"
+                                                        },
+                                    "workload":  {
+                                                     "operation":  "GET restaurant booking availability",
+                                                     "targetIterationsPerSecond":  3,
+                                                     "durationSeconds":  60,
+                                                     "preAllocatedVUs":  10,
+                                                     "maxVUs":  15,
+                                                     "readOnly":  true
+                                                 },
+                                    "results":  {
+                                                    "iterations":  181,
+                                                    "requests":  182,
+                                                    "businessSuccessRate":  1,
+                                                    "requestFailureRate":  0,
+                                                    "requestP95Milliseconds":  3.841317,
+                                                    "droppedIterations":  0
+                                                },
+                                    "k6Image":  "grafana/k6@sha256:7964002c5c013ec7ad84182b028fca2666dcb8baba2c5c19b3e5e4f0f412d019"
+                                }
+               },
+    "limitations":  [
+                        "The MongoDB PVC was retained; this does not test recovery after storage loss.",
+                        "This service-RTO measurement does not include restoring MongoDB data from a backup.",
+                        "The load was short, read-only, and limited to the local development cluster.",
+                        "The measured service RTO excludes the subsequent 60-second recovery load run."
+                    ]
+}

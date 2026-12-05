@@ -1,14 +1,39 @@
 $ErrorActionPreference = 'Stop'
 
-$arguments = @($args)
-if ($arguments.Count -gt 1 -or ($arguments.Count -eq 1 -and $arguments[0] -notin @('--dev', '--test', '--prod'))) {
-    throw 'Usage: .\start.ps1 [--dev|--test|--prod]'
+$scriptArguments = @($args)
+$environment = 'prod'
+$environmentSpecified = $false
+$metricsEnabled = $false
+foreach ($argument in $scriptArguments) {
+    switch ($argument) {
+        '--dev' {
+            if ($environmentSpecified) { throw 'Choose only one environment: --dev, --test, or --prod.' }
+            $environment = 'dev'
+            $environmentSpecified = $true
+            break
+        }
+        '--test' {
+            if ($environmentSpecified) { throw 'Choose only one environment: --dev, --test, or --prod.' }
+            $environment = 'test'
+            $environmentSpecified = $true
+            break
+        }
+        '--prod' {
+            if ($environmentSpecified) { throw 'Choose only one environment: --dev, --test, or --prod.' }
+            $environment = 'prod'
+            $environmentSpecified = $true
+            break
+        }
+        '--metrics' {
+            if ($metricsEnabled) { throw 'The --metrics option may only be specified once.' }
+            $metricsEnabled = $true
+            break
+        }
+        default { throw 'Usage: .\start.ps1 [--dev|--test|--prod] [--metrics]' }
+    }
 }
-
-$environment = switch ($arguments[0]) {
-    '--dev' { 'dev'; break }
-    '--test' { 'test'; break }
-    default { 'prod' }
+if ($metricsEnabled -and $environment -ne 'dev') {
+    throw 'The --metrics option can only be used with --dev.'
 }
 
 $kubernetesRoot = Join-Path $PSScriptRoot 'deploy\kubernetes'
@@ -16,6 +41,8 @@ $environmentRoot = Join-Path $kubernetesRoot $environment
 $helmChart = Join-Path $PSScriptRoot 'deploy\helm\restaurant'
 $helmValues = Join-Path $helmChart "values.$environment.yaml"
 $localEnvironmentFile = Join-Path $PSScriptRoot '.env.local'
+& (Join-Path $PSScriptRoot 'scripts\check-prerequisites.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'Required local tools are missing or too old.' }
 if (Test-Path $localEnvironmentFile) {
     foreach ($line in Get-Content $localEnvironmentFile) {
         if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$') {
@@ -157,7 +184,20 @@ if ($environment -eq 'test' -or $environment -eq 'prod') {
 helm @helmArguments
 if ($LASTEXITCODE -ne 0) { throw "Failed to install the $environment Helm release." }
 
-foreach ($label in @('restaurant-mongo', 'restaurant-backend', 'restaurant-frontend')) {
+if ($environment -eq 'dev') {
+    foreach ($deploymentName in @('restaurant-backend', 'restaurant-frontend')) {
+        kubectl -n $namespace rollout restart "deployment/$deploymentName"
+        if ($LASTEXITCODE -ne 0) { throw "Failed to restart $deploymentName with the local dev image." }
+        kubectl -n $namespace rollout status "deployment/$deploymentName" --timeout=180s
+        if ($LASTEXITCODE -ne 0) { throw "$deploymentName did not become ready after the local image refresh." }
+    }
+}
+
+$labelsToWait = @('restaurant-mongo', 'restaurant-backend', 'restaurant-frontend')
+if ($environment -eq 'dev') {
+    $labelsToWait = @('restaurant-mongo')
+}
+foreach ($label in $labelsToWait) {
     kubectl -n $namespace wait --for=condition=ready pod -l "app.kubernetes.io/name=$label" --timeout=180s
     if ($LASTEXITCODE -ne 0) { throw "The $label pod did not become ready." }
 }
@@ -166,4 +206,8 @@ Write-Host "Kubernetes $environment environment is ready."
 if ($environment -eq 'dev') {
     Write-Host 'Frontend and browser API: http://localhost:7400'
     Write-Host 'Direct backend health: http://localhost:7401/api/health'
+}
+
+if ($metricsEnabled) {
+    & (Join-Path $PSScriptRoot 'deploy\kubernetes\dev\metrics-port-forward.ps1') start
 }

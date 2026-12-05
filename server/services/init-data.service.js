@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const { runInitDataManager } = require('../test-data/init/init-data.manager');
+const { writeStructuredLog } = require('./structured-logger.service');
 
 const BCRYPT_SALT_ROUNDS = 12;
 
@@ -17,7 +18,9 @@ function clearDirectoryContents(dirPath) {
       fs.rmSync(path.join(dirPath, entry.name), { recursive: true, force: true });
     }
   } catch (error) {
-    console.warn(`Failed to clear upload directory ${dirPath}:`, error.message);
+    writeStructuredLog('warn', 'upload_directory_cleanup_failed', {
+      error_type: error instanceof Error ? error.name : 'UnknownError',
+    });
   }
 }
 
@@ -36,49 +39,70 @@ function createInitDataService({
   User,
   Reservation,
   CapacitySlot,
+  runInitDataManager: runDataManager = runInitDataManager,
+  clearSeedImageUploads: clearSeedUploads = clearSeedImageUploads,
 }) {
-  let onDemandInitPromise = null;
+  let initializationPromise = null;
 
-  async function initializeDatabase() {
-    clearSeedImageUploads();
+  function initializeDatabase() {
+    if (initializationPromise) {
+      return initializationPromise;
+    }
 
-    const result = await runInitDataManager({
-      models: {
-        Restaurant,
-        DietaryFlag,
-        Ingredient,
-        Dish,
-        RestaurantMenu,
-        User,
-        Reservation,
-        CapacitySlot,
-      },
-      bcrypt,
-      config: {
-        adminEmail: INIT_ADMIN_EMAIL,
-        adminPassword: INIT_ADMIN_PASSWORD,
-        superadminEmail: INIT_SUPERADMIN_EMAIL,
-        superadminPassword: INIT_SUPERADMIN_PASSWORD,
-        bcryptSaltRounds: BCRYPT_SALT_ROUNDS,
-      },
-    });
+    const currentInitialization = Promise.resolve()
+      .then(async () => {
+        clearSeedUploads();
 
-    console.log(`Initialized restaurants (${result.restaurants.length} entries).`);
-    console.log(`Initialized dietary flags (${result.dietaryFlags.length} entries).`);
-    console.log(`Initialized ingredients (${result.ingredients.length} entries).`);
-    console.log(`Initialized dishes (${result.dishes.length} entries).`);
-    console.log(`Initialized menus (${result.menus.length} entries).`);
-    console.log(`Initialized users (${result.users.length} entries).`);
-    console.log(`Initialized reservations (${result.reservations.length} entries).`);
+        const result = await runDataManager({
+          models: {
+            Restaurant,
+            DietaryFlag,
+            Ingredient,
+            Dish,
+            RestaurantMenu,
+            User,
+            Reservation,
+            CapacitySlot,
+          },
+          bcrypt,
+          config: {
+            adminEmail: INIT_ADMIN_EMAIL,
+            adminPassword: INIT_ADMIN_PASSWORD,
+            superadminEmail: INIT_SUPERADMIN_EMAIL,
+            superadminPassword: INIT_SUPERADMIN_PASSWORD,
+            bcryptSaltRounds: BCRYPT_SALT_ROUNDS,
+          },
+        });
+
+        writeStructuredLog('info', 'database_seed_completed', {
+          counts: {
+            restaurants: result.restaurants.length,
+            dietary_flags: result.dietaryFlags.length,
+            ingredients: result.ingredients.length,
+            dishes: result.dishes.length,
+            menus: result.menus.length,
+            users: result.users.length,
+            reservations: result.reservations.length,
+          },
+        });
+      })
+      .finally(() => {
+        if (initializationPromise === currentInitialization) {
+          initializationPromise = null;
+        }
+      });
+
+    initializationPromise = currentInitialization;
+    return currentInitialization;
   }
 
   async function ensureInitDataIfCompletelyEmpty() {
-    if (onDemandInitPromise) {
-      await onDemandInitPromise;
+    if (initializationPromise) {
+      await initializationPromise;
       return;
     }
 
-    const [restaurantCount, menuCount, ingredientCount, flagCount, dishCount, userCount, reservationCount] = await Promise.all([
+    const [restaurantCount, menuCount, ingredientCount, flagCount, dishCount, userCount, reservationCount, capacitySlotCount] = await Promise.all([
       Restaurant.countDocuments({}),
       RestaurantMenu.countDocuments({}),
       Ingredient.countDocuments({}),
@@ -86,22 +110,20 @@ function createInitDataService({
       Dish.countDocuments({}),
       User.countDocuments({}),
       Reservation.countDocuments({}),
+      CapacitySlot.countDocuments({}),
     ]);
 
-    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0 || userCount > 0 || reservationCount > 0) {
+    if (initializationPromise) {
+      await initializationPromise;
       return;
     }
 
-    onDemandInitPromise = (async () => {
-      console.warn('All core collections are empty. Running on-demand init data load.');
-      await initializeDatabase();
-    })();
-
-    try {
-      await onDemandInitPromise;
-    } finally {
-      onDemandInitPromise = null;
+    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0 || userCount > 0 || reservationCount > 0 || capacitySlotCount > 0) {
+      return;
     }
+
+    writeStructuredLog('warn', 'on_demand_database_seed_started');
+    await initializeDatabase();
   }
 
   return {
