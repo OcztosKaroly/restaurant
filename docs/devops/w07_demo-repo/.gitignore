@@ -1,6 +1,0 @@
-.local/
-.tools/
-.venv/
-__pycache__/
-*.pyc
-reports/

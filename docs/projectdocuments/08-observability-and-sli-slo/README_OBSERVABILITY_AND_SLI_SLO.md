@@ -53,8 +53,7 @@ kívánt/elérhető példányszáma egyaránt `1`, az adatbázis-kapcsolat metri
 vizuális ellenőrzését a felhasználó korábban megerősítette. A MongoDB-kiesés
 és helyreállítás ellenőrzésének részleteit alább rögzítem.
 
-A 10. heti tananyag kérésszám-, hibaarány-, p95- és `up` panelmintájához
-igazodva a dashboard két idősoros panellel bővült: API-válaszidő p95 és 5xx
+A dashboard két idősoros panellel bővült: API-válaszidő p95 és 5xx
 hibaarány. A p95 a külön, útvonaltól független kumulatív bucket-számlálókon
 előbb `rate()`-et, majd `le` címkét megőrző összesítést használ. A gyakorlat
 503-as arányra mutat példát;
@@ -69,8 +68,7 @@ foglalásiművelet-számát.
 
 ## Tervezési alapelvek
 
-A 10. heti megfigyelhetőségi és SRE-tananyag alapján a megoldásnak az
-adatút egészét kell igazolnia: az alkalmazás hozza létre a jelet, a gyűjtő
+A megoldásnak az adatút egészét kell igazolnia: az alkalmazás hozza létre a jelet, a gyűjtő
 eléri azt, a tároló friss adatot tartalmaz, a dashboard pedig helyes
 lekérdezést jelenít meg. Egy működő dashboard vagy Prometheus-példány önmagában
 nem bizonyítja az alkalmazás működését.
@@ -384,14 +382,10 @@ health végpont, Kubernetes-probe vagy telepített dashboard. Alkalmazási
 jeleket, lekérdezhető adatot, meghatározott szolgáltatási célokat és
 ellenőrizhető működő/hibás állapotot kell bemutatni.
 
-## Kapcsolódó források és tananyag
+## Kapcsolódó források
 
 - [TODO.md – megfigyelhetőség és szolgáltatási célok](../../../TODO.md)
 - [05-ös dokumentáció – Kubernetes](../05-kubernetes/README_KUBERNETES.md)
-- [6. gyakorlat – Kubernetes alapok](../../devops/w06_demo-repo/06-kubernetes-alapok.md)
-- [10. gyakorlat – Megfigyelhetőség és SRE-alapok](../../devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md)
-- [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](../../devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
-- [docs/devops/README.md – a tananyag felhasználási szabályai](../../devops/README.md)
 
 ## AI-támogatott munkavégzés
 
@@ -404,7 +398,6 @@ kötöttem; éles vagy hét napos történelmi SLO-t nem állítok.
 
 ## Korlátok
 
-A `docs/devops/w10_demo-repo` tananyag módszertani forrás; a heti
 munkapéldány nem fut a restaurant alkalmazás részeként. A metrikák és
 dashboard ellenőrzése egyetlen fejlesztői gép helyi futtatására korlátozódik;
 felhős szolgáltatás, éles üzem vagy több fizikai gép nem része a

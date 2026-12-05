@@ -1,7 +1,0 @@
-.venv/
-.cache/
-.lab/
-.local-secrets/
-dist/
-reports/
-__pycache__/

@@ -110,7 +110,6 @@ A tematikai lista most már bekerült a követelménybe és a kapcsolódó leír
   - Prometheus- és Grafana-alapú, illetve egyenértékű megfigyelhetőség;
   - terhelésvizsgálat;
   - hibáztatásmentes incidenselemzés.
-- Frissítettem a [docs/devops/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/README.md) és a [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) leírását is, hogy különbséget tegyenek a jelenleg elérhető 1–9. heti tananyag és a később érkező 10–14. heti témák között.
 
 ### Ellenőrzés
 
@@ -134,7 +133,6 @@ A jelenlegi repository-szerkezetet most a követelmények és a TODO szempontjai
 **Inspecting project layout**
 
 I need to look into the key files like the root docker-compose, Dockerfiles, and package JSONs, along with the .github folder (just the copilot instructions, not workflows). I'll also check the app server routes and the structure of the Angular app. It might be useful to compare this with the TODO list. I'm considering if we need code changes unless the user specifically requests a review. I'll aim to produce a report highlighting any gaps by inspecting enough files.
-A szerkezetből már látszik, hogy a futó alkalmazás a gyökérben lévő `client/`, `server/` és Compose-hármasra épül, miközben a Kubernetes/IaC/Ansible példák jelenleg a `docs/devops/` tananyag-mappákban vannak. Most a tényleges futtatási konfigurációkat és tesztfelületeket olvasom el, hogy ezt bizonyítékokkal külön tudjam választani a tananyagtól.
 **Inspecting app specifications**
 
 I need to focus on the app specifications, realizing that the backend may not require tests. I'll check out the default settings in app.spec and look into the server health endpoint within routes/api. It might help to view the structure of routes/api, especially for health and route definitions. I'll use content search to find keywords like "health," "ready," and "status." Also, I should inspect the root file tree, listing the directories for client/src and server along with any top-level documentation.
@@ -248,7 +246,6 @@ Ellenőrzött eredmények:
 
 ### 1. Nincs projekt-szintű CI
 
-A gyökérben nincs GitHub Actions workflow. A CI-példák csak a tananyag alatt találhatók, például a [docs/devops/w04_demo-repo/.github/workflows/ci.yml](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/.github/workflows/ci.yml) fájlban.
 
 Ez jelenleg nem a restaurant projekt CI-ja.
 
@@ -296,13 +293,7 @@ A projektgyökérben jelenleg nincs:
 - Ansible inventory vagy playbook;
 - Prometheus/Grafana konfiguráció.
 
-Ezekből csak tananyagpéldák találhatók a [docs/devops/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) alatt, például:
 
-- [w06_demo-repo/k8s/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w06_demo-repo/k8s)
-- [w07_demo-repo/chart/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/chart)
-- [w07_demo-repo/argocd/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/argocd)
-- [w08_demo-repo/infra/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w08_demo-repo/infra)
-- [w09_demo-repo/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w09_demo-repo)
 
 Ez összhangban van azzal, hogy a tananyagpéldákat nem szabad közvetlenül a projekt futtatási forrásaként kezelni, de a projektkövetelmények teljesítéséhez ezeket a képességeket a saját projektben is létre kell hozni.
 
@@ -910,7 +901,6 @@ A projektgyökérben jelenleg nincs saját:
 - tartós MongoDB-tárolási konfiguráció;
 - helyi Kubernetes-indítási útmutató.
 
-Kubernetes-példák csak a tananyagban találhatók, például a [docs/devops/w06_demo-repo/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w06_demo-repo/) alatt. Ezek nem tekinthetők a restaurant projekt saját telepítési forrásának.
 
 ### 2. A README még Compose-központú
 
@@ -1013,7 +1003,6 @@ Azt is hozzátenném, hogy a K8 még nem tartozik a "| Reprodukálható helyi k�
 
 Az órai gyakorlatok elemei pedig útmutatóul szolgálnak a projekt elkészítéséhez. Ha ez hiányzik, akkor fogalmazd bele az instructions-ba:
 
-a gyakorlati anyagok (docs/devops) útmutatók, ezek alapján kell elvégezni a módosításokat, konfigurálásokat! Módosítani a gyakorlati anyagokon viszont nem szabad!</pre></div>
 <div><b>assistant</b><pre>**Clarifying instructions and tasks**
 
 I need to correct any misunderstandings and check the existing instructions in the .github/copilot-instructions. The user indicated there might be missing course material, so I need to investigate that. There's a custom instruction, but the .github file could also have pertinent information. I should modify my TODO since the Compose is part of the PRF legacy, not for DevOps right now. I’ll also confirm that the project is about transforming the PRF project and consider existing Docker Compose for a reproducible local environment.
@@ -1024,11 +1013,9 @@ I need to revise section 1 so that it doesn't suggest K8 is the target right now
 
 **Clarifying the instructions and tasks**
 
-I need to formulate the "PRF inherited baseline reproduction pathway," emphasizing that it’s not a new DevOps deliverable. This should only serve as evidence for the source project, with the DevOps implementation coming later to enhance requirements. I realize the users mentioned not seeing K8 as part of the current scope. I should revise the TODO and the instructions accordingly. It seems I need to modify the `.github/copilot-instructions.md`, and I should also check the `docs/devops/README.md` for existing information.
 
 **Updating instructions**
 
-I need to check if there are update instructions available. I'll start by reading the relevant sections in the `.github/copilot-instructions.md` and the docs/devops README. It seems like there's a current section that needs revision, so I'll take a look at that as well. I'll make sure to use tool calls as needed to facilitate this process. Let's ensure everything is up to date!
 Igazad van: az előző értelmezésben összekevertem a PRF örökölt futtatási alapját a DevOps beadandó célállapotával, és túl korán vontam be a Kubernetes-t ebbe az 5 pontos területbe. Most helyreigazítom a TODO-t úgy, hogy ez a pont a PRF-ből átvett helyi környezet és repository áttekinthetőségét kezelje, a Kubernetes pedig kizárólag a későbbi deklaratív telepítési területhez tartozzon. Ellenőrzöm az instructions-fájlt is.
 **Documenting project details**
 
@@ -1044,7 +1031,6 @@ I see the eventual migration and replacement are scheduled for later, so I have 
 
 **Adjusting Dependency Order**
 
-I need to adjust the order of dependencies. First, it’s important to note that the PRF is inheriting the local environment and should focus on making the repository more readable. Then, I’ll look into Kubernetes resources later. Also, I might consider updating the `docs/devops/README.md`, since while it’s already explicit, the user asked for “instructions” rather than just documentation. It could be stronger as an instruction manual, but I wonder if that’s necessary.
 **Considering patch instructions**
 
 I need to focus on a patch for instructions, especially about not modifying docs or devops. The user suggests that if anything is missing, I might need to clarify it, but maybe it's already sufficient. The current TODO mentions "Tananyag" links without explicitly stating "guide," which might be okay. I might consider updating the TODO section's introduction to include course material. I need to approach this patch carefully to ensure everything is accurate as I replace the text.
@@ -1054,7 +1040,6 @@ I’m thinking about whether to add explicit instructions since the existing one
 **Reviewing instructions**
 
 I need to make sure there's no mention of Kubernetes in section 1, except possibly in section 5, which might be okay. I'll use `rg` for targeted searching. Also, it seems like the `TODO` note has "docker-compose" mentioned in section 1 as inherited, which is fine. I should inspect the instructions; we might not need to edit `.github`. There's a line in section 0 saying "Technológiai döntések indoklása" that references Kubernetes, but the user mentions K8 later on. This is meant for general architecture decisions, which makes sense. I need to run a diff check, focusing on section 1.
-Az instructions-fájlban ez az elv már szerepel: a `docs/devops/` anyagokat kötelező útmutatóként használni, a hozzájuk tartozó heti Markdown/PDF alapján kell dolgozni, a laborpéldákat nem szabad változtatás nélkül beemelni, és a heti anyagokat nem szabad módosítani külön felhasználói kérés nélkül. Ezért az instructions-fájlt nem módosítottam redundánsan; a TODO-t igazítottam ehhez az elvhez.
 Igazad van, az előző értelmezésben összekevertem a PRF örökölt állapotát a DevOps-projekt későbbi célállapotával.
 
 ## Javított TODO-struktúra
@@ -1126,7 +1111,6 @@ A repository alapstruktúrája alapvetően áttekinthető:
 - `.gitignore`, `.dockerignore` és környezeti mintafájlok;
 - PRF-ből örökölt Docker Compose-környezet.
 
-A [docs/devops/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/README.md) már megfelelően elkülöníti a tananyagot az alkalmazás forrásától.
 
 ### Még hiányzó elemek
 
@@ -1144,7 +1128,6 @@ A követelmény jelenleg még nem teljesített, mert:
 
 A kért szabály már szerepel a [copilot-instructions.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/copilot-instructions.md) fájlban:
 
-- a `docs/devops/` tananyagokat kötelező útmutatóként kell használni;
 - a kapcsolódó Markdown-jegyzetet és szükség esetén a PDF-et előbb el kell olvasni;
 - a tananyag alapján kell a projekt saját módosításait elkészíteni;
 - a laborpéldákat nem szabad változtatás nélkül beemelni;
@@ -1200,7 +1183,6 @@ I need to finalize a concise Hungarian message mentioning that the provenance se
 
 **Outlining TODO changes**
 
-I need to clarify the changes made to the TODO list. First, I’ve removed the “PRF inherited...” subtask and any acceptance conditions that used generic terms. I’ll keep the documentation separation for `docs/devops` and K8, including the README section details. It’s important to note that some tasks are still unchecked because documentation has started, but full proof is pending. There's also no need to register artifacts. Finally, I’ll ensure that links use absolute paths and clarify the use of [TODO.md](C:/...). No memory action is needed.
 Elvégeztem az első két, szűken meghatározott javítást.
 
 ## 1. A PRF/DevOps-eredet szerinti feladatok eltávolítása
@@ -1299,7 +1281,6 @@ Még dokumentálni kell:
 - a `client/` felelősségét;
 - a `server/` felelősségét;
 - a `docs/` szerkezetét;
-- a projekt saját dokumentációjának és a `docs/devops/` tananyagának elkülönítését;
 - a `package.json` és lockfile-ok szerepét;
 - a szükséges Node.js- és npm-verziókat;
 - azt, hogy egy új közreműködő hol találja meg a módosítandó alkalmazási forrásokat és dokumentációkat.

@@ -1,5 +1,0 @@
-{
-  "service_message": "Ansible v1",
-  "service_environment": "staging",
-  "service_log_level": "INFO"
-}

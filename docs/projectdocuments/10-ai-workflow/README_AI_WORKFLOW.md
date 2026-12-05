@@ -26,8 +26,7 @@ használtam, nem automatikus kódgenerátorként. A munkafolyamat alapja:
 5. célzott teszt, build, lint, futtatási vagy működési ellenőrzés;
 6. a döntés és a bizonyíték dokumentálása.
 
-Ez a folyamat az első heti tananyag „megértés → változtatás → bizonyíték”
-szemléletéhez igazodik: [01-git-es-ai-tamogatott-fejlesztes.md](../../devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md).
+Ez a folyamat a „megértés → változtatás → bizonyíték”
 
 ## A projektben alkalmazott AI-támogatás
 
@@ -56,7 +55,7 @@ Ez az utasításfájl rögzíti többek között:
 - a projekt aktuális architektúráját és felelősségi határait;
 - a frontend- és backend-módosítások elvárt mintáit;
 - a biztonsági, validációs és titokkezelési alapelveket;
-- a dokumentációs és DevOps-tananyaggal kapcsolatos elvárásokat;
+- a projekt dokumentációs és DevOps-elvárásait;
 - a célzott változtatás, ellenőrzés és bizonyíték megőrzésének munkafolyamatát;
 - a repository-határokat és a nem kívánt, széles körű refaktorok elkerülését.
 
@@ -133,7 +132,6 @@ ellenőrizhető repository- vagy futtatási bizonyítékhoz kapcsolódnak.
 
 - [Projektkövetelmény](../../../PROJEKTKOVETELMENY.md)
 - [Projekt TODO](../../../TODO.md)
-- [1. heti tananyag – Git és AI-támogatott fejlesztés](../../devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [CI és branch-szabályok](../03-automated-tests-and-ci/README_BRANCH-RULES.md)
 - [Security és SBOM](../04-artifacts-and-security/README_SECURITY.md)
 - [Observability és SLI/SLO](../08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md)

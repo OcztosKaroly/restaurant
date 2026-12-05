@@ -877,7 +877,7 @@ jobs:
             --format json \
             --output /reports/source-scan.raw.json \
             --exit-code 0 \
-            --skip-dirs .git,docs/archiv,docs/chats,docs/devops \
+            --skip-dirs .git,docs/archiv,docs/chats \
             .
 
       - name: Apply source security gate

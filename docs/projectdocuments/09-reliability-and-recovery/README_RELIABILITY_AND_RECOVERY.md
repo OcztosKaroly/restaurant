@@ -192,7 +192,7 @@ nem bizonyítja a backup-alapú teljes adat-helyreállítás RTO-ját. A baselin
 | Reprodukálható terhelésvizsgálat | Rögzített k6-image digest, 3 iteráció/s, 60 s, olvasó booking-availability művelet; baseline, outage és recovery azonos profillal és célponttal. | A három fázis összehasonlító eredménye és a service-RTO megőrzött JSON-ban szerepel. |
 | Incidenselemzés | Tényalapú idővonal, felhasználói hatás, tünet, kiváltó és hozzájáruló tényezők, beavatkozás, recovery-ellenőrzés, bizonytalanságok és ellenőrizhető megelőző feladatok szerepelnek benne. A megfogalmazás nem személyhibáztatásra épül. | A 2026-12-04-i próba eredeti korlátai és a 2026-12-05-i összehasonlító gyakorlat külön szakaszban dokumentáltak. |
 
-## Tananyag és kapcsolódó források
+## Kapcsolódó források
 
 - [TODO.md – megbízhatóság és helyreállítás](../../../TODO.md)
 - [08-as dokumentáció – megfigyelhetőség és SLI/SLO](../08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md)
@@ -210,15 +210,6 @@ nem bizonyítja a backup-alapú teljes adat-helyreállítás RTO-ját. A baselin
 - [2026-12-05-i terhelési baseline eredménye](evidence/2026-12-05-booking-availability-baseline.json)
 - [2026-12-05-i baseline–outage–recovery összehasonlító JSON](evidence/2026-12-05T12-24-10Z-local-reliability-drill.json)
 - [Kapacitástúllépési rendszerteszt](../../../server/test/system/additional-flows.system.test.js)
-- [11. heti tananyag – megbízhatóság, terhelésvizsgálat és incidenselemzés](../../devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
-- [docs/devops/README.md – a tananyag projektbeli felhasználása](../../devops/README.md)
-
-A feladat sorszáma szerinti 09-es dokumentáció a 11. heti, témájában
-közvetlenül kapcsolódó tananyagra támaszkodik. Különösen a mérési szerződés,
-az összehasonlítható recovery-mérés, a rollback határai és a konkrét,
-ellenőrizhető postmortem-feladatok elveit alkalmazza. A tananyag demóprojektje
-módszertani forrás marad, nem kerül a restaurant alkalmazás futtatási vagy
-deploy-folyamatába.
 
 ## AI-támogatott munkavégzés
 

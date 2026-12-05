@@ -159,10 +159,9 @@ NodePortok ebben a klaszterpéldányban nem voltak host-portokra kivezetve, ezé
 a health-ellenőrzés célzott, lokális port-forwarddal történt; ez nem felhős
 vagy többgépes production-bizonyíték.
 
-## Kapcsolódó tananyag és ellenőrzés
+## Kapcsolódó ellenőrzés
 
 A megoldás a
-[7. gyakorlat – Kubernetes kiadáskezelés](../../devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 GitOps, driftkezelés, release-azonosítás és rollback fogalmait alkalmazza.
 
 Hasznos helyi ellenőrzések:

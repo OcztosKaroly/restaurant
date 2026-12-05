@@ -2,22 +2,15 @@
 
 Ez a lista az [PROJEKTKOVETELMENY.md](PROJEKTKOVETELMENY.md) teljesítéséhez
 szükséges munkát bontja végrehajtható részfeladatokra. A feladatoknál a
-`Tananyag` hivatkozás jelzi, hogy a szükséges fogalmak és eljárások melyik
-órai anyagban találhatók meg. A géppel olvasható kivonat és az eredeti PDF a
-hozzátartozó heti mappában található; ezek tananyagok és útmutató feladatok,
-nem külön megoldandó projektfeladatok. A használati szabályokat a
-[docs/devops/README.md](docs/devops/README.md) rögzíti.
+szükséges fogalmakat és eljárásokat a projekt saját dokumentációja, forráskódja
+és ellenőrzési bizonyítékai rögzítik.
 
 ## Projektütemezési szabály
 
-A TODO minden pontozott területe a projekt része, nem csak az adott heti
-tananyag gyakorlata. Az összes feladatnak legkésőbb a **9. oktatási hét
-végére** működő első teljes változatban kell elkészülnie, és a működést
-ellenőrizhető bizonyítéknak kell alátámasztania. A 10–13. hét a később érkező
-tananyag beépítésére, a bizonyítékok megerősítésére, a terhelési és
-helyreállítási próbákra, valamint a végső dokumentációra szolgál. A 14. héten
-nincs új tananyag; ekkor challenge-védés és csak külön engedélyezett javítás
-lehetséges.
+A TODO minden pontozott területe a projekt része. Az összes feladatnak
+működő, ellenőrizhető bizonyítékkal kell rendelkeznie; a későbbi munkafázisok
+a bizonyítékok megerősítésére, a terhelési és helyreállítási próbákra, valamint
+a végső dokumentációra szolgálnak.
 
 ## 0. Kiindulási állapot és döntések
 
@@ -53,8 +46,6 @@ lehetséges.
     [részletes architektúra-dokumentáció](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md),
     [Angular alkalmazás](client/src/app), [Express API](server) és
     [Mongoose modellek](server/models)
-  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
-    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 - [x] **Technológiai döntések indoklása**
   - [x] A korábbi Docker Compose- és Docker-konfiguráció, valamint a jelenlegi
     Kubernetes-alapú telepítés határát dokumentálni. A Kubernetes a jelenlegi
@@ -63,16 +54,12 @@ lehetséges.
     archiválni, nem törölni. Az archivált fájlok a
     `docs/archiv/programrendszerek-fejlesztese/` könyvtárban, `.archived`
     kiterjesztéssel találhatók.
-  - [x] A helyi Kubernetes-dev-klaszterhez a 6. heti tananyaggal összhangban
-    a `kind` használatát választani. Ez helyi, egy node-os működési és
+  - [x] A helyi Kubernetes-dev-klaszterhez a `kind` használatát választani.
+    Ez helyi, egy node-os működési és
     reprodukciós bizonyítékot ad; a projekt nem követel meg többgépes vagy
     felhős prod-klasztert.
   - [x] Az alkalmazás méretéhez illő Kubernetes-, Helm-, GitOps-, OpenTofu- és
     Ansible-scope-ot kijelölni; a szükségtelen összetettséget kerülni.
-  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
-    [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
-    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 1. Reprodukálható helyi környezet és áttekinthető repository
 
@@ -86,23 +73,20 @@ lehetséges.
   - [x] A helyi környezet esetleges hiányait és javítási igényeit
     dokumentálni, különösen a konfigurációs minták és a tiszta indítás
     szempontjából.
-  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md),
-    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 
 - [x] **Áttekinthető repository-szerkezet és projektleírás**
   - [x] A gyökérkönyvtár és a fő könyvtárak felelősségét dokumentálni:
     `client/` Angular kliens, `server/` Express API és perzisztenciahatár,
-    `docs/` projekt- és tananyag-dokumentáció.
+    `docs/` projekt-dokumentáció.
   - [x] Egyértelműen elkülöníteni az alkalmazás forrását, a projekt saját
-    dokumentációját, az archivált anyagokat és a `docs/devops/` alatt
-    található gyakorlati tananyagokat.
+    dokumentációját és az archivált anyagokat.
   - [x] A README-ben a jelenlegi Kubernetes-futtatási útvonalat és a hozzá
     tartozó gyökérszintű parancsokat rögzíteni.
   - [x] A gyökérben és a részprojektekben lévő `package.json` és lockfile-ok
     szerepét, valamint a szükséges Node.js és npm verzióját rögzíteni.
   - **Elfogadási feltétel:** egy új közreműködő tiszta checkoutból meg tudja
     állapítani, mely fájlok tartoznak az alkalmazáshoz, melyek a projekt saját
-    dokumentációjához, melyek tananyagok, és hol kell a módosításokat
+    dokumentációjához, és hol kell a módosításokat
     elvégezni. **Állapot:** teljesített.
 
 - [x] **Környezet- és konfigurációkezelés**
@@ -115,7 +99,6 @@ lehetséges.
   - **Elfogadási feltétel:** a helyi környezet indításához nincs szükség
     személyhez vagy géphez kötött, nem dokumentált konfigurációra vagy
     kézi forráskód-módosításra. **Állapot:** teljesített.
-  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md)
 
 - [x] **Függőségek, image-ek és helyi reprodukció**
   - [x] A frontend- és backend-függőségek lockfile-alapú telepítését, a
@@ -131,8 +114,6 @@ lehetséges.
     a dokumentált lépésekkel, és a sikertelen lépések diagnosztikai kimenete
     értelmezhető. **Állapot:** teljesített a dokumentált tiszta checkoutos
     próbával.
-  - **Tananyag:** [2. gyakorlat – Docker és Docker Compose](docs/devops/w02_demo-repo/02-docker-es-docker-compose.md),
-    [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 
 ## 2. CI és automatizált ellenőrzések
 
@@ -149,7 +130,6 @@ lehetséges.
     repositoryban vagy a CI artifactjaiban megőrizni.
   - [x] Az AI-javaslatok elfogadását vagy elutasítását ellenőrzéssel
     alátámasztani.
-  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [x] **GitHub Actions CI workflow**
   - [x] Frontend- és backend-függőségek reprodukálható telepítése a
     workflow-ban rögzített Node.js/npm-verzióval és a két lockfile alapján
@@ -252,7 +232,6 @@ lehetséges.
     összesített CI-jelentést készíteni, valamint a felhasználási céljukat a
     [README_CI.md](docs/projectdocuments/03-automated-tests-and-ci/README_CI.md)
     fájlban dokumentálni.
-  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md)
 
 ## 3. DevSecOps, artifactok és titokkezelés
 
@@ -260,7 +239,8 @@ lehetséges.
   - [x] A CI-ban meghatározni és dokumentálni a vizsgálatok hatókörét:
     forráskód és titokkeresés, frontend- és backend-függőségek, valamint a
     kiadási image-ek vizsgálata. A kiválasztott eszközöket és verzióikat
-    indokolni; a tananyagban bemutatott Trivy használható, de nem kötelező.
+    indokolni; a Trivy használata a projekt saját CI-követelményei szerint
+    történik.
   - [x] A vizsgálati jelentéseket az ellenőrzött commithez, futáshoz és –
     image-vizsgálat esetén – a pontos image-digesthez kötni, és CI-artifactként
     megőrizni. A jelentés ne tartalmazzon kiolvasható titokértéket.
@@ -270,7 +250,6 @@ lehetséges.
   - [x] Legalább egy találatos vagy hibás vizsgálati esettel igazolni, hogy a
     kapu blokkol, a javítás vagy indokolt kivétel után pedig új vizsgálat
     készül.
-  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 - [x] **SBOM és kiadási artifactok**
   - [x] A kiadási artifactok előállításának és tárolásának módját kiválasztani
     és indokolni; a frontend- és backend-image-et a CI-ban azonosítható
@@ -287,9 +266,6 @@ lehetséges.
   - [x] Dokumentálni az artifactok célját, azonosítását, hozzáférését,
     megőrzési idejét és azt, hogy az ellenőrzések után mely artifact vihető
     tovább. A mozgó tag önmagában ne legyen elegendő kiadási azonosító.
-  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
-    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 - [x] **Titokkezelés**
   - [x] A helyi fejlesztői mintakonfigurációt, a nem érzékeny tesztértékeket és
@@ -302,8 +278,6 @@ lehetséges.
     tárolni, jogosultságukat a legszükségesebbre korlátozni, és a logokban,
     artifactokban való megjelenésüket elkerülni. Titokszivárgás esetére a
     visszavonás és csere lépéseit is rögzíteni.
-  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
-    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 - [x] **Artifact-integritás és aláírás**
   - [x] Az artifactokat tartalom szerinti digesttel azonosítani, az átadáskor
@@ -313,7 +287,6 @@ lehetséges.
     az ellenőrzést reprodukálni, a kulcsot vagy aláíró identitást pedig
     biztonságosan kezelni; ha nem, az indoklást és az alkalmazott
     integritás-ellenőrzést rögzíteni.
-  - **Tananyag:** [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md)
 
 - [x] **A 04-es értékelési dokumentáció és bizonyíték**
   - [x] A döntéseket, hatókört, reprodukciós lépéseket, korlátokat és
@@ -327,9 +300,6 @@ lehetséges.
     azonosítható artifacthoz kapcsolódnak; a titkok kezelése és az
     integritás-ellenőrzés bizonyítható; az esetleges aláírásról indokolt
     döntés születik.
-  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
-    [5. gyakorlat – DevSecOps](docs/devops/w05_demo-repo/05-devsecops.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 ## 4. Hálózat és szolgáltatáselérés
 
@@ -340,7 +310,6 @@ lehetséges.
     elkülöníteni.
   - [ ] A hibás DNS-, port-, proxy- és TLS-helyzetekhez diagnosztikai eljárást
     és bizonyítékot készíteni.
-  - **Tananyag:** [3. gyakorlat – Hálózatok DevOps szemmel](docs/devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
 
 ## 5. Kubernetes-alapú deklaratív telepítés
 
@@ -383,7 +352,6 @@ lehetséges.
     klaszteroldali ellenőrzéssel és működési próbával igazolni. A Kompose
     összehasonlító kísérlete nem része a lezárt migráció elfogadási
     feltételeinek.
-  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [x] **Kubernetes működési bizonyíték**
   - [x] Tiszta dev-klaszterben telepítést, szolgáltatáselérést és probe-okat
     bemutatni.
@@ -392,7 +360,6 @@ lehetséges.
   - [x] `kubectl` állapot-, esemény- és naplóvizsgálatot rögzíteni sikeres és
     hibás állapotban is. Az `ImagePullBackOff` hibánál konténernapló még nem
     keletkezik, ezért a Kubernetes eseménynapló a hibabizonyíték.
-  - **Tananyag:** [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [x] A `test` és `prod` Kustomize-környezethez rövid, véges PowerShell- és
   Bash-indító/takarító szkriptek készültek; ezek a saját namespace-t, runtime
   Secretet és szükség esetén a GHCR pull Secretet kezelik.
@@ -452,7 +419,6 @@ lehetséges.
     ellenőrizni. A `cluster-validation` job sikeresen lefutott, és a
     renderelt manifestet, klaszterállapotot és imageID-ket artifactként
     megőrizte.
-  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [x] **GitOps és Argo CD**
   - [x] A Gitben tárolt kívánt állapothoz dev Argo CD Application-konfigurációt
     készíteni a `deploy/gitops/argocd/restaurant-dev.yaml` fájlban.
@@ -468,7 +434,6 @@ lehetséges.
   - [x] A prune-ellenőrzést és a kapcsolódó Secret/PVC-védelmet bizonyítani.
   - [x] CI-ból csak ellenőrzött, azonosítható image-verzió kerüljön a
     deployment-forrásba; a futtatást a GitOps folyamat végezze.
-  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 - [x] **Verzióváltás és rollback**
   - [x] Kontrollált Helm-verzióváltást, visszaállítást és utólagos
     működésellenőrzést végrehajtani a helyi dev klaszterben.
@@ -503,7 +468,6 @@ lehetséges.
     `imagePullSecret`, Helm-renderelés, test-környezetbeli ellenőrzés és
     prod-promóció teljes útját egyetlen visszakereshető
     bizonyítékláncban rögzíteni.
-  - **Tananyag:** [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
 
 ## 7. IaC és konfigurációautomatizálás
 
@@ -511,13 +475,11 @@ lehetséges.
   - [x] A helyi Compose-, mintakonfiguráció- és lockfile-alapú reprodukció
     meglévő bizonyítékait összegyűjteni.
   - [x] A projekt saját OpenTofu- és Ansible-forrásainak hiányát, valamint a
-    tananyag és a projekt határát dokumentálni.
+    a projekt-dokumentáció és a projekt határát dokumentálni.
   - [x] A további teljesítés réteghatárait és elfogadási feltételeit rögzíteni
     a [07-es IaC- és reprodukálhatósági dokumentációban](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
   - **Állapot:** a felmérés, a réteghatárok és a reprodukciós bizonyítékok
     elkészültek; a részletes bizonyíték a kapcsolódó dokumentációban található.
-  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md),
-    [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 - [x] **5/5 fejlesztési terv és első scope-döntés**
   - [x] A teljesítést mérföldkövekre bontani, minden mérföldkőhöz
@@ -525,7 +487,7 @@ lehetséges.
   - [x] Rögzíteni, hogy a Compose helyi környezet, a Kubernetes/Helm/GitOps
     telepítési réteg, az OpenTofu infrastruktúra-életciklus és az Ansible
     csak indokolt host-konfigurációs réteg lehet.
-  - [x] A tananyag és az ideiglenes `tmp/`-bizonyíték határát a
+  - [x] A projekt-dokumentáció és az ideiglenes `tmp/`-bizonyíték határát a
     projektforrásoktól elkülöníteni.
   - **Állapot:** elkészült a
     [07-es dokumentáció első scope-része](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md).
@@ -561,13 +523,11 @@ lehetséges.
   - [x] A test és production release-verziók dokumentációját összehangolni a
     tényleges Helm values állapotával, külön jelölve a promóció előtti stabil
     production release-t.
-  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
 - [x] **Ansible konfigurációkezelési döntés**
   - [x] Az Ansible elhagyását indokolni, mert a projekt célpontja nem saját VM
     vagy host-operációs rendszer, hanem lokális Docker és Kubernetes.
   - [x] Rögzíteni, hogy a konténerek életciklusát az OpenTofu, a Kubernetes
     alkalmazásállapotát pedig a Helm/GitOps réteg kezeli.
-  - **Tananyag:** [9. gyakorlat – Konfigurációkezelés és automatizálás](docs/devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
 
 ## 8. Megfigyelhetőség és szolgáltatási célok
 
@@ -584,8 +544,6 @@ lehetséges.
     egészséges, dashboard provisionálva, Prometheus-célok elérhetők.
   - [x] A MongoDB-kiesés és helyreállítás monitorozását ellenőrizni:
     readiness, adatbázis-metrika, napló és Prometheus target.
-  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md),
-    [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md)
 - [x] **Dashboard, SLI és SLO**
   - [x] Legalább egy rendelkezésre állási, egy késleltetési és egy üzleti
     folyamatra vonatkozó SLI-t definiálni.
@@ -594,7 +552,7 @@ lehetséges.
   - [x] Dashboardot és reprodukálható SLI/SLO-lekérdezéseket elkészíteni,
     majd a dashboard és a Prometheus targetek sikeres alapállapotát ellenőrizni.
   - [x] A Grafana dashboardot böngészőben vizuálisan ellenőrizni.
-  - [x] A 10. heti tananyaghoz igazodó kérésszám-, p95-késleltetés- és
+  - [x] A megadott kérésszám-, p95-késleltetés- és
     5xx-hibaarány-grafikonokat, valamint a scrape-állapotot megjeleníteni.
   - [x] Legalább 20 sikeres API-kéréssel ellenőrizni a rendelkezésreállási
     és késleltetési SLI tényleges Prometheus-értékét.
@@ -625,7 +583,6 @@ lehetséges.
     időtartam-bucketből számolni; Prometheus-szabályteszttel ellenőrizni a
     4xx forgalom kizárását. Nincs mesterséges felső korlát: 100% fölötti
     eredmény metrika- vagy lekérdezési hibát jelez.
-  - **Tananyag:** [10. gyakorlat – Megfigyelhetőség és SRE-alapok](docs/devops/w10_demo-repo/10-megfigyelhetoseg-es-sre-alapok.md)
 
 ## 9. Megbízhatóság és helyreállítás
 
@@ -637,10 +594,6 @@ lehetséges.
     új bizonyítékkal igazolni.
   - [x] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
     ellenőrzését rögzíteni.
-  - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
-    [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
-    [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
 - [x] **MongoDB- és feltöltésmentés, teljes alkalmazás-visszaállítás**
   - [x] A helyi, kézi mentési gyakoriságot, tárolási helyet, adatvédelmi
     határt és felelősséget meghatározni; a mentést Gitből kizárni.
@@ -653,7 +606,6 @@ lehetséges.
   - [x] A MongoDB- és feltöltésarchívum hashét, az adatbázis kollekció- és
     dokumentumszámait, valamint a visszaállított fájlok tartalmát és HTTP-
     kiszolgálását ellenőrizni.
-  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
 - [x] **Terhelésvizsgálat és incidenselemzés**
   - [x] A booking-availability útvonalon reprodukálható, alacsony intenzitású
     terhelésvizsgálatot futtatni, és a kapacitáshiba útvonalat rendszerteszttel
@@ -668,7 +620,6 @@ lehetséges.
   - [x] A helyi MongoDB-kiesési gyakorlatról hibáztatásmentes utóelemzést
     készíteni; a [feljegyzés](docs/projectdocuments/09-reliability-and-recovery/POSTMORTEM_LOCAL_MONGODB_OUTAGE.md)
     a nyitott mérési hiányokat is rögzíti.
-  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
 
 ## 10. Dokumentáció és beadási bizonyítékok
 
@@ -679,8 +630,6 @@ lehetséges.
     fenntarthatóságával indokolni.
   - [ ] A kész és a még hiányzó követelményeket bizonyíték alapján
     megkülönböztetni.
-  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
-    [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
 - [x] **AI-használat szakmai dokumentációja**
   - [x] Az AI által támogatott feladatokat, ellenőrzési módszert és a
     jóváhagyott/elutasított javaslatok indokait röviden rögzíteni a
@@ -688,7 +637,6 @@ lehetséges.
   - [x] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
     AI-eszközbe; a dokumentáció a security gate-hez és a konfigurációs
     szabályokhoz kapcsolódó bizonyítékokat is megadja.
-  - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [ ] **Beadási ellenőrző lista**
   - [ ] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.
   - [ ] A CI, security, SBOM, deployment, observability és recovery
@@ -696,7 +644,6 @@ lehetséges.
   - [ ] A repository nem tartalmaz valódi titkokat.
   - [ ] Legalább 30 pontnyi követelmény teljesítése bizonyítható.
   - [ ] A beadási határidő és a végső ellenőrzés megtörtént.
-  - **Tananyag:** valamennyi, a feladathoz kapcsolódó [DevOps órai anyag](docs/devops/README.md)
 
 ## Függőségi sorrend
 

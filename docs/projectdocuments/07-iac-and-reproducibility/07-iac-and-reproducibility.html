@@ -30,7 +30,6 @@ Ellenőrizd, hogy ehhez a ponthoz eddig mi van meg (pl TODO-ban vagy a releváns
 
 
 
-A felmérés és teljesítés során használható lesz a docs/devops-ban található tananyagok és példakódok, példafeladatok.</pre></div>
 <div><b>assistant</b><pre>**Inspecting README formats**
 
 I need to check the README formats and any relevant files. It makes sense to first look at the 01/02/03 README files and target specific items in the TODO. I should also list the root configurations and Kubernetes components. That way, I can ensure I'm gathering all necessary information. I wonder if there's anything specific in the formatting that I should pay extra attention to while reviewing these files.
@@ -127,7 +126,6 @@ Az első részben rögzítettem, hogy:
 - a Kubernetes/Helm/GitOps az alkalmazás telepítési rétege;
 - az OpenTofu csak az infrastruktúra-erőforrások életciklusát kezelje;
 - Ansible csak tényleges host-konfigurációs igény esetén kerüljön be;
-- a `docs/devops/` tananyag és a `tmp/` ideiglenes fájlok nem számítanak projekt-IaC-forrásnak;
 - titkok nem kerülhetnek Gitbe vagy nyílt IaC/Ansible változófájlba.
 
 A [TODO.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) fájlban az első mérföldkő és a fejlesztési terv elkészültként szerepel. Az 5/5 pontot még nem jelöltem teljesítettnek.
@@ -199,7 +197,6 @@ A tananyag alapján a használható megoldás két egymást kiegészítő részb
 
 ## 1. Mit kínál a 8. gyakorlat: OpenTofu + Docker
 
-A [8. heti IaC-demó](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w08_demo-repo/README.md) egy teljes, jól adaptálható IaC-folyamatot mutat be:
 
 - OpenTofu-konfiguráció;
 - Docker provider;
@@ -248,7 +245,6 @@ A tananyagból átvehető:
 
 ## 2. Mit kínál a 9. gyakorlat: Ansible konfigurációkezelés
 
-A [9. heti Ansible-demó](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w09_demo-repo/README.md) azt mutatja be, hogyan kezelhető egy már létező futtatási környezet kívánt konfigurációja:
 
 - inventory;
 - playbook;
@@ -312,7 +308,6 @@ A gépen jelenleg:
 OpenTofu v1.13.11
 ```
 
-A tananyag [versions.tf](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w08_demo-repo/infra/versions.tf) fájlja pontosan `1.12.6`-ot követel. Ez azt jelenti, hogy a tananyag IaC-projektje a jelenlegi `1.13.11` verzióval nem futna változtatás nélkül.
 
 A projektben ezért el kell dönteni:
 
@@ -462,7 +457,6 @@ Ez nem OpenTofu-konfigurációs hiba, hanem a Docker Desktop Linux engine elérh
 
 A tananyag alapján ezt javaslom:
 
-1. A [8. gyakorlat](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w08_demo-repo/README.md) Docker-provideres mintáját adaptáljuk.
 2. Saját projekt-IaC könyvtárat hozunk létre, például `infrastructure/opentofu/`.
 3. Saját névprefixet használunk, hogy ne ütközzön a Compose-környezethez tartozó erőforrásokkal.
 4. A restaurant backend/frontend/MongoDB képességeit deklaráljuk.

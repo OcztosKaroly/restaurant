@@ -18,7 +18,6 @@ Két külön vizsgálati szint van:
 
 1. A `security-source` job minden támogatott CI-futásban a repository forrását
    és függőségi leíróit vizsgálja. Ez a dev ágon és pull requestben is
-   visszajelzést ad. A `docs/archiv`, `docs/chats` és `docs/devops`
    könyvtárak nem részei a futó alkalmazásnak vagy a függőségi bemenetnek.
    Ezek ezért a reprodukálható futásidő és a vizsgálati hatókör egyértelműsége
    érdekében kimaradnak ebből a vizsgálatból.
@@ -39,7 +38,6 @@ visszaírja a közös release-manifestbe.
 - A `docs/chats` fejlesztési beszélgetések exportjait és egy helyi
   exportfeldolgozó segédszkriptet tartalmaz, nem az alkalmazás build- vagy
   futtatási bemenete.
-- A [`docs/devops`](../../devops/README.md) tananyagokat és önálló
   demonstrációs munkapéldányokat tartalmaz. Ezek a projekt döntéseihez
   szolgálnak háttérként, de nem a restaurant alkalmazás függőségei.
 
@@ -51,10 +49,9 @@ zárja ki.
 
 Az alkalmazás-vizsgálat `--skip-dirs` beállítása kizárja ezeket a könyvtárakat
 a sérülékenység-, függőségi- és alkalmazási secret-gate hatóköréből. Ez
-szándékos: a tananyagok, archívumok és beszélgetés-exportok nem kerülnek az
+szándékos: az archívumok és beszélgetés-exportok nem kerülnek az
 alkalmazás artifact- vagy image-folyamatába, és nem számítanak az alkalmazás
-forrás- vagy függőségi bemenetének. A könyvtárak oktatási példakódokat és
-korábbi fejlesztési exportokat tartalmazhatnak, amelyek secret-scanner
+forrás- vagy függőségi bemenetének. A könyvtárak korábbi fejlesztési exportokat tartalmazhatnak, amelyek secret-scanner
 találatot adnak, de nem alkalmazási titkok. Valódi hozzáférési adat ezekbe a
 mappákba vagy a Git-előzményekbe sem kerülhet.
 
@@ -263,9 +260,3 @@ Ez a blokk nem oldja meg még:
 A kiadási security-kivétel jelenleg szándékosan nem támogatott: a kapu minden
 HIGH/CRITICAL és secret találatot blokkol. Ez megakadályozza, hogy egy
 elfelejtett vagy időkorlát nélküli kivétel sikeres kiadásként jelenjen meg.
-
-## Kapcsolódó tananyag
-
-- [5. gyakorlat – DevSecOps](../../devops/w05_demo-repo/05-devsecops.md)
-- [4. gyakorlat – Continuous Integration](../../devops/w04_demo-repo/04-continuous-integration.md)
-- [7. gyakorlat – Kubernetes kiadáskezelés](../../devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)

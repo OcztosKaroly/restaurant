@@ -168,33 +168,11 @@ Ha a `VERSION` értékéhez már tartozik Git tag vagy GitHub Release, a CI nem
 ad. Ilyenkor növeld a `VERSION` értékét, például `v1.2.1` értékre, majd indíts
 új kiadást. A projektben nincs release-felülírási vagy `force` funkció.
 
-## A DevOps órai anyagok szerepe
-
-A [docs/devops/README.md](docs/devops/README.md) alatt jelenleg kilenc heti
-mappa található a DevOps-tanórák géppel olvasható jegyzeteivel, eredeti
-PDF-jeivel és demonstrációs munkapéldányaival. Ezek órai tananyagok és
-útmutató feladatok, nem a restaurant alkalmazás további megoldandó funkciói
-vagy futtatási komponensei. A teljes, 14 hetes kurzustematika és a 9. hét
-végi projektkészültségi mérföldkő a
-[PROJEKTKOVETELMENY.md](PROJEKTKOVETELMENY.md) fájlban található.
-
-Az anyagok a fő projektben felhasználható technológiák és módszerek
-kiindulópontjai. A megfelelő tananyag fogalmait a projekt követelményeihez
-igazítva kell kiválasztani, indokolni, megvalósítani és ellenőrizni; a heti
-gyakorlóprojektek kódját nem szabad változtatás nélkül a rendszerbe
-beemelni. A dokumentációs és demonstrációs fájlok a `docs/devops/` alatt
-maradnak, nem kerülnek be az Angular- vagy Node.js-alkalmazás futtatási,
-build- vagy deploy-útvonalába, így önmagukban nem befolyásolják a program
-működését.
-
 ## Dokumentáció
 
 - [DevOps projektkövetelmények](PROJEKTKOVETELMENY.md) – az értékelési és
   beadási elvárások;
-- [TODO.md](TODO.md) – részfeladatok, függőségek, elfogadási feltételek és a
-  kapcsolódó órai tananyag;
-- [DevOps órai anyagok](docs/devops/README.md) – a tananyagok szerepe, a heti
-  témák és a helyes felhasználási szabályok;
+- [TODO.md](TODO.md) – részfeladatok, függőségek és elfogadási feltételek;
 - [Helyi környezet és repository dokumentációja](docs/projectdocuments/02-local-env-and-repository/README.md) –
   a jelenlegi Kubernetes-alapú helyi futtatás, a repository-szerkezet és az
   ellenőrzési bizonyítékok;

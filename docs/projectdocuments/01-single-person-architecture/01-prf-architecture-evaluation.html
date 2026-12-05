@@ -110,7 +110,6 @@ A tematikai lista most már bekerült a követelménybe és a kapcsolódó leír
   - Prometheus- és Grafana-alapú, illetve egyenértékű megfigyelhetőség;
   - terhelésvizsgálat;
   - hibáztatásmentes incidenselemzés.
-- Frissítettem a [docs/devops/README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/README.md) és a [README.md](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/README.md) leírását is, hogy különbséget tegyenek a jelenleg elérhető 1–9. heti tananyag és a később érkező 10–14. heti témák között.
 
 ### Ellenőrzés
 
@@ -134,7 +133,6 @@ A jelenlegi repository-szerkezetet most a követelmények és a TODO szempontjai
 **Inspecting project layout**
 
 I need to look into the key files like the root docker-compose, Dockerfiles, and package JSONs, along with the .github folder (just the copilot instructions, not workflows). I'll also check the app server routes and the structure of the Angular app. It might be useful to compare this with the TODO list. I'm considering if we need code changes unless the user specifically requests a review. I'll aim to produce a report highlighting any gaps by inspecting enough files.
-A szerkezetből már látszik, hogy a futó alkalmazás a gyökérben lévő `client/`, `server/` és Compose-hármasra épül, miközben a Kubernetes/IaC/Ansible példák jelenleg a `docs/devops/` tananyag-mappákban vannak. Most a tényleges futtatási konfigurációkat és tesztfelületeket olvasom el, hogy ezt bizonyítékokkal külön tudjam választani a tananyagtól.
 **Inspecting app specifications**
 
 I need to focus on the app specifications, realizing that the backend may not require tests. I'll check out the default settings in app.spec and look into the server health endpoint within routes/api. It might help to view the structure of routes/api, especially for health and route definitions. I'll use content search to find keywords like "health," "ready," and "status." Also, I should inspect the root file tree, listing the directories for client/src and server along with any top-level documentation.
@@ -248,7 +246,6 @@ Ellenőrzött eredmények:
 
 ### 1. Nincs projekt-szintű CI
 
-A gyökérben nincs GitHub Actions workflow. A CI-példák csak a tananyag alatt találhatók, például a [docs/devops/w04_demo-repo/.github/workflows/ci.yml](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/.github/workflows/ci.yml) fájlban.
 
 Ez jelenleg nem a restaurant projekt CI-ja.
 
@@ -296,13 +293,7 @@ A projektgyökérben jelenleg nincs:
 - Ansible inventory vagy playbook;
 - Prometheus/Grafana konfiguráció.
 
-Ezekből csak tananyagpéldák találhatók a [docs/devops/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) alatt, például:
 
-- [w06_demo-repo/k8s/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w06_demo-repo/k8s)
-- [w07_demo-repo/chart/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/chart)
-- [w07_demo-repo/argocd/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/argocd)
-- [w08_demo-repo/infra/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w08_demo-repo/infra)
-- [w09_demo-repo/](C:/Users/black/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w09_demo-repo)
 
 Ez összhangban van azzal, hogy a tananyagpéldákat nem szabad közvetlenül a projekt futtatási forrásaként kezelni, de a projektkövetelmények teljesítéséhez ezeket a képességeket a saját projektben is létre kell hozni.
 

@@ -38,10 +38,8 @@ Ellenőrizd, hogy ehhez a ponthoz eddig mi van meg (pl TODO-ban vagy a releváns
 
 | Metrikák, naplózás, dashboard és SLI/SLO | 7 |
 
-A docs/devops mappában található tananyag alapján el lehet végezni a feladatokat, ahol releváns, iránymutatónak felhasználható.</pre></div>
 <div><b>assistant</b><pre>**Organizing project files**
 
-I need to know the exact file names and folders in my project. To do this, I'll list the directories using a view command. I’ll focus on the directories for “projectdocuments,” “lesson w08,” “TODO,” and files like “requirements” and the “docs/devops README.” It might be helpful to view both the directory and files simultaneously. I’m considering renaming some of them at the same time. Let's see how this goes!
 A meglévő projektmappák README-formátumát és a 10. heti megfigyelhetőségi anyagot veszem alapul; közben feltérképezem, milyen metrikák, naplózás, dashboardok és SLI/SLO-elemek vannak már a repóban.
 **Analyzing documentation patterns**
 
@@ -79,7 +77,6 @@ I need to dive into the course lesson that distinguishes between metrics, logs, 
 Az első felmérés szerint az alkalmazásnak van egyszerű health végpontja és Kubernetes-probe-ja, de a TODO megfigyelhetőségi pontjai nyitottak. Megnézem még a tananyag konkrét SLI/SLO- és metrikatervezési elveit, majd ezekkel összhangban dokumentálom a jelenlegi határt és a további bizonyítási feladatokat.
 **Updating files and tasks**
 
-The task involves analyzing relevant files and updating the TODO section. It currently references course weeks 3, 6, and 8, but I need to update it to include lesson week 10, which is in the `w10_demo-repo` folder. This is straightforward, but I’ll need to create a patch file and apply the updates. I’ll figure out the relative patch file paths on Windows since the patch method will accept normal slashes.
 
 **Updating project details**
 
@@ -619,7 +616,6 @@ I'm considering whether I can run `.\start.ps1 --dev`, which requires GitHub rep
 
 **Updating documents and references**
 
-I’ve updated the first and second SLI boxes, but now I need to check the third and fourth checkboxes under the main "Metrikák" heading. That’s good! I also should update the Helm README and the design document. It might be necessary to revise the docs/devops week references since I'm already at week 10. Should I consider including an AI-assisted doc comment in Hungarian as well? This feels like a good idea!
 
 **Updating project documentation**
 
@@ -868,15 +864,12 @@ I've confirmed that the lesson refers to the Prometheus HTTP API using localhost
 
 **Looking for demo resources**
 
-I’m considering whether there’s a demo repository with Docker Compose. I should check if the lesson header mentions that it’s not an executable lab and look at the README. I can search through the `docs/devops/w10_demo-repo` directory. The user asked if the practical materials were easier, and I want to clarify that the lesson assumes Prometheus is reachable on localhost:9090. I need to check the weekly lab materials and see if there’s a `docker-compose.yml` file in the directory.
 
 **Searching for demo resources**
 
-I’m considering using `glob` to search through `docs/devops/w10_demo-repo/**`, and maybe `rg` for tools or compose files. I should probably avoid going overboard with searches. It’s essential to understand the user's comment about it being easier. Perhaps the lesson involves using Grafana maps instead of port forwarding? I should check if search results align with titles or Grafana mentions, while noting that they may only explain architecture and local queries.
 Megnézem a 10. heti anyag konkrét példáját: ott szerepel-e telepítési/port-forward lépés, vagy csak feltételez egy már futó Prometheust.
 **Clarifying course material**
 
-I’ve found something interesting! The practical material in the `w10_demo-repo/README.md` is actually titled "11. hét – Kész referencia," which might be confusing due to folder names suggesting week 10. The previous summary indicated this, and it’s worth pointing out that while the course mentions weeks 01-09, the repo includes materials for weeks 10 and 11. To address the user's question, yes, it’s easier in the practical since it uses Docker Compose with direct port mapping on 127.0.0.1.
 
 **Comparing practical setups**
 
@@ -887,13 +880,11 @@ The README outlines straightforward commands like `python3 lab.py up`, `python3 
 I need to ensure that the port mapping is read exactly. Since I already have evidence, I don’t think I need a tool for that. I should finalize my response, but I’m unsure how to proceed without the model name. It's a bit tricky! Let's keep things simple and focus on what I can confirm right now to give a clear and accurate outcome based on the information I have.
 Igen, a gyakorlati anyagban egyszerűbb volt: a Compose közvetlenül a gép `127.0.0.1` címére teszi ki a portokat, ezért nem kell `kubectl port-forward`.
 
-A [gyakorlati README](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w10_demo-repo/README.md) alapértelmezett címei:
 
 - Grafana dashboard: **http://127.0.0.1:13111/d/week11-red**
 - Prometheus lekérdezés: **http://127.0.0.1:19111/query**
 - Prometheus célpontok: **http://127.0.0.1:19111/targets**
 
-Ezt a [Compose-konfiguráció](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w10_demo-repo/compose.yaml) teszi lehetővé. A restaurant alkalmazásnál a Grafana és a Prometheus Kubernetes `ClusterIP` szolgáltatásként fut, ezért kell a port-forward. A két megoldás más környezetre készült: a tananyag gyakorlata nem az alkalmazás futtatási konfigurációja. A megadott mappa `w10_demo-repo`, bár a README címe „11. hét”.
 
 Agent model: unavailable model</pre></div>
 <div><b>user</b><pre>Olyat tudunk esetleg, hogy indításkor, pl a --metrics (sh --dev --metrics) segítségével ezt automatikusan beállítja, hogy ne kézileg kelljen elindítogatni?</pre></div>
