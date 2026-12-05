@@ -133,12 +133,22 @@ Titkot nem szabad repositoryba írni.
 
 ### Előfeltételek
 
-- Docker Desktop;
-- kind;
-- kubectl;
+- Docker Desktop/Docker Engine 24.0.0 vagy újabb;
+- kind 0.20.0 vagy újabb;
+- kubectl 1.28.0 vagy újabb;
+- Helm 3.14.0 vagy újabb;
+- Git Bash használatakor Bash 5.0 vagy újabb és OpenSSL 3.0 vagy újabb;
 - működő internetkapcsolat az alap image-ek első letöltéséhez;
 - szabad host oldali 7400 és 7401 port;
 - a repository gyökérkönyvtára legyen az aktuális munkakönyvtár.
+
+A `start.ps1` és a `start.sh` indítás előtt automatikusan ellenőrzi a Docker,
+kind, kubectl és Helm meglétét, valamint a minimumverziókat. A Bash-indító
+ezen felül a Bash 5.0 és az OpenSSL 3.0 minimumverzióját is ellenőrzi. A
+PowerShell-indító nem igényel OpenSSL-t; az csak a Bash-indító
+titokgenerálásához szükséges. A jelenlegi PowerShell-környezetben ellenőrzött
+verziók: Docker 29.10.1, kind 0.33.0, kubectl 1.36.1 és Helm 4.3.2; Bashből
+5.3.9 volt elérhető.
 
 ### Indítás
 
