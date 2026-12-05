@@ -170,6 +170,23 @@ ad. Ilyenkor növeld a `VERSION` értékét, például `v1.2.1` értékre, majd 
 
 ## Dokumentáció
 
+Az egyes feladatrészek megoldási menete, döntései és ellenőrzési
+bizonyítékai a `docs/projectdocuments/` megfelelő részterületein találhatók:
+
+| Feladatrész | Dokumentáció |
+|---|---|
+| Előkészítés és projekttervezés | [00-preparations](docs/projectdocuments/00-preparations/README.md) |
+| Architektúra és egy főre méretezés | [01-single-person-architecture](docs/projectdocuments/01-single-person-architecture/README.md) |
+| Helyi környezet és repository | [02-local-env-and-repository](docs/projectdocuments/02-local-env-and-repository/README.md) |
+| Tesztek és CI | [03-automated-tests-and-ci](docs/projectdocuments/03-automated-tests-and-ci/) |
+| Artifactok, biztonság és SBOM | [04-artifacts-and-security](docs/projectdocuments/04-artifacts-and-security/) |
+| Kubernetes és Helm | [05-kubernetes](docs/projectdocuments/05-kubernetes/README_KUBERNETES.md) |
+| GitOps és kiadáskezelés | [06-gitops](docs/projectdocuments/06-gitops/README_GITOPS.md) |
+| IaC és reprodukálhatóság | [07-iac-and-reproducibility](docs/projectdocuments/07-iac-and-reproducibility/README_IAC_AND_REPRODUCIBILITY.md) |
+| Megfigyelhetőség és SLI/SLO | [08-observability-and-sli-slo](docs/projectdocuments/08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md) |
+| Megbízhatóság és helyreállítás | [09-reliability-and-recovery](docs/projectdocuments/09-reliability-and-recovery/README_RELIABILITY_AND_RECOVERY.md) |
+| AI-támogatott munkafolyamat | [10-ai-workflow](docs/projectdocuments/10-ai-workflow/README_AI_WORKFLOW.md) |
+
 - [DevOps projektkövetelmények](PROJEKTKOVETELMENY.md) – az értékelési és
   beadási elvárások;
 - [TODO.md](TODO.md) – részfeladatok, függőségek és elfogadási feltételek;
