@@ -68,7 +68,7 @@ Az értékelés nem a felhasznált eszközök számán alapul. A technológiai v
 
 A „Egy főre méretezett, érdemi rendszer és indokolt architektúra” értékelési
 terület részletes értelmezése és bizonyítéklistája a
-[kapcsolódó dokumentációban](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md)
+[kapcsolódó dokumentációban](docs/projectdocuments/01-single-person-architecture/README.md)
 található.
 
 ## 3. Beadási követelmények
