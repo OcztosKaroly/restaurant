@@ -37,6 +37,7 @@ kubernetes_root="${repository_root}/deploy/kubernetes"
 helm_chart="${repository_root}/deploy/helm/restaurant"
 helm_values="${helm_chart}/values.${environment}.yaml"
 local_environment_file="${repository_root}/.env.local"
+"${repository_root}/scripts/check-prerequisites.sh"
 if [[ -f "${local_environment_file}" ]]; then
   while IFS= read -r line || [[ -n "${line}" ]]; do
     if [[ "${line}" =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*)[[:space:]]*$ ]]; then
