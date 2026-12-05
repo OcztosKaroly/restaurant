@@ -681,11 +681,13 @@ lehetséges.
     megkülönböztetni.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md),
     [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **AI-használat szakmai dokumentációja**
-  - [ ] Az AI által támogatott feladatokat, ellenőrzési módszert és a
-    jóváhagyott/elutasított javaslatok indokait röviden rögzíteni.
-  - [ ] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
-    AI-eszközbe.
+- [x] **AI-használat szakmai dokumentációja**
+  - [x] Az AI által támogatott feladatokat, ellenőrzési módszert és a
+    jóváhagyott/elutasított javaslatok indokait röviden rögzíteni a
+    [központi AI-munkafolyamat-dokumentációban](docs/projectdocuments/10-ai-workflow/README_AI_WORKFLOW.md).
+  - [x] Bizonyítani, hogy valódi titok vagy hozzáférési adat nem került
+    AI-eszközbe; a dokumentáció a security gate-hez és a konfigurációs
+    szabályokhoz kapcsolódó bizonyítékokat is megadja.
   - **Tananyag:** [1. gyakorlat – Git és AI-támogatott fejlesztés](docs/devops/w01_demo-repo/01-git-es-ai-tamogatott-fejlesztes.md)
 - [ ] **Beadási ellenőrző lista**
   - [ ] A README tiszta környezetből követhető reprodukciós útmutatót tartalmaz.
