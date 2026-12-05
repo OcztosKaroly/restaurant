@@ -5,7 +5,7 @@ const { createMetricsServer } = require('./services/metrics-server.service');
 const { metrics } = require('./services/metrics.service');
 const mongoose = require('mongoose');
 const createApp = require('./app');
-const { initializeDatabase } = require('./routes/api');
+const { ensureInitDataIfCompletelyEmpty } = require('./routes/api');
 const { writeStructuredLog } = require('./services/structured-logger.service');
 
 const app = createApp();
@@ -30,7 +30,7 @@ mongoose.connection.on('disconnected', () => {
 mongoose.connect(MONGO_URI)
   .then(async () => {
     try {
-      await initializeDatabase();
+      await ensureInitDataIfCompletelyEmpty();
     } catch (err) {
       writeStructuredLog('error', 'database_initialization_failed', {
         error_type: err instanceof Error ? err.name : 'UnknownError',

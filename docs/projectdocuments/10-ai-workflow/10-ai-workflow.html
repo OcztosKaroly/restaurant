@@ -1,0 +1,173 @@
+<html>
+<head>
+  <link rel="stylesheet" href="../styles.css">
+</head>  
+
+<body>
+<div><b>user</b><pre>Helló! Mit gondolsz erről a feladatról? Mi kellhet hozzá, hogy meglegyen a 4/4 pont szerinted?
+
+</pre></div>
+<div><b>assistant</b><pre>**Inspecting documentation**
+
+I need to check the relevant TODO section for AI, and maybe take a look at the documentation as well. It’s essential to clarify any points that might need attention or further understanding. I wonder if there are specific parts that require a deeper dive or updates. Let's make sure everything is in order, and I’m curious to see what insights can be drawn from the documentation.
+Megnézem a pontozási sorhoz tartozó konkrét elfogadási feltételeket és a jelenlegi bizonyítékokat; így nem általános AI-ajánlást, hanem a repository állapotához kötött 4/4 ellenőrzőlistát tudok adni.
+**Assessing project documentation**
+
+I'm looking at our current status, and it seems we have enough material but still need some clarity. The requirements 118-123 are in place, but the TODOs 684-689 are unchecked. There are a few scattered documents, but nothing feels complete. I might recommend creating a dedicated document in the project directory, perhaps something like `/00-preparations/README`. I also need to inspect the exact branch rules and check the project requirements around 110 for more details.
+Szerintem ez a 4 pontos rész nem azt jelenti, hogy „használtál AI-t”, hanem azt, hogy az AI használata **mérnöki, ellenőrzött és visszakövethető folyamatként** jelenik meg. A követelmény szerint neked kell felelősséget vállalnod a beadott kódért, meg kell tudnod magyarázni a megoldást, az AI-javaslatokat konkrét ellenőrzéssel kell alátámasztani, és valódi titok nem kerülhet AI-eszközbe. Ez a [PROJEKTKOVETELMENY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/PROJEKTKOVETELMENY.md) AI-használati részében szerepel.
+
+## Jelenlegi állapot
+
+A repositoryban már vannak jó bizonyítékok:
+
+- A CI-változtatásnál dokumentáltad, hogy milyen AI-javaslat született, hogyan ellenőrizted a workflow-függőségeket, és milyen teszteket futtattál a [README_BRANCH-RULES.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/03-automated-tests-and-ci/README_BRANCH-RULES.md) fájlban.
+- A recovery-folyamat dokumentációja tartalmaz AI-támogatott fejlesztési részt és konkrét ellenőrzési módszereket a [README_RELIABILITY_AND_RECOVERY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/09-reliability-and-recovery/README_RELIABILITY_AND_RECOVERY.md) fájlban.
+- A megfigyelhetőségi módosításoknál szerepelnek az ellenőrzések: integrációs teszt, Helm-ellenőrzés, Prometheus- és Grafana-lekérdezés a [README_OBSERVABILITY_AND_SLI_SLO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/08-observability-and-sli-slo/README_OBSERVABILITY_AND_SLI_SLO.md) fájlban.
+- Van elutasított AI-javaslatra is példa: a frontend integration job elhagyása, illetve a p95-küszöb indokolatlan megemelésének elutasítása.
+
+Viszont a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) szerint az önálló **„AI-használat szakmai dokumentációja” még nincs lezárva**. Emiatt jelenlegi állapotban én még nem tekinteném biztosan 4/4-re késznek, bár az alapanyag nagy része már megvan.
+
+## Mi kellene a biztos 4/4-hez?
+
+### 1. Egy központi AI-munkafolyamat-dokumentum
+
+Érdemes létrehozni egy rövid, önálló dokumentumot például:
+
+`docs/projectdocuments/00-preparations/README_AI-WORKFLOW.md`
+
+Ebben legyen:
+
+- milyen feladatoknál használtál AI-t;
+- mire használtad:
+  - projektfeltérképezés;
+  - tesztesetek javaslata;
+  - hibakeresés;
+  - CI/CD- és Kubernetes-konfiguráció;
+  - dokumentáció;
+- mi volt a te mérnöki döntésed;
+- hogyan ellenőrizted az AI által javasolt eredményt.
+
+Nem kell minden promptot teljes terjedelmében bemásolni. A lényeg a **döntési és ellenőrzési napló**.
+
+### 2. Legalább több konkrét elfogadott és elutasított példa
+
+A legerősebb forma egy táblázat:
+
+| Terület | AI-javaslat | Döntés | Ellenőrzés | Bizonyíték |
+|---|---|---|---|---|
+| CI workflow | Unit jobok párhuzamosítása | Elfogadva | YAML-ellenőrzés, unit tesztek, GitHub Actions | workflow + CI-run |
+| Frontend CI | Külön integration job bevezetése | Elutasítva | Nincs külön frontend integration belépési pont | branch rules dokumentáció |
+| Recovery | Seedelés csak üres adatbázis esetén | Elfogadva | Node.js teszt, recovery drill | teszt + drill eredmény |
+| SLI/SLO | p95-küszöb megemelése a rossz mérés miatt | Elutasítva | A szolgáltatási szerződés sérült volna | postmortem |
+| Kubernetes | Helm/GitOps-alapú telepítés | Elfogadva | Helm-lint, renderelés, smoke test | Kubernetes/GitOps dokumentáció |
+
+Fontos, hogy minden sornál legyen legalább egy konkrét ellenőrzés: teszt, build, lint, futtatási próba, lekérdezés vagy megőrzött CI-artifact.
+
+### 3. Egyértelműen dokumentálni kell az emberi szakmai kontrollt
+
+Legyen benne néhány mondat arról, hogy:
+
+- az AI által generált kódot nem fogadtad el automatikusan;
+- ellenőrizted a diffet és a módosítás hatókörét;
+- összevetetted a jelenlegi projektkövetelményekkel;
+- lefuttattad a célzott ellenőrzéseket;
+- megvizsgáltad, hogy nem romlott-e a meglévő működés;
+- az elfogadott megoldást te is meg tudod magyarázni.
+
+
+### 4. A titokkezelés legyen külön bizonyítható
+
+Ne csak azt írd, hogy „nem adtam át titkot”. Írd le a folyamatot:
+
+- valódi JWT-secret, adatbázis-jelszó, GitHub-token vagy registry-credential nem került promptba;
+- csak maszkolt vagy példaértékek szerepeltek;
+- a repositoryt secret scanning ellenőrizte;
+- a tényleges titkok Kubernetes Secretben vagy környezeti konfigurációban maradtak;
+- a dokumentáció és a példakonfiguráció csak placeholder értékeket tartalmaz.
+
+Érdemes hivatkozni a security-dokumentációra és egy konkrét security CI-futtatásra.
+
+### 5. A végén legyen beadási ellenőrzés
+
+A dokumentum végén egy rövid checklist sokat segítene:
+
+- [ ] minden AI-támogatott jelentős módosításnak van ellenőrzése;
+- [ ] van legalább egy elfogadott AI-javaslat;
+- [ ] van legalább egy elutasított AI-javaslat indoklással;
+- [ ] minden fontos állításhoz tartozik teszt, build, CI-run vagy futtatási bizonyíték;
+- [ ] nincs valódi titok a promptokban, repositoryban vagy artifactokban;
+- [ ] a megoldást szóban meg tudom magyarázni;
+- [ ] az AI-dokumentáció össze van kapcsolva a releváns commitokkal és fájlokkal.
+
+## Összegzés
+
+A 4/4-hez szerintem nem új technológiát kell bevezetni, hanem a már meglévő munkát kell **egy helyen összerendezni és auditálhatóvá tenni**. Jelenleg a bizonyítékok szétszórva már megvannak, de a külön AI-dokumentáció hiánya miatt az értékelőnek kellene összegyűjtenie őket.
+
+A legjobb stratégia:
+
+1. létrehozni egy központi AI-munkafolyamat-dokumentumot;
+2. beletenni 5–8 konkrét elfogadott/elutasított példát;
+3. minden példához hozzárendelni az ellenőrzést és a repository-bizonyítékot;
+4. külön rögzíteni a titokkezelési szabályt;
+5. a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) megfelelő pontját csak ezután teljesítettként megjelölni.
+
+Így a beadás nem azt állítja, hogy „AI segített”, hanem bizonyítja, hogy **az AI-javaslatokat szakmai döntéssel és reprodukálható ellenőrzésekkel kezelted**.
+
+agent-model-name: unavailable model</pre></div>
+<div><b>user</b><pre>Ezt meg tudod írni nekem?
+
+Minden szükséges elemet megtalálsz a docs/projectdocuments/0x-es fájlokban.
+
+
+
+A dokumentálásához létre lehet hozni egy 10-ai-workflow mappát, és abban egy alkalmas readme-t (pl README_AI_WORKFLOW), hasonlóan a többi mappában találhatóhoz.
+
+
+
+Én még azt is megemlíteném, hogy sok időt fordítottam egy szigorú, de átfogó copilot-instructions elkészítéséhez, ami rengeteget segített a használható ai kódok előállításában.</pre></div>
+<div><b>assistant</b><pre>Elkészítem a központi AI-munkafolyamat-dokumentumot, majd a [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) megfelelő pontját a létrejött bizonyítékra hivatkozva frissítem. Előtte összevetem a meglévő `0x` dokumentumok szerkezetét, a projektkövetelményt és a tényleges Copilot-instructions fájlt.
+**Reviewing instructions and documents**
+
+I need to read the files, and it seems like using a parallel view of the exact documents and instructions would be the best approach. This way, I can ensure I'm following everything correctly and not missing any important details. I want to be thorough, so I need to check each instruction carefully and make sure I understand them all correctly. Let’s see how this goes!
+**Updating project documentation**
+
+I need to create a directory and file to update the TODO list. It might be good to mention that there’s no real access to certain things. I’ll focus on writing a robust Hungarian document, including only verified specific facts. The filename should be README_AI_WORKFLOW.md, and I want to ensure it has a criteria and evidence matrix. I need to avoid inventing details and show examples from existing documentation, especially regarding security claims. Finally, let's add the file and update the TODO as we go.
+A meglévő anyagok alapján a dokumentumot nem új állításokra, hanem a már rögzített CI-, recovery-, observability- és security-bizonyítékokra építem. Külön fejezetet kap a szigorú [.github/copilot-instructions.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/copilot-instructions.md), de nem állítom róla, hogy önmagában bizonyíték: a bizonyítékot a hozzá kapcsolt ellenőrzések adják.
+A dokumentum és a TODO-hivatkozás elkészült. Most csak célzott dokumentációs ellenőrzést futtatok: whitespace/diff-hibát, a hivatkozott fájlok létezését és a módosított fájlok állapotát; alkalmazáskódot nem változtattam.
+**Finalizing documentation details**
+
+I need to ensure that my final output includes links and mentions of validation. There might not be tests needed, just document validation. I might also need to consider artifact registration, but the user didn’t specifically request it. One thing I want to clarify is the model name may be unavailable. I’ll make sure the file links are absolute. There's a TODO that’s marked done, and I want to note that the content includes a table.
+Elkészítettem a dokumentációt.
+
+### Létrehozott fájl
+
+- [README_AI_WORKFLOW.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/10-ai-workflow/README_AI_WORKFLOW.md)
+
+A dokumentum tartalmazza:
+
+- az AI-támogatott munkafolyamat célját és alapelveit;
+- az AI használatának projektbeli területeit;
+- a szigorú és átfogó [copilot-instructions.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/copilot-instructions.md) szerepét;
+- elfogadott és elutasított AI-javaslatokat;
+- minden példához szakmai ellenőrzési módszert és bizonyítékot;
+- CI-, recovery-, observability-, Kubernetes- és terhelésvizsgálati példákat;
+- a valódi titkok és hozzáférési adatok kezelésének szabályait;
+- a hallgatói szakmai felelősséget és a dokumentáció korlátait;
+- kapcsolódó projekt- és tananyag-dokumentumokat.
+
+### Frissített fájl
+
+A [TODO.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/TODO.md) megfelelő pontját teljesítettként jelöltem, és hozzáadtam a központi AI-munkafolyamat-dokumentáció hivatkozását.
+
+### Ellenőrzés
+
+Sikeresen lefutott:
+
+- `git diff --check`;
+- az új és hivatkozott dokumentumok létezésének ellenőrzése;
+- a módosított fájlok állapotának ellenőrzése.
+
+Alkalmazáskód nem változott, ezért frontend- vagy backend-teszt futtatása ehhez a dokumentációs módosításhoz nem volt szükséges.
+
+agent-model-name: unavailable model</pre></div>
+</body></html>

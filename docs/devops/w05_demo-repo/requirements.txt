@@ -1,2 +1,0 @@
-# A kliens (client.py) futásidejű függősége.
-requests==2.31.0

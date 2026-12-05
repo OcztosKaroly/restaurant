@@ -16,24 +16,20 @@ meghatározza.
 | 4. | Folyamatos integráció (CI) GitHub Actions használatával: automatizált tesztek, buildfolyamatok és artifactkezelés |
 | 5. | DevSecOps és a szoftverellátási lánc biztonsága: sérülékenységvizsgálat, SBOM, titokkezelés és digitális aláírás |
 | 6. | Kubernetes-alapok: Pod, Deployment, Service, konfiguráció, állapotellenőrzés, skálázás és hibakeresés |
-| 7. | Regenerációs hét: nincs oktatás, új tananyag vagy rendes beadási határidő |
+| 7. | Regenerációs hét: nincs rendes beadási határidő |
 | 8. | Kubernetes-kiadáskezelés, Helm és GitOps: deklaratív telepítés, környezetek, verzióváltás és visszaállítás |
 | 9. | Felhőszolgáltatási alapfogalmak és infrastruktúra mint kód (IaC) OpenTofu használatával |
 | 10. | Konfigurációkezelés és automatizálás Ansible használatával; idempotencia és infrastruktúrarétegek |
 | 11. | Megfigyelhetőség és SRE-alapok: metrikák, strukturált naplózás, Prometheus, Grafana, SLI/SLO és incidensdiagnózis |
 | 12. | Megbízhatóság, terhelésvizsgálat, helyreállítás és hibáztatásmentes incidenselemzés |
 | 13. | Projektzáró műhely, reprodukálhatósági és beadási ellenőrzés; végleges projektbeadás |
-| 14. | Challenge-védések helyszíni CooSpace-teszt formájában és külön engedélyezett javítások; új tananyag nincs |
+| 14. | Challenge-védések helyszíni CooSpace-teszt formájában és külön engedélyezett javítások |
 
-Az aktuális repositoryban a géppel olvasható heti tananyag jelenleg az 1–9.
-heti témákhoz áll rendelkezésre; a később érkező tananyag nem módosítja a
-projekt alapkövetelményeit. A TODO-listában szereplő összes pontozott
-technikai területnek legkésőbb a **9. oktatási hét végére** működő, első
-teljes változatban, ellenőrizhető bizonyítékokkal kell rendelkeznie. A
-10–13. hét feladata a később érkező tananyag beépítése, a terhelési,
-megfigyelhetőségi és helyreállítási bizonyítékok megerősítése, valamint a
-végleges dokumentáció és beadás ellenőrzése; ezek nem új, a 9. hét után
-megnyíló alapkövetelmények.
+A TODO-listában szereplő összes pontozott technikai területnek legkésőbb a
+**9. oktatási hét végére** működő, első teljes változatban, ellenőrizhető
+bizonyítékokkal kell rendelkeznie. A 10–13. hét a terhelési,
+megfigyelhetőségi és helyreállítási bizonyítékok megerősítésére, valamint a
+végleges dokumentáció és beadás ellenőrzésére szolgál.
 
 ## 1. A projektmunka jellege
 
@@ -72,7 +68,7 @@ Az értékelés nem a felhasznált eszközök számán alapul. A technológiai v
 
 A „Egy főre méretezett, érdemi rendszer és indokolt architektúra” értékelési
 terület részletes értelmezése és bizonyítéklistája a
-[kapcsolódó dokumentációban](docs/projektkovetelmenyek/01-egy-fo-architektura/README.md)
+[kapcsolódó dokumentációban](docs/projectdocuments/01-single-person-architecture/README.md)
 található.
 
 ## 3. Beadási követelmények
@@ -107,7 +103,7 @@ A beadásnak tartalmaznia kell:
   változata elkészül.
 - A 13. hét projektzáró és beadási ellenőrzési szakasz; a végleges beadás a
   fenti határidőig történik.
-- A 14. héten nincs új tananyag vagy rendes beadási határidő; ekkor a
+- A 14. héten nincs rendes beadási határidő; ekkor a
   challenge-védések és a külön engedélyezett javítások zajlanak.
 - Az értékelés a beadott repository és az ellenőrizhető technikai bizonyítékok alapján történik.
 
@@ -121,9 +117,3 @@ Az AI-eszközök használata engedélyezett és támogatott.
 - A hallgatónak képesnek kell lennie megmagyarázni a saját megoldását.
 - Az AI-javaslatok elfogadását vagy elutasítását konkrét ellenőrzéssel kell alátámasztani.
 - Valódi titkok és hozzáférési adatok nem adhatók át AI-eszközöknek.
-
-## 6. Kapcsolódó anyagok
-
-A gyakorlati tananyagok, a géppel olvasható jegyzetek és az eredeti PDF-ek a
-[`docs/devops/README.md`](docs/devops/README.md) által leírt heti mappákban
-találhatók.

@@ -138,9 +138,3 @@ törlésig megmaradnak, kivéve ha a GitHubon külön törlés vagy cleanup poli
 A GHCR package alapértelmezés szerint privát marad. A GitHub package settings
 felületén csak akkor kell láthatóságot módosítani, ha később publikus
 fogyasztást szeretnénk. A workflow a package-láthatóságot nem módosítja.
-
-## Kapcsolódó tananyag
-
-- [4. gyakorlat – Continuous Integration](../../devops/w04_demo-repo/04-continuous-integration.md)
-- [5. gyakorlat – DevSecOps](../../devops/w05_demo-repo/05-devsecops.md)
-- [7. gyakorlat – Kubernetes kiadáskezelés](../../devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)

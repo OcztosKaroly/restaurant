@@ -142,7 +142,6 @@ Az elkészítési sorrendet a jelenlegi [TODO.md](C:/Users/BlackHamster/SchoolPr
 6. **Kiadás, integritás és aláírás.** Csak az ellenőrzött artifactot publikáljuk vagy adjuk tovább. Az átadáskor ellenőrizzük a digestet; ha a korábban meghozott döntés szerint aláírás is kell, azt ugyanahhoz az artifacthoz kössük, és igazoljuk az ellenőrzését.
 7. **A 04-es dokumentáció véglegesítése.** A [04-artifacts-and-security/](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/) dokumentációja a ténylegesen választott megoldást, reprodukciós lépéseket, eredményeket és korlátokat rögzítse. A döntéseket és bizonyítékokat érdemes már a munka során gyűjteni, majd a végén összefoglalni.
 
-**A sorrend lényege:** előbb a titkok védelmét és a kapu szabályait rendezzük, utána építsük és vizsgáljuk az image-eket, és csak az ellenőrzött, azonosítható artifactot adjuk ki. A tananyagi alap az [5. heti DevSecOps-anyag](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w05_demo-repo/05-devsecops.md); az artifactátadásnál a [4. heti CI-anyag](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/04-continuous-integration.md), a későbbi továbbadásnál pedig a [7. heti kiadáskezelési anyag](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md) kapcsolódik hozzá.
 
 unavailable model</pre></div>
 <div><b>user</b><pre>Okés. Van olyan része a feladatnak, amit egy ai ágens nem tud elvégezni, és így manuálisan kell beállítogatni?
@@ -202,7 +201,6 @@ Since the current task is to establish a high-level TODO structure and file skel
 
 I’m considering whether to use the GitHub tool to search for repository metadata with `search_repositories`. However, since package visibility is up to the user, I think I can skip that. The current repository is "OcztosKaroly/restaurant," so there's no need for external searches. 
 
-Instead, I might inspect the relevant sections of docs/devops for accurate citations. It looks like the TODO mentions two README files that aren't present. I should propose a decision based on my review of the existing setup rather than just relying on previous assessments.
 
 
 **Searching for documentation evidence**
@@ -285,12 +283,8 @@ I think the relevant exercises are w04, w05, and w07. I'm not sure if w06 is nec
 
 **Considering project visibility choices**
 
-I think it's a good idea to recommend using a public registry if the images contain no sensitive information and if the project is public. However, the current question is primarily about practices, so a shorter answer could work. I should include markdown file links and the agent model name without needing to call any tools since they are already available. It’s important to use absolute path links to w04 and w05 READMEs and to always format with markdown. Citing exact file names, like `docs/devops/w04_demo-repo/README.md`, could be useful too.
 Röviden: **a gyakorlatokon sem publikus, sem privát registryt nem használtak** — a mintákban nem volt külső registry-publikálás.
 
-- A 4. heti CI-gyakorlat az elkészült image-et `image.tar`-ként adta át GitHub Actions-artifactban, hét napos megőrzéssel. A feladat kifejezetten nem tartalmaz registry-push-t vagy deployt ([FELADAT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/FELADAT.md), [README.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w04_demo-repo/README.md)).
-- Az 5. heti DevSecOps-gyakorlat helyben építette és vizsgálta az image-et; a jelentések helyi könyvtárba kerültek, a mintatitkok pedig kizártak voltak a forrásból. Registry-publikálás nem volt ([README.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w05_demo-repo/README.md), [FELADAT.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w05_demo-repo/FELADAT.md)).
-- A 7. heti kiadáskezelési labor helyi image-eket töltött be egy helyi `kind` klaszterbe, és helyi Git-tárolót használt; internetes publikálás nem történt ([README.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops/w07_demo-repo/README.md)).
 
 Tehát a tananyag **nem írja elő**, hogy a projekt image-e publikus vagy privát legyen. Azt mutatja be, hogyan azonosítsuk, ellenőrizzük és ugyanazt az artifactot vigyük tovább. A GHCR láthatósága külön, a projekt igényei alapján meghozandó döntés.
 
@@ -904,7 +898,6 @@ Erről mit tudsz, mint gondolsz, és nálunk is alkalmazható lehet-e valami ily
 ,,A workflow-szintű korrekció indokolt: az `docs/archiv` nagy, nem futtatott prompt-archívum, nem alkalmazásforrás vagy függőségi bemenet, ezért a source scanből kizárom; a repository többi része továbbra is vizsgálva marad. Ezt a scope-ot a security README-ben is rögzítem, majd újrafuttatom a valós scan-t."
 
 A chats és a devops is kizárható, arra sincs szükség.</pre></div>
-<div><b>assistant</b><pre>Igazad van, az előző válasz a kérdéseid helyett főleg a validációról szólt. Most külön tisztázom a GitHub-artifactek élettartamát, a `dev`/`main` viselkedést és a Docker image-karcsúsítást, közben pedig a source scan kizárási listáját a `docs/chats` és `docs/devops` könyvtárakkal egészítem ki.
 **Explaining Docker layers**
 
 I'm diving into how Docker layers work. If I delete files in a later layer, it doesn’t necessarily reduce the final image size if those files existed in a previous layer. To really clean up, I'd need to use multi-stage builds or perform a cleanup in a `RUN` command. For Angular, the build stage strips away unnecessary files, while the backend should handle its dependencies well too. I’ll keep in mind the user’s reference to potential misunderstandings regarding application.
@@ -978,7 +971,6 @@ A source scanből most már ezek is ki vannak zárva:
 
 - `docs/archiv`
 - `docs/chats`
-- `docs/devops`
 
 Ezek nem kerülnek az alkalmazás image-ébe, és nem futó forráskód vagy dependency-bemenet. A módosítás a [ci.yml](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/.github/workflows/ci.yml) és a [README_SECURITY.md](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/projectdocuments/04-artifacts-and-security/README_SECURITY.md) fájlban szerepel.
 

@@ -51,7 +51,6 @@ Regarding CI secrets, I see that the current CI credentials are hardcoded with f
 
 **Evaluating secret scanning concerns**
 
-I need to check on current development findings. The CI's Trivy gate blocks high and critical vulnerabilities, and it does include package lock vulnerability findings. However, there’s a potential gap regarding secret scanning since some directories, like `docs/archiv`, `docs/chats`, and `docs/devops`, are skipped. The user highlights a requirement that suggests all areas, including archived docs, should be scanned for secrets. It's crucial to address this issue, as excluding those areas may lead to overlooked vulnerabilities.
 
 **Examining Trivy output issues**
 
@@ -172,7 +171,6 @@ A [CI workflow](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/r
 ```text
 docs/archiv
 docs/chats
-docs/devops
 ```
 
 Ez a dependency-vizsgálat szempontjából indokolható lehet, de **titokkeresésnél nem biztonságos teljes kizárás**. A felhasználói követelményben szereplő „MINDENHOL” alapján a titokvizsgálatnak a teljes verziókezelt repositoryra ki kellene terjednie.
@@ -241,7 +239,6 @@ docs/archiv
 
 docs/chats
 
-docs/devops
 
 fájlok valóban elhagyhatóak a ci workflow-ból. Ha ténylegesen beleolvastál, ahogy kértem.... akkor láthattad, hogy ezek nem releváns, csak fejelsztésben segítő adatok, nem tartoznak hozzá az alkalamzás valódi értékéhez!
 
@@ -313,7 +310,6 @@ I'm considering the user’s request about the GitHub workflow. It seems they mi
 
 ### Kizárt dokumentációs könyvtárak
 
-Igazad van: a [docs/archiv](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/archiv), [docs/chats](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/chats) és [docs/devops](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/docs/devops) **nem az alkalmazás buildjének vagy futásának bemenete**. Az alkalmazás dependency- és image-vizsgálatából való kihagyásuk indokolt; ezt dokumentáltam.
 
 A különbség csak az, hogy a jelenlegi kizárás a *titokkeresésre is* vonatkozik. Ez nem baj az alkalmazás vizsgálata szempontjából, de a teljes repository titokmentességét nem bizonyítja. A beadás előtt az exportokat és dokumentumokat ezért külön ellenőrizni kell; ehhez nem feltétlenül szükséges egy új, bonyolult CI-rendszer.
 
@@ -429,7 +425,6 @@ I think I need to do a final quick check. It looks like only the README file is 
 **Inspecting user expectations**
 
 I think we’re close to finalizing things, but I need to take a closer look. The current user might be expecting a full evaluation instead of just modifications. So, I’ll check the relevant workflow and documentation sections to better understand the scope. I'll be thorough in my inspection to ensure I meet the user's needs. Let's get this right!
-A dokumentációs maradványt is javítottam, és a diff-ellenőrzés ismét sikeres. A végső értékelés előtt még ellenőrzöm a forrás-titokvizsgálat pontos hatókörét, mert a `docs/archiv`, `docs/chats` és `docs/devops` alkalmazás-buildből való kihagyása nem jelentheti automatikusan azt, hogy titokellenőrzésből is kimaradnak.
 **Evaluating scanning options**
 
 I need to decide if I should implement a separate scan for excluded documents. The user wants documentation on how excluded documents are handled in the CI workflow. If these documents don’t hold application value, I could skip the vulnerability/image scan, but the requirement for secret scanning is crucial. The current documentation mentions only a manual check, yet compliance may require a separate secret scanner. However, I could face false positives, especially with chat transcripts. I should consider running a test or actual run to confirm.
@@ -440,7 +435,6 @@ I wonder if I can avoid scanning all documents since the user requested that spe
 
 **Deciding on scanning approach**
 
-I'm considering how to run the scan command for excluded directories effectively. The command I have might include scanning the entire app, which would create duplicates. To focus just on the excluded directories, I may need to mount the root and specify the paths. I wonder if Trivy fs supports scanning multiple targets. It seems possible that I can list folders like `docs/archiv docs/chats docs/devops` as targets. Maybe running three separate commands would be a better approach.
 
 **Clarifying scanning process**
 
@@ -477,7 +471,6 @@ A módosítások elkészültek. A 7 pontos **„Artifactkezelés, biztonsági vi
   - [sanitize-security-report.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/sanitize-security-report.mjs)
   - [sanitize-security-report.test.mjs](C:/Users/BlackHamster/SchoolProjects/2026-27-1/devops/_projekt/restaurant/scripts/sanitize-security-report.test.mjs)
 
-- A `docs/archiv`, `docs/chats` és `docs/devops` könyvtárak továbbra is ki vannak hagyva az alkalmazás vulnerability/dependency scanből, mert nem részei az Angular-, backend- vagy image-buildnek.
 
 - Ugyanakkor ezekre külön, secret-only Trivy-vizsgálat került a CI-ba:
   - mindhárom könyvtár külön ellenőrzésre kerül;

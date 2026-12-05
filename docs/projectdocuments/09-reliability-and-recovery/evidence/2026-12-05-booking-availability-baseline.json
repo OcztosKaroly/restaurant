@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-12-05T11:50:03.679Z",
+  "environment": {
+    "clusterContext": "kind-restaurant-dev",
+    "namespace": "restaurant-dev",
+    "target": "http://127.0.0.1:7401/api",
+    "k6Version": "1.6.0",
+    "k6Image": "grafana/k6@sha256:7964002c5c013ec7ad84182b028fca2666dcb8baba2c5c19b3e5e4f0f412d019"
+  },
+  "workload": {
+    "operation": "GET restaurant booking availability",
+    "iterationsPerSecond": 3,
+    "durationSeconds": 60,
+    "preAllocatedVUs": 5,
+    "maxVUs": 8,
+    "readOnly": true
+  },
+  "results": {
+    "iterations": 180,
+    "httpRequestsIncludingSetup": 182,
+    "businessSuccessRate": 1,
+    "requestFailureRate": 0,
+    "requestP95Milliseconds": 3.8485491,
+    "droppedIterations": 0,
+    "thresholdsPassed": true
+  },
+  "limitations": [
+    "This is a short local baseline only.",
+    "No MongoDB failure was injected during this measurement.",
+    "No matching post-recovery load run has been recorded."
+  ]
+}

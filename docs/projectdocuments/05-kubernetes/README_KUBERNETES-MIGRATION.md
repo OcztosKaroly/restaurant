@@ -42,7 +42,7 @@ Az átállás lépései:
    healthcheckjeinek és konfigurációinak felmérése.
 2. A végleges Kubernetes-erőforrások kézi kialakítása, majd Helm chartba
    szervezése és renderelése.
-3. A dev-erőforrások telepítése a tananyag szerinti `kind` klaszterbe.
+3. A dev-erőforrások telepítése a projekt által definiált `kind` klaszterbe.
 4. Rollout-, probe-, szolgáltatás- és perzisztencia-ellenőrzés.
 
 A végleges Kubernetes-manifestek kézi kialakításból származnak, nem automatikus

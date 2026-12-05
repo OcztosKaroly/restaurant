@@ -243,4 +243,3 @@ ugyanezt a tesztparancsot.
 - [Függőségi sérülékenységek vizsgálata és javítása](./README_VULNERABILITY-FIX.md)
 - [Branch-szabályok és fejlesztési folyamat](./README_BRANCH-RULES.md)
 - [Projekt TODO](../../../TODO.md)
-- [4. gyakorlat – Continuous Integration](../../devops/w04_demo-repo/04-continuous-integration.md)

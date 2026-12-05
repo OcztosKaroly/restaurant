@@ -2,11 +2,11 @@
 
 ## Rövid indoklás és összefoglalás
 
-Az alkalmazás reprodukálható helyi futtatását Docker Compose, a lockfile-ok és
+Az alkalmazás reprodukálható helyi futtatását a Kubernetes-konfiguráció, a lockfile-ok és
 a dokumentált környezeti konfiguráció biztosítja. A MongoDB, az Express
 backend és az Angular frontend rögzített portokkal, függőségekkel, volume-okkal
 és healthcheckekkel indul. A repository elkülöníti az alkalmazás forrását, a
-projekt dokumentációját és a tananyagot, így az új közreműködő gyorsan
+projekt dokumentációját, így az új közreműködő gyorsan
 megtalálja a szükséges fájlokat és parancsokat. A Compose-validálás,
 image-build, healthcheck, HTTP-ellenőrzés és tiszta Git checkoutos indítás
 bizonyítja a követelmény teljesítését.
@@ -35,7 +35,7 @@ README-ből meg tudja állapítani:
 4. mely portokon és útvonalakon ellenőrizhető a működés;
 5. hogyan kezelhetők a helyi MongoDB-adatok és a feltöltések;
 6. hogyan állítható le és indítható újra a környezet;
-7. hol található az alkalmazás forrása, a saját dokumentáció és a tananyag.
+7. hol található az alkalmazás forrása és a saját dokumentáció.
 
 Ez a reprodukciós útvonal a jelenlegi fejlesztési és ellenőrzési környezetet
 írja le. Nem tekinti a Compose-t a későbbi telepítési célállapotnak.
@@ -48,7 +48,6 @@ Ez a reprodukciós útvonal a jelenlegi fejlesztési és ellenőrzési környeze
 | `server/` | Node.js/Express API, üzleti logika, Mongoose modellek, middleware-ek és szerveroldali build |
 | `server/uploads/` | A futó backend lokális feltöltési könyvtára |
 | `docs/projectdocuments/` | A projekt saját, értékelési területekhez kapcsolódó dokumentációja |
-| `docs/devops/` | Kötelező órai tananyag és útmutató; nem runtime-, build- vagy deploy-forrás |
 | `docs/archiv/` | Korábbi projekt- és történeti dokumentáció |
 | `deploy/helm/` | A dev/test/prod aktív Kubernetes-telepítés közös Helm chartja |
 | `deploy/kubernetes/dev/kind-config.yaml` | A helyi kind klaszter porttovábbítási konfigurációja |
@@ -133,12 +132,22 @@ Titkot nem szabad repositoryba írni.
 
 ### Előfeltételek
 
-- Docker Desktop;
-- kind;
-- kubectl;
+- Docker Desktop/Docker Engine 24.0.0 vagy újabb;
+- kind 0.20.0 vagy újabb;
+- kubectl 1.28.0 vagy újabb;
+- Helm 3.14.0 vagy újabb;
+- Git Bash használatakor Bash 5.0 vagy újabb és OpenSSL 3.0 vagy újabb;
 - működő internetkapcsolat az alap image-ek első letöltéséhez;
 - szabad host oldali 7400 és 7401 port;
 - a repository gyökérkönyvtára legyen az aktuális munkakönyvtár.
+
+A `start.ps1` és a `start.sh` indítás előtt automatikusan ellenőrzi a Docker,
+kind, kubectl és Helm meglétét, valamint a minimumverziókat. A Bash-indító
+ezen felül a Bash 5.0 és az OpenSSL 3.0 minimumverzióját is ellenőrzi. A
+PowerShell-indító nem igényel OpenSSL-t; az csak a Bash-indító
+titokgenerálásához szükséges. A jelenlegi PowerShell-környezetben ellenőrzött
+verziók: Docker 29.10.1, kind 0.33.0, kubectl 1.36.1 és Helm 4.3.2; Bashből
+5.3.9 volt elérhető.
 
 ### Indítás
 
@@ -225,14 +234,3 @@ voltak:
 
 Az ellenőrzés tiszta kind-klaszter létrehozásával, lokális image-builddel,
 Kubernetes-erőforrások alkalmazásával és HTTP-ellenőrzéssel történt.
-
-## Kapcsolat a tananyaggal
-
-A dokumentáció a [2. gyakorlat – Docker és Docker Compose](../../devops/w02_demo-repo/02-docker-es-docker-compose.md)
-fogalmait alkalmazza a projekt saját többkomponensű rendszerére: build,
-futtatás, szolgáltatásfüggőség, megőrzött adat és ellenőrizhető bizonyíték.
-
-A [3. gyakorlat – Hálózatok DevOps szemmel](../../devops/w03_demo-repo/03-halzatok-devops-szemmel.md)
-alapján különválasztja a host oldali portot, a Compose szolgáltatásnevet, a
-belső portot és a HTTP-útvonalat. A heti tananyagfájlokat nem módosítja és nem
-emeli be az alkalmazás runtime- vagy buildforrásai közé.

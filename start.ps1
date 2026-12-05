@@ -41,6 +41,8 @@ $environmentRoot = Join-Path $kubernetesRoot $environment
 $helmChart = Join-Path $PSScriptRoot 'deploy\helm\restaurant'
 $helmValues = Join-Path $helmChart "values.$environment.yaml"
 $localEnvironmentFile = Join-Path $PSScriptRoot '.env.local'
+& (Join-Path $PSScriptRoot 'scripts\check-prerequisites.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'Required local tools are missing or too old.' }
 if (Test-Path $localEnvironmentFile) {
     foreach ($line in Get-Content $localEnvironmentFile) {
         if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$') {

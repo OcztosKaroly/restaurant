@@ -24,7 +24,6 @@ Az első rész elkészült felmérése alapján:
   felelhet;
 - Ansible csak akkor kerül be, ha a célkörnyezetben saját gép- vagy
   host-konfiguráció ténylegesen szükséges;
-- a `docs/devops/` tananyag és a `tmp/` ideiglenes bizonyíték nem projekt-IaC
   forrás, ezért ezeket nem jelöljük teljesítésként;
 - titkok nem kerülhetnek Gitbe, OpenTofu változófájlba vagy Ansible
   változófájlba; a bemutatóértékeket és a futási titkokat külön kell kezelni.
@@ -175,19 +174,14 @@ A követelmény akkor tekinthető teljesítettnek, ha:
 - a létrehozott környezet vagy konfiguráció működése közvetlen ellenőrzéssel
   is igazolt, nem csak az automatizáló eszköz sikeres kilépési kódjával.
 
-## Kapcsolódó források és tananyag
+## Kapcsolódó források
 
 - [TODO.md – IaC és konfigurációautomatizálás](../../../TODO.md)
 - [02-es dokumentáció – helyi környezet és repository](../02-local-env-and-repository/README.md)
-- [8. gyakorlat – IaC és felhőalapok](../../devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [9. gyakorlat – konfigurációkezelés és automatizálás](../../devops/w09_demo-repo/09-konfiguraciokezels-es-automatizalas.md)
-- [docs/devops/README.md – a tananyag felhasználási szabályai](../../devops/README.md)
 - [Projekt-saját OpenTofu-futtatási útmutató](../../../infrastructure/opentofu/README.md)
 
 ## Korlátok
 
-Ez a kezdemény nem tekinti a heti demonstrációs munkapéldányokat a
-restaurant alkalmazás IaC- vagy deploy-forrásának. A `docs/devops/w08_demo-repo`
-és `docs/devops/w09_demo-repo` anyagai módszertani kiindulópontok; a projekt
-saját megoldását a repository megfelelő alkalmazási és üzemeltetési
+Ez a kezdemény nem tekinti külső munkapéldányokat a projekt IaC-forrásának;
+a saját megoldást a repository megfelelő alkalmazási és üzemeltetési
 könyvtáraiban kell kialakítani.

@@ -127,43 +127,6 @@ The project must remain suitable for the requirements documented in [PROJEKTKOVE
 - Document AI-assisted work briefly in Hungarian project documentation when it contributes to the submitted solution.
 - Do not claim that a requirement is fulfilled without verifiable repository or execution evidence.
 
-### Required use of the course material
-
-- The lesson material in [`docs/devops/`](../docs/devops/) is required
-  reference material for DevOps work. It must be used and followed during the
-  solution, not merely listed as background reading.
-- Before implementing a DevOps-related change, identify the relevant weekly
-  folder (`w01_demo-repo` through `w09_demo-repo`) and apply the lesson's
-  terminology, workflow, security practices, and evidence expectations.
-- Prefer the machine-readable lesson extract in the relevant weekly folder,
-  such as [`w06_demo-repo/06-kubernetes-alapok.md`](../docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-  for precise references; use the PDF in that same folder as the original
-  source.
-- Record the connection between each substantive TODO item and its lesson in
-  [`TODO.md`](../TODO.md), and document deliberate deviations or technology
-  substitutions with their justification.
-- Do not assume that a named tool from the lesson material is mandatory.
-  Select and document the solution that satisfies the current project
-  requirement, and explain any deliberate technology substitution.
-
-### Course-material isolation
-
-- The files under `docs/devops/wxx_demo-repo/` (where `xx` is the week number) are course notes and guided laboratory
-  workspaces, not application source code or additional project features.
-- Do not import, copy unchanged, or execute the weekly laboratory projects as
-  part of the restaurant application's runtime, Angular build, Node.js build,
-  Docker image, CI workflow, or deployment. Their presence must not alter
-  application behavior.
-- Do not mark a weekly `FELADAT.md` or laboratory README as a completed
-  restaurant project requirement. Implement the applicable project work in
-  the repository's own application, CI, and deployment locations and record
-  the result in `TODO.md`.
-- Read the Markdown lesson first and consult the matching PDF when needed.
-  Adapt concepts and techniques to the restaurant system instead of treating
-  the demonstration code or its tools as mandatory.
-- Only modify files in the weekly folders when the user explicitly requests a
-  course-material or documentation change.
-
 ## Required workflow
 
 1. For a non-trivial task, inspect the relevant files, configuration, documentation, and usage sites before editing.
