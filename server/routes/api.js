@@ -161,7 +161,7 @@ router.use(createUserPreferencesRouter({
   cleanText,
 }));
 
-module.exports = { router, initializeDatabase };
+module.exports = { router, initializeDatabase, ensureInitDataIfCompletelyEmpty };
 
 
 

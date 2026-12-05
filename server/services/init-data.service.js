@@ -102,7 +102,7 @@ function createInitDataService({
       return;
     }
 
-    const [restaurantCount, menuCount, ingredientCount, flagCount, dishCount, userCount, reservationCount] = await Promise.all([
+    const [restaurantCount, menuCount, ingredientCount, flagCount, dishCount, userCount, reservationCount, capacitySlotCount] = await Promise.all([
       Restaurant.countDocuments({}),
       RestaurantMenu.countDocuments({}),
       Ingredient.countDocuments({}),
@@ -110,6 +110,7 @@ function createInitDataService({
       Dish.countDocuments({}),
       User.countDocuments({}),
       Reservation.countDocuments({}),
+      CapacitySlot.countDocuments({}),
     ]);
 
     if (initializationPromise) {
@@ -117,7 +118,7 @@ function createInitDataService({
       return;
     }
 
-    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0 || userCount > 0 || reservationCount > 0) {
+    if (restaurantCount > 0 || menuCount > 0 || ingredientCount > 0 || flagCount > 0 || dishCount > 0 || userCount > 0 || reservationCount > 0 || capacitySlotCount > 0) {
       return;
     }
 
