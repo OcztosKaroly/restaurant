@@ -1,2 +1,0 @@
-# Intentionally empty: the demo uses only Python's standard library.
-# Keeping the manifest separate still makes cache behavior visible.
