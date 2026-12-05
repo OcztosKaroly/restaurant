@@ -1,0 +1,32 @@
+{
+  "verifiedAt": "2026-12-05T11:52:52.036Z",
+  "environment": {
+    "clusterContext": "kind-restaurant-dev",
+    "namespace": "restaurant-dev",
+    "sourceDatabase": "restaurant",
+    "mongoImage": "mongo:8.0.17",
+    "databaseToolsVersion": "100.14.0"
+  },
+  "backup": {
+    "archiveBytes": 8014,
+    "sha256Verified": true,
+    "ageHours": 0.04
+  },
+  "restoreVerification": {
+    "target": "temporary isolated database",
+    "collectionCount": 8,
+    "documentCount": 111,
+    "sourceDatabaseModified": false,
+    "temporaryDatabaseRemoved": true,
+    "elapsedSeconds": 1.2
+  },
+  "targets": {
+    "rpoHours": 24,
+    "rtoMinutes": 15
+  },
+  "limitations": [
+    "The restore target was a temporary database in the existing local MongoDB instance.",
+    "This does not prove recovery after loss of the local cluster, host, or persistent volume.",
+    "The elapsed time is not a full application recovery-time measurement."
+  ]
+}

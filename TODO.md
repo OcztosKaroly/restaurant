@@ -629,31 +629,46 @@ lehetséges.
 
 ## 9. Megbízhatóság és helyreállítás
 
-- [ ] **Hiba- és helyreállítási folyamat**
-  - [ ] Legalább egy felhasználói hibaútvonalat (például kapacitáshiányos
-    foglalást) automatizáltan ellenőrizni.
+- [x] **Hiba- és helyreállítási folyamat**
+  - [x] Legalább egy felhasználói hibaútvonalat (kapacitáshiányos foglalást)
+    automatizáltan ellenőrizni; a kapacitástúllépési rendszerteszt a
+    visszaállított, izolált alkalmazáson is sikeres.
   - [x] Legalább egy üzemeltetési hibát előidézni, behatárolni, javítani és
     új bizonyítékkal igazolni.
   - [x] A sikertelen kiadásból történő rollbacket és a működő szolgáltatás
     ellenőrzését rögzíteni.
   - **Tananyag:** [4. gyakorlat – Continuous Integration](docs/devops/w04_demo-repo/04-continuous-integration.md),
     [6. gyakorlat – Kubernetes alapok](docs/devops/w06_demo-repo/06-kubernetes-alapok.md),
-    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md)
-- [ ] **MongoDB mentés és visszaállítás**
-  - [ ] A mentési gyakoriságot, tárolási helyet, adatvédelmi szempontokat és
-    felelősségi határt meghatározni.
-  - [ ] Tesztadatot menteni, sérült vagy elveszett állapotot szimulálni,
-    visszaállítani, majd az adatok és az alkalmazás működését ellenőrizni.
-  - [ ] A helyreállítási idő- és adatvesztési célokat (RTO/RPO) dokumentálni.
-  - **Tananyag:** [8. gyakorlat – IaC, Felhő alapok](docs/devops/w08_demo-repo/08-iac-felho-alapok.md)
-- [ ] **Terhelésvizsgálat és incidenselemzés**
-  - [ ] A kritikus foglalási és szolgáltatáselérési útvonalakon reprodukálható
-    terhelésvizsgálatot futtatni, a terhelési célértékeket és eredményeket
-    rögzíteni.
-  - [ ] Egy incidensről hibáztatásmentes utóelemzést készíteni, amely a
-    tünetet, hatást, behatárolást, helyreállítást és megelőző intézkedéseket
-    is tartalmazza.
-  - **Tananyag:** [12. hét – Megbízhatóság, terhelésvizsgálat és helyreállítás](docs/devops/README.md)
+    [7. gyakorlat – Kubernetes kiadáskezelés](docs/devops/w07_demo-repo/07-kubernetes-kiadaskezeles.md),
+    [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
+- [x] **MongoDB- és feltöltésmentés, teljes alkalmazás-visszaállítás**
+  - [x] A helyi, kézi mentési gyakoriságot, tárolási helyet, adatvédelmi
+    határt és felelősséget meghatározni; a mentést Gitből kizárni.
+  - [x] MongoDB-t és feltöltéseket menteni; mentés utáni adatvesztést
+    szintetikus markerrel szimulálni, izolált scratch tárolókba visszaállítani,
+    majd az adatokat és az alkalmazás működését ellenőrizni.
+  - [x] A helyi RTO- és RPO-célokat dokumentálni; a PVC-megtartásos MongoDB-
+    kiesés service-RTO-ja 87,04 másodperc, a backup-alapú alkalmazás-RTO
+    11,714 másodperc, a konzervatív RPO 4,373 másodperc.
+  - [x] A MongoDB- és feltöltésarchívum hashét, az adatbázis kollekció- és
+    dokumentumszámait, valamint a visszaállított fájlok tartalmát és HTTP-
+    kiszolgálását ellenőrizni.
+  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
+- [x] **Terhelésvizsgálat és incidenselemzés**
+  - [x] A booking-availability útvonalon reprodukálható, alacsony intenzitású
+    terhelésvizsgálatot futtatni, és a kapacitáshiba útvonalat rendszerteszttel
+    ellenőrizni; a célértékek és eredmények rögzítettek.
+  - [x] Alacsony intenzitású, csak olvasó k6 booking-availability profilt és
+    sikeres helyi baseline-mérést készíteni.
+  - [x] Ugyanezt a profilt azonos célponttal a kontrollált kiesés és
+    helyreállítás alatt, illetve után is lefuttatni és összehasonlítani; az
+    eredmény a
+    [háromfázisú összehasonlító JSON-ban](docs/projectdocuments/09-reliability-and-recovery/evidence/2026-12-05T12-24-10Z-local-reliability-drill.json)
+    és a 09-es dokumentációban szerepel.
+  - [x] A helyi MongoDB-kiesési gyakorlatról hibáztatásmentes utóelemzést
+    készíteni; a [feljegyzés](docs/projectdocuments/09-reliability-and-recovery/POSTMORTEM_LOCAL_MONGODB_OUTAGE.md)
+    a nyitott mérési hiányokat is rögzíti.
+  - **Tananyag:** [11. gyakorlat – Megbízhatóság, terhelésvizsgálat és incidenselemzés](docs/devops/w11_demo-repo/11-megbizhatosag-terhelesvizsgalat-incidenselemzes.md)
 
 ## 10. Dokumentáció és beadási bizonyítékok
 
